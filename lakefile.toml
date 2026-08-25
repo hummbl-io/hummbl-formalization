@@ -1,0 +1,10 @@
+name = "hummbl_formalization"
+version = "0.1.0"
+defaultTargets = ["hummbl_formalization"]
+
+[[lean_lib]]
+name = "HummblFormalization"
+
+[[lean_exe]]
+name = "hummbl_formalization"
+root = "Main"
