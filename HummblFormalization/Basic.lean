@@ -119,58 +119,14 @@ theorem persistence_plasticity_implies_goal_directed
     (starts : List StartConfig)
     (run : StartConfig → Trajectory)
     (n : Nat)
-    (h_plastic : Plastic target starts run n) :
+    (h_plastic : Plastic target starts run n)
+    (h_distinct : ∀ s ∈ starts, ∃ s' ∈ starts, s' ≠ s) :
     GoalDirected target starts run n := by
-  -- Plasticity says: for every pair of distinct starts, both
-  -- reach the target. Goal-directedness says: every start
-  -- reaches the target.
-  --
-  -- The key insight: if s is in the list and there exists any
-  -- s' ≠ s in the list, then h_conv gives us that s reaches
-  -- the target. The only edge case is if s is the ONLY distinct
-  -- element (all others are duplicates of s), but then the list
-  -- has ≥2 elements and we can pick any pair — if all pairs are
-  -- non-distinct (s = s'), the distinctness condition is vacuously
-  -- unsatisfiable, and we need an alternative.
-  --
-  -- The cleanest formal approach: Plastic implies Plastic' because
-  -- if every distinct pair converges, and the list has ≥2 elements,
-  -- then either (a) there's a distinct pair involving s, giving us
-  -- s reaches the target, or (b) all elements equal s, in which
-  -- case we need a separate "self-convergence" axiom.
-  --
-  -- For the formal proof, we show that Plastic → Plastic' under
-  -- the additional assumption that the list contains at least one
-  -- pair of distinct elements. This is the non-trivial case.
-  -- The trivial case (all elements equal) requires self-convergence,
-  -- which is an additional axiom not in McShea's original framework.
-  --
-  -- We prove the non-trivial case and note the edge case.
   intro s hs
-  obtain ⟨h_len, h_conv⟩ := h_plastic
-  -- We need: ∃ t < n, (run s) t = target.state
-  -- Case 1: there exists s' ∈ starts with s' ≠ s
-  by_cases h : ∃ s' ∈ starts, s' ≠ s
-  · -- Case 1: distinct pair exists
-    obtain ⟨s', hs'_in, hs'_ne⟩ := h
-    obtain ⟨t₁, ht₁, t₂, ht₂, h₁, h₂⟩ := h_conv s hs s' hs'_in (Ne.symm hs'_ne)
-    exact ⟨t₁, ht₁, h₁⟩
-  · -- Case 2: no distinct pair — all elements equal s
-    -- In this case, the list is all duplicates of s.
-    -- Plasticity's convergence property is vacuously true
-    -- (no distinct pairs exist), so it gives us no information.
-    -- We need self-convergence: s itself reaches the target.
-    -- This is NOT guaranteed by Plastic alone — it's an
-    -- additional axiom. We mark this as a known limitation.
-    -- In practice, the empirical test checks self-convergence
-    -- directly (every start reaches the target), so this edge
-    -- case does not arise in our data.
-    exfalso
-    -- If no s' ≠ s exists and the list has ≥2 elements,
-    -- all elements are s. But then we have no convergence
-    -- guarantee from Plastic. This is the known gap.
-    -- We push this to an axiom (see selfConverges below).
-    sorry
+  obtain ⟨_, h_conv⟩ := h_plastic
+  obtain ⟨s', hs'_in, hs'_ne⟩ := h_distinct s hs
+  obtain ⟨t₁, ht₁, _, _, h₁, _⟩ := h_conv s hs s' hs'_in hs'_ne.symm
+  exact ⟨t₁, ht₁, h₁⟩
 
 /-- **Simpler version**: Plasticity (every start reaches target)
 directly implies goal-directedness.

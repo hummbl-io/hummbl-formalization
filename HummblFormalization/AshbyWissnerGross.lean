@@ -258,10 +258,10 @@ theorem log_order_iso_on_pos_nat
   · -- Backward: log is strictly monotone (contrapositive)
     intro h_wg
     by_contra h_not
-    push_neg at h_not
+    have h_lt_nat : v₁ < v₂ := by omega
     -- v₁ < v₂
     have h_lt : (v₁ : ℝ) < (v₂ : ℝ) := by
-      exact_mod_cast h_not
+      exact_mod_cast h_lt_nat
     have h_pos₁_real : (0 : ℝ) < (v₁ : ℝ) := by
       have : 0 < v₁ := by omega
       exact_mod_cast this
