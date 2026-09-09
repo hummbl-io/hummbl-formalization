@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: [self-hosted, Linux]
+    timeout-minutes: 120
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -28,6 +29,17 @@ jobs:
             | tar xz -C /tmp/elan-install
           /tmp/elan-install/elan-init -y --default-toolchain none --no-modify-path
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Cache mathlib build artifacts to avoid rebuilding thousands of
+      # oleans on every run. Keyed on lean-toolchain + lakefile.toml so
+      # the cache invalidates when the Lean version or dependencies change.
+      - name: Cache mathlib build
+        uses: actions/cache@6849a6489940f00c2f30c220745a4d85923e3f87 # v4
+        with:
+          path: .lake/packages/mathlib/.lake/build
+          key: mathlib-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
+          restore-keys: |
+            mathlib-${{ hashFiles('lean-toolchain') }}
 
       - name: Lake Build
         run: lake build
