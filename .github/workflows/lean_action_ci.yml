@@ -17,17 +17,23 @@ env:
 jobs:
   build:
     runs-on: [self-hosted, Linux]
+    # Mathlib builds are long; the self-hosted runner keeps .lake between
+    # runs (clean: false below), so warm runs are much shorter.
+    timeout-minutes: 360
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+          clean: false
 
-      # Direct, checksum-verified elan install. This replaces both the former
-      # ci.yml step (which piped elan-init.sh from a mutable branch into sh)
-      # and leanprover/lean-action, whose nested actions/cache@v5 reference
-      # resolves to a missing commit on this runner (runs 34411595968 and
-      # 34411601085). The toolchain itself comes from lean-toolchain via elan.
+      # Direct, checksum-verified elan install. Replaces the former ci.yml
+      # step (elan-init.sh piped from a mutable branch into sh) and
+      # leanprover/lean-action. Note: the "unable to resolve
+      # actions/cache@6849a64" failures on runs 34411595968/34411601085 came
+      # from a cache step added in 6b2abb4 with a non-existent commit SHA,
+      # not from lean-action; that step is gone, and the persistent runner
+      # workspace (clean: false) serves the same purpose.
       - name: Install elan (pinned, checksum-verified)
         run: |
           set -euo pipefail
