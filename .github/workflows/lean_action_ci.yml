@@ -8,41 +8,46 @@ on:
 permissions:
   contents: read
 
+env:
+  ELAN_VERSION: "4.2.4"
+  # sha256 of elan-x86_64-unknown-linux-gnu.tar.gz for v4.2.4, computed from the
+  # GitHub release asset on 2026-09-09. Bump both together.
+  ELAN_SHA256: "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63"
+
 jobs:
   build:
     runs-on: [self-hosted, Linux]
-    timeout-minutes: 360
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-          clean: false
 
-      # Install elan from a pinned release tarball instead of piping
-      # elan-init.sh from a mutable branch into sh. The tarball contains
-      # the elan-init binary, which installs elan; the toolchain itself is
-      # resolved from lean-toolchain when lake build runs.
-      - name: Install elan
+      # Direct, checksum-verified elan install. This replaces both the former
+      # ci.yml step (which piped elan-init.sh from a mutable branch into sh)
+      # and leanprover/lean-action, whose nested actions/cache@v5 reference
+      # resolves to a missing commit on this runner (runs 34411595968 and
+      # 34411601085). The toolchain itself comes from lean-toolchain via elan.
+      - name: Install elan (pinned, checksum-verified)
         run: |
           set -euo pipefail
-          curl -sSfL https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
-            | tar xz -C /tmp/elan-install
-          /tmp/elan-install/elan-init -y --default-toolchain none --no-modify-path
+          if [ -x "$HOME/.elan/bin/elan" ] && [ "$("$HOME/.elan/bin/elan" --version | awk '{print $2}')" = "$ELAN_VERSION" ]; then
+            echo "elan $ELAN_VERSION already installed"
+          else
+            tmp=$(mktemp -d)
+            curl -sSfL -o "$tmp/elan.tar.gz" \
+              "https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+            echo "${ELAN_SHA256}  $tmp/elan.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+            "$tmp/elan-init" -y --no-modify-path --default-toolchain none
+            rm -rf "$tmp"
+          fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      # Cache mathlib build artifacts to avoid rebuilding thousands of
-      # oleans on every run. Keyed on lean-toolchain + lakefile.toml so
-      # the cache invalidates when the Lean version or dependencies change.
-      - name: Cache mathlib build
-        uses: actions/cache@6849a6489940f00c2f30c220745a4d85923e3f87 # v4
-        with:
-          path: .lake/packages/mathlib/.lake/build
-          key: mathlib-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
-          restore-keys: |
-            mathlib-${{ hashFiles('lean-toolchain') }}
+      - name: Install toolchain from lean-toolchain
+        run: elan toolchain install "$(cat lean-toolchain)"
 
-      - name: Lake Build
+      - name: Lake build
         run: lake build
 
       - name: Run formalization executable
