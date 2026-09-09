@@ -5,10 +5,22 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: [self-hosted, Linux]
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      # lean-action installs elan and the toolchain from lean-toolchain itself
+      # (pinned by the action SHA above) and runs `lake build`. It replaces the
+      # former ci.yml step that piped elan-init.sh from a mutable branch into sh.
       - uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
+
+      - name: Run formalization executable
+        run: lake exe hummbl_formalization
