@@ -5,10 +5,56 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+env:
+  ELAN_VERSION: "4.2.4"
+  # sha256 of elan-x86_64-unknown-linux-gnu.tar.gz for v4.2.4, computed from the
+  # GitHub release asset on 2026-09-09. Bump both together.
+  ELAN_SHA256: "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63"
+
 jobs:
   build:
     runs-on: [self-hosted, Linux]
+    # Mathlib builds are long; the self-hosted runner keeps .lake between
+    # runs (clean: false below), so warm runs are much shorter.
+    timeout-minutes: 360
 
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
+        with:
+          persist-credentials: false
+          clean: false
+
+      # Direct, checksum-verified elan install. Replaces the former ci.yml
+      # step (elan-init.sh piped from a mutable branch into sh) and
+      # leanprover/lean-action. Note: the "unable to resolve
+      # actions/cache@6849a64" failures on runs 34411595968/34411601085 came
+      # from a cache step added in 6b2abb4 with a non-existent commit SHA,
+      # not from lean-action; that step is gone, and the persistent runner
+      # workspace (clean: false) serves the same purpose.
+      - name: Install elan (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          if [ -x "$HOME/.elan/bin/elan" ] && [ "$("$HOME/.elan/bin/elan" --version | awk '{print $2}')" = "$ELAN_VERSION" ]; then
+            echo "elan $ELAN_VERSION already installed"
+          else
+            tmp=$(mktemp -d)
+            curl -sSfL -o "$tmp/elan.tar.gz" \
+              "https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+            echo "${ELAN_SHA256}  $tmp/elan.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+            "$tmp/elan-init" -y --no-modify-path --default-toolchain none
+            rm -rf "$tmp"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install toolchain from lean-toolchain
+        run: elan toolchain install "$(cat lean-toolchain)"
+
+      - name: Lake build
+        run: lake build
+
+      - name: Run formalization executable
+        run: lake exe hummbl_formalization
