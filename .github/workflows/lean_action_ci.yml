@@ -17,10 +17,20 @@ jobs:
         with:
           persist-credentials: false
 
-      # lean-action installs elan and the toolchain from lean-toolchain itself
-      # (pinned by the action SHA above) and runs `lake build`. It replaces the
-      # former ci.yml step that piped elan-init.sh from a mutable branch into sh.
-      - uses: leanprover/lean-action@50fcf42d2e460296f1a34b402e990d1b24f8b596 # v1
+      # Install elan from a pinned release tarball instead of piping
+      # elan-init.sh from a mutable branch into sh. The tarball contains
+      # the elan-init binary, which installs elan; the toolchain itself is
+      # resolved from lean-toolchain when lake build runs.
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
+            | tar xz -C /tmp/elan-install
+          /tmp/elan-install/elan-init -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Lake Build
+        run: lake build
 
       - name: Run formalization executable
         run: lake exe hummbl_formalization
