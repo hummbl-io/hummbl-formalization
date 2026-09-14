@@ -1,0 +1,59 @@
+{
+  "schema": "seed-lab.admitted.v0.1",
+  "module": "HummblFormalization/SeedLab.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": ["Init"],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "seed-v0.1-cd-lossless",
+      "kind": "theorem",
+      "name": "decompose_compose",
+      "formal_result": "proved",
+      "text": "theorem decompose_compose (parts : Tree × Tree) :\n    decompose (compose parts) = some parts",
+      "sha256": "c10cc02f849ca2025aa8693778095abc4a310e38906b2c24a46664202d093fd9"
+    },
+    {
+      "id": "seed-v0.1-cd-flatten-collision",
+      "kind": "theorem",
+      "name": "flatten_collision",
+      "formal_result": "proved",
+      "text": "theorem flatten_collision :\n    flatten leftAssoc = flatten rightAssoc ∧ leftAssoc ≠ rightAssoc",
+      "sha256": "ec66fa3a5d264d941c01b7d198eef5f1701517813f6e07c6ca88633e28a03089"
+    },
+    {
+      "id": "seed-v0.1-cd-no-exact-reconstruction",
+      "kind": "theorem",
+      "name": "no_exact_reconstruction",
+      "formal_result": "refuted",
+      "text": "theorem no_exact_reconstruction :\n    ¬ ∃ r : List Nat → Tree, ∀ t : Tree, r (flatten t) = t",
+      "sha256": "ccd73f21bbe936a8a0681ffb2501a67abcff37f1d6f4d5cead0341b59a7aaadb"
+    },
+    {
+      "id": "seed-v0.1-cd-repair-leafEq",
+      "kind": "theorem",
+      "name": "reconstruction_up_to_leafEq",
+      "formal_result": "proved",
+      "text": "theorem reconstruction_up_to_leafEq (t : Tree) :\n    ∃ t' : Tree, fromLeaves (flatten t) = some t' ∧ leafEq t t'",
+      "sha256": "7be98672bef52d371ad3bb600fceed177d50d42c08191e95c79bc72db8c54293"
+    },
+    {
+      "id": "seed-v0.1-cd-repair-rightSpine",
+      "kind": "theorem",
+      "name": "fromLeaves_flatten_of_rightSpine",
+      "formal_result": "proved",
+      "text": "theorem fromLeaves_flatten_of_rightSpine :\n    ∀ t : Tree, isRightSpine t → fromLeaves (flatten t) = some t",
+      "sha256": "83a22a07e456df7981301118b4c8e170da66a8b23f2af6820908a3fc23c665a6"
+    },
+    {
+      "id": "seed-v0.1-cd-frontier-preserveShape",
+      "kind": "frontier",
+      "name": "Frontier.preserveShape",
+      "formal_result": "unresolved",
+      "text": "def Frontier.preserveShape : Prop :=\n  ∃ (Shape : Type)\n    (pack : Tree → Shape × List Nat)\n    (unpack : Shape × List Nat → Option Tree),\n    ∀ t : Tree, unpack (pack t) = some t",
+      "sha256": "2d03e4c19c00cdca0ca6aa153b7e83f7d4ab997b84688e710f9703947fcd8e29"
+    }
+  ]
+}
