@@ -30,6 +30,7 @@ Recorded 2026-09-14 on Anvil (Windows). Unrun checks are labeled `not_run`.
 | `python scripts/seed_lab/generate.py` | `completed`, 6 candidates |
 | `elan run leanprover/lean4:v4.34.0-rc2 lake build HummblFormalization.SeedLab` | `completed`, exit 0, `✔ Built HummblFormalization.SeedLab (1.4s)`, 2 jobs. Cloned pinned Mathlib revisions but did not compile Mathlib (SeedLab imports Init only). |
 | `lake build` (full package, Mathlib oleans) | `not_run` |
+| `lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic` | `completed` (issue-wave) |
 
 ## Integration decisions
 

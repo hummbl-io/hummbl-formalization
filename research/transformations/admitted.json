@@ -1,0 +1,51 @@
+{
+  "schema": "seed-lab.admitted.v0.1",
+  "module": "HummblFormalization/Transformations.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": ["HummblFormalization.SeedLab"],
+  "allowlist": ["Init"],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "seed-v0.1-xf-C-after-D",
+      "kind": "theorem",
+      "name": "C_after_D_node01",
+      "formal_result": "proved",
+      "text": "theorem C_after_D_node01 :\n    (apply? .D (.tree node01)).bind (apply? .C) = some (.tree node01)",
+      "sha256": "543bca1f137fb37c8b60549b1a22cb78de02f75e11a3e01fb7858409c05bc072"
+    },
+    {
+      "id": "seed-v0.1-xf-apply-none",
+      "kind": "theorem",
+      "name": "apply_none_of_not_applicable",
+      "formal_result": "proved",
+      "text": "theorem apply_none_of_not_applicable\n    (op : Op) (v : Value) (h : applicable op v = false) :\n    apply? op v = none",
+      "sha256": "a9ca11acc545a9f711c0eac390ee5da24acd22088cfb4e26191180db6f02420f"
+    },
+    {
+      "id": "seed-v0.1-xf-not-applicable-C-tree",
+      "kind": "theorem",
+      "name": "not_applicable_C_tree",
+      "formal_result": "proved",
+      "text": "theorem not_applicable_C_tree (t : Tree) :\n    applicable .C (.tree t) = false",
+      "sha256": "6f78f99de2acf3a84c7f54a6f7af5e56f0b0ec0c85642c22f3011e91ee277f72"
+    },
+    {
+      "id": "seed-v0.1-xf-hooks-noncomm",
+      "kind": "theorem",
+      "name": "hooks_noncomm",
+      "formal_result": "proved",
+      "text": "theorem hooks_noncomm (t : Tree) :\n    leftHook (rightHook t) ≠ rightHook (leftHook t)",
+      "sha256": "8704a1a63e97b8c798a65e79584860bcd262810048c3a4779957adcd6bc7ad98"
+    },
+    {
+      "id": "seed-v0.1-xf-frontier-uninterpreted",
+      "kind": "frontier",
+      "name": "Frontier.uninterpreted",
+      "formal_result": "proved",
+      "text": "def Frontier.uninterpreted : Prop :=\n  ∀ v : Value, apply? .P v = none ∧ apply? .I v = none ∧\n    apply? .R v = none ∧ apply? .S v = none",
+      "sha256": "69abb37a88b89b374022c2802a0220d79354d201920fb08bbf003b746b33b5a0"
+    }
+  ]
+}

@@ -74,10 +74,6 @@ Wissner-Gross's causal entropic principle are "dual statements."
   §11/5: "only variety can absorb variety"
 - Wissner-Gross & Freer (2013). Causal Entropic Forces.
   Phys. Rev. Lett. 110, 168702.
-- HUMMBL doctrine: foundations/WISSNER_GROSS.md
-  "Ashby and Wissner-Gross are the dual statements"
-- Peer review: peer-review-ashby-wg-claude-sonnet-5-2026-08-25.md
-  (7 issues flagged, 6 addressed in this revision)
 -/
 
 import Mathlib.Data.Fintype.Basic

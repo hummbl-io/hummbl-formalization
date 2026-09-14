@@ -14,10 +14,12 @@ Admitted core (Init only, no Mathlib, no `sorry`, no `axiom`, no
 3. Refutation: no `r : List Nat → Tree` recovers every tree from `flatten`
 4. Repair (weaken equivalence): `fromLeaves` recovers the leaf sequence
 5. Repair (restrict domain): `fromLeaves` recovers the tree on right spines
+6. Repair (preserve metadata): `unpack (pack t) = some t` (not a right spine)
 
 Open frontier (proposition records, not `sorry`):
 
-- Shape-metadata packing that recovers the identical tree
+- Other packings / Shape choices are new candidates, not in-place edits
+  of `no_exact_reconstruction`
 -/
 
 namespace HummblFormalization.SeedLab
@@ -229,6 +231,81 @@ theorem fromLeaves_flatten_of_rightSpine :
       rcases h.left with ⟨n, hn⟩
       cases hn
 
+/-! ## C. Repair: preserve shape metadata (new candidate; refutation unchanged) -/
+
+inductive Shape where
+  | leaf : Shape
+  | node : Shape → Shape → Shape
+  deriving BEq, DecidableEq, Repr
+
+def shapeOf : Tree → Shape
+  | .leaf _ => .leaf
+  | .node l r => .node (shapeOf l) (shapeOf r)
+
+def shapeLeaves : Shape → Nat
+  | .leaf => 1
+  | .node l r => shapeLeaves l + shapeLeaves r
+
+def pack (t : Tree) : Shape × List Nat :=
+  (shapeOf t, flatten t)
+
+/-- Recurse on `Shape`, not on the pair (pairs have no `brecOn`). -/
+def unpackShape : Shape → List Nat → Option Tree
+  | .leaf, xs =>
+    match xs with
+    | [n] => some (.leaf n)
+    | _ => none
+  | .node sl sr, xs =>
+    let n := shapeLeaves sl
+    if n ≤ xs.length then
+      match unpackShape sl (xs.take n), unpackShape sr (xs.drop n) with
+      | some l, some r => some (.node l r)
+      | _, _ => none
+    else
+      none
+
+def unpack (p : Shape × List Nat) : Option Tree :=
+  unpackShape p.1 p.2
+
+theorem flatten_length : ∀ t : Tree, (flatten t).length = shapeLeaves (shapeOf t) := by
+  intro t
+  induction t with
+  | leaf n => simp [flatten, shapeLeaves, shapeOf]
+  | node l r ihl ihr =>
+    simp [flatten, shapeLeaves, shapeOf, ihl, ihr, List.length_append]
+
+theorem unpackShape_shapeOf :
+    ∀ t : Tree, unpackShape (shapeOf t) (flatten t) = some t := by
+  intro t
+  induction t with
+  | leaf n =>
+    rfl
+  | node l r ihl ihr =>
+    have hle : shapeLeaves (shapeOf l) ≤ (flatten l ++ flatten r).length := by
+      rw [List.length_append, (flatten_length l).symm]
+      exact Nat.le_add_right _ _
+    have htake :
+        (flatten l ++ flatten r).take (shapeLeaves (shapeOf l)) = flatten l := by
+      rw [(flatten_length l).symm]
+      exact List.take_left
+    have hdrop :
+        (flatten l ++ flatten r).drop (shapeLeaves (shapeOf l)) = flatten r := by
+      rw [(flatten_length l).symm]
+      exact List.drop_left
+    have hle' :
+        shapeLeaves (shapeOf l) ≤ (flatten l).length + (flatten r).length := by
+      simpa [List.length_append] using hle
+    simp [shapeOf, flatten, unpackShape, hle', htake, hdrop, ihl, ihr]
+
+theorem unpack_pack : ∀ t : Tree, unpack (pack t) = some t := by
+  intro t
+  simpa [unpack, pack] using unpackShape_shapeOf t
+
+/-- Distinct from the right-spine repair: `leftAssoc` is not a right spine. -/
+theorem unpack_pack_leftAssoc :
+    unpack (pack leftAssoc) = some leftAssoc ∧ ¬ isRightSpine leftAssoc :=
+  ⟨unpack_pack leftAssoc, not_isRightSpine_leftAssoc⟩
+
 /-! ## Frontier (unproved records — not `sorry`) -/
 
 /-- Pack shape metadata with the leaf list so identical-tree recovery
@@ -239,5 +316,8 @@ def Frontier.preserveShape : Prop :=
     (pack : Tree → Shape × List Nat)
     (unpack : Shape × List Nat → Option Tree),
     ∀ t : Tree, unpack (pack t) = some t
+
+theorem preserveShape_inhabited : Frontier.preserveShape :=
+  ⟨Shape, pack, unpack, unpack_pack⟩
 
 end HummblFormalization.SeedLab
