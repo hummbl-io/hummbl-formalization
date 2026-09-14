@@ -75,6 +75,24 @@
       "formal_result": "proved",
       "text": "theorem overlay_later_not_comm :\n    overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) ≠\n      overlay (fill 2 2 (2, 2)) (fill 2 2 (1, 1))",
       "sha256": "727397e237567daf316f3bcd3a7c8f0cad60dd2a944f2cfe6ca73fe46a1880aa"
+    },
+    {
+      "id": "seed-v0.1-fc-bag-collision",
+      "kind": "theorem",
+      "name": "bag_collision",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-rowMajor-recon"],
+      "text": "theorem bag_collision : bag gAB = bag gBA ∧ gAB ≠ gBA",
+      "sha256": "505d6b160fff7961ec8b21ceb65efb188c19239b13e28bbf3a2f19038b1ca254"
+    },
+    {
+      "id": "seed-v0.1-fc-no-recon-from-bag",
+      "kind": "theorem",
+      "name": "no_recon_from_bag",
+      "formal_result": "refuted",
+      "parent_ids": ["seed-v0.1-fc-bag-collision"],
+      "text": "theorem no_recon_from_bag :\n    ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,\n      ∀ g : Grid 2 2, r (bag g) = g",
+      "sha256": "16172380416764dfb8f2259dd68e41fcc85f81c366de0c40e76129fd8e5996b1"
     }
   ]
 }
