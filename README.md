@@ -20,6 +20,7 @@ Lake package `hummbl_formalization` (v0.1.0). Toolchain pin:
 |---|---|---|
 | `HummblFormalization.Basic` | McShea-style persistence / plasticity / goal-directedness predicates and implications | An empirical result about a fleet harness |
 | `HummblFormalization.AshbyWissnerGross` | A simple regulation lemma, plus log-monotonicity facts used as path-entropy stand-ins | Ashby–Wissner-Gross duality, causal entropic force, or governance-as-necessity |
+| `HummblFormalization.SeedLab` | Tree compose/decompose recovery, flattening collision, exact-reconstruction refutation, two distinct repairs | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
 
 Module headers in the `.lean` files are the scope of record for those
 proofs. Read them before citing a theorem as HUMMBL doctrine.
@@ -31,7 +32,7 @@ audit and not a verification receipt.
 
 - Formalize HUMMBL objects with typed interfaces and machine-checked lemmas
 - Keep an honest split between verified core and open frontier
-- Host bounded experiments (see [issue #5](https://github.com/hummbl-io/hummbl-formalization/issues/5), Seed Lab) without treating planned work as existing science
+- Host bounded experiments (see [issue #5](https://github.com/hummbl-io/hummbl-formalization/issues/5) and [research/seed-lab/](research/seed-lab/)) without treating planned work as existing science
 
 Nothing here is a public claim that a HUMMBL thesis is fully formalized.
 
