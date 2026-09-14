@@ -1,0 +1,45 @@
+{
+  "schema": "seed-lab.admitted.v0.1",
+  "module": "HummblFormalization/FieldCarrier.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": ["Init"],
+  "semantic_review": "pending",
+  "parent_ids": ["seed-v0.1-cd-lossless"],
+  "waiver": "operator continue after #19 with #9 still pending; recorded on issue #18",
+  "statements": [
+    {
+      "id": "seed-v0.1-fc-overlay-some",
+      "kind": "theorem",
+      "name": "overlay_same_shape_isSome",
+      "formal_result": "proved",
+      "text": "theorem overlay_same_shape_isSome :\n    (overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2))).isSome",
+      "sha256": "79b5958fb047b27c33d859652c65a11028ea0c07fefccd91f3d67c80509c4003"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-prefers-b",
+      "kind": "theorem",
+      "name": "overlay_prefers_b",
+      "formal_result": "proved",
+      "text": "theorem overlay_prefers_b :\n    ∃ g : Grid 2 2,\n      overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) = some g ∧\n        sample g (0 : Fin 2) (0 : Fin 2) = some (2, 2)",
+      "sha256": "5187a7bc882769af15e6d3f6a5296e2cf0a207b9eb7be756d21f1f637954fcf3"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-mismatch",
+      "kind": "theorem",
+      "name": "overlay_mismatch_none",
+      "formal_result": "proved",
+      "text": "theorem overlay_mismatch_none :\n    overlay (fill 2 2 (0, 0)) (fill 2 3 (0, 0)) = none",
+      "sha256": "dc06e868f5045f19c1a379e9c6ab68de389d832518c5086e35d4ab91da68a957"
+    },
+    {
+      "id": "seed-v0.1-fc-frontier-rowMajor",
+      "kind": "frontier",
+      "name": "Frontier.noGridFromRowMajor",
+      "formal_result": "unresolved",
+      "text": "def Frontier.noGridFromRowMajor : Prop :=\n  ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,\n    ∀ g : Grid 2 2, r (rowMajor g) = g",
+      "sha256": "c1a5b7076f472408bc1820ddaf9649ece3bb82a2972e0436f24de2d1993f7297"
+    }
+  ]
+}

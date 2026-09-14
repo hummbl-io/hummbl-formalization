@@ -22,6 +22,7 @@ Lake package `hummbl_formalization` (v0.1.0). Toolchain pin:
 | `HummblFormalization.AshbyWissnerGross` | A simple regulation lemma, plus log-monotonicity facts used as path-entropy stand-ins | Ashby–Wissner-Gross duality, causal entropic force, or governance-as-necessity |
 | `HummblFormalization.SeedLab` | Tree compose/decompose, flattening collision, exact-reconstruction refutation, three distinct repairs | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
 | `HummblFormalization.Transformations` | Letters C,D,P,I,R,S with typed `apply?`; C-after-D on a node; hook non-commutativity | HUMMBL Transformation algebra; `World → World` |
+| `HummblFormalization.FieldCarrier` | Finite grid overlay; mismatch is `none`; Gyre exhibit only | Systems in full; Navier–Stokes; Riemann; `World`; Gyre-as-proof |
 
 Module headers in the `.lean` files are the scope of record for those
 proofs. Read them before citing a theorem as HUMMBL doctrine.

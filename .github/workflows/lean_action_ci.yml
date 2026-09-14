@@ -44,11 +44,11 @@ jobs:
       - name: Install toolchain from lean-toolchain
         run: elan toolchain install "$(cat lean-toolchain)"
 
-      # Init-only: Seed Lab + Transformations + McShea predicates.
+      # Init-only: Seed Lab + Transformations + McShea + FieldCarrier.
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier
 
       - name: Admit Init-only statements
         run: python3 scripts/seed_lab/admit.py
