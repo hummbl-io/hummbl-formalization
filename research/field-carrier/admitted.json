@@ -40,6 +40,41 @@
       "formal_result": "unresolved",
       "text": "def Frontier.noGridFromRowMajor : Prop :=\n  ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,\n    ∀ g : Grid 2 2, r (rowMajor g) = g",
       "sha256": "c1a5b7076f472408bc1820ddaf9649ece3bb82a2972e0436f24de2d1993f7297"
+    },
+    {
+      "id": "seed-v0.1-fc-rowMajor-recon",
+      "kind": "theorem",
+      "name": "recon_rowMajor",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-frontier-rowMajor"],
+      "text": "theorem recon_rowMajor (g : Grid 2 2) : recon (rowMajor g) = g",
+      "sha256": "fb1b37b58fa1bf31230b193307709d3980f3724145fba14c173b743c3e438187"
+    },
+    {
+      "id": "seed-v0.1-fc-rowMajor-has-recon",
+      "kind": "theorem",
+      "name": "rowMajor_has_recon",
+      "formal_result": "refuted",
+      "note": "refutes Frontier.noGridFromRowMajor; frontier def text unchanged",
+      "parent_ids": ["seed-v0.1-fc-frontier-rowMajor"],
+      "text": "theorem rowMajor_has_recon : ¬ Frontier.noGridFromRowMajor",
+      "sha256": "56f52a1ce20b1d16a36ab6cda9cee38a1b8516453f80affe72328dc577cf8263"
+    },
+    {
+      "id": "seed-v0.1-fc-ofRowMajor-nil",
+      "kind": "theorem",
+      "name": "ofRowMajor_nil",
+      "formal_result": "proved",
+      "text": "theorem ofRowMajor_nil : ofRowMajor [] = none",
+      "sha256": "0e4f6cff8d3c12b611179ecaa040f9b0e99a0e58407593bd9b79e76990cd4c13"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-not-comm",
+      "kind": "theorem",
+      "name": "overlay_later_not_comm",
+      "formal_result": "proved",
+      "text": "theorem overlay_later_not_comm :\n    overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) ≠\n      overlay (fill 2 2 (2, 2)) (fill 2 2 (1, 1))",
+      "sha256": "727397e237567daf316f3bcd3a7c8f0cad60dd2a944f2cfe6ca73fe46a1880aa"
     }
   ]
 }

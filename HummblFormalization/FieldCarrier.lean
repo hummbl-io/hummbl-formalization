@@ -67,19 +67,88 @@ theorem overlay_mismatch_none :
     overlay (fill 2 2 (0, 0)) (fill 2 3 (0, 0)) = none := by
   simp [overlay]
 
-/-! ## Frontier (not `sorry`): flatten-to-list reconstruction -/
+theorem overlay_later_not_comm :
+    overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) ≠
+      overlay (fill 2 2 (2, 2)) (fill 2 2 (1, 1)) := by
+  intro h
+  simp [overlay, fill] at h
+  have hs := congrFun (congrFun h (0 : Fin 2)) (0 : Fin 2)
+  cases hs
 
-/-- Row-major samples, discarding which `Fin` cell they came from only
-    insofar as order is fixed. Used by the open question, not as a
-    proved obstruction in this candidate. -/
+/-! ## Frontier record (hash frozen — do not edit the Prop) -/
+
+/-- Row-major samples. Order of `Fin` is kept; this is not tree `flatten`. -/
 def rowMajor {w h : Nat} (g : Grid w h) : List (Option (Int × Int)) :=
   List.flatten ((List.finRange w).map fun x =>
     (List.finRange h).map fun y => g.get x y)
 
-/-- Open: there is no reconstruction of every `Grid 2 2` from `rowMajor`.
-    Distinct from the tree `no_exact_reconstruction` (do not edit that). -/
+/-- Open record from #18. A reconstruction, if it exists, is a new candidate. -/
 def Frontier.noGridFromRowMajor : Prop :=
   ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,
     ∀ g : Grid 2 2, r (rowMajor g) = g
+
+/-! ## #21: reconstruction exists (refutes the obstruction, new id) -/
+
+def ofRowMajor : List (Option (Int × Int)) → Option (Grid 2 2)
+  | [a00, a01, a10, a11] =>
+    some ⟨fun x y =>
+      match x.val, y.val with
+      | 0, 0 => a00
+      | 0, 1 => a01
+      | 1, 0 => a10
+      | 1, 1 => a11
+      | _, _ => none⟩
+  | _ => none
+
+/-- Default only off the image of `rowMajor`. -/
+def recon (xs : List (Option (Int × Int))) : Grid 2 2 :=
+  match ofRowMajor xs with
+  | some g => g
+  | none => fill 2 2 (0, 0)
+
+theorem ofRowMajor_nil : ofRowMajor [] = none := rfl
+
+theorem ofRowMajor_singleton (a : Option (Int × Int)) :
+    ofRowMajor [a] = none := rfl
+
+theorem grid22_ext (g₁ g₂ : Grid 2 2)
+    (h : ∀ x y : Fin 2, g₁.get x y = g₂.get x y) : g₁ = g₂ := by
+  cases g₁
+  cases g₂
+  congr
+  funext x y
+  exact h x y
+
+theorem fin2_cases (x : Fin 2) : x.val = 0 ∨ x.val = 1 := by
+  have : x.val < 2 := x.isLt
+  omega
+
+theorem recon_rowMajor (g : Grid 2 2) : recon (rowMajor g) = g := by
+  have hrm : rowMajor g = [g.get 0 0, g.get 0 1, g.get 1 0, g.get 1 1] := by
+    simp [rowMajor, List.finRange, List.flatten]
+  simp [recon, ofRowMajor, hrm]
+  apply grid22_ext
+  intro x y
+  have hx := fin2_cases x
+  have hy := fin2_cases y
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · have hx' : x = (0 : Fin 2) := Fin.ext hx
+    have hy' : y = (0 : Fin 2) := Fin.ext hy
+    simp [hx', hy']
+  · have hx' : x = (0 : Fin 2) := Fin.ext hx
+    have hy' : y = (1 : Fin 2) := Fin.ext hy
+    simp [hx', hy']
+  · have hx' : x = (1 : Fin 2) := Fin.ext hx
+    have hy' : y = (0 : Fin 2) := Fin.ext hy
+    simp [hx', hy']
+  · have hx' : x = (1 : Fin 2) := Fin.ext hx
+    have hy' : y = (1 : Fin 2) := Fin.ext hy
+    simp [hx', hy']
+
+/-- Ordered samples keep cells. This is `¬ Frontier.noGridFromRowMajor`.
+    The frontier `def` text is unchanged. -/
+theorem rowMajor_has_recon : ¬ Frontier.noGridFromRowMajor := by
+  intro h
+  exact h ⟨recon, recon_rowMajor⟩
 
 end HummblFormalization.FieldCarrier
