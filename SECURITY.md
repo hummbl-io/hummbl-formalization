@@ -12,7 +12,7 @@ You will receive a response within 48 hours. If the vulnerability is confirmed, 
 
 ## Scope
 
-This repository contains Lean 4 formalization proofs for HUMMBL governance frameworks. The security surface is minimal — this is a mathematical formalization project, not a production system. Vulnerabilities would be limited to:
+This repository contains Lean 4 formalizations of HUMMBL models. The security surface is minimal — this is a mathematical formalization project, not a production system. Vulnerabilities would be limited to:
 
 - **Proof soundness errors** — if a proof incorrectly claims to verify a theorem
 - **CI/workfile injection** — if a workflow file could be exploited to run arbitrary code on the self-hosted runner
