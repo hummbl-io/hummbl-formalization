@@ -118,6 +118,16 @@ def main() -> None:
             claim="∃ pack/unpack with unpack (pack t) = some t",
             formal_result="unresolved",
             theorem="Frontier.preserveShape",
+            note="existential record; concrete inhabitant is a descendant",
+            generation=GRAMMAR,
+        ),
+        record(
+            id="seed-v0.1-cd-repair-preserveShape",
+            parent_ids=["seed-v0.1-cd-no-exact-reconstruction"],
+            rule="repair:preserve-metadata-concrete",
+            claim="unpack (pack t) = some t, including leftAssoc (not a right spine)",
+            formal_result="proved",
+            theorem="unpack_pack",
             generation=GRAMMAR,
         ),
     ]

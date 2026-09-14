@@ -8,7 +8,7 @@
    "rev": "8fa28a029a527159ae5c650ac14adf5514169d72",
    "name": "mathlib",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "master",
+   "inputRev": "8fa28a029a527159ae5c650ac14adf5514169d72",
    "inherited": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/leanprover-community/plausible",

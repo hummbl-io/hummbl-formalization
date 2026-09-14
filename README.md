@@ -18,15 +18,18 @@ Lake package `hummbl_formalization` (v0.1.0). Toolchain pin:
 
 | Module | What it contains | What it is not |
 |---|---|---|
-| `HummblFormalization.Basic` | McShea-style persistence / plasticity / goal-directedness predicates and implications | An empirical result about a fleet harness |
+| `HummblFormalization.Basic` | McShea-style predicates; pairwise-plasticity lemma; definitional unpacking | McShea's empirical criterion; harness measurements |
 | `HummblFormalization.AshbyWissnerGross` | A simple regulation lemma, plus log-monotonicity facts used as path-entropy stand-ins | Ashby–Wissner-Gross duality, causal entropic force, or governance-as-necessity |
-| `HummblFormalization.SeedLab` | Tree compose/decompose recovery, flattening collision, exact-reconstruction refutation, two distinct repairs | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
+| `HummblFormalization.SeedLab` | Tree compose/decompose, flattening collision, exact-reconstruction refutation, three distinct repairs | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
+| `HummblFormalization.Transformations` | Letters C,D,P,I,R,S with typed `apply?`; C-after-D on a node; hook non-commutativity | HUMMBL Transformation algebra; `World → World` |
 
 Module headers in the `.lean` files are the scope of record for those
 proofs. Read them before citing a theorem as HUMMBL doctrine.
 
 `lake exe hummbl_formalization` prints a banner. It is not a `sorry`
-audit and not a verification receipt.
+audit and not a verification receipt. Init-only check:
+`lake build HummblFormalization.SeedLab` and
+`python scripts/seed_lab/admit.py`. Pins: [research/PINS.md](research/PINS.md).
 
 ## Intended uses
 

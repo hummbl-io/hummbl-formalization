@@ -15,6 +15,44 @@ env:
   ELAN_SHA256: "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63"
 
 jobs:
+  seedlab:
+    name: Seed Lab (Init-only)
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          clean: false
+
+      - name: Install elan (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          if [ -x "$HOME/.elan/bin/elan" ] && [ "$("$HOME/.elan/bin/elan" --version | awk '{print $2}')" = "$ELAN_VERSION" ]; then
+            echo "elan $ELAN_VERSION already installed"
+          else
+            tmp=$(mktemp -d)
+            curl -sSfL -o "$tmp/elan.tar.gz" \
+              "https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+            echo "${ELAN_SHA256}  $tmp/elan.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+            "$tmp/elan-init" -y --no-modify-path --default-toolchain none
+            rm -rf "$tmp"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install toolchain from lean-toolchain
+        run: elan toolchain install "$(cat lean-toolchain)"
+
+      # Init-only: Seed Lab + Transformations + McShea predicates.
+      # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
+      # Does not treat lake exe as a proof receipt.
+      - name: Lake build Init-only modules
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic
+
+      - name: Admit Init-only statements
+        run: python3 scripts/seed_lab/admit.py
+
   build:
     runs-on: [self-hosted, Linux]
     # Mathlib builds are long; the self-hosted runner keeps .lake between
