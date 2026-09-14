@@ -16,11 +16,18 @@ holes stay `none`.
 
 - Equal 2×2 overlay is `some` and prefers `b` at `(0,0)`
 - 2×2 vs 2×3 overlay is `none`
+- Later-wins overlay is not commutative on two different total fills
 
-## Open
+## Open / follow-on (#21)
 
-`Frontier.noGridFromRowMajor` — reconstruction from `rowMajor` samples.
-Not proved. Distinct from tree `no_exact_reconstruction`.
+`Frontier.noGridFromRowMajor` **def text unchanged**. Ordered `rowMajor`
+keeps `Fin` identity, so reconstruction exists:
+
+- `ofRowMajor [] = none` (no invented grid for a bad list)
+- `recon (rowMajor g) = g`
+- `¬ Frontier.noGridFromRowMajor` (refutation, new candidate id)
+
+Later-wins overlay is not commutative (`overlay_later_not_comm`).
 
 ## Not
 
