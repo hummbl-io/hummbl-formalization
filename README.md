@@ -1,75 +1,53 @@
-# hummbl_formalization
+# hummbl-formalization
 
-Lean 4 formalization of preliminary results toward the HUMMBL
-governance framework's Ashby-Wissner-Gross connection.
+HUMMBL's [Lean 4](https://lean-lang.org/) repository.
 
-## Honest scope
+This is the home for machine-checked definitions, proofs, and experiments
+across HUMMBL models — Transformation algebra, agency, governance claims
+*when they are actually stated as theorems*, Seed Lab, and anything else
+that belongs in Lean. It is not a replica of a single paper, and it is not
+limited to governance invariants.
 
-This repository contains machine-checked proofs in [Lean 4](https://lean-lang.org/)
-that formalize **building blocks** toward the HUMMBL doctrine's claim
-that Ashby's Law of Requisite Variety and Wissner-Gross's causal
-entropic principle are "dual statements."
+Named sources (Ashby, Wissner-Gross, McShea, and others) may appear as
+**modules**. They are not the reason the repository exists.
 
-**What is actually proven:**
+## Current library
 
-1. **Ashby's Law (simple form)** — if a regulator counters a
-   disturbance, the target is in the regulator's range. This is a
-   building block, not the full requisite-variety theorem.
-2. **Path entropy monotonicity** — log is monotone on positive
-   naturals. More paths → higher entropy. A property of the log
-   function, not specific to Wissner-Gross's dynamics.
-3. **Log-order isomorphism on positive naturals** — for v₁, v₂ ≥ 1,
-   v₁ ≥ v₂ ↔ log(v₁) ≥ log(v₂). A generic fact about log's
-   order-embedding property, not yet a bridge between Ashby's
-   cybernetic structures and Wissner-Gross's dynamical structures.
-4. **Governance reduces path entropy** — constraining path count
-   reduces entropy (monotonicity applied in reverse).
-5. **Governance preserves non-negative entropy** — a constrained
-   system with ≥1 path still has entropy ≥ 0.
+Lake package `hummbl_formalization` (v0.1.0). Toolchain pin:
+`leanprover/lean4:v4.34.0-rc2`. Mathlib revision is in `lake-manifest.json`.
 
-**What is NOT proven (honest gaps):**
+| Module | What it contains | What it is not |
+|---|---|---|
+| `HummblFormalization.Basic` | McShea-style persistence / plasticity / goal-directedness predicates and implications | An empirical result about a fleet harness |
+| `HummblFormalization.AshbyWissnerGross` | A simple regulation lemma, plus log-monotonicity facts used as path-entropy stand-ins | Ashby–Wissner-Gross duality, causal entropic force, or governance-as-necessity |
 
-- The full Ashby-Wissner-Gross duality. The `log_order_iso_on_pos_nat`
-  theorem proves a generic fact about log. A genuine duality would
-  require a shared underlying object connecting Ashby's variety
-  (Fintype.card of a regulator's state space) to Wissner-Gross's path
-  count (cardinality of paths in a dynamical system). This connection
-  is future work.
-- The HUMMBL governance complementarity thesis (that governance is
-  necessary for goal-directed action). The theorems prove
-  monotonicity and positivity, not necessity or trade-off.
-- Wissner-Gross's causal entropic force (F = T_c ∇S_c), the causal
-  horizon τ, or the dynamical content of the 2013 paper.
-  `causalPathEntropy` is "log of a count" — the thinnest possible
-  slice of the theory.
-- The full Ashby pigeonhole theorem (cardinality argument).
-  `ashby_law_simple` does not use `variety` (Fintype.card).
+Module headers in the `.lean` files are the scope of record for those
+proofs. Read them before citing a theorem as HUMMBL doctrine.
 
-The .lean source files contain these honest scope statements
-inline. See `HummblFormalization/AshbyWissnerGross.lean` for the
-full self-critical documentation.
+`lake exe hummbl_formalization` prints a banner. It is not a `sorry`
+audit and not a verification receipt.
+
+## Intended uses
+
+- Formalize HUMMBL objects with typed interfaces and machine-checked lemmas
+- Keep an honest split between verified core and open frontier
+- Host bounded experiments (see [issue #5](https://github.com/hummbl-io/hummbl-formalization/issues/5), Seed Lab) without treating planned work as existing science
+
+Nothing here is a public claim that a HUMMBL thesis is fully formalized.
 
 ## Building
 
+Install [elan](https://github.com/leanprover/elan). Use the pin in
+`lean-toolchain` (`leanprover/lean4:v4.34.0-rc2`). Do not substitute
+whatever `stable` currently resolves to.
+
 ```bash
-# Install elan (Lean version manager)
-curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
-
-# Build the project
 lake build
-
-# Run the executable
-lake exe hummbl_formalization
+lake exe hummbl_formalization   # banner only
 ```
 
-## Sources
-
-- Ashby, W. R. (1956). *An Introduction to Cybernetics*. Chapman & Hall.
-  §11/5: "only variety can absorb variety"
-- Wissner-Gross & Freer (2013). Causal Entropic Forces.
-  *Phys. Rev. Lett.* 110, 168702.
-- HUMMBL doctrine: foundations/WISSNER_GROSS.md
-  "Ashby and Wissner-Gross are the dual statements"
+The first build fetches Mathlib and can take a long time. Reuse `.lake`
+afterward.
 
 ## License
 
