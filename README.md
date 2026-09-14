@@ -2,14 +2,14 @@
 
 HUMMBL's [Lean 4](https://lean-lang.org/) repository.
 
-This is the home for machine-checked definitions, proofs, and experiments
-across HUMMBL models — Transformation algebra, agency, governance claims
-*when they are actually stated as theorems*, Seed Lab, and anything else
-that belongs in Lean. It is not a replica of a single paper, and it is not
-limited to governance invariants.
+**Primary mission: Make HUMMBL checkable in Lean 4.**
 
-Named sources (Ashby, Wissner-Gross, McShea, and others) may appear as
-**modules**. They are not the reason the repository exists.
+This repository exists so HUMMBL ideas can be written as typed objects
+and then proved, refuted, or left explicitly open. Lean 4 is the medium.
+HUMMBL is the subject — all of it, not one paper and not governance
+invariants. Named sources may appear as modules; they are not the mission.
+
+Canonical statement: [MISSION.md](MISSION.md).
 
 ## Current library
 
