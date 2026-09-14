@@ -27,6 +27,12 @@ MANIFESTS = [
         "schema": "seed-lab.admitted.v0.1",
         "module": "HummblFormalization/Transformations.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "FieldCarrier.lean",
+        "admitted": ROOT / "research" / "field-carrier" / "admitted.json",
+        "schema": "seed-lab.admitted.v0.1",
+        "module": "HummblFormalization/FieldCarrier.lean",
+    },
 ]
 
 SORRY_ONLY = [
