@@ -327,4 +327,30 @@ theorem strictOverlay_holes (a : Grid 2 2) :
     strictOverlay a (holes 2 2) = overlay a (holes 2 2) := by
   simp [strictOverlay, hasConflict, cellConflict, holes]
 
+/-! ## #35: strictOverlay unit and idempotence -/
+
+theorem strictOverlay_holes_right (a : Grid 2 2) :
+    strictOverlay a (holes 2 2) = some a := by
+  rw [strictOverlay_holes, overlay_holes_right]
+
+theorem hasConflict_holes_left (a : Grid 2 2) :
+    hasConflict (holes 2 2) a = false := by
+  simp [hasConflict, cellConflict, holes]
+
+theorem strictOverlay_holes_left (a : Grid 2 2) :
+    strictOverlay (holes 2 2) a = some a := by
+  rw [strictOverlay_no_conflict (h := hasConflict_holes_left a), overlay_holes_left]
+
+theorem cellConflict_self (a : Grid 2 2) (x y : Fin 2) :
+    cellConflict a a x y = false := by
+  simp [cellConflict]
+  cases a.get x y <;> simp
+
+theorem hasConflict_self (a : Grid 2 2) : hasConflict a a = false := by
+  simp [hasConflict, cellConflict_self]
+
+theorem strictOverlay_idem (a : Grid 2 2) :
+    strictOverlay a a = some a := by
+  rw [strictOverlay_no_conflict (h := hasConflict_self a), overlay_idem]
+
 end HummblFormalization.FieldCarrier
