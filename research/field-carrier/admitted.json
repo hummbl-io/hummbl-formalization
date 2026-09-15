@@ -179,6 +179,30 @@
       "formal_result": "proved",
       "text": "theorem strictOverlay_holes (a : Grid 2 2) :\n    strictOverlay a (holes 2 2) = overlay a (holes 2 2)",
       "sha256": "6bc396620b607c20df74ede857d51e26d4e9c07b348026d5279a1b87186522fe"
+    },
+    {
+      "id": "seed-v0.1-fc-strict-holes-right",
+      "kind": "theorem",
+      "name": "strictOverlay_holes_right",
+      "formal_result": "proved",
+      "text": "theorem strictOverlay_holes_right (a : Grid 2 2) :\n    strictOverlay a (holes 2 2) = some a",
+      "sha256": "06385c72a6bd84bf989dee725f00d8b2a68dcde79989769c5a9cbbd8b942fd68"
+    },
+    {
+      "id": "seed-v0.1-fc-strict-holes-left",
+      "kind": "theorem",
+      "name": "strictOverlay_holes_left",
+      "formal_result": "proved",
+      "text": "theorem strictOverlay_holes_left (a : Grid 2 2) :\n    strictOverlay (holes 2 2) a = some a",
+      "sha256": "623ba2039e3cc9ab86e3a91545e4c2153344fc84644f4fe7002c026a08dc04c9"
+    },
+    {
+      "id": "seed-v0.1-fc-strict-idem",
+      "kind": "theorem",
+      "name": "strictOverlay_idem",
+      "formal_result": "proved",
+      "text": "theorem strictOverlay_idem (a : Grid 2 2) :\n    strictOverlay a a = some a",
+      "sha256": "85af277d1dbe2e090a91140b7cca5cee08afa52449a6e060e454c004ad3ac6ea"
     }
   ]
 }

@@ -63,6 +63,10 @@ Not a Lean `Monoid` instance and not an empty-canvas theorem.
 `strictOverlay` is `none` when any cell has two different `some`s.
 With no conflict it equals `overlay`. Later-wins `overlay` is unchanged.
 
+## Follow-on (#35)
+
+`strictOverlay` has the same `holes` unit and is idempotent.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
