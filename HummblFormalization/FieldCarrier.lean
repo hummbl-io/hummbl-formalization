@@ -151,4 +151,58 @@ theorem rowMajor_has_recon : ¬ Frontier.noGridFromRowMajor := by
   intro h
   exact h ⟨recon, recon_rowMajor⟩
 
+/-! ## #23: bag-of-samples collision (forget Fin order) -/
+
+/-- Total preorder for sorting samples. `none` sorts first. -/
+def leCell : Option (Int × Int) → Option (Int × Int) → Bool
+  | none, none => true
+  | none, some _ => true
+  | some _, none => false
+  | some (a, b), some (c, d) => decide (a < c ∨ (a = c ∧ b ≤ d))
+
+def bag (g : Grid 2 2) : List (Option (Int × Int)) :=
+  (rowMajor g).mergeSort leCell
+
+def gAB : Grid 2 2 :=
+  ⟨fun x y =>
+    match x.val, y.val with
+    | 0, 0 => some (1, 0)
+    | 0, 1 => some (2, 0)
+    | 1, 0 => some (3, 0)
+    | 1, 1 => some (4, 0)
+    | _, _ => none⟩
+
+def gBA : Grid 2 2 :=
+  ⟨fun x y =>
+    match x.val, y.val with
+    | 0, 0 => some (2, 0)
+    | 0, 1 => some (1, 0)
+    | 1, 0 => some (3, 0)
+    | 1, 1 => some (4, 0)
+    | _, _ => none⟩
+
+theorem gAB_ne_gBA : gAB ≠ gBA := by
+  intro h
+  have hs := congrFun (congrFun (congrArg Grid.get h) (0 : Fin 2)) (0 : Fin 2)
+  simp [gAB, gBA] at hs
+
+theorem bag_gAB_eq_gBA : bag gAB = bag gBA := by
+  simp [bag, rowMajor, gAB, gBA, List.finRange, List.flatten, List.mergeSort, leCell]
+
+theorem bag_collision : bag gAB = bag gBA ∧ gAB ≠ gBA :=
+  ⟨bag_gAB_eq_gBA, gAB_ne_gBA⟩
+
+/-- Forgetting cell order, exact reconstruction is impossible.
+    Distinct from `recon_rowMajor` (ordered samples). -/
+theorem no_recon_from_bag :
+    ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,
+      ∀ g : Grid 2 2, r (bag g) = g := by
+  rintro ⟨r, hr⟩
+  have heq : gAB = gBA := by
+    calc
+      gAB = r (bag gAB) := (hr gAB).symm
+      _ = r (bag gBA) := by rw [bag_gAB_eq_gBA]
+      _ = gBA := hr gBA
+  exact gAB_ne_gBA heq
+
 end HummblFormalization.FieldCarrier

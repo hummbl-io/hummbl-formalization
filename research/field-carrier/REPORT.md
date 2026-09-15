@@ -29,6 +29,15 @@ keeps `Fin` identity, so reconstruction exists:
 
 Later-wins overlay is not commutative (`overlay_later_not_comm`).
 
+## Follow-on (#23)
+
+Forgetting `Fin` order (`bag` = sorted `rowMajor`) loses cells:
+
+- `gAB ≠ gBA` but `bag gAB = bag gBA`
+- `¬ ∃ r, ∀ g, r (bag g) = g`
+
+`recon_rowMajor` is unchanged. This is the field analogue of tree flatten.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
