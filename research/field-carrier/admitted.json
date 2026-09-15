@@ -137,6 +137,24 @@
       "parent_ids": ["seed-v0.1-fc-overlay-holes-right"],
       "text": "theorem overlay_idem (a : Grid 2 2) : overlay a a = some a",
       "sha256": "8bb2788cc23fee02e0d5992388f234a8e174f3cb58004a0798901b51630f3283"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-left-unit-unique",
+      "kind": "theorem",
+      "name": "overlay_left_unit_unique",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-overlay-holes-left"],
+      "text": "theorem overlay_left_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, overlay e a = some a) :\n    e = holes 2 2",
+      "sha256": "c3633fe55390b2932d46af9d90041e7d35d735d8d7c0344864188347a54ecc3d"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-right-unit-unique",
+      "kind": "theorem",
+      "name": "overlay_right_unit_unique",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-overlay-holes-right"],
+      "text": "theorem overlay_right_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, overlay a e = some a) :\n    e = holes 2 2",
+      "sha256": "86146df76bf3ea92d50201f074881a4c8a1c3ecf7140ef759c75db38394a6822"
     }
   ]
 }

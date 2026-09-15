@@ -280,4 +280,22 @@ theorem overlay_idem (a : Grid 2 2) : overlay a a = some a := by
   funext x y
   cases a.get x y <;> rfl
 
+/-! ## #31: holes is the unique overlay unit -/
+
+theorem overlay_left_unit_unique (e : Grid 2 2)
+    (h : ∀ a : Grid 2 2, overlay e a = some a) :
+    e = holes 2 2 := by
+  have h1 := h (holes 2 2)
+  have h2 := overlay_holes_right e
+  rw [h2] at h1
+  injection h1
+
+theorem overlay_right_unit_unique (e : Grid 2 2)
+    (h : ∀ a : Grid 2 2, overlay a e = some a) :
+    e = holes 2 2 := by
+  have h1 := h (holes 2 2)
+  have h2 := overlay_holes_left e
+  rw [h2] at h1
+  injection h1
+
 end HummblFormalization.FieldCarrier
