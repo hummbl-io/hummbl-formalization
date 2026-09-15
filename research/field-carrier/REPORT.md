@@ -53,6 +53,11 @@ Not a Lean `Monoid` instance and not an empty-canvas theorem.
 
 `overlay a a = some a` (`overlay_idem`). Not a Mathlib idempotent-semigroup instance.
 
+## Follow-on (#31)
+
+`holes` is the unique left unit and unique right unit of overlay
+(`overlay_left_unit_unique`, `overlay_right_unit_unique`).
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
