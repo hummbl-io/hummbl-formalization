@@ -110,6 +110,24 @@
       "parent_ids": ["seed-v0.1-fc-overlay-sample"],
       "text": "theorem overlay_assoc (a b c : Grid 2 2) :\n    (overlay a b).bind (fun ab => overlay ab c) =\n      (overlay b c).bind (fun bc => overlay a bc)",
       "sha256": "6fd2590b6c2b055c21dbf2763f896d7ec53c2d2c4ba337adbdbf14dea87e6e4b"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-holes-right",
+      "kind": "theorem",
+      "name": "overlay_holes_right",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-overlay-assoc"],
+      "text": "theorem overlay_holes_right (a : Grid 2 2) :\n    overlay a (holes 2 2) = some a",
+      "sha256": "77e3a49e350d1322e160fddbf9d01ea8ef7027423180017a3080d1e64f00d2e6"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-holes-left",
+      "kind": "theorem",
+      "name": "overlay_holes_left",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-overlay-assoc"],
+      "text": "theorem overlay_holes_left (a : Grid 2 2) :\n    overlay (holes 2 2) a = some a",
+      "sha256": "e6b097b6f348d2a20c3ed4ab2087ae3fef1b724a781a953f5fb829207d7d7398"
     }
   ]
 }
