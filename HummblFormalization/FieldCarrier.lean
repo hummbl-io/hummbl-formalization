@@ -371,4 +371,231 @@ theorem strictOverlay_right_unit_unique (e : Grid 2 2)
   rw [h2] at h1
   injection h1
 
+/-! ## #39: strictOverlay is associative on Grid 2 2 -/
+
+theorem hasConflict_false_cell (a b : Grid 2 2)
+    (h : hasConflict a b = false) (x y : Fin 2) :
+    cellConflict a b x y = false := by
+  simp [hasConflict, Bool.or_eq_false_iff] at h
+  have hx := fin2_cases x
+  have hy := fin2_cases y
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · simp [show x = (0 : Fin 2) from Fin.ext hx,
+      show y = (0 : Fin 2) from Fin.ext hy]
+    exact h.1.1.1
+  · simp [show x = (0 : Fin 2) from Fin.ext hx,
+      show y = (1 : Fin 2) from Fin.ext hy]
+    exact h.1.1.2
+  · simp [show x = (1 : Fin 2) from Fin.ext hx,
+      show y = (0 : Fin 2) from Fin.ext hy]
+    exact h.1.2
+  · simp [show x = (1 : Fin 2) from Fin.ext hx,
+      show y = (1 : Fin 2) from Fin.ext hy]
+    exact h.2
+
+theorem cellConflict_false_eq (a b : Grid 2 2) (x y : Fin 2)
+    (h : cellConflict a b x y = false)
+    {va vb : Int × Int}
+    (ha : a.get x y = some va) (hb : b.get x y = some vb) : va = vb := by
+  simp [cellConflict, ha, hb] at h
+  exact h
+
+theorem overlay_get (a b : Grid 2 2) {g : Grid 2 2}
+    (h : overlay a b = some g) (x y : Fin 2) :
+    g.get x y =
+      match b.get x y with
+      | some v => some v
+      | none => a.get x y := by
+  have hs := overlay_sample a b h x y
+  simpa [sample] using hs
+
+theorem cellConflict_compose (a b c : Grid 2 2) {ab bc : Grid 2 2}
+    (habO : overlay a b = some ab) (hbcO : overlay b c = some bc)
+    (nab : hasConflict a b = false) (nbc : hasConflict b c = false)
+    (x y : Fin 2) :
+    cellConflict ab c x y = cellConflict a bc x y := by
+  have nabxy := hasConflict_false_cell a b nab x y
+  have nbcxy := hasConflict_false_cell b c nbc x y
+  have habg := overlay_get a b habO x y
+  have hbcg := overlay_get b c hbcO x y
+  cases ha : a.get x y with
+  | none =>
+    cases hb : b.get x y with
+    | none =>
+      simp [cellConflict, habg, hbcg, ha, hb]
+    | some vb =>
+      simp [cellConflict, habg, hbcg, ha, hb]
+      cases hc : c.get x y with
+      | none => simp
+      | some vc =>
+        have heq := cellConflict_false_eq b c x y nbcxy hb hc
+        simp [heq]
+  | some va =>
+    cases hb : b.get x y with
+    | none =>
+      simp [cellConflict, habg, hbcg, ha, hb]
+      cases c.get x y <;> simp
+    | some vb =>
+      have hAB := cellConflict_false_eq a b x y nabxy ha hb
+      simp [cellConflict, habg, hbcg, ha, hb, hAB]
+      cases hc : c.get x y with
+      | none => simp
+      | some vc =>
+        have hBC := cellConflict_false_eq b c x y nbcxy hb hc
+        simp [hBC]
+
+theorem hasConflict_compose (a b c : Grid 2 2) {ab bc : Grid 2 2}
+    (habO : overlay a b = some ab) (hbcO : overlay b c = some bc)
+    (nab : hasConflict a b = false) (nbc : hasConflict b c = false) :
+    hasConflict ab c = hasConflict a bc := by
+  simp [hasConflict,
+    cellConflict_compose a b c habO hbcO nab nbc (0 : Fin 2) (0 : Fin 2),
+    cellConflict_compose a b c habO hbcO nab nbc (0 : Fin 2) (1 : Fin 2),
+    cellConflict_compose a b c habO hbcO nab nbc (1 : Fin 2) (0 : Fin 2),
+    cellConflict_compose a b c habO hbcO nab nbc (1 : Fin 2) (1 : Fin 2)]
+
+theorem cellConflict_ab_to_a_bc (a b c : Grid 2 2) {bc : Grid 2 2}
+    (hbcO : overlay b c = some bc)
+    (nbc : hasConflict b c = false) (x y : Fin 2)
+    (h : cellConflict a b x y = true) :
+    cellConflict a bc x y = true := by
+  have nbcxy := hasConflict_false_cell b c nbc x y
+  have hbcg := overlay_get b c hbcO x y
+  simp [cellConflict] at h ⊢
+  cases ha : a.get x y with
+  | none => simp [ha] at h
+  | some va =>
+    cases hb : b.get x y with
+    | none => simp [ha, hb] at h
+    | some vb =>
+      simp [ha, hb] at h
+      simp [hbcg, hb, ha]
+      cases hc : c.get x y with
+      | none => simp [h]
+      | some vc =>
+        have heq := cellConflict_false_eq b c x y nbcxy hb hc
+        simp [hc, heq]
+        exact (heq ▸ h)
+
+theorem hasConflict_of_cell (a b : Grid 2 2) {x y : Fin 2}
+    (h : cellConflict a b x y = true) : hasConflict a b = true := by
+  rcases x with ⟨xv, xh⟩
+  rcases y with ⟨yv, yh⟩
+  have hx : xv = 0 ∨ xv = 1 := by omega
+  have hy : yv = 0 ∨ yv = 1 := by omega
+  rcases hx with hx | hx <;> rcases hy with hy | hy
+  · subst xv; subst yv
+    simp [hasConflict]
+    exact Or.inl (Or.inl (Or.inl h))
+  · subst xv; subst yv
+    simp [hasConflict]
+    exact Or.inl (Or.inl (Or.inr h))
+  · subst xv; subst yv
+    simp [hasConflict]
+    exact Or.inl (Or.inr h)
+  · subst xv; subst yv
+    simp [hasConflict]
+    exact Or.inr h
+
+theorem hasConflict_true_cell (a b : Grid 2 2) (h : hasConflict a b = true) :
+    cellConflict a b 0 0 = true ∨ cellConflict a b 0 1 = true ∨
+      cellConflict a b 1 0 = true ∨ cellConflict a b 1 1 = true := by
+  simp only [hasConflict] at h
+  simp [Bool.or_eq_true] at h
+  rcases h with h | h
+  · rcases h with h | h
+    · rcases h with h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr (Or.inl h))
+  · exact Or.inr (Or.inr (Or.inr h))
+
+theorem hasConflict_ab_implies_a_bc (a b c : Grid 2 2) {bc : Grid 2 2}
+    (hbcO : overlay b c = some bc)
+    (hab : hasConflict a b = true) (nbc : hasConflict b c = false) :
+    hasConflict a bc = true := by
+  rcases hasConflict_true_cell a b hab with h | h | h | h
+  · exact hasConflict_of_cell (h := cellConflict_ab_to_a_bc a b c hbcO nbc 0 0 h)
+  · exact hasConflict_of_cell (h := cellConflict_ab_to_a_bc a b c hbcO nbc 0 1 h)
+  · exact hasConflict_of_cell (h := cellConflict_ab_to_a_bc a b c hbcO nbc 1 0 h)
+  · exact hasConflict_of_cell (h := cellConflict_ab_to_a_bc a b c hbcO nbc 1 1 h)
+
+theorem hasConflict_bc_implies_ab_c (a b c : Grid 2 2) {ab : Grid 2 2}
+    (habO : overlay a b = some ab)
+    (hbc : hasConflict b c = true) (nab : hasConflict a b = false) :
+    hasConflict ab c = true := by
+  -- dual: at a b-c conflict cell, b is some, so ab.get is b (later b)
+  have hx := hasConflict_true_cell b c hbc
+  have lift (x y : Fin 2) (h : cellConflict b c x y = true) :
+      cellConflict ab c x y = true := by
+    have nabxy := hasConflict_false_cell a b nab x y
+    have habg := overlay_get a b habO x y
+    simp [cellConflict] at h ⊢
+    cases hb : b.get x y with
+    | none => simp [hb] at h
+    | some vb =>
+      cases hc : c.get x y with
+      | none => simp [hb, hc] at h
+      | some vc =>
+        simp [hb, hc] at h
+        simp [habg, hb]
+        cases ha : a.get x y with
+        | none => simp [h]
+        | some va =>
+          have heq := cellConflict_false_eq a b x y nabxy ha hb
+          exact h
+  rcases hx with h | h | h | h
+  · exact hasConflict_of_cell (h := lift 0 0 h)
+  · exact hasConflict_of_cell (h := lift 0 1 h)
+  · exact hasConflict_of_cell (h := lift 1 0 h)
+  · exact hasConflict_of_cell (h := lift 1 1 h)
+
+theorem strictOverlay_assoc (a b c : Grid 2 2) :
+    (strictOverlay a b).bind (fun ab => strictOverlay ab c) =
+      (strictOverlay b c).bind (fun bc => strictOverlay a bc) := by
+  cases hab : hasConflict a b <;> cases hbc : hasConflict b c
+  · -- both false: reduce to overlay_assoc
+    have habO := overlay_22_isSome a b
+    have hbcO := overlay_22_isSome b c
+    cases h1 : overlay a b with
+    | none => simp [h1] at habO
+    | some ab =>
+      cases h2 : overlay b c with
+      | none => simp [h2] at hbcO
+      | some bc =>
+        have hcc := hasConflict_compose a b c h1 h2 hab hbc
+        simp [strictOverlay, hab, hbc, h1, h2]
+        cases h3 : hasConflict ab c
+        · have : hasConflict a bc = false := by
+            rw [← hcc, h3]
+          simp [this]
+          have ha := overlay_assoc a b c
+          simp [h1, h2] at ha
+          exact ha
+        · have : hasConflict a bc = true := by
+            rw [← hcc, h3]
+          simp [this]
+  · -- a,b ok; b,c conflict → both none
+    simp [strictOverlay, hab, hbc]
+    cases h1 : overlay a b with
+    | none =>
+      have := overlay_22_isSome a b
+      simp [h1] at this
+    | some ab =>
+      have : hasConflict ab c = true :=
+        hasConflict_bc_implies_ab_c a b c h1 hbc hab
+      simp [this]
+  · -- a,b conflict; b,c ok → both none
+    simp [strictOverlay, hab, hbc]
+    cases h2 : overlay b c with
+    | none =>
+      have := overlay_22_isSome b c
+      simp [h2] at this
+    | some bc =>
+      have : hasConflict a bc = true :=
+        hasConflict_ab_implies_a_bc a b c h2 hab hbc
+      simp [this]
+  · -- both conflict
+    simp [strictOverlay, hab, hbc]
+
 end HummblFormalization.FieldCarrier
