@@ -298,4 +298,33 @@ theorem overlay_right_unit_unique (e : Grid 2 2)
   rw [h2] at h1
   injection h1
 
+/-! ## #33: strict overlay is none on cell conflict -/
+
+def cellConflict (a b : Grid 2 2) (x y : Fin 2) : Bool :=
+  match a.get x y, b.get x y with
+  | some va, some vb => decide (va ≠ vb)
+  | _, _ => false
+
+def hasConflict (a b : Grid 2 2) : Bool :=
+  cellConflict a b 0 0 || cellConflict a b 0 1 ||
+    cellConflict a b 1 0 || cellConflict a b 1 1
+
+/-- Same shape 2×2 only. `none` if any cell has two different `some`s.
+    Otherwise same as `overlay`. Shape mismatch stays on `overlay`. -/
+def strictOverlay (a b : Grid 2 2) : Option (Grid 2 2) :=
+  if hasConflict a b then none else overlay a b
+
+theorem strictOverlay_conflict :
+    strictOverlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) = none := by
+  simp [strictOverlay, hasConflict, cellConflict, fill]
+
+theorem strictOverlay_no_conflict (a b : Grid 2 2)
+    (h : hasConflict a b = false) :
+    strictOverlay a b = overlay a b := by
+  simp [strictOverlay, h]
+
+theorem strictOverlay_holes (a : Grid 2 2) :
+    strictOverlay a (holes 2 2) = overlay a (holes 2 2) := by
+  simp [strictOverlay, hasConflict, cellConflict, holes]
+
 end HummblFormalization.FieldCarrier
