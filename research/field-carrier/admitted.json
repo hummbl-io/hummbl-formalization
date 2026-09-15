@@ -219,6 +219,14 @@
       "formal_result": "proved",
       "text": "theorem strictOverlay_right_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, strictOverlay a e = some a) :\n    e = holes 2 2",
       "sha256": "59bf83d5c03bb4e9cdd0fe9d1dc02301035d302495cf42066e87639763701122"
+    },
+    {
+      "id": "seed-v0.1-fc-strict-assoc",
+      "kind": "theorem",
+      "name": "strictOverlay_assoc",
+      "formal_result": "proved",
+      "text": "theorem strictOverlay_assoc (a b c : Grid 2 2) :\n    (strictOverlay a b).bind (fun ab => strictOverlay ab c) =\n      (strictOverlay b c).bind (fun bc => strictOverlay a bc)",
+      "sha256": "16700a15e26b6197f99c7368bea9742768cf9b8b9129c4d30e5a4a4a356fa846"
     }
   ]
 }

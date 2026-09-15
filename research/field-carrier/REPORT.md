@@ -71,6 +71,11 @@ With no conflict it equals `overlay`. Later-wins `overlay` is unchanged.
 
 `holes` is the unique left/right unit of `strictOverlay`.
 
+## Follow-on (#39)
+
+`strictOverlay` is associative on `Grid 2 2` (`strictOverlay_assoc`).
+Proved, not refuted. Conflict on one pair forces conflict on the composed pair.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
