@@ -203,6 +203,22 @@
       "formal_result": "proved",
       "text": "theorem strictOverlay_idem (a : Grid 2 2) :\n    strictOverlay a a = some a",
       "sha256": "85af277d1dbe2e090a91140b7cca5cee08afa52449a6e060e454c004ad3ac6ea"
+    },
+    {
+      "id": "seed-v0.1-fc-strict-left-unit-unique",
+      "kind": "theorem",
+      "name": "strictOverlay_left_unit_unique",
+      "formal_result": "proved",
+      "text": "theorem strictOverlay_left_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, strictOverlay e a = some a) :\n    e = holes 2 2",
+      "sha256": "99a0fdc3ea12b184bc60e146cffcb870b1d41e4b73a018aa9184fab624ff2856"
+    },
+    {
+      "id": "seed-v0.1-fc-strict-right-unit-unique",
+      "kind": "theorem",
+      "name": "strictOverlay_right_unit_unique",
+      "formal_result": "proved",
+      "text": "theorem strictOverlay_right_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, strictOverlay a e = some a) :\n    e = holes 2 2",
+      "sha256": "59bf83d5c03bb4e9cdd0fe9d1dc02301035d302495cf42066e87639763701122"
     }
   ]
 }
