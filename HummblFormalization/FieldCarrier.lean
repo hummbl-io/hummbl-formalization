@@ -39,6 +39,10 @@ def overlay {w₁ h₁ w₂ h₂ : Nat} (a : Grid w₁ h₁) (b : Grid w₂ h₂
 def fill (w h : Nat) (v : Int × Int) : Grid w h :=
   ⟨fun _ _ => some v⟩
 
+/-- Every cell `none`. Unit for later-wins overlay. Not an empty canvas theorem. -/
+def holes (w h : Nat) : Grid w h :=
+  ⟨fun _ _ => none⟩
+
 def holeTL : Grid 2 2 :=
   ⟨fun x y =>
     if x.val == 0 && y.val == 0 then none else some (1, 1)⟩
@@ -254,5 +258,18 @@ theorem overlay_assoc (a b c : Grid 2 2) :
             rw [s1, s2, sab, sbc]
             cases sample c x y <;> cases sample b x y <;> cases sample a x y <;> rfl
           simp [h1, h2, heq]
+
+/-! ## #27: all-holes grid is the overlay unit -/
+
+theorem overlay_holes_right (a : Grid 2 2) :
+    overlay a (holes 2 2) = some a := by
+  simp [overlay, holes]
+
+theorem overlay_holes_left (a : Grid 2 2) :
+    overlay (holes 2 2) a = some a := by
+  simp [overlay, holes]
+  congr 1
+  funext x y
+  cases a.get x y <;> rfl
 
 end HummblFormalization.FieldCarrier

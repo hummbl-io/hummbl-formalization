@@ -43,6 +43,12 @@ Forgetting `Fin` order (`bag` = sorted `rowMajor`) loses cells:
 Later-wins overlay on `Grid 2 2` is associative (`overlay_assoc`).
 Pointwise: `overlay_sample` is later-wins. Not Systems composition.
 
+## Follow-on (#27)
+
+All-`none` grid `holes` is a two-sided unit:
+`overlay a holes = some a` and `overlay holes a = some a`.
+Not a Lean `Monoid` instance and not an empty-canvas theorem.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
