@@ -49,6 +49,10 @@ All-`none` grid `holes` is a two-sided unit:
 `overlay a holes = some a` and `overlay holes a = some a`.
 Not a Lean `Monoid` instance and not an empty-canvas theorem.
 
+## Follow-on (#29)
+
+`overlay a a = some a` (`overlay_idem`). Not a Mathlib idempotent-semigroup instance.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.

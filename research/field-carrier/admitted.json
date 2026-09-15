@@ -128,6 +128,15 @@
       "parent_ids": ["seed-v0.1-fc-overlay-assoc"],
       "text": "theorem overlay_holes_left (a : Grid 2 2) :\n    overlay (holes 2 2) a = some a",
       "sha256": "e6b097b6f348d2a20c3ed4ab2087ae3fef1b724a781a953f5fb829207d7d7398"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-idem",
+      "kind": "theorem",
+      "name": "overlay_idem",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-overlay-holes-right"],
+      "text": "theorem overlay_idem (a : Grid 2 2) : overlay a a = some a",
+      "sha256": "8bb2788cc23fee02e0d5992388f234a8e174f3cb58004a0798901b51630f3283"
     }
   ]
 }
