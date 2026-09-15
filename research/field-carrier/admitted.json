@@ -93,6 +93,23 @@
       "parent_ids": ["seed-v0.1-fc-bag-collision"],
       "text": "theorem no_recon_from_bag :\n    ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,\n      ∀ g : Grid 2 2, r (bag g) = g",
       "sha256": "16172380416764dfb8f2259dd68e41fcc85f81c366de0c40e76129fd8e5996b1"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-sample",
+      "kind": "theorem",
+      "name": "overlay_sample",
+      "formal_result": "proved",
+      "text": "theorem overlay_sample (a b : Grid 2 2) {g : Grid 2 2}\n    (h : overlay a b = some g) (x y : Fin 2) :",
+      "sha256": "f476fe672b26778313e89f730fb2c630c30857e65780ddb9c14b008079b19f4d"
+    },
+    {
+      "id": "seed-v0.1-fc-overlay-assoc",
+      "kind": "theorem",
+      "name": "overlay_assoc",
+      "formal_result": "proved",
+      "parent_ids": ["seed-v0.1-fc-overlay-sample"],
+      "text": "theorem overlay_assoc (a b c : Grid 2 2) :\n    (overlay a b).bind (fun ab => overlay ab c) =\n      (overlay b c).bind (fun bc => overlay a bc)",
+      "sha256": "6fd2590b6c2b055c21dbf2763f896d7ec53c2d2c4ba337adbdbf14dea87e6e4b"
     }
   ]
 }

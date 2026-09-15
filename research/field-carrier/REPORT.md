@@ -38,6 +38,11 @@ Forgetting `Fin` order (`bag` = sorted `rowMajor`) loses cells:
 
 `recon_rowMajor` is unchanged. This is the field analogue of tree flatten.
 
+## Follow-on (#25)
+
+Later-wins overlay on `Grid 2 2` is associative (`overlay_assoc`).
+Pointwise: `overlay_sample` is later-wins. Not Systems composition.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
