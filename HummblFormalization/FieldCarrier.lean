@@ -205,4 +205,54 @@ theorem no_recon_from_bag :
       _ = gBA := hr gBA
   exact gAB_ne_gBA heq
 
+/-! ## #25: later-wins overlay is associative on equal 2×2 shapes -/
+
+theorem overlay_22_isSome (a b : Grid 2 2) : (overlay a b).isSome := by
+  simp [overlay]
+
+theorem overlay_sample (a b : Grid 2 2) {g : Grid 2 2}
+    (h : overlay a b = some g) (x y : Fin 2) :
+    sample g x y =
+      match sample b x y with
+      | some v => some v
+      | none => sample a x y := by
+  simp [overlay] at h
+  subst g
+  simp [sample]
+
+theorem overlay_assoc (a b c : Grid 2 2) :
+    (overlay a b).bind (fun ab => overlay ab c) =
+      (overlay b c).bind (fun bc => overlay a bc) := by
+  cases hab : overlay a b with
+  | none =>
+    have : (overlay a b).isSome := overlay_22_isSome a b
+    simp [hab] at this
+  | some ab =>
+    cases hbc : overlay b c with
+    | none =>
+      have : (overlay b c).isSome := overlay_22_isSome b c
+      simp [hbc] at this
+    | some bc =>
+      cases h1 : overlay ab c with
+      | none =>
+        have : (overlay ab c).isSome := overlay_22_isSome ab c
+        simp [h1] at this
+      | some g1 =>
+        cases h2 : overlay a bc with
+        | none =>
+          have : (overlay a bc).isSome := overlay_22_isSome a bc
+          simp [h2] at this
+        | some g2 =>
+          have heq : g1 = g2 := by
+            apply grid22_ext
+            intro x y
+            have s1 := overlay_sample ab c h1 x y
+            have s2 := overlay_sample a bc h2 x y
+            have sab := overlay_sample a b hab x y
+            have sbc := overlay_sample b c hbc x y
+            change sample g1 x y = sample g2 x y
+            rw [s1, s2, sab, sbc]
+            cases sample c x y <;> cases sample b x y <;> cases sample a x y <;> rfl
+          simp [h1, h2, heq]
+
 end HummblFormalization.FieldCarrier
