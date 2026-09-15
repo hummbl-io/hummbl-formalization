@@ -272,4 +272,12 @@ theorem overlay_holes_left (a : Grid 2 2) :
   funext x y
   cases a.get x y <;> rfl
 
+/-! ## #29: overlay is idempotent on Grid 2 2 -/
+
+theorem overlay_idem (a : Grid 2 2) : overlay a a = some a := by
+  simp [overlay]
+  congr 1
+  funext x y
+  cases a.get x y <;> rfl
+
 end HummblFormalization.FieldCarrier
