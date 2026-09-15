@@ -58,6 +58,11 @@ Not a Lean `Monoid` instance and not an empty-canvas theorem.
 `holes` is the unique left unit and unique right unit of overlay
 (`overlay_left_unit_unique`, `overlay_right_unit_unique`).
 
+## Follow-on (#33)
+
+`strictOverlay` is `none` when any cell has two different `some`s.
+With no conflict it equals `overlay`. Later-wins `overlay` is unchanged.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
