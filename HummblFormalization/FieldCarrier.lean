@@ -353,4 +353,22 @@ theorem strictOverlay_idem (a : Grid 2 2) :
     strictOverlay a a = some a := by
   rw [strictOverlay_no_conflict (h := hasConflict_self a), overlay_idem]
 
+/-! ## #37: holes is the unique strictOverlay unit -/
+
+theorem strictOverlay_left_unit_unique (e : Grid 2 2)
+    (h : ∀ a : Grid 2 2, strictOverlay e a = some a) :
+    e = holes 2 2 := by
+  have h1 := h (holes 2 2)
+  have h2 := strictOverlay_holes_right e
+  rw [h2] at h1
+  injection h1
+
+theorem strictOverlay_right_unit_unique (e : Grid 2 2)
+    (h : ∀ a : Grid 2 2, strictOverlay a e = some a) :
+    e = holes 2 2 := by
+  have h1 := h (holes 2 2)
+  have h2 := strictOverlay_holes_left e
+  rw [h2] at h1
+  injection h1
+
 end HummblFormalization.FieldCarrier

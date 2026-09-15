@@ -67,6 +67,10 @@ With no conflict it equals `overlay`. Later-wins `overlay` is unchanged.
 
 `strictOverlay` has the same `holes` unit and is idempotent.
 
+## Follow-on (#37)
+
+`holes` is the unique left/right unit of `strictOverlay`.
+
 ## Not
 
 Systems in full, Navier–Stokes, Riemann, `World`, Gyre/Eddy as a proof.
