@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_P18.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-p18-defined",
+      "bibliography_claim_id": "BASE120-P18",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "P18_is_defined",
+      "formal_result": "proved",
+      "text": "theorem P18_is_defined : P18Concept.base ≠ P18Concept.transformed",
+      "sha256": "9ff1cf0d20633dd114b85bda89b7276eb2c421be63045755f64096ad3a3dd4a3"
+    }
+  ]
+}\n

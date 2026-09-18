@@ -1,12 +1,16 @@
 {
-  "schema": "seed-lab.admitted.v0.1",
+  "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/FieldCarrier.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
   "statement_identity": "statement-identity.v0.1",
   "imports": [],
-  "allowlist": ["Init"],
+  "allowlist": [
+    "Init"
+  ],
   "semantic_review": "pending",
-  "parent_ids": ["seed-v0.1-cd-lossless"],
+  "parent_ids": [
+    "seed-v0.1-cd-lossless"
+  ],
   "waiver": "operator continue after #19 with #9 still pending; recorded on issue #18",
   "statements": [
     {
@@ -15,7 +19,11 @@
       "name": "overlay_same_shape_isSome",
       "formal_result": "proved",
       "text": "theorem overlay_same_shape_isSome :\n    (overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2))).isSome",
-      "sha256": "79b5958fb047b27c33d859652c65a11028ea0c07fefccd91f3d67c80509c4003"
+      "sha256": "79b5958fb047b27c33d859652c65a11028ea0c07fefccd91f3d67c80509c4003",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-prefers-b",
@@ -23,7 +31,11 @@
       "name": "overlay_prefers_b",
       "formal_result": "proved",
       "text": "theorem overlay_prefers_b :\n    ∃ g : Grid 2 2,\n      overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) = some g ∧\n        sample g (0 : Fin 2) (0 : Fin 2) = some (2, 2)",
-      "sha256": "5187a7bc882769af15e6d3f6a5296e2cf0a207b9eb7be756d21f1f637954fcf3"
+      "sha256": "5187a7bc882769af15e6d3f6a5296e2cf0a207b9eb7be756d21f1f637954fcf3",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-mismatch",
@@ -31,7 +43,11 @@
       "name": "overlay_mismatch_none",
       "formal_result": "proved",
       "text": "theorem overlay_mismatch_none :\n    overlay (fill 2 2 (0, 0)) (fill 2 3 (0, 0)) = none",
-      "sha256": "dc06e868f5045f19c1a379e9c6ab68de389d832518c5086e35d4ab91da68a957"
+      "sha256": "dc06e868f5045f19c1a379e9c6ab68de389d832518c5086e35d4ab91da68a957",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-frontier-rowMajor",
@@ -39,16 +55,26 @@
       "name": "Frontier.noGridFromRowMajor",
       "formal_result": "unresolved",
       "text": "def Frontier.noGridFromRowMajor : Prop :=\n  ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,\n    ∀ g : Grid 2 2, r (rowMajor g) = g",
-      "sha256": "c1a5b7076f472408bc1820ddaf9649ece3bb82a2972e0436f24de2d1993f7297"
+      "sha256": "c1a5b7076f472408bc1820ddaf9649ece3bb82a2972e0436f24de2d1993f7297",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-rowMajor-recon",
       "kind": "theorem",
       "name": "recon_rowMajor",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-frontier-rowMajor"],
+      "parent_ids": [
+        "seed-v0.1-fc-frontier-rowMajor"
+      ],
       "text": "theorem recon_rowMajor (g : Grid 2 2) : recon (rowMajor g) = g",
-      "sha256": "fb1b37b58fa1bf31230b193307709d3980f3724145fba14c173b743c3e438187"
+      "sha256": "fb1b37b58fa1bf31230b193307709d3980f3724145fba14c173b743c3e438187",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-rowMajor-has-recon",
@@ -56,9 +82,15 @@
       "name": "rowMajor_has_recon",
       "formal_result": "refuted",
       "note": "refutes Frontier.noGridFromRowMajor; frontier def text unchanged",
-      "parent_ids": ["seed-v0.1-fc-frontier-rowMajor"],
+      "parent_ids": [
+        "seed-v0.1-fc-frontier-rowMajor"
+      ],
       "text": "theorem rowMajor_has_recon : ¬ Frontier.noGridFromRowMajor",
-      "sha256": "56f52a1ce20b1d16a36ab6cda9cee38a1b8516453f80affe72328dc577cf8263"
+      "sha256": "56f52a1ce20b1d16a36ab6cda9cee38a1b8516453f80affe72328dc577cf8263",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-ofRowMajor-nil",
@@ -66,7 +98,11 @@
       "name": "ofRowMajor_nil",
       "formal_result": "proved",
       "text": "theorem ofRowMajor_nil : ofRowMajor [] = none",
-      "sha256": "0e4f6cff8d3c12b611179ecaa040f9b0e99a0e58407593bd9b79e76990cd4c13"
+      "sha256": "0e4f6cff8d3c12b611179ecaa040f9b0e99a0e58407593bd9b79e76990cd4c13",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-not-comm",
@@ -74,25 +110,41 @@
       "name": "overlay_later_not_comm",
       "formal_result": "proved",
       "text": "theorem overlay_later_not_comm :\n    overlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) ≠\n      overlay (fill 2 2 (2, 2)) (fill 2 2 (1, 1))",
-      "sha256": "727397e237567daf316f3bcd3a7c8f0cad60dd2a944f2cfe6ca73fe46a1880aa"
+      "sha256": "727397e237567daf316f3bcd3a7c8f0cad60dd2a944f2cfe6ca73fe46a1880aa",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-bag-collision",
       "kind": "theorem",
       "name": "bag_collision",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-rowMajor-recon"],
+      "parent_ids": [
+        "seed-v0.1-fc-rowMajor-recon"
+      ],
       "text": "theorem bag_collision : bag gAB = bag gBA ∧ gAB ≠ gBA",
-      "sha256": "505d6b160fff7961ec8b21ceb65efb188c19239b13e28bbf3a2f19038b1ca254"
+      "sha256": "505d6b160fff7961ec8b21ceb65efb188c19239b13e28bbf3a2f19038b1ca254",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-no-recon-from-bag",
       "kind": "theorem",
       "name": "no_recon_from_bag",
       "formal_result": "refuted",
-      "parent_ids": ["seed-v0.1-fc-bag-collision"],
+      "parent_ids": [
+        "seed-v0.1-fc-bag-collision"
+      ],
       "text": "theorem no_recon_from_bag :\n    ¬ ∃ r : List (Option (Int × Int)) → Grid 2 2,\n      ∀ g : Grid 2 2, r (bag g) = g",
-      "sha256": "16172380416764dfb8f2259dd68e41fcc85f81c366de0c40e76129fd8e5996b1"
+      "sha256": "16172380416764dfb8f2259dd68e41fcc85f81c366de0c40e76129fd8e5996b1",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-sample",
@@ -100,61 +152,101 @@
       "name": "overlay_sample",
       "formal_result": "proved",
       "text": "theorem overlay_sample (a b : Grid 2 2) {g : Grid 2 2}\n    (h : overlay a b = some g) (x y : Fin 2) :",
-      "sha256": "f476fe672b26778313e89f730fb2c630c30857e65780ddb9c14b008079b19f4d"
+      "sha256": "f476fe672b26778313e89f730fb2c630c30857e65780ddb9c14b008079b19f4d",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-assoc",
       "kind": "theorem",
       "name": "overlay_assoc",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-overlay-sample"],
+      "parent_ids": [
+        "seed-v0.1-fc-overlay-sample"
+      ],
       "text": "theorem overlay_assoc (a b c : Grid 2 2) :\n    (overlay a b).bind (fun ab => overlay ab c) =\n      (overlay b c).bind (fun bc => overlay a bc)",
-      "sha256": "6fd2590b6c2b055c21dbf2763f896d7ec53c2d2c4ba337adbdbf14dea87e6e4b"
+      "sha256": "6fd2590b6c2b055c21dbf2763f896d7ec53c2d2c4ba337adbdbf14dea87e6e4b",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-holes-right",
       "kind": "theorem",
       "name": "overlay_holes_right",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-overlay-assoc"],
+      "parent_ids": [
+        "seed-v0.1-fc-overlay-assoc"
+      ],
       "text": "theorem overlay_holes_right (a : Grid 2 2) :\n    overlay a (holes 2 2) = some a",
-      "sha256": "77e3a49e350d1322e160fddbf9d01ea8ef7027423180017a3080d1e64f00d2e6"
+      "sha256": "77e3a49e350d1322e160fddbf9d01ea8ef7027423180017a3080d1e64f00d2e6",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-holes-left",
       "kind": "theorem",
       "name": "overlay_holes_left",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-overlay-assoc"],
+      "parent_ids": [
+        "seed-v0.1-fc-overlay-assoc"
+      ],
       "text": "theorem overlay_holes_left (a : Grid 2 2) :\n    overlay (holes 2 2) a = some a",
-      "sha256": "e6b097b6f348d2a20c3ed4ab2087ae3fef1b724a781a953f5fb829207d7d7398"
+      "sha256": "e6b097b6f348d2a20c3ed4ab2087ae3fef1b724a781a953f5fb829207d7d7398",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-idem",
       "kind": "theorem",
       "name": "overlay_idem",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-overlay-holes-right"],
+      "parent_ids": [
+        "seed-v0.1-fc-overlay-holes-right"
+      ],
       "text": "theorem overlay_idem (a : Grid 2 2) : overlay a a = some a",
-      "sha256": "8bb2788cc23fee02e0d5992388f234a8e174f3cb58004a0798901b51630f3283"
+      "sha256": "8bb2788cc23fee02e0d5992388f234a8e174f3cb58004a0798901b51630f3283",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-left-unit-unique",
       "kind": "theorem",
       "name": "overlay_left_unit_unique",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-overlay-holes-left"],
+      "parent_ids": [
+        "seed-v0.1-fc-overlay-holes-left"
+      ],
       "text": "theorem overlay_left_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, overlay e a = some a) :\n    e = holes 2 2",
-      "sha256": "c3633fe55390b2932d46af9d90041e7d35d735d8d7c0344864188347a54ecc3d"
+      "sha256": "c3633fe55390b2932d46af9d90041e7d35d735d8d7c0344864188347a54ecc3d",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-overlay-right-unit-unique",
       "kind": "theorem",
       "name": "overlay_right_unit_unique",
       "formal_result": "proved",
-      "parent_ids": ["seed-v0.1-fc-overlay-holes-right"],
+      "parent_ids": [
+        "seed-v0.1-fc-overlay-holes-right"
+      ],
       "text": "theorem overlay_right_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, overlay a e = some a) :\n    e = holes 2 2",
-      "sha256": "86146df76bf3ea92d50201f074881a4c8a1c3ecf7140ef759c75db38394a6822"
+      "sha256": "86146df76bf3ea92d50201f074881a4c8a1c3ecf7140ef759c75db38394a6822",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-conflict",
@@ -162,7 +254,11 @@
       "name": "strictOverlay_conflict",
       "formal_result": "proved",
       "text": "theorem strictOverlay_conflict :\n    strictOverlay (fill 2 2 (1, 1)) (fill 2 2 (2, 2)) = none",
-      "sha256": "28b0b1fdd214b528ac3bdb1d5ddd03741adfbdc321ed47d4e9ccdacb36f7a56e"
+      "sha256": "28b0b1fdd214b528ac3bdb1d5ddd03741adfbdc321ed47d4e9ccdacb36f7a56e",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-no-conflict",
@@ -170,7 +266,11 @@
       "name": "strictOverlay_no_conflict",
       "formal_result": "proved",
       "text": "theorem strictOverlay_no_conflict (a b : Grid 2 2)\n    (h : hasConflict a b = false) :\n    strictOverlay a b = overlay a b",
-      "sha256": "8176190f3bfd82335043d908121fd3f458fe81b65c9e3176f6ae3bd9309ab25f"
+      "sha256": "8176190f3bfd82335043d908121fd3f458fe81b65c9e3176f6ae3bd9309ab25f",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-holes",
@@ -178,7 +278,11 @@
       "name": "strictOverlay_holes",
       "formal_result": "proved",
       "text": "theorem strictOverlay_holes (a : Grid 2 2) :\n    strictOverlay a (holes 2 2) = overlay a (holes 2 2)",
-      "sha256": "6bc396620b607c20df74ede857d51e26d4e9c07b348026d5279a1b87186522fe"
+      "sha256": "6bc396620b607c20df74ede857d51e26d4e9c07b348026d5279a1b87186522fe",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-holes-right",
@@ -186,7 +290,11 @@
       "name": "strictOverlay_holes_right",
       "formal_result": "proved",
       "text": "theorem strictOverlay_holes_right (a : Grid 2 2) :\n    strictOverlay a (holes 2 2) = some a",
-      "sha256": "06385c72a6bd84bf989dee725f00d8b2a68dcde79989769c5a9cbbd8b942fd68"
+      "sha256": "06385c72a6bd84bf989dee725f00d8b2a68dcde79989769c5a9cbbd8b942fd68",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-holes-left",
@@ -194,7 +302,11 @@
       "name": "strictOverlay_holes_left",
       "formal_result": "proved",
       "text": "theorem strictOverlay_holes_left (a : Grid 2 2) :\n    strictOverlay (holes 2 2) a = some a",
-      "sha256": "623ba2039e3cc9ab86e3a91545e4c2153344fc84644f4fe7002c026a08dc04c9"
+      "sha256": "623ba2039e3cc9ab86e3a91545e4c2153344fc84644f4fe7002c026a08dc04c9",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-idem",
@@ -202,7 +314,11 @@
       "name": "strictOverlay_idem",
       "formal_result": "proved",
       "text": "theorem strictOverlay_idem (a : Grid 2 2) :\n    strictOverlay a a = some a",
-      "sha256": "85af277d1dbe2e090a91140b7cca5cee08afa52449a6e060e454c004ad3ac6ea"
+      "sha256": "85af277d1dbe2e090a91140b7cca5cee08afa52449a6e060e454c004ad3ac6ea",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-left-unit-unique",
@@ -210,7 +326,11 @@
       "name": "strictOverlay_left_unit_unique",
       "formal_result": "proved",
       "text": "theorem strictOverlay_left_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, strictOverlay e a = some a) :\n    e = holes 2 2",
-      "sha256": "99a0fdc3ea12b184bc60e146cffcb870b1d41e4b73a018aa9184fab624ff2856"
+      "sha256": "99a0fdc3ea12b184bc60e146cffcb870b1d41e4b73a018aa9184fab624ff2856",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-right-unit-unique",
@@ -218,7 +338,11 @@
       "name": "strictOverlay_right_unit_unique",
       "formal_result": "proved",
       "text": "theorem strictOverlay_right_unit_unique (e : Grid 2 2)\n    (h : ∀ a : Grid 2 2, strictOverlay a e = some a) :\n    e = holes 2 2",
-      "sha256": "59bf83d5c03bb4e9cdd0fe9d1dc02301035d302495cf42066e87639763701122"
+      "sha256": "59bf83d5c03bb4e9cdd0fe9d1dc02301035d302495cf42066e87639763701122",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     },
     {
       "id": "seed-v0.1-fc-strict-assoc",
@@ -226,7 +350,11 @@
       "name": "strictOverlay_assoc",
       "formal_result": "proved",
       "text": "theorem strictOverlay_assoc (a b c : Grid 2 2) :\n    (strictOverlay a b).bind (fun ab => strictOverlay ab c) =\n      (strictOverlay b c).bind (fun bc => strictOverlay a bc)",
-      "sha256": "16700a15e26b6197f99c7368bea9742768cf9b8b9129c4d30e5a4a4a356fa846"
+      "sha256": "16700a15e26b6197f99c7368bea9742768cf9b8b9129c4d30e5a4a4a356fa846",
+      "bibliography_claim_id": "TBD",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     }
   ]
 }

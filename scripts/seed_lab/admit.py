@@ -18,19 +18,19 @@ MANIFESTS = [
     {
         "lean": ROOT / "HummblFormalization" / "SeedLab.lean",
         "admitted": ROOT / "research" / "seed-lab" / "admitted.json",
-        "schema": "seed-lab.admitted.v0.1",
+        "schema": "seed-lab.admitted.v0.2",
         "module": "HummblFormalization/SeedLab.lean",
     },
     {
         "lean": ROOT / "HummblFormalization" / "Transformations.lean",
         "admitted": ROOT / "research" / "transformations" / "admitted.json",
-        "schema": "seed-lab.admitted.v0.1",
+        "schema": "seed-lab.admitted.v0.2",
         "module": "HummblFormalization/Transformations.lean",
     },
     {
         "lean": ROOT / "HummblFormalization" / "FieldCarrier.lean",
         "admitted": ROOT / "research" / "field-carrier" / "admitted.json",
-        "schema": "seed-lab.admitted.v0.1",
+        "schema": "seed-lab.admitted.v0.2",
         "module": "HummblFormalization/FieldCarrier.lean",
     },
 ]
