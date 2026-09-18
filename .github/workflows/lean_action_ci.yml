@@ -54,6 +54,9 @@ jobs:
       - name: Admit Init-only statements
         run: python3 scripts/seed_lab/admit.py
 
+      - name: Check docs layout
+        run: python3 scripts/docs-layout-check.py --check
+
   build:
     runs-on: [self-hosted, Linux]
     # Mathlib builds are long; the self-hosted runner keeps .lake between
