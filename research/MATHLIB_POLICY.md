@@ -16,6 +16,11 @@ Issue: #14.
   hashes, and planted `sorry`
 - Absence of the source token `sorry` is necessary, not the whole audit
   (hashes + forbidden tokens)
+- Base120 family files under `HummblFormalization/Base120_*.lean` are
+  discovered from `research/base120-*/admitted.json`. A json without
+  Lean, or Lean without json, fails admission. Elaboration is the
+  Init-only `lake build HummblFormalization.Base120` job, not this
+  script.
 
 ## Mathlib modules
 

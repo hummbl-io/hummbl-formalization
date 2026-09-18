@@ -1,0 +1,135 @@
+/-
+# Base120 breadth stubs — semantic anchors, not model depth
+
+Primary mission: make HUMMBL checkable in Lean 4. This aggregator
+imports one Init-only module per Base120 model (families P, IN, CO,
+DE, RE, SY; 20 each).
+
+Each module is a two-constructor inductive plus constructor
+inequality (`base ≠ transformed`). That is the admitted claim for
+this wave. It is **not** the Algebra of Thought, not a model of the
+named heuristic, and not a `World → World` transformation.
+
+No `sorry`, `axiom`, `partial`, or `unsafe`. Init only.
+-/
+
+import HummblFormalization.Base120_P1
+import HummblFormalization.Base120_P2
+import HummblFormalization.Base120_P3
+import HummblFormalization.Base120_P4
+import HummblFormalization.Base120_P5
+import HummblFormalization.Base120_P6
+import HummblFormalization.Base120_P7
+import HummblFormalization.Base120_P8
+import HummblFormalization.Base120_P9
+import HummblFormalization.Base120_P10
+import HummblFormalization.Base120_P11
+import HummblFormalization.Base120_P12
+import HummblFormalization.Base120_P13
+import HummblFormalization.Base120_P14
+import HummblFormalization.Base120_P15
+import HummblFormalization.Base120_P16
+import HummblFormalization.Base120_P17
+import HummblFormalization.Base120_P18
+import HummblFormalization.Base120_P19
+import HummblFormalization.Base120_P20
+import HummblFormalization.Base120_IN1
+import HummblFormalization.Base120_IN2
+import HummblFormalization.Base120_IN3
+import HummblFormalization.Base120_IN4
+import HummblFormalization.Base120_IN5
+import HummblFormalization.Base120_IN6
+import HummblFormalization.Base120_IN7
+import HummblFormalization.Base120_IN8
+import HummblFormalization.Base120_IN9
+import HummblFormalization.Base120_IN10
+import HummblFormalization.Base120_IN11
+import HummblFormalization.Base120_IN12
+import HummblFormalization.Base120_IN13
+import HummblFormalization.Base120_IN14
+import HummblFormalization.Base120_IN15
+import HummblFormalization.Base120_IN16
+import HummblFormalization.Base120_IN17
+import HummblFormalization.Base120_IN18
+import HummblFormalization.Base120_IN19
+import HummblFormalization.Base120_IN20
+import HummblFormalization.Base120_CO1
+import HummblFormalization.Base120_CO2
+import HummblFormalization.Base120_CO3
+import HummblFormalization.Base120_CO4
+import HummblFormalization.Base120_CO5
+import HummblFormalization.Base120_CO6
+import HummblFormalization.Base120_CO7
+import HummblFormalization.Base120_CO8
+import HummblFormalization.Base120_CO9
+import HummblFormalization.Base120_CO10
+import HummblFormalization.Base120_CO11
+import HummblFormalization.Base120_CO12
+import HummblFormalization.Base120_CO13
+import HummblFormalization.Base120_CO14
+import HummblFormalization.Base120_CO15
+import HummblFormalization.Base120_CO16
+import HummblFormalization.Base120_CO17
+import HummblFormalization.Base120_CO18
+import HummblFormalization.Base120_CO19
+import HummblFormalization.Base120_CO20
+import HummblFormalization.Base120_DE1
+import HummblFormalization.Base120_DE2
+import HummblFormalization.Base120_DE3
+import HummblFormalization.Base120_DE4
+import HummblFormalization.Base120_DE5
+import HummblFormalization.Base120_DE6
+import HummblFormalization.Base120_DE7
+import HummblFormalization.Base120_DE8
+import HummblFormalization.Base120_DE9
+import HummblFormalization.Base120_DE10
+import HummblFormalization.Base120_DE11
+import HummblFormalization.Base120_DE12
+import HummblFormalization.Base120_DE13
+import HummblFormalization.Base120_DE14
+import HummblFormalization.Base120_DE15
+import HummblFormalization.Base120_DE16
+import HummblFormalization.Base120_DE17
+import HummblFormalization.Base120_DE18
+import HummblFormalization.Base120_DE19
+import HummblFormalization.Base120_DE20
+import HummblFormalization.Base120_RE1
+import HummblFormalization.Base120_RE2
+import HummblFormalization.Base120_RE3
+import HummblFormalization.Base120_RE4
+import HummblFormalization.Base120_RE5
+import HummblFormalization.Base120_RE6
+import HummblFormalization.Base120_RE7
+import HummblFormalization.Base120_RE8
+import HummblFormalization.Base120_RE9
+import HummblFormalization.Base120_RE10
+import HummblFormalization.Base120_RE11
+import HummblFormalization.Base120_RE12
+import HummblFormalization.Base120_RE13
+import HummblFormalization.Base120_RE14
+import HummblFormalization.Base120_RE15
+import HummblFormalization.Base120_RE16
+import HummblFormalization.Base120_RE17
+import HummblFormalization.Base120_RE18
+import HummblFormalization.Base120_RE19
+import HummblFormalization.Base120_RE20
+import HummblFormalization.Base120_SY1
+import HummblFormalization.Base120_SY2
+import HummblFormalization.Base120_SY3
+import HummblFormalization.Base120_SY4
+import HummblFormalization.Base120_SY5
+import HummblFormalization.Base120_SY6
+import HummblFormalization.Base120_SY7
+import HummblFormalization.Base120_SY8
+import HummblFormalization.Base120_SY9
+import HummblFormalization.Base120_SY10
+import HummblFormalization.Base120_SY11
+import HummblFormalization.Base120_SY12
+import HummblFormalization.Base120_SY13
+import HummblFormalization.Base120_SY14
+import HummblFormalization.Base120_SY15
+import HummblFormalization.Base120_SY16
+import HummblFormalization.Base120_SY17
+import HummblFormalization.Base120_SY18
+import HummblFormalization.Base120_SY19
+import HummblFormalization.Base120_SY20

@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_IN6.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-in6-defined",
+      "bibliography_claim_id": "BASE120-IN6",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "IN6_is_defined",
+      "formal_result": "proved",
+      "text": "theorem IN6_is_defined : IN6Concept.base ≠ IN6Concept.transformed",
+      "sha256": "50019eb90570059b4a6cab925b9c737e05a97117666fd118abb44ddbf261264a"
+    }
+  ]
+}

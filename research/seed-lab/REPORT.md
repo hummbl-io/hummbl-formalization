@@ -14,7 +14,7 @@ not a formalization of HUMMBL Transformation algebra.
 | seed-v0.1-cd-no-exact-reconstruction | collision | **refuted** (exact reconstruction) | `no_exact_reconstruction` |
 | seed-v0.1-cd-repair-leafEq | obstruction | proved | `reconstruction_up_to_leafEq` |
 | seed-v0.1-cd-repair-rightSpine | obstruction | proved | `fromLeaves_flatten_of_rightSpine` |
-| seed-v0.1-cd-frontier-preserveShape | obstruction | unresolved (existential record) | `Frontier.preserveShape` |
+| seed-v0.1-cd-frontier-preserveShape | obstruction | unresolved (frozen existential record; inhabited by descendant `unpack_pack`) | `Frontier.preserveShape` |
 | seed-v0.1-cd-repair-preserveShape | obstruction | proved | `unpack_pack` |
 
 `no_exact_reconstruction` text/hash is unchanged. `unpack_pack_leftAssoc`

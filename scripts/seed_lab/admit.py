@@ -13,30 +13,32 @@ FORBIDDEN = re.compile(
     r"^\s*axiom\s|^\s*partial\s|^\s*unsafe\s|\bsorryAx\b|\bnative_decide\b|^\s*sorry\b|:=\s*by\s+sorry\b",
     re.MULTILINE,
 )
+SCHEMA = "seed-lab.admitted.v0.2"
 
-MANIFESTS = [
+CORE_MANIFESTS = [
     {
         "lean": ROOT / "HummblFormalization" / "SeedLab.lean",
         "admitted": ROOT / "research" / "seed-lab" / "admitted.json",
-        "schema": "seed-lab.admitted.v0.2",
+        "schema": SCHEMA,
         "module": "HummblFormalization/SeedLab.lean",
     },
     {
         "lean": ROOT / "HummblFormalization" / "Transformations.lean",
         "admitted": ROOT / "research" / "transformations" / "admitted.json",
-        "schema": "seed-lab.admitted.v0.2",
+        "schema": SCHEMA,
         "module": "HummblFormalization/Transformations.lean",
     },
     {
         "lean": ROOT / "HummblFormalization" / "FieldCarrier.lean",
         "admitted": ROOT / "research" / "field-carrier" / "admitted.json",
-        "schema": "seed-lab.admitted.v0.2",
+        "schema": SCHEMA,
         "module": "HummblFormalization/FieldCarrier.lean",
     },
 ]
 
 SORRY_ONLY = [
     ROOT / "HummblFormalization" / "Basic.lean",
+    ROOT / "HummblFormalization" / "Base120.lean",
 ]
 
 
@@ -119,9 +121,67 @@ def negative_tests(src: str, records: list[dict]) -> list[str]:
     return errors
 
 
+def discover_base120() -> tuple[list[dict], str | None]:
+    """Pair each Base120_*.lean with research/base120-*/admitted.json.
+
+    Orphan manifests (json without Lean) and orphan Lean files are both
+    admission failures. This is the mechanical gate for the breadth wave.
+    """
+    specs: list[dict] = []
+    json_modules: dict[str, Path] = {}
+    for adm in sorted((ROOT / "research").glob("base120-*/admitted.json")):
+        try:
+            data = json.loads(adm.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            return [], f"invalid json in {adm}: {e}"
+        module = data.get("module")
+        if not isinstance(module, str) or not module.startswith(
+            "HummblFormalization/Base120_"
+        ):
+            return [], f"unexpected module path in {adm}: {module!r}"
+        if module in json_modules:
+            return [], f"duplicate module {module} in {json_modules[module]} and {adm}"
+        json_modules[module] = adm
+        specs.append(
+            {
+                "lean": ROOT / module,
+                "admitted": adm,
+                "schema": SCHEMA,
+                "module": module,
+            }
+        )
+
+    lean_modules = {
+        f"HummblFormalization/{p.name}"
+        for p in sorted((ROOT / "HummblFormalization").glob("Base120_*.lean"))
+    }
+    found = set(json_modules)
+    missing_json = sorted(lean_modules - found)
+    extra_json = sorted(found - lean_modules)
+    if missing_json or extra_json:
+        parts = []
+        if missing_json:
+            parts.append("Lean without manifest: " + ", ".join(missing_json))
+        if extra_json:
+            parts.append("manifest without Lean: " + ", ".join(extra_json))
+        return [], "; ".join(parts)
+    return specs, None
+
+
+def load_manifests() -> tuple[list[dict], str | None]:
+    base120, err = discover_base120()
+    if err:
+        return [], err
+    return CORE_MANIFESTS + base120, None
+
+
 def main() -> int:
+    manifests, err = load_manifests()
+    if err:
+        return fail(err)
     n_stmt = 0
-    for spec in MANIFESTS:
+    n_base120 = 0
+    for spec in manifests:
         lean, adm = spec["lean"], spec["admitted"]
         if not lean.is_file():
             return fail(f"missing {lean}")
@@ -146,13 +206,18 @@ def main() -> int:
         if neg:
             return fail("negative tests:\n  " + "\n  ".join(neg))
         n_stmt += len(recs)
+        if spec["module"].startswith("HummblFormalization/Base120_"):
+            n_base120 += 1
     for path in SORRY_ONLY:
         if not path.is_file():
             return fail(f"missing {path}")
         hits = check_forbidden(path.read_text(encoding="utf-8"), path.name)
         if hits:
             return fail("forbidden token:\n  " + "\n  ".join(hits))
-    print(f"ADMIT OK: {n_stmt} frozen statements, Init-only modules clean")
+    print(
+        f"ADMIT OK: {n_stmt} frozen statements "
+        f"({n_base120} Base120 modules), Init-only modules clean"
+    )
     return 0
 
 

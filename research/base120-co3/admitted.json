@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_CO3.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-co3-defined",
+      "bibliography_claim_id": "BASE120-CO3",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "CO3_is_defined",
+      "formal_result": "proved",
+      "text": "theorem CO3_is_defined : CO3Concept.base ≠ CO3Concept.transformed",
+      "sha256": "e2fdda06c8ad3bc5394ab81d5ef5ed58e2c1a995c9eaf573c8ca3f081ed16245"
+    }
+  ]
+}
