@@ -120,23 +120,24 @@ def render_index() -> str:
     return INDEX_HEADER + ("\n".join(rows) + ("\n" if rows else ""))
 
 
-def check_layout(cfg: dict) -> list[str]:
+def check_layout(cfg: dict, root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     allowed_root = allowed_root_markdown(cfg)
     exempt = exempt_dirs(cfg)
+    docs = root / "docs"
 
-    for path in sorted(ROOT.glob("*.md")):
+    for path in sorted(root.glob("*.md")):
         if path.name not in allowed_root:
             errors.append(
                 f"root markdown not allowed: {path.name} "
                 f"(add to {CONFIG_NAME} root_allow or move under docs/<class>/)"
             )
 
-    if not DOCS.is_dir():
+    if not docs.is_dir():
         errors.append("missing docs/ directory")
         return errors
 
-    for entry in sorted(DOCS.iterdir()):
+    for entry in sorted(docs.iterdir()):
         if entry.name.startswith("."):
             continue
         if entry.is_dir():
@@ -147,11 +148,11 @@ def check_layout(cfg: dict) -> list[str]:
                 "(move into a document-class subdirectory)"
             )
 
-    for path, rel in iter_markdown(ROOT):
+    for path, rel in iter_markdown(root):
         top = rel.parts[0]
         if top == "docs":
             continue
-        if path.parent == ROOT:
+        if path.parent == root:
             continue
         if top in exempt:
             continue
@@ -168,7 +169,7 @@ def check_index() -> str | None:
     expected = render_index()
     if not INDEX.is_file():
         return "missing docs/README.md (run --apply)"
-    actual = INDEX.read_text(encoding="utf-8")
+    actual = INDEX.read_text(encoding="utf-8").replace("\r\n", "\n")
     if actual != expected:
         return "docs/README.md is stale (run --apply)"
     return None
@@ -180,42 +181,32 @@ def apply_index() -> None:
 
 
 def self_test() -> list[str]:
-    """Tiny negative tests; do not touch the real tree."""
+    """Negative tests: run check_layout on a throwaway tree, not the real one."""
     errors: list[str] = []
     expected = render_index()
     if not expected.startswith("# Documentation index"):
         errors.append("index header missing")
     if "| Directory | Purpose | Files |" not in expected:
         errors.append("index table header missing")
-    if "`architecture/`" not in expected:
-        errors.append("architecture class missing from generated index")
-    if "`protocols/`" not in expected:
-        errors.append("protocols class missing from generated index")
 
     tmp = Path(tempfile.mkdtemp(prefix="docs-layout-"))
     try:
-        (tmp / "docs").mkdir()
-        (tmp / "docs" / "loose.md").write_text("x\n", encoding="utf-8")
-        (tmp / "STRAY.md").write_text("x\n", encoding="utf-8")
-        (tmp / CONFIG_NAME).write_text(
-            json.dumps(
-                {"schema": SCHEMA, "root_allow": [], "exempt_dirs": []}
-            ),
-            encoding="utf-8",
-        )
-        # Re-bind is too heavy; assert the predicates on this tree inline.
-        loose = [
-            p.name
-            for p in (tmp / "docs").iterdir()
-            if p.is_file() and p.name != "README.md"
-        ]
-        if "loose.md" not in loose:
-            errors.append("self-test did not see docs/loose.md")
-        root_md = {p.name for p in tmp.glob("*.md")}
-        if "STRAY.md" not in root_md:
-            errors.append("self-test did not see STRAY.md")
-        if "STRAY.md" in STANDARD_ROOT_MARKDOWN:
-            errors.append("STRAY.md must not be in the standard root set")
+        (tmp / "docs" / "notes").mkdir(parents=True)
+        (tmp / "src").mkdir()
+        for rel in ("docs/loose.md", "docs/notes/ok.md", "STRAY.md", "README.md", "src/nested.md"):
+            (tmp / rel).write_text("x\n", encoding="utf-8")
+
+        found = "\n".join(check_layout({"root_allow": [], "exempt_dirs": []}, tmp))
+        for needle in ("docs/loose.md", "STRAY.md", "src/nested.md"):
+            if needle not in found:
+                errors.append(f"check_layout missed {needle}")
+        for allowed in ("README.md not allowed", "notes/ok.md"):
+            if allowed in found:
+                errors.append(f"check_layout flagged allowed path: {allowed}")
+
+        exempted = check_layout({"root_allow": ["STRAY.md"], "exempt_dirs": ["src"]}, tmp)
+        if len(exempted) != 1 or "docs/loose.md" not in exempted[0]:
+            errors.append(f"root_allow/exempt_dirs not honored: {exempted}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return errors
