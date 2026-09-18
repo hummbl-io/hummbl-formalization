@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_SY4.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-sy4-defined",
+      "bibliography_claim_id": "BASE120-SY4",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "SY4_is_defined",
+      "formal_result": "proved",
+      "text": "theorem SY4_is_defined : SY4Concept.base ≠ SY4Concept.transformed",
+      "sha256": "a98bd7bf14287a61259310d64ad493432ce237f9d76bf5cf1b2c14deac409914"
+    }
+  ]
+}

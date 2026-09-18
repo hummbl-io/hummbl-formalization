@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_RE20.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-re20-defined",
+      "bibliography_claim_id": "BASE120-RE20",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "RE20_is_defined",
+      "formal_result": "proved",
+      "text": "theorem RE20_is_defined : RE20Concept.base ≠ RE20Concept.transformed",
+      "sha256": "e0316a79ba63f188292a1463f94282f4fb0ba3be8c6e65108822fe17d40b5a53"
+    }
+  ]
+}

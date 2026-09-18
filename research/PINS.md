@@ -20,9 +20,11 @@ Issue: #15. Phase 1 (this file). Phase 2 (move off `v4.34.0-rc2`) is **not** don
 
 ## Seed Lab / Init-only
 
-- Command: `lake build HummblFormalization.SeedLab`
+- Command: `lake build HummblFormalization.SeedLab HummblFormalization.Base120`
 - Admission: `python scripts/seed_lab/admit.py`
 - Toolchain: the `lean-toolchain` pin above
+- Base120: 120 family stubs via `HummblFormalization/Base120.lean`.
+  Manifests live in `research/base120-*/admitted.json`.
 
 ## Phase 2 (skipped)
 

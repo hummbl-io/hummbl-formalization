@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_CO4.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-co4-defined",
+      "bibliography_claim_id": "BASE120-CO4",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "CO4_is_defined",
+      "formal_result": "proved",
+      "text": "theorem CO4_is_defined : CO4Concept.base ≠ CO4Concept.transformed",
+      "sha256": "f11eec7c9e1e41b5c9467d090e9b114b0b7731693ac241e02efdc5f01ec1ecb1"
+    }
+  ]
+}

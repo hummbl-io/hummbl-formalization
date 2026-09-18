@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_DE11.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-de11-defined",
+      "bibliography_claim_id": "BASE120-DE11",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "DE11_is_defined",
+      "formal_result": "proved",
+      "text": "theorem DE11_is_defined : DE11Concept.base ≠ DE11Concept.transformed",
+      "sha256": "35b561e3c47606435514b42fa6f84d4eacef82d4cc0b03771912bf3b00cb9a14"
+    }
+  ]
+}

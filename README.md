@@ -23,14 +23,16 @@ Lake package `hummbl_formalization` (v0.1.0). Toolchain pin:
 | `HummblFormalization.SeedLab` | Tree compose/decompose, flattening collision, exact-reconstruction refutation, three distinct repairs | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
 | `HummblFormalization.Transformations` | Letters C,D,P,I,R,S with typed `apply?`; C-after-D on a node; hook non-commutativity | HUMMBL Transformation algebra; `World → World` |
 | `HummblFormalization.FieldCarrier` | Finite grid overlay; mismatch is `none`; Gyre exhibit only | Systems in full; Navier–Stokes; Riemann; `World`; Gyre-as-proof |
+| `HummblFormalization.Base120` | 120 Init-only two-constructor stubs (`P`, `IN`, `CO`, `DE`, `RE`, `SY`); `base ≠ transformed` | Named-heuristic content; Algebra of Thought; a `World` carrier |
 
 Module headers in the `.lean` files are the scope of record for those
 proofs. Read them before citing a theorem as HUMMBL doctrine.
 
 `lake exe hummbl_formalization` prints a banner. It is not a `sorry`
 audit and not a verification receipt. Init-only check:
-`lake build HummblFormalization.SeedLab` and
+`lake build HummblFormalization.SeedLab HummblFormalization.Base120` and
 `python scripts/seed_lab/admit.py`. Pins: [research/PINS.md](research/PINS.md).
+The Wolfram/SymPy script is a design note, not a gate.
 
 ## Intended uses
 
@@ -49,6 +51,13 @@ whatever `stable` currently resolves to.
 ```bash
 lake build
 lake exe hummbl_formalization   # banner only
+```
+
+Init-only (no Mathlib):
+
+```bash
+lake build HummblFormalization.SeedLab HummblFormalization.Base120
+python scripts/seed_lab/admit.py
 ```
 
 The first build fetches Mathlib and can take a long time. Reuse `.lake`
