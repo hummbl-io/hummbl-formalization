@@ -165,6 +165,18 @@ def discover_base120() -> tuple[list[dict], str | None]:
         if extra_json:
             parts.append("manifest without Lean: " + ", ".join(extra_json))
         return [], "; ".join(parts)
+
+    # CI compiles only what the aggregator imports, so an unimported stub
+    # would be admitted without ever being checked by Lean.
+    aggregator = ROOT / "HummblFormalization" / "Base120.lean"
+    imported = {
+        "HummblFormalization/" + line.split()[1].split(".", 1)[1] + ".lean"
+        for line in aggregator.read_text(encoding="utf-8").splitlines()
+        if line.startswith("import HummblFormalization.Base120_")
+    }
+    not_imported = sorted(lean_modules - imported)
+    if not_imported:
+        return [], "not imported by Base120.lean: " + ", ".join(not_imported)
     return specs, None
 
 
