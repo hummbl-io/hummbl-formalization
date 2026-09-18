@@ -33,8 +33,9 @@ def main() -> int:
     x, y = symbols("x y")
     expression = 2 * (x + y)
     oracle_expansion = expand(expression)
-    print(f"Oracle proposes: {expression} == {oracle_expansion}")
+    print("Oracle proposes: 2*(x + y) ==", oracle_expansion)
     print("This is integer distributivity, not a HUMMBL theorem.")
+    print("Lean LHS stays unexpanded so this is not e = e.")
 
     print("\n======================================================")
     print("[PYTHON] 2. TRANSLATION PHASE")
