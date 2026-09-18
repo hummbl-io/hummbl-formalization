@@ -1,0 +1,25 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120_CO8.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120-co8-defined",
+      "bibliography_claim_id": "BASE120-CO8",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "kind": "theorem",
+      "name": "CO8_is_defined",
+      "formal_result": "proved",
+      "text": "theorem CO8_is_defined : CO8Concept.base ≠ CO8Concept.transformed",
+      "sha256": "1d90d84fa72bdc41b1b8c67e303993fea14ad19b1a93e835bf647c5b6524b2f5"
+    }
+  ]
+}
