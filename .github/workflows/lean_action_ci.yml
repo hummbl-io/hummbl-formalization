@@ -160,5 +160,11 @@ jobs:
       - name: Lake build
         run: lake build
 
+      # Full-build workspace has every olean (incl. Ashby–WG + Mathlib), so
+      # this is where the axiom stage verifies all four manifests live. The
+      # Init-only job skips it via the importability probe.
+      - name: Admit all statements (incl. axiom stage)
+        run: python3 scripts/seed_lab/admit.py
+
       - name: Run formalization executable
         run: lake exe hummbl_formalization
