@@ -1,7 +1,7 @@
 # Field carrier candidate (#18)
 
-`semantic_review`: **pending** (waiver of #9 start-gate recorded on the issue;
-this is not #9 accepted).
+`semantic_review`: **accepted** — `research/semantic-review-2026-09-20.md`
+(non-author review; the earlier #9 start-gate waiver is superseded).
 
 Module: `HummblFormalization/FieldCarrier.lean` (Init only).
 Parent seed: `seed-v0.1-cd-lossless`. Does not edit v0.1 tree theorems.

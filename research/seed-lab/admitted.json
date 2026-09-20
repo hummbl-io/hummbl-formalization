@@ -7,7 +7,7 @@
   "allowlist": [
     "Init"
   ],
-  "semantic_review": "pending",
+  "semantic_review": "accepted",
   "statements": [
     {
       "id": "seed-v0.1-cd-lossless",
@@ -16,10 +16,11 @@
       "formal_result": "proved",
       "text": "theorem decompose_compose (parts : Tree × Tree) :\n    decompose (compose parts) = some parts",
       "sha256": "c10cc02f849ca2025aa8693778095abc4a310e38906b2c24a46664202d093fd9",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.compose-decompose-lossless",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": []
     },
     {
       "id": "seed-v0.1-cd-flatten-collision",
@@ -28,10 +29,13 @@
       "formal_result": "proved",
       "text": "theorem flatten_collision :\n    flatten leftAssoc = flatten rightAssoc ∧ leftAssoc ≠ rightAssoc",
       "sha256": "ec66fa3a5d264d941c01b7d198eef5f1701517813f6e07c6ca88633e28a03089",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.flatten-collision",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-cd-no-exact-reconstruction",
@@ -40,10 +44,13 @@
       "formal_result": "refuted",
       "text": "theorem no_exact_reconstruction :\n    ¬ ∃ r : List Nat → Tree, ∀ t : Tree, r (flatten t) = t",
       "sha256": "ccd73f21bbe936a8a0681ffb2501a67abcff37f1d6f4d5cead0341b59a7aaadb",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.no-exact-reconstruction",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-cd-repair-leafEq",
@@ -52,10 +59,13 @@
       "formal_result": "proved",
       "text": "theorem reconstruction_up_to_leafEq (t : Tree) :\n    ∃ t' : Tree, fromLeaves (flatten t) = some t' ∧ leafEq t t'",
       "sha256": "7be98672bef52d371ad3bb600fceed177d50d42c08191e95c79bc72db8c54293",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.reconstruction-leafeq",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-cd-repair-rightSpine",
@@ -64,10 +74,13 @@
       "formal_result": "proved",
       "text": "theorem fromLeaves_flatten_of_rightSpine :\n    ∀ t : Tree, isRightSpine t → fromLeaves (flatten t) = some t",
       "sha256": "83a22a07e456df7981301118b4c8e170da66a8b23f2af6820908a3fc23c665a6",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.reconstruction-rightspine",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-cd-frontier-preserveShape",
@@ -76,10 +89,11 @@
       "formal_result": "unresolved",
       "text": "def Frontier.preserveShape : Prop :=\n  ∃ (Shape : Type)\n    (pack : Tree → Shape × List Nat)\n    (unpack : Shape × List Nat → Option Tree),\n    ∀ t : Tree, unpack (pack t) = some t",
       "sha256": "2d03e4c19c00cdca0ca6aa153b7e83f7d4ab997b84688e710f9703947fcd8e29",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.frontier-preserveshape",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": []
     },
     {
       "id": "seed-v0.1-cd-repair-preserveShape",
@@ -91,10 +105,13 @@
       ],
       "text": "theorem unpack_pack : ∀ t : Tree, unpack (pack t) = some t",
       "sha256": "4ee4b51a4dc4663fb08d9dd35c334707c1185ff832085e1747f99182f41e3cc2",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.unpack-pack",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-cd-repair-preserveShape-witness",
@@ -106,10 +123,14 @@
       ],
       "text": "theorem unpack_pack_leftAssoc :\n    unpack (pack leftAssoc) = some leftAssoc ∧ ¬ isRightSpine leftAssoc",
       "sha256": "25b9db2d35e69eaa592d31200fbff93dd6d67612b8b26cff62ca07de9d173081",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "seedlab.unpack-pack-not-rightspine",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     }
-  ]
+  ],
+  "semantic_review_ref": "research/semantic-review-2026-09-20.md"
 }

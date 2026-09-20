@@ -9,7 +9,7 @@
   "allowlist": [
     "Init"
   ],
-  "semantic_review": "pending",
+  "semantic_review": "accepted",
   "statements": [
     {
       "id": "seed-v0.1-xf-C-after-D",
@@ -18,10 +18,13 @@
       "formal_result": "proved",
       "text": "theorem C_after_D_node01 :\n    (apply? .D (.tree node01)).bind (apply? .C) = some (.tree node01)",
       "sha256": "543bca1f137fb37c8b60549b1a22cb78de02f75e11a3e01fb7858409c05bc072",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "xf.c-after-d-node",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-xf-apply-none",
@@ -30,10 +33,13 @@
       "formal_result": "proved",
       "text": "theorem apply_none_of_not_applicable\n    (op : Op) (v : Value) (h : applicable op v = false) :\n    apply? op v = none",
       "sha256": "a9ca11acc545a9f711c0eac390ee5da24acd22088cfb4e26191180db6f02420f",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "xf.apply-none-not-applicable",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-xf-not-applicable-C-tree",
@@ -42,10 +48,13 @@
       "formal_result": "proved",
       "text": "theorem not_applicable_C_tree (t : Tree) :\n    applicable .C (.tree t) = false",
       "sha256": "6f78f99de2acf3a84c7f54a6f7af5e56f0b0ec0c85642c22f3011e91ee277f72",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "xf.not-applicable-c-tree",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     },
     {
       "id": "seed-v0.1-xf-hooks-noncomm",
@@ -54,10 +63,11 @@
       "formal_result": "proved",
       "text": "theorem hooks_noncomm (t : Tree) :\n    leftHook (rightHook t) ≠ rightHook (leftHook t)",
       "sha256": "8704a1a63e97b8c798a65e79584860bcd262810048c3a4779957adcd6bc7ad98",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "xf.hooks-noncomm",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": []
     },
     {
       "id": "seed-v0.1-xf-frontier-uninterpreted",
@@ -66,10 +76,14 @@
       "formal_result": "proved",
       "text": "def Frontier.uninterpreted : Prop :=\n  ∀ v : Value, apply? .P v = none ∧ apply? .I v = none ∧\n    apply? .R v = none ∧ apply? .S v = none",
       "sha256": "69abb37a88b89b374022c2802a0220d79354d201920fb08bbf003b746b33b5a0",
-      "bibliography_claim_id": "TBD",
+      "bibliography_claim_id": "xf.frontier-uninterpreted",
       "domain": "ARC",
       "evidence_tier": "mechanically_verified",
-      "claim_nature": "theory"
+      "claim_nature": "theory",
+      "axioms": [
+        "propext"
+      ]
     }
-  ]
+  ],
+  "semantic_review_ref": "research/semantic-review-2026-09-20.md"
 }
