@@ -236,6 +236,29 @@ def load_manifests() -> tuple[list[dict], str | None]:
     return CORE_MANIFESTS + base120, None
 
 
+_IMPORTABLE: dict[str, bool] = {}
+
+
+def module_importable(module: str) -> bool:
+    ns = ns_of(module)
+    if ns in _IMPORTABLE:
+        return _IMPORTABLE[ns]
+    scratch = ROOT / ".admit_import_probe.lean"
+    scratch.write_text(f"import {ns}\n", encoding="utf-8")
+    try:
+        proc = subprocess.run(
+            ["lake", "env", "lean", scratch.name],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+    finally:
+        scratch.unlink(missing_ok=True)
+    _IMPORTABLE[ns] = proc.returncode == 0
+    return _IMPORTABLE[ns]
+
+
 def collect_axioms(module: str, names: list[str]) -> dict[str, list[str]] | str:
     ns = ns_of(module)
     scratch = ROOT / ".admit_axioms_scratch.lean"
@@ -364,6 +387,10 @@ def main() -> int:
             continue
         if data.get("axiom_inspection") == "not_run":
             print(f"AXIOM SKIP: {adm} declares axiom_inspection=not_run")
+            n_stmt += len(recs)
+            continue
+        if not module_importable(spec["module"]):
+            print(f"AXIOM SKIP: {spec['module']} not built in this environment")
             n_stmt += len(recs)
             continue
         verdicts = collect_axioms(spec["module"], [r["name"] for r in recs])

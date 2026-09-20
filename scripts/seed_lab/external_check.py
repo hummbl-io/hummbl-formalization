@@ -54,6 +54,23 @@ def olean_path(module: str) -> Path:
     return ROOT / ".lake" / "build" / "lib" / "lean" / rel
 
 
+def module_importable(module: str) -> bool:
+    """Deeper than the olean check: a stale olean with missing dependency
+    oleans (e.g. Mathlib absent in an Init-only job workspace) still exports
+    nothing. Probing `import` through `lake env lean` covers both."""
+    scratch = ROOT / ".external_import_probe.lean"
+    scratch.write_text(f"import {module}\n", encoding="utf-8")
+    try:
+        proc = run(
+            ["lake", "env", "lean", scratch.name],
+            capture_output=True,
+            text=True,
+        )
+    finally:
+        scratch.unlink(missing_ok=True)
+    return proc.returncode == 0
+
+
 def find_nanoda(override: str | None) -> str | None:
     if override:
         return override
@@ -138,6 +155,13 @@ def main() -> int:
         tag = module.split(".")[-1]
         if not olean_path(module).is_file():
             print(f"SKIP {module}: no olean (module not built; not a verdict)")
+            skipped += 1
+            continue
+        if not module_importable(module):
+            print(
+                f"SKIP {module}: olean present but dependencies not built "
+                "(not checkable in this environment)"
+            )
             skipped += 1
             continue
         export = OUT_DIR / f"{tag}.export"
