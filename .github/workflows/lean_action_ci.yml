@@ -120,8 +120,50 @@ jobs:
             (cd .cache/external/nanoda && cargo build --release) || exit 0
           fi
 
+      # Optional third checker: sokonanoda (intgrah's nanoda fork — the
+      # fastest entry in the Lean Kernel Arena; closure-based conversion).
+      - name: Build sokonanoda (optional; needs cargo)
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            echo "cargo unavailable; skipping sokonanoda"
+            exit 0
+          fi
+          mkdir -p .cache/external
+          if [ ! -x .cache/external/sokonanoda/target/release/sokonanoda ]; then
+            rm -rf .cache/external/sokonanoda
+            git clone --depth 1 https://github.com/intgrah/sokonanoda .cache/external/sokonanoda || exit 0
+            (cd .cache/external/sokonanoda && cargo build --release) || exit 0
+          fi
+
+      # The arena's official-checker binary: takes an export path on argv,
+      # exits 0/1/2 (accept/reject/decline). Needed for the soundness suite
+      # and as an extra verdict on our own exports.
+      - name: Build arena official kernel checker
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/external
+          if [ ! -x .cache/external/lean-kernel-arena/checkers/official/.lake/build/bin/kernel ]; then
+            rm -rf .cache/external/lean-kernel-arena
+            git clone --depth 1 https://github.com/leanprover/lean-kernel-arena .cache/external/lean-kernel-arena
+          fi
+          (cd .cache/external/lean-kernel-arena/checkers/official && lake build)
+
+      # Accept/reject discrimination corpus from the Lean Kernel Arena
+      # (119 good + 70 bad tests, <10MB each). Download is cached by the
+      # persistent runner; re-download only if missing.
+      - name: Fetch arena soundness suite
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/external/arena-tests
+          if [ ! -f .cache/external/arena-tests/good/init-prelude.ndjson ]; then
+            curl -sSfL https://arena.lean-lang.org/lean-arena-tests.tar.gz \
+              | tar -xz -C .cache/external/arena-tests
+          fi
+          echo "bad=$(find .cache/external/arena-tests/bad -name '*.ndjson' | wc -l) good=$(find .cache/external/arena-tests/good -name '*.ndjson' | wc -l)"
+
       - name: External check (leanchecker verdicts)
-        run: python3 scripts/seed_lab/external_check.py
+        run: python3 scripts/seed_lab/external_check.py --soundness
 
   build:
     runs-on: [self-hosted, Linux]
