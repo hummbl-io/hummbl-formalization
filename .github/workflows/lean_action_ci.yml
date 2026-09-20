@@ -57,6 +57,72 @@ jobs:
       - name: Check docs layout
         run: python3 scripts/docs-layout-check.py --check
 
+  external-check:
+    name: External kernel check (leanchecker)
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          clean: false
+
+      - name: Install elan (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          if [ -x "$HOME/.elan/bin/elan" ] && [ "$("$HOME/.elan/bin/elan" --version | awk '{print $2}')" = "$ELAN_VERSION" ]; then
+            echo "elan $ELAN_VERSION already installed"
+          else
+            tmp=$(mktemp -d)
+            curl -sSfL -o "$tmp/elan.tar.gz" \
+              "https://github.com/leanprover/elan/releases/download/v${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+            echo "${ELAN_SHA256}  $tmp/elan.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/elan.tar.gz" -C "$tmp"
+            "$tmp/elan-init" -y --no-modify-path --default-toolchain none
+            rm -rf "$tmp"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install toolchain from lean-toolchain
+        run: elan toolchain install "$(cat lean-toolchain)"
+
+      - name: Lake build Init-only modules
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier
+
+      # lean4export is pinned to the toolchain tag (same version, e.g.
+      # v4.34.0-rc2). Persistent runner keeps the clone between runs.
+      - name: Build lean4export (toolchain-matched tag)
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/external
+          if [ ! -x .cache/external/lean4export/.lake/build/bin/lean4export ]; then
+            rm -rf .cache/external/lean4export
+            tag="$(sed 's|.*:||' lean-toolchain)"
+            git clone --depth 1 --branch "$tag" https://github.com/leanprover/lean4export .cache/external/lean4export \
+              || git clone --depth 1 https://github.com/leanprover/lean4export .cache/external/lean4export
+          fi
+          (cd .cache/external/lean4export && lake build)
+
+      # Optional second, independently implemented checker (Rust).
+      # Skipped gracefully when cargo is absent — external_check.py then
+      # reports single-checker coverage.
+      - name: Build nanoda (optional; needs cargo)
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            echo "cargo unavailable; leanchecker-only coverage"
+            exit 0
+          fi
+          mkdir -p .cache/external
+          if [ ! -x .cache/external/nanoda/target/release/nanoda_bin ]; then
+            rm -rf .cache/external/nanoda
+            git clone --depth 1 https://github.com/ammkrn/nanoda_lib .cache/external/nanoda || exit 0
+            (cd .cache/external/nanoda && cargo build --release) || exit 0
+          fi
+
+      - name: External check (leanchecker verdicts)
+        run: python3 scripts/seed_lab/external_check.py
+
   build:
     runs-on: [self-hosted, Linux]
     # Mathlib builds are long; the self-hosted runner keeps .lake between

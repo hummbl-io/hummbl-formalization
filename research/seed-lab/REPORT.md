@@ -1,6 +1,7 @@
 # Seed Lab v0.1 / issue-wave report
 
-`semantic_review`: **pending** (Lean author is not a second reviewer; #9)
+`semantic_review`: **accepted** — `research/semantic-review-2026-09-20.md`
+(non-author review; #9 discharged for this wave)
 
 This is a Composition/Decomposition **pilot on labeled binary trees**,
 not a formalization of HUMMBL Transformation algebra.
@@ -38,7 +39,15 @@ Non-commutativity of two defined orders uses `leftHook` / `rightHook`.
 ## Checks
 
 - `lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic`: exit 0
-- `python scripts/seed_lab/admit.py`: frozen statements + Init-only sorry gate
-- full-package Mathlib `lake build`: `not_run` (`research/MATHLIB_POLICY.md`)
+- `python scripts/seed_lab/admit.py`: frozen statements + Init-only sorry
+  gate + claims-index allocation + per-statement axiom manifest
+  (`#print axioms` via `lake env lean`, recorded `axioms` fields)
+- `python scripts/seed_lab/external_check.py`: lean4export → `leanchecker`
+  (independent small checker shipped with the toolchain) **and** `nanoda`
+  (independent Rust kernel, ammkrn/nanoda_lib v0.4.17); 4/4 modules pass
+  both checkers
+- `lake build HummblFormalization.AshbyWissnerGross`: exit 0 (Mathlib
+  cache, 2026-09-20); axiom manifest recorded (`Classical.choice` present —
+  see `research/ashby-wg/admitted.json`)
 
 No novelty or model-performance claim is made.
