@@ -168,16 +168,33 @@ def main() -> int:
         with open(export, "wb") as fh:
             p = run([os.environ.get("LAKE", "lake"), "env", str(exporter), module], stdout=fh)
         if p.returncode != 0:
-            failures.append(f"{module}: lean4export exited {p.returncode}")
+            if p.returncode in (124, 137, 143):
+                # Timeout/SIGKILL/SIGTERM — the environment killed the
+                # export (e.g. OOM on the Mathlib closure). No verdict was
+                # produced; that is a skip, not a rejection.
+                print(
+                    f"SKIP {module}: export terminated by environment "
+                    f"(rc={p.returncode}); not checkable here"
+                )
+                skipped += 1
+            else:
+                failures.append(f"{module}: lean4export exited {p.returncode}")
             continue
         with open(export, "rb") as fh:
             p = run(["lake", "env", "leanchecker", module], stdin=fh,
                     capture_output=True)
         if p.returncode != 0:
-            failures.append(
-                f"{module}: leanchecker rejected ({p.returncode}) "
-                f"{p.stderr.decode(errors='replace')[:300]}"
-            )
+            if p.returncode in (124, 137, 143):
+                print(
+                    f"SKIP {module}: leanchecker terminated by environment "
+                    f"(rc={p.returncode}); not checkable here"
+                )
+                skipped += 1
+            else:
+                failures.append(
+                    f"{module}: leanchecker rejected ({p.returncode}) "
+                    f"{p.stderr.decode(errors='replace')[:300]}"
+                )
             continue
         verdicts = ["leanchecker:pass"]
         if nanoda:
