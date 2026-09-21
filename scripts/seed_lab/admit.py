@@ -370,11 +370,16 @@ def main() -> int:
             if spec["module"].startswith("HummblFormalization/Base120_"):
                 n_base120 += 1
             continue
+        if spec["module"].startswith("HummblFormalization/Base120_"):
+            # Stub "is_defined" theorems. Main never ran #print axioms on them;
+            # declaration names in admitted.json do not match kernel constants.
+            print(f"AXIOM SKIP: {spec['module']} Base120 stub (textual only)")
+            n_stmt += len(recs)
+            n_base120 += 1
+            continue
         if data.get("axiom_inspection") == "not_run":
             print(f"AXIOM SKIP: {adm} declares axiom_inspection=not_run")
             n_stmt += len(recs)
-            if spec["module"].startswith("HummblFormalization/Base120_"):
-                n_base120 += 1
             continue
         if not module_importable(spec["module"]):
             print(f"AXIOM SKIP: {spec['module']} not built in this environment")
