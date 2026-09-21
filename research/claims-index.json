@@ -1,0 +1,182 @@
+{
+  "schema": "hummbl.claims-index.v0.1",
+  "purpose": "Stable bibliography_claim_id targets. Each claim is the informal prose a frozen Lean statement is asserted to formalize; semantic review compares statement to claim text here, not to a paraphrase.",
+  "claims": {
+    "seedlab.compose-decompose-lossless": {
+      "text": "On labeled binary trees, decompose after compose recovers the input pair exactly: decompose (compose parts) = some parts.",
+      "source": "HummblFormalization/SeedLab.lean header (A) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.flatten-collision": {
+      "text": "Distinct tree shapes can share the same left-to-right leaf sequence: flatten leftAssoc = flatten rightAssoc while leftAssoc != rightAssoc.",
+      "source": "HummblFormalization/SeedLab.lean header (B) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.no-exact-reconstruction": {
+      "text": "No total function r : List Nat -> Tree recovers every tree from its flatten output; exact reconstruction from the leaf sequence alone is impossible.",
+      "source": "HummblFormalization/SeedLab.lean header (B) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.reconstruction-leafeq": {
+      "text": "Weakening the required equivalence to leaf-sequence equality, every tree admits a reconstruction candidate: exists t', fromLeaves (flatten t) = some t' and leafEq t t'.",
+      "source": "HummblFormalization/SeedLab.lean header (C) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.reconstruction-rightspine": {
+      "text": "Restricting the domain to right spines, fromLeaves recovers the exact tree from its leaf sequence.",
+      "source": "HummblFormalization/SeedLab.lean header (C) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.frontier-preserveshape": {
+      "text": "Open record: there exist a Shape type, a pack : Tree -> Shape x List Nat, and an unpack such that unpack (pack t) = some t for every tree t.",
+      "source": "HummblFormalization/SeedLab.lean (Frontier) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.unpack-pack": {
+      "text": "Packing shape metadata alongside the leaf sequence permits exact recovery: unpack (pack t) = some t for every tree t.",
+      "source": "HummblFormalization/SeedLab.lean header (C) / research/seed-lab/REPORT.md"
+    },
+    "seedlab.unpack-pack-not-rightspine": {
+      "text": "The shape-packing repair is distinct from the right-spine repair: leftAssoc satisfies unpack (pack leftAssoc) = some leftAssoc and is not a right spine.",
+      "source": "HummblFormalization/SeedLab.lean (C) / research/seed-lab/REPORT.md"
+    },
+    "xf.c-after-d-node": {
+      "text": "On the concrete node tree (leaf 0, leaf 1), applying letter D then letter C returns the original tree value.",
+      "source": "HummblFormalization/Transformations.lean (#12) / research/seed-lab/REPORT.md"
+    },
+    "xf.apply-none-not-applicable": {
+      "text": "When a letter's value sort does not match (applicable = false), apply? returns none; an uninterpreted or sort-mismatched letter is not an experiment.",
+      "source": "HummblFormalization/Transformations.lean (#16) / research/seed-lab/REPORT.md"
+    },
+    "xf.not-applicable-c-tree": {
+      "text": "Letter C is not applicable to a tree value; its only applicable sort is a pair.",
+      "source": "HummblFormalization/Transformations.lean (#16) / research/seed-lab/REPORT.md"
+    },
+    "xf.hooks-noncomm": {
+      "text": "Two total Tree-to-Tree hooks (leftHook, rightHook) do not commute: for every t, leftHook (rightHook t) != rightHook (leftHook t). These are not the C/D letters.",
+      "source": "HummblFormalization/Transformations.lean (#17) / research/seed-lab/REPORT.md"
+    },
+    "xf.frontier-uninterpreted": {
+      "text": "Open record: letters P, I, R, S have no interpretation in this module; apply? returns none for every value under each of them.",
+      "source": "HummblFormalization/Transformations.lean (Frontier) / research/seed-lab/REPORT.md"
+    },
+    "fc.overlay-some": {
+      "text": "The later-wins overlay of two total 2x2 fills is defined (some).",
+      "source": "HummblFormalization/FieldCarrier.lean (#18) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-prefers-b": {
+      "text": "Later-wins semantics: where the later field has some value at a cell, the overlaid grid carries the later value (checked at (0,0)).",
+      "source": "HummblFormalization/FieldCarrier.lean (#18) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-mismatch": {
+      "text": "Overlay of shape-mismatched grids (2x2 vs 2x3) is none; no invented cells.",
+      "source": "HummblFormalization/FieldCarrier.lean (#18) / research/field-carrier/REPORT.md"
+    },
+    "fc.frontier-rowmajor": {
+      "text": "Open record: no function r recovers every Grid 2 2 from its row-major sample list.",
+      "source": "HummblFormalization/FieldCarrier.lean (Frontier) / research/field-carrier/REPORT.md"
+    },
+    "fc.rowmajor-recon": {
+      "text": "Ordered row-major samples keep cell identity: a concrete recon satisfies recon (rowMajor g) = g for every 2x2 grid g.",
+      "source": "HummblFormalization/FieldCarrier.lean (#21) / research/field-carrier/REPORT.md"
+    },
+    "fc.rowmajor-has-recon": {
+      "text": "The ordered-samples obstruction is refuted: not Frontier.noGridFromRowMajor.",
+      "source": "HummblFormalization/FieldCarrier.lean (#21) / research/field-carrier/REPORT.md"
+    },
+    "fc.ofrowmajor-nil": {
+      "text": "An empty sample list yields no grid; nothing is invented for a bad list.",
+      "source": "HummblFormalization/FieldCarrier.lean (#21) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-not-comm": {
+      "text": "Later-wins overlay is not commutative: overlaying two different total fills in opposite orders gives different results.",
+      "source": "HummblFormalization/FieldCarrier.lean (#18) / research/field-carrier/REPORT.md"
+    },
+    "fc.bag-collision": {
+      "text": "Forgetting cell order, distinct grids collide: bag gAB = bag gBA while gAB != gBA.",
+      "source": "HummblFormalization/FieldCarrier.lean (#23) / research/field-carrier/REPORT.md"
+    },
+    "fc.no-recon-bag": {
+      "text": "No function recovers every 2x2 grid from its order-forgetting sample bag.",
+      "source": "HummblFormalization/FieldCarrier.lean (#23) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-sample": {
+      "text": "Pointwise later-wins: in a successfully overlaid grid, each cell is the later grid's value when it has one, else the earlier grid's.",
+      "source": "HummblFormalization/FieldCarrier.lean (#25) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-assoc": {
+      "text": "Later-wins overlay on Grid 2 2 is associative.",
+      "source": "HummblFormalization/FieldCarrier.lean (#25) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-holes-right": {
+      "text": "The all-holes grid is a right unit of overlay: overlay a holes = some a.",
+      "source": "HummblFormalization/FieldCarrier.lean (#27) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-holes-left": {
+      "text": "The all-holes grid is a left unit of overlay: overlay holes a = some a.",
+      "source": "HummblFormalization/FieldCarrier.lean (#27) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-idem": {
+      "text": "Overlay is idempotent on Grid 2 2: overlay a a = some a.",
+      "source": "HummblFormalization/FieldCarrier.lean (#29) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-left-unit-unique": {
+      "text": "holes is the unique left unit of overlay on Grid 2 2.",
+      "source": "HummblFormalization/FieldCarrier.lean (#31) / research/field-carrier/REPORT.md"
+    },
+    "fc.overlay-right-unit-unique": {
+      "text": "holes is the unique right unit of overlay on Grid 2 2.",
+      "source": "HummblFormalization/FieldCarrier.lean (#31) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-conflict": {
+      "text": "strictOverlay is none when any cell carries two different some values.",
+      "source": "HummblFormalization/FieldCarrier.lean (#33) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-no-conflict": {
+      "text": "With no cell conflict, strictOverlay equals overlay.",
+      "source": "HummblFormalization/FieldCarrier.lean (#33) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-holes": {
+      "text": "strictOverlay against the all-holes grid on the right never conflicts, so it equals overlay.",
+      "source": "HummblFormalization/FieldCarrier.lean (#35) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-holes-right": {
+      "text": "The all-holes grid is a right unit of strictOverlay.",
+      "source": "HummblFormalization/FieldCarrier.lean (#35) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-holes-left": {
+      "text": "The all-holes grid is a left unit of strictOverlay.",
+      "source": "HummblFormalization/FieldCarrier.lean (#35) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-idem": {
+      "text": "strictOverlay is idempotent on Grid 2 2.",
+      "source": "HummblFormalization/FieldCarrier.lean (#35) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-left-unit-unique": {
+      "text": "holes is the unique left unit of strictOverlay on Grid 2 2.",
+      "source": "HummblFormalization/FieldCarrier.lean (#37) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-right-unit-unique": {
+      "text": "holes is the unique right unit of strictOverlay on Grid 2 2.",
+      "source": "HummblFormalization/FieldCarrier.lean (#37) / research/field-carrier/REPORT.md"
+    },
+    "fc.strict-assoc": {
+      "text": "strictOverlay is associative on Grid 2 2.",
+      "source": "HummblFormalization/FieldCarrier.lean (#39) / research/field-carrier/REPORT.md"
+    },
+    "awg.ashby-law-simple": {
+      "text": "If a regulator counters a disturbance (reg after dist always yields the target), the target lies in the regulator's range. A building block, not the full requisite-variety theorem.",
+      "source": "HummblFormalization/AshbyWissnerGross.lean header / Ashby (1956) 11/5"
+    },
+    "awg.path-entropy-monotone": {
+      "text": "Log of path count is monotone on positive naturals: more paths means no less causal path entropy. A property of log, not specific to Wissner-Gross dynamics.",
+      "source": "HummblFormalization/AshbyWissnerGross.lean header / Wissner-Gross and Freer (2013)"
+    },
+    "awg.log-order-iso": {
+      "text": "On positive naturals, v1 >= v2 iff log v1 >= log v2. A generic order-embedding fact about log, not yet a bridge between Ashby and Wissner-Gross structures.",
+      "source": "HummblFormalization/AshbyWissnerGross.lean header"
+    },
+    "awg.governance-reduces-entropy": {
+      "text": "Constraining the path count from k_unconstrained to k_constrained (k_constrained <= k_unconstrained, >= 1) reduces or preserves causal path entropy: monotonicity applied in the constraint direction.",
+      "source": "HummblFormalization/AshbyWissnerGross.lean header"
+    },
+    "awg.governance-preserves-nonneg": {
+      "text": "A governed system whose constraint preserves at least one path keeps non-negative causal path entropy while not exceeding the unconstrained entropy. Not the HUMMBL complementarity thesis.",
+      "source": "HummblFormalization/AshbyWissnerGross.lean header"
+    }
+  }
+}

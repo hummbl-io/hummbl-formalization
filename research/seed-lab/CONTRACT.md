@@ -34,6 +34,22 @@ Method `statement-identity.v0.1`: SHA-256 of UTF-8 bytes of the exact
 `HummblFormalization/SeedLab.lean`. A hash of a name alone is not
 identity. Frozen records live in `research/seed-lab/admitted.json`.
 
+## Axiom manifest
+
+Each frozen statement records its `axioms` field — the exact set reported
+by `#print axioms` under the pinned toolchain. `admit.py` re-derives the
+set via `lake env lean` on every run and fails on drift or on any
+forbidden axiom (`sorryAx`). `Classical.choice`, `propext`, and
+`Quot.sound` are permitted and recorded, not hidden. A manifest may
+declare `axiom_inspection: not_run` only when its module cannot be built
+in the checking environment; the skip is printed, never silent.
+
+## Bibliography claims
+
+Every statement's `bibliography_claim_id` must resolve to a claim in
+`research/claims-index.json` — the informal prose the statement is
+asserted to formalize. `TBD` is rejected by `admit.py`.
+
 ## Claim freeze
 
 If the statement, definitions, domain, assumptions, or equivalence
