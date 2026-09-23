@@ -23,14 +23,21 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CLAIMS_INDEX = ROOT / "research" / "claims-index.json"
+# Declaration keywords tolerate leading modifiers/attributes (private axiom,
+# @[simp] unsafe def). `sorry`/`admit`/`sorryAx`/`native_decide` are banned
+# as bare tokens anywhere in code — comments are stripped before scanning;
+# a string literal containing them is an acceptable false positive.
 FORBIDDEN = re.compile(
-    r"^\s*axiom\s|^\s*partial\s|^\s*unsafe\s|\bsorryAx\b|\bnative_decide\b|^\s*sorry\b|:=\s*by\s+sorry\b",
+    r"\bsorry\b|\badmit\b|\bsorryAx\b|\bnative_decide\b"
+    r"|^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|meta)\s+)*"
+    r"(?:axiom|partial|unsafe)\b",
     re.MULTILINE,
 )
 FORBIDDEN_AXIOMS = {"sorryAx"}
@@ -162,9 +169,15 @@ def negative_tests(src: str, records: list[dict]) -> list[str]:
     stale["sha256"] = "0" * 64
     if not check_statements(src, [stale]):
         errors.append("stale hash was not rejected")
-    poisoned = src + "\ntheorem planted_sorry : True := by sorry\n"
-    if not check_forbidden(poisoned, "poison"):
-        errors.append("sorry was not rejected")
+    for planted in (
+        "theorem planted_sorry : True := by sorry",
+        "theorem planted_term : True := sorry",
+        "theorem planted_exact : True := by exact sorry",
+        "private axiom planted_axiom : True",
+        "@[simp] unsafe def planted_unsafe : Nat := 0",
+    ):
+        if not check_forbidden(src + "\n" + planted + "\n", "poison"):
+            errors.append(f"planted form was not rejected: {planted!r}")
     return errors
 
 
@@ -266,6 +279,8 @@ def collect_axioms(module: str, names: list[str]) -> dict[str, list[str]] | str:
             text=True,
             timeout=900,
         )
+    except FileNotFoundError:
+        return "lake not on PATH; axiom stage cannot run"
     finally:
         scratch.unlink(missing_ok=True)
     out = proc.stdout + proc.stderr
@@ -327,6 +342,12 @@ def main() -> int:
     )
     args = ap.parse_args()
 
+    if not args.static_only and shutil.which("lake") is None:
+        return fail(
+            "lake not on PATH; axiom stage cannot run "
+            "(use --static-only for textual checks)"
+        )
+
     if not CLAIMS_INDEX.is_file():
         return fail(f"missing {CLAIMS_INDEX}")
     claims = json.loads(CLAIMS_INDEX.read_text(encoding="utf-8")).get("claims", {})
@@ -337,6 +358,8 @@ def main() -> int:
 
     n_stmt = 0
     n_base120 = 0
+    n_axiom_ok = 0
+    n_axiom_skipped = 0
     for spec in manifests:
         lean, adm = spec["lean"], spec["admitted"]
         if not lean.is_file():
@@ -376,16 +399,17 @@ def main() -> int:
             print(f"AXIOM SKIP: {spec['module']} Base120 stub (textual only)")
             n_stmt += len(recs)
             n_base120 += 1
+            n_axiom_skipped += len(recs)
             continue
         if data.get("axiom_inspection") == "not_run":
             print(f"AXIOM SKIP: {adm} declares axiom_inspection=not_run")
             n_stmt += len(recs)
+            n_axiom_skipped += len(recs)
             continue
         if not module_importable(spec["module"]):
             print(f"AXIOM SKIP: {spec['module']} not built in this environment")
             n_stmt += len(recs)
-            if spec["module"].startswith("HummblFormalization/Base120_"):
-                n_base120 += 1
+            n_axiom_skipped += len(recs)
             continue
         verdicts = collect_axioms(spec["module"], [r["name"] for r in recs])
         if isinstance(verdicts, str):
@@ -399,18 +423,20 @@ def main() -> int:
         if errs:
             return fail("axiom manifest:\n  " + "\n  ".join(errs))
         n_stmt += len(recs)
-        if spec["module"].startswith("HummblFormalization/Base120_"):
-            n_base120 += 1
+        n_axiom_ok += len(recs)
     for path in SORRY_ONLY:
         if not path.is_file():
             return fail(f"missing {path}")
         hits = check_forbidden(path.read_text(encoding="utf-8"), path.name)
         if hits:
             return fail("forbidden token:\n  " + "\n  ".join(hits))
-    mode = "static" if args.static_only else "static+axioms"
+    if args.static_only:
+        axiom_note = "axioms not run (--static-only)"
+    else:
+        axiom_note = f"axioms: {n_axiom_ok} verified, {n_axiom_skipped} skipped"
     print(
         f"ADMIT OK: {n_stmt} frozen statements "
-        f"({n_base120} Base120 modules), modules clean ({mode})"
+        f"({n_base120} Base120 modules), modules clean ({axiom_note})"
     )
     return 0
 
