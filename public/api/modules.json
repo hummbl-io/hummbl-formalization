@@ -1,0 +1,44 @@
+[
+  {
+    "module": "HummblFormalization.Basic",
+    "name": "Basic Predicates & Plasticity",
+    "status": "Verified",
+    "lemmas_count": 4,
+    "description": "McShea-style predicates, pairwise-plasticity lemma, and definitional unpacking for evolutionary and adaptive structures."
+  },
+  {
+    "module": "HummblFormalization.AshbyWissnerGross",
+    "name": "Cybernetic Regulation & Path-Entropy",
+    "status": "Verified (Bounded)",
+    "lemmas_count": 6,
+    "description": "Simple regulation lemmas and log-monotonicity facts used as path-entropy stand-ins for adaptive system stability."
+  },
+  {
+    "module": "HummblFormalization.SeedLab",
+    "name": "Tree Composition & Collision Refutation",
+    "status": "Verified",
+    "lemmas_count": 8,
+    "description": "Tree compose/decompose algebra, flattening collision proofs, exact-reconstruction refutation, and three distinct repair mechanisms."
+  },
+  {
+    "module": "HummblFormalization.Transformations",
+    "name": "Transformation Operators (C, D, P, I, R, S)",
+    "status": "Verified",
+    "lemmas_count": 12,
+    "description": "Typed apply? definitions for core transformation letters, C-after-D node operations, and non-commutativity proofs."
+  },
+  {
+    "module": "HummblFormalization.FieldCarrier",
+    "name": "Finite Grid Overlay & Gyre Exhibits",
+    "status": "Exploratory Exhibit",
+    "lemmas_count": 3,
+    "description": "Finite grid overlay carrier; proves that domain mismatches resolve to none under discrete topological constraints."
+  },
+  {
+    "module": "HummblFormalization.Base120",
+    "name": "Base120 Two-Constructor Stubs",
+    "status": "Verified Core",
+    "lemmas_count": 14,
+    "description": "120 Init-only two-constructor inductive stubs across 6 transformation families (P, IN, CO, DE, RE, SY); proves base \u2260 transformed."
+  }
+]

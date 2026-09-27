@@ -1,0 +1,9 @@
+{
+  "name": "HUMMBL Formalization",
+  "short_name": "Formalization",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e17",
+  "theme_color": "#06b6d4",
+  "description": "Lean 4 formal verification library for HUMMBL at formalization.hummbl.dev"
+}

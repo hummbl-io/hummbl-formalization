@@ -1,0 +1,7 @@
+{
+  "package": "hummbl_formalization",
+  "version": "0.1.0",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "mathlib_revision": "lake-manifest.json pinned",
+  "mission": "Make HUMMBL checkable in Lean 4"
+}
