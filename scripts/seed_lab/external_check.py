@@ -180,10 +180,14 @@ def run_soundness(
     checkers: dict[str, Callable[[Path, int], int]],
     tests_dir: Path,
     per_test_timeout: int = 300,
+    min_correct: int = 1,
 ) -> int:
     """Discrimination gate: bad/ must be rejected, good/ must be accepted,
     corner-cases count as either. Declines and errors are recorded but not
-    failures — a checker may legitimately not handle a feature."""
+    failures — a checker may legitimately not handle a feature. A checker
+    that produces fewer than `min_correct` correct verdicts fails: zero or
+    near-zero correct means the checker crash-looped or declined everything,
+    which is no evidence of discrimination, not a pass."""
     stats = {
         n: {"correct": 0, "wrong": [], "declined": [], "errors": []}
         for n in checkers
@@ -221,6 +225,12 @@ def run_soundness(
             ok = False
         for e in s["errors"][:10]:
             print(f"  ERROR {name}: {e}")
+        if total and s["correct"] < min_correct:
+            print(
+                f"  INSUFFICIENT {name}: {s['correct']} correct "
+                f"< required {min_correct} (checker produced no verdicts)"
+            )
+            ok = False
     return 0 if ok else 1
 
 
@@ -240,6 +250,15 @@ def main() -> int:
         "--soundness-only",
         action="store_true",
         help="run only the soundness suite, skip module exports",
+    )
+    ap.add_argument(
+        "--soundness-min-correct",
+        type=int,
+        default=1,
+        metavar="N",
+        help="fail the soundness stage when any checker produces fewer than N "
+        "correct verdicts (default 1 — a checker that crash-loops or declines "
+        "every test must not pass; raise to require stronger evidence)",
     )
     ap.add_argument(
         "--keep-exports", action="store_true", help="keep the NDJSON export files"
@@ -291,7 +310,9 @@ def main() -> int:
             print(
                 f"SOUNDNESS FAIL: no arena tests at {ARENA_DIR}\n"
                 "Provision: curl -L https://arena.lean-lang.org/"
-                "lean-arena-tests.tar.gz | tar -xz -C .cache/external/arena-tests",
+                "lean-arena-tests.tar.gz -o /tmp/arena-tests.tar.gz, verify "
+                "sha256 against ARENA_TESTS_SHA256 in lean_action_ci.yml, then "
+                "tar -xzf /tmp/arena-tests.tar.gz -C .cache/external/arena-tests",
                 file=sys.stderr,
             )
             return 2
@@ -303,7 +324,9 @@ def main() -> int:
             )
             return 2
         print(f"soundness checkers: {', '.join(soundness_checkers)}")
-        rc = run_soundness(soundness_checkers, ARENA_DIR)
+        rc = run_soundness(
+            soundness_checkers, ARENA_DIR, min_correct=args.soundness_min_correct
+        )
         if args.soundness_only:
             return rc
 
@@ -323,6 +346,13 @@ def main() -> int:
                 "Provision it: git clone --depth 1 --branch <toolchain-tag> "
                 "https://github.com/leanprover/lean4export .cache/external/lean4export "
                 "&& lake build (inside the clone)",
+                file=sys.stderr,
+            )
+            return 2
+        if shutil.which(os.environ.get("LAKE", "lake")) is None:
+            print(
+                "EXTERNAL CHECK FAIL: lake not on PATH; "
+                "cannot export or leancheck modules",
                 file=sys.stderr,
             )
             return 2
