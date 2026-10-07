@@ -3,8 +3,9 @@
 
 This module is a kernel-checked logic pilot for HUMMBL formalization.
 It separates object-language syntax, derivations, and Boolean semantics.
-The soundness theorem is the useful boundary: a derivation cannot prove a
-formula that its valuation semantics rejects.
+The soundness theorem is the useful boundary: for every valuation satisfying
+the context assumptions, a derivation cannot prove a formula that its
+valuation semantics rejects.
 -/
 
 import Init
