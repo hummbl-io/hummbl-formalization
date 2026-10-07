@@ -1,0 +1,63 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/InversionExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "inv.decode-encode",
+      "kind": "theorem",
+      "name": "decode_encode",
+      "formal_result": "proved",
+      "text": "theorem decode_encode (n : Nat) : decode (encode n) = n",
+      "sha256": "9af2ec0a9ef8e95fdc8aa1f932ca3c331f67b274cb0014add47466f2f0e3769c",
+      "bibliography_claim_id": "inv.decode-encode",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "id": "inv.encode-decode",
+      "kind": "theorem",
+      "name": "encode_decode",
+      "formal_result": "proved",
+      "text": "theorem encode_decode (p : Nat × Bool) : encode (decode p) = p",
+      "sha256": "16741ac53b702550fdf84b9127913c6a49ef5ac834545de98bb8c6c94087c1a1",
+      "bibliography_claim_id": "inv.encode-decode",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "id": "inv.no-left-inverse-half",
+      "kind": "theorem",
+      "name": "no_left_inverse_half",
+      "formal_result": "proved",
+      "text": "theorem no_left_inverse_half :\n    ¬ ∃ g : Nat → Nat, ∀ n, g (half n) = n",
+      "sha256": "60a7cc3a6fb232a2163e7490247eacb510daf693f7117392d258f58036bcec74",
+      "bibliography_claim_id": "inv.no-left-inverse-half",
+      "domain": "ARC",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}
