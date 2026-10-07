@@ -14,9 +14,12 @@ env:
   # GitHub release asset on 2026-09-09. Bump both together.
   ELAN_SHA256: "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63"
   # sha256 of https://arena.lean-lang.org/lean-arena-tests.tar.gz, computed
-  # 2026-09-23 (upstream last-modified 2026-09-23). The tarball is mutable —
-  # a checksum mismatch means upstream regenerated it; re-pin deliberately.
-  ARENA_TESTS_SHA256: "341cc081ae001d116f71e5f659d951565dc545922eb29bb87d834fce3219dcb1"
+  # 2026-10-07 after upstream regenerated the tarball (previous pin
+  # 341cc081... was computed 2026-09-23 and began failing CI on 2026-10-07;
+  # structure verified: good/init-prelude.ndjson + bad/bugs/*.ndjson). The
+  # tarball is mutable — a checksum mismatch means upstream regenerated it;
+  # re-pin deliberately.
+  ARENA_TESTS_SHA256: "6be46b98d045b9ae0731fedb00b28b42b75cb8726bfc1203168addcc436fad3c"
 
 jobs:
   seedlab:
