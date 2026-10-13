@@ -13,7 +13,8 @@ Admitted core (Init only, no Mathlib, no `sorry`, no `axiom`, no
 2. Flattening collision on distinct shapes
 3. Refutation: no `r : List Nat → Tree` recovers every tree from `flatten`
 4. Repair (weaken equivalence): `fromLeaves` recovers the leaf sequence
-5. Repair (restrict domain): `fromLeaves` recovers the tree on right spines
+5. Repair (restrict domain): `fromLeaves` recovers the tree on right spines;
+   `flatten` is injective there. Dual: `fromLeavesLeft` on left spines.
 6. Repair (preserve metadata): `unpack (pack t) = some t` (not a right spine)
 
 Open frontier (proposition records, not `sorry`):
@@ -230,6 +231,94 @@ theorem fromLeaves_flatten_of_rightSpine :
     | node ll lr =>
       rcases h.left with ⟨n, hn⟩
       cases hn
+
+/-- Corollary of the right-spine repair: `flatten` is injective there. -/
+theorem flatten_injective_on_rightSpine
+    {s t : Tree} (hs : isRightSpine s) (ht : isRightSpine t)
+    (hflat : flatten s = flatten t) : s = t := by
+  have hs' : fromLeaves (flatten s) = some s :=
+    fromLeaves_flatten_of_rightSpine s hs
+  have ht' : fromLeaves (flatten t) = some t :=
+    fromLeaves_flatten_of_rightSpine t ht
+  have hsome : some s = some t := by
+    calc
+      some s = fromLeaves (flatten s) := hs'.symm
+      _ = fromLeaves (flatten t) := by rw [hflat]
+      _ = some t := ht'
+  injection hsome
+
+/-! ## C. Repair: restrict domain to left spines (#46)
+
+    Dual of `fromLeaves`. Parent of this candidate is
+    `no_exact_reconstruction`; this is not an in-place weaken. -/
+
+/-- Left spine: every right child is a leaf. -/
+def isLeftSpine : Tree → Prop
+  | .leaf _ => True
+  | .node l r => isLeftSpine l ∧ ∃ n, r = .leaf n
+
+/-- Reconstruct a **left spine** from a leaf list. Empty list is failure.
+    Defined as a left fold: `[n₁,…,nₖ]` ↦ `node (…node (node (leaf n₁) (leaf n₂))…) (leaf nₖ)`. -/
+def fromLeavesLeft : List Nat → Option Tree
+  | [] => none
+  | n :: ns => some (ns.foldl (fun t m => .node t (.leaf m)) (.leaf n))
+
+theorem isLeftSpine_leftAssoc : isLeftSpine leftAssoc :=
+  ⟨⟨trivial, ⟨1, rfl⟩⟩, ⟨2, rfl⟩⟩
+
+theorem not_isLeftSpine_rightAssoc : ¬ isLeftSpine rightAssoc := by
+  intro h
+  rcases h.right with ⟨n, hn⟩
+  cases hn
+
+theorem fromLeavesLeft_snoc {xs : List Nat} {t : Tree} {n : Nat}
+    (h : fromLeavesLeft xs = some t) :
+    fromLeavesLeft (xs ++ [n]) = some (.node t (.leaf n)) := by
+  cases xs with
+  | nil => simp [fromLeavesLeft] at h
+  | cons x ys =>
+    simp only [fromLeavesLeft, List.cons_append, Option.some.injEq] at h ⊢
+    rw [List.foldl_append]
+    simp [List.foldl, h]
+
+theorem fromLeavesLeft_flatten_of_leftSpine :
+    ∀ t : Tree, isLeftSpine t → fromLeavesLeft (flatten t) = some t := by
+  intro t
+  induction t with
+  | leaf n =>
+    intro _
+    simp [flatten, fromLeavesLeft]
+  | node l r ihl _ihr =>
+    intro h
+    rcases h.right with ⟨n, hn⟩
+    cases hn
+    have hl : fromLeavesLeft (flatten l) = some l := ihl h.left
+    have hne : flatten l ≠ [] := flatten_ne_nil l
+    have hsnoc : flatten (.node l (.leaf n)) = flatten l ++ [n] := by
+      simp [flatten]
+    rw [hsnoc]
+    simpa using fromLeavesLeft_snoc (t := l) (n := n) hl
+
+theorem flatten_injective_on_leftSpine
+    {s t : Tree} (hs : isLeftSpine s) (ht : isLeftSpine t)
+    (hflat : flatten s = flatten t) : s = t := by
+  have hs' : fromLeavesLeft (flatten s) = some s :=
+    fromLeavesLeft_flatten_of_leftSpine s hs
+  have ht' : fromLeavesLeft (flatten t) = some t :=
+    fromLeavesLeft_flatten_of_leftSpine t ht
+  have hsome : some s = some t := by
+    calc
+      some s = fromLeavesLeft (flatten s) := hs'.symm
+      _ = fromLeavesLeft (flatten t) := by rw [hflat]
+      _ = some t := ht'
+  injection hsome
+
+/-- Distinct from the right-spine repair: `leftAssoc` is not a right spine. -/
+theorem fromLeavesLeft_flatten_leftAssoc :
+    fromLeavesLeft (flatten leftAssoc) = some leftAssoc ∧
+      ¬ isRightSpine leftAssoc :=
+  ⟨fromLeavesLeft_flatten_of_leftSpine leftAssoc isLeftSpine_leftAssoc,
+    not_isRightSpine_leftAssoc⟩
 
 /-! ## C. Repair: preserve shape metadata (new candidate; refutation unchanged) -/
 
