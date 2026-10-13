@@ -18,6 +18,29 @@ This repository contains Lean 4 formalizations of HUMMBL models. The security su
 - **CI/workfile injection** — if a workflow file could be exploited to run arbitrary code on the self-hosted runner
 - **Supply chain** — if `lake-manifest.json` references a compromised dependency
 
+## CI isolation and publication gate
+
+While the repository is private, CI uses self-hosted infrastructure and
+skips fork pull requests. Once public, the Init-only Seed Lab job uses a
+fresh GitHub-hosted Ubuntu runner for pushes and pull requests. The full
+Mathlib build and external kernel jobs remain private-only; a green public
+Seed Lab check does not claim those checks passed.
+
+Before changing visibility:
+
+- Remove repository-level self-hosted runners and exclude this repository
+  from organization runner groups. Verify the effective access settings.
+  A contributor can change workflow YAML, so job conditions alone do not
+  isolate persistent infrastructure.
+- Review all Git refs, issues, pull requests, comments, releases, artifacts,
+  and Actions logs for private material. A clean credential scan does not
+  establish that these surfaces are suitable for disclosure.
+- Review repository and inherited Actions secrets, environments, and
+  deployment integrations for their intended public contribution policy.
+- Confirm the hosted Init-only job passes after the transition. Restore
+  full-build and external-check coverage on isolated infrastructure before
+  treating public CI as equivalent to the private verification suite.
+
 ## License
 
 Apache 2.0 — see [`LICENSE`](LICENSE).
