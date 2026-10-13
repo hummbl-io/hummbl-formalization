@@ -278,17 +278,37 @@ def main() -> int:
                            capture_output=True, timeout=t).returncode
         return fn
 
+    def _soko_checker(binary: str):
+        # sokonanoda (intgrah's nanoda fork) deliberately diverged from
+        # nanoda_bin's CLI: it takes NO JSON config file. It reads the export
+        # on stdin via --stdin and is configured by flags. The Lean Kernel
+        # Arena runs it as:
+        #   sokonanoda --stdin --nat-extension --string-extension \
+        #     --axiom-allow-all --threads 4 < "$IN"
+        # Passing a JSON config as argv[1] (the nanoda_bin contract) made
+        # sokonanoda treat the config file as the export: it failed to parse
+        # it and exited 1 (reject) for every input, which is why it reported
+        # 124/196 "wrong" on the arena suite and rejected our valid modules.
+        def fn(p: Path, t: int = 3600) -> int:
+            with open(p, "rb") as fh:
+                return run(
+                    [binary, "--stdin", "--nat-extension",
+                     "--string-extension", "--axiom-allow-all",
+                     "--threads", "4"],
+                    stdin=fh, capture_output=True, timeout=t,
+                ).returncode
+        return fn
+
     def _kernel_call(p: Path, t: int = 3600) -> int:
         return run([kernel_bin, str(p)], capture_output=True, timeout=t).returncode
 
     # Two verdict surfaces, deliberately different configs:
     # - module_checkers (our exports): nanoda keeps its axiom-policy config —
     #   it is the checker that enforces permitted_axioms on our claims.
-    # - soundness_checkers (arena suite): every Rust checker gets the
-    #   arena-published config so results are comparable to the leaderboard.
-    #   sokonanoda's permitted_axioms handling is unproven (wrong verdicts
-    #   under a custom config), so it runs the arena config in both stages —
-    #   its module verdict is an independent conversion check, not an
+    # - soundness_checkers (arena suite): every Rust checker runs the
+    #   arena-published invocation so results are comparable to the
+    #   leaderboard. sokonanoda runs arena flags (--axiom-allow-all) in both
+    #   stages — its module verdict is an independent conversion check, not an
     #   axiom-policy enforcement.
     module_checkers: dict[str, Callable[[Path, int], int]] = {}
     soundness_checkers: dict[str, Callable[[Path, int], int]] = {}
@@ -301,7 +321,7 @@ def main() -> int:
         module_checkers["kernel"] = _kernel_call
         soundness_checkers["kernel"] = _kernel_call
     if soko:
-        soko_fn = _stdin_checker(soko, arena_config("sokonanoda"))
+        soko_fn = _soko_checker(soko)
         module_checkers["sokonanoda"] = soko_fn
         soundness_checkers["sokonanoda"] = soko_fn
 
