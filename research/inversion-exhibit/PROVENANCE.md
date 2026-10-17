@@ -1,0 +1,94 @@
+# Inversion exhibit — provenance and claim texts
+
+Status: DRAFT (untracked). Not admitted. No `admitted.json`, no
+aggregator import, no claims-index entry yet — those land with the PR
+that carries this module through review per
+`docs/protocols/BASE120_REVIEW_PROTOCOL.md`.
+
+Module: `HummblFormalization/InversionExhibit.lean` (Init-only,
+no Mathlib, no `sorry`/`axiom`/`partial`/`unsafe`).
+Serves: IN-family (Inversion) deepening direction. Candidate tie to
+IN1 "Subtractive Thinking" is by analogy (parity bit discarded);
+it is not a formalization of IN1.
+
+## Provenance (mined from arXiv math new-listing, 2026-10-07)
+
+Source survey: 20-source preprint sweep run 2026-10-07 across arXiv,
+HAL, Zenodo, OSF, viXra, SSRN, ResearchGate, Academia.edu, MPIM, IHÉS,
+IMSc, HRI, Numdam, EuDML, GDZ, zbMATH Open, MathSciNet, Google Scholar,
+Semantic Scholar, OpenAlex. arXiv math was the only high-frequency
+curated feed (2,630 math submissions in 5 days); both papers below were
+picked from the 2026-10-07 listing and verified against their abstract
+pages the same day.
+
+### Paper 1 — Moore-Penrose direction
+
+| Field | Value |
+|---|---|
+| arXiv id | [2610.08676](https://arxiv.org/abs/2610.08676) (math.NA; math.RA) |
+| Title | Effective computation of Moore-Penrose inverses over fields of rational functions by specializations |
+| Author | Juana Sendra |
+| Submitted | 2026-10-06 16:58:08 UTC (v1) |
+| source_quote (abstract, verbatim) | "a field with an involutory automorphism over which every matrix has Moore-Penrose inverse. We prove that over any such field the Penrose conditions can be solved with linear algebra alone" |
+| verified_date | 2026-10-07 |
+
+Use: shape of the claim. A Moore-Penrose inverse is the generalized
+inverse available where a true inverse does not exist. The exhibit
+pushes the failure to its limit on `Nat`: `half` admits no total left
+inverse at all.
+
+### Paper 2 — exact linearization direction
+
+| Field | Value |
+|---|---|
+| arXiv id | [2610.08697](https://arxiv.org/abs/2610.08697) (math.OC) |
+| Title | On the Exact Linearization of Multi-Input Discrete-Time Flat Systems |
+| Authors | Johannes Schrotshamer, Bernd Kolar, Markus Schöberl |
+| Submitted | 2026-10-06 17:12:01 UTC (v1) |
+| source_quote (abstract, verbatim) | "we show that forward-flat systems can be rendered static feedback linearizable by prolongations of suitably transformed inputs" |
+| verified_date | 2026-10-07 |
+
+Use: shape of the claim. Exact linearization is an invertible change of
+variables recovering the original system/state. The exhibit realizes
+the two-direction recovery with total `encode`/`decode` on `Nat × Bool`.
+
+## Claim texts (claims-index format, for the PR)
+
+Claim IDs follow the existing `seedlab.*` pattern; prefix `inv.*`.
+
+### inv.decode-encode
+"On the parity-faithful encoding, decoding after encoding recovers the
+input: decode (encode n) = n for every n."
+Source: `HummblFormalization/InversionExhibit.lean` (decode_encode) /
+this file.
+
+### inv.encode-decode
+"Encoding after decoding recovers the pair: encode (decode p) = p for
+every quotient/bit pair p. The encoding is invertible in both
+directions."
+Source: `HummblFormalization/InversionExhibit.lean` (encode_decode) /
+this file.
+
+### inv.no-left-inverse-half
+"No total function reconstructs every natural from its halved value:
+there is no g with g (half n) = n for all n, because 0 and 1 halve to
+the same value."
+Source: `HummblFormalization/InversionExhibit.lean` (no_left_inverse_half) /
+this file.
+
+## Open frontier (recorded, not checked)
+
+- Information-preserving does not generalize automatically: `encode`
+  is invertible, but no claim is made here about which *general*
+  Nat-to-Nat encodings admit inverses (characterization = open).
+- No connection yet between `half`'s failure and a one-sided or
+  best-effort generalized inverse (the actual Moore-Penrose analogue
+  would need a metric/order structure — Mathlib territory).
+- IN1 "Subtractive Thinking" tie is unreviewed; semantic review must
+  judge the analogy, per protocol.
+
+## Checks run (2026-10-07)
+
+- `lake build HummblFormalization.InversionExhibit` — see bus STATUS
+  receipt for result on this date.
+- No tracked files modified; module is not yet imported anywhere.

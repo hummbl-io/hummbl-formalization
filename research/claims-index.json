@@ -177,6 +177,18 @@
     "awg.governance-preserves-nonneg": {
       "text": "A governed system whose constraint preserves at least one path keeps non-negative causal path entropy while not exceeding the unconstrained entropy. Not the HUMMBL complementarity thesis.",
       "source": "HummblFormalization/AshbyWissnerGross.lean header"
+    },
+    "inv.decode-encode": {
+      "text": "On the parity-faithful encoding, decoding after encoding recovers the input: decode (encode n) = n for every n.",
+      "source": "HummblFormalization/InversionExhibit.lean (decode_encode) / research/inversion-exhibit/PROVENANCE.md"
+    },
+    "inv.encode-decode": {
+      "text": "Encoding after decoding recovers the pair: encode (decode p) = p for every quotient/bit pair p. The encoding is invertible in both directions.",
+      "source": "HummblFormalization/InversionExhibit.lean (encode_decode) / research/inversion-exhibit/PROVENANCE.md"
+    },
+    "inv.no-left-inverse-half": {
+      "text": "No total function reconstructs every natural from its halved value: there is no g with g (half n) = n for all n, because 0 and 1 halve to the same value.",
+      "source": "HummblFormalization/InversionExhibit.lean (no_left_inverse_half) / research/inversion-exhibit/PROVENANCE.md"
     }
   }
 }
