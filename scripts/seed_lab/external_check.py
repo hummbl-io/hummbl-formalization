@@ -52,6 +52,25 @@ def run(cmd: list[str], timeout: int = 3600, **kw) -> subprocess.CompletedProces
     return subprocess.run(cmd, cwd=ROOT, timeout=timeout, **kw)
 
 
+def _no_coredump() -> None:
+    """preexec_fn: RLIMIT_CORE=1 in the child. Arena tests deliberately crash
+    checkers (nanoda overflows its 16 MiB worker stack on
+    good/perf/proj-lazy-struct and aborts); the abort is already scored as an
+    error verdict, so a ~220 MB core per run is pure host-disk noise.
+
+    1, not 0: with a piped core_pattern (systemd-coredump) Linux still invokes
+    the handler at 0 -- it skips the file but journals the crash, which fires
+    desktop crash notifiers on self-hosted runners. 1 is the kernel's
+    recursion-guard value; it aborts the dump before the pipe ("RLIMIT_CORE is
+    set to 1, aborting core"). A file core_pattern also writes nothing at 1."""
+    import resource  # POSIX-only; imported here so Windows can still load us
+
+    resource.setrlimit(resource.RLIMIT_CORE, (1, 1))
+
+
+NO_COREDUMP: dict = {"preexec_fn": _no_coredump} if os.name == "posix" else {}
+
+
 def olean_path(module: str) -> Path:
     rel = module.replace(".", os.sep) + ".olean"
     return ROOT / ".lake" / "build" / "lib" / "lean" / rel
@@ -271,14 +290,14 @@ def main() -> int:
     kernel_bin = find_kernel(args.kernel)
     soko = find_sokonanoda(args.sokonanoda)
 
-    def _stdin_checker(binary: str, cfg: Path):
+    def _stdin_checker(binary: str, cfg: Path, **kw):
         def fn(p: Path, t: int = 3600) -> int:
             with open(p, "rb") as fh:
                 return run([binary, str(cfg)], stdin=fh,
-                           capture_output=True, timeout=t).returncode
+                           capture_output=True, timeout=t, **kw).returncode
         return fn
 
-    def _soko_checker(binary: str):
+    def _soko_checker(binary: str, **kw):
         # sokonanoda (intgrah's nanoda fork) deliberately diverged from
         # nanoda_bin's CLI: it takes NO JSON config file. It reads the export
         # on stdin via --stdin and is configured by flags. The Lean Kernel
@@ -295,12 +314,15 @@ def main() -> int:
                     [binary, "--stdin", "--nat-extension",
                      "--string-extension", "--axiom-allow-all",
                      "--threads", "4"],
-                    stdin=fh, capture_output=True, timeout=t,
+                    stdin=fh, capture_output=True, timeout=t, **kw,
                 ).returncode
         return fn
 
-    def _kernel_call(p: Path, t: int = 3600) -> int:
-        return run([kernel_bin, str(p)], capture_output=True, timeout=t).returncode
+    def _kernel_checker(**kw):
+        def fn(p: Path, t: int = 3600) -> int:
+            return run([kernel_bin, str(p)], capture_output=True, timeout=t,
+                       **kw).returncode
+        return fn
 
     # Two verdict surfaces, deliberately different configs:
     # - module_checkers (our exports): nanoda keeps its axiom-policy config —
@@ -310,20 +332,24 @@ def main() -> int:
     #   leaderboard. sokonanoda runs arena flags (--axiom-allow-all) in both
     #   stages — its module verdict is an independent conversion check, not an
     #   axiom-policy enforcement.
+    # Soundness checkers run with core dumps suppressed (NO_COREDUMP); module
+    # checkers keep the host default so a crash on our own exports stays
+    # debuggable.
     module_checkers: dict[str, Callable[[Path, int], int]] = {}
     soundness_checkers: dict[str, Callable[[Path, int], int]] = {}
     if nanoda:
         module_checkers["nanoda"] = lambda p, t=3600: run(
             [nanoda, str(nanoda_config(p))], capture_output=True, timeout=t
         ).returncode
-        soundness_checkers["nanoda"] = _stdin_checker(nanoda, arena_config("nanoda"))
+        soundness_checkers["nanoda"] = _stdin_checker(
+            nanoda, arena_config("nanoda"), **NO_COREDUMP
+        )
     if kernel_bin:
-        module_checkers["kernel"] = _kernel_call
-        soundness_checkers["kernel"] = _kernel_call
+        module_checkers["kernel"] = _kernel_checker()
+        soundness_checkers["kernel"] = _kernel_checker(**NO_COREDUMP)
     if soko:
-        soko_fn = _soko_checker(soko)
-        module_checkers["sokonanoda"] = soko_fn
-        soundness_checkers["sokonanoda"] = soko_fn
+        module_checkers["sokonanoda"] = _soko_checker(soko)
+        soundness_checkers["sokonanoda"] = _soko_checker(soko, **NO_COREDUMP)
 
     if args.soundness or args.soundness_only:
         if not ARENA_DIR.is_dir():
