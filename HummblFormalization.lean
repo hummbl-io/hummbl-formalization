@@ -10,3 +10,4 @@ import HummblFormalization.Base120
 import HummblFormalization.Tenable
 import HummblFormalization.Logic
 import HummblFormalization.Linguistics
+import HummblFormalization.Physics.Dimensional
