@@ -12,3 +12,4 @@ import HummblFormalization.Logic
 import HummblFormalization.Linguistics
 import HummblFormalization.Physics.Dimensional
 import HummblFormalization.Logic.FoundationBridge
+import HummblFormalization.Linguistics.AgreementGrammar
