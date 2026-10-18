@@ -15,3 +15,5 @@ import HummblFormalization.Logic.FoundationBridge
 import HummblFormalization.Linguistics.AgreementGrammar
 import HummblFormalization.Logic.PeirceUnderivable
 import HummblFormalization.Physics.Kinematics
+import HummblFormalization.Logic.MinimalLogic
+import HummblFormalization.Physics.KinematicsWithDim
