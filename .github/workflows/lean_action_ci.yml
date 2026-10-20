@@ -97,19 +97,11 @@ jobs:
       - name: Lake build Init-only modules
         run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier
 
-      # lean4export is pinned to the toolchain tag (same version, e.g.
-      # v4.34.0-rc2). Persistent runner keeps the clone between runs.
-      - name: Build lean4export (toolchain-matched tag)
-        run: |
-          set -euo pipefail
-          mkdir -p .cache/external
-          if [ ! -x .cache/external/lean4export/.lake/build/bin/lean4export ]; then
-            rm -rf .cache/external/lean4export
-            tag="$(sed 's|.*:||' lean-toolchain)"
-            git clone --depth 1 --branch "$tag" https://github.com/leanprover/lean4export .cache/external/lean4export \
-              || git clone --depth 1 https://github.com/leanprover/lean4export .cache/external/lean4export
-          fi
-          (cd .cache/external/lean4export && lake build)
+      # The exporter reads this repository's oleans, so compile its pinned
+      # source with this repository's exact Lean toolchain. The helper
+      # invalidates persistent caches when either input changes.
+      - name: Build lean4export (pinned source, repository toolchain)
+        run: bash scripts/seed_lab/build_lean4export.sh
 
       # Optional second, independently implemented checker (Rust).
       # Skipped gracefully when cargo is absent — external_check.py then
