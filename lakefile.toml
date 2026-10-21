@@ -12,6 +12,13 @@ name = "physlib"
 git = "https://github.com/leanprover-community/physlib.git"
 rev = "v4.34.1"
 
+# Foundation never pinned v4.34.1; this is its last commit on the v4.34 line
+# (parent of the v4.35.0 bump c3eb37a). The root Mathlib pin (v4.34.1) is used.
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation.git"
+rev = "611d57ccebaaac64d77e8a6128a6e1413c40a6e3"
+
 [[lean_lib]]
 name = "HummblFormalization"
 

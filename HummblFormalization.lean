@@ -11,3 +11,4 @@ import HummblFormalization.Tenable
 import HummblFormalization.Logic
 import HummblFormalization.Linguistics
 import HummblFormalization.Physics.Dimensional
+import HummblFormalization.Logic.FoundationBridge
