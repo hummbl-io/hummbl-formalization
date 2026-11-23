@@ -67,6 +67,9 @@ jobs:
 
   external-check:
     name: External kernel check (leanchecker)
+    permissions:
+      contents: read
+      actions: read
     runs-on: [self-hosted, Linux]
     timeout-minutes: 90
     steps:
@@ -139,20 +142,15 @@ jobs:
       # The arena's official-checker binary: takes an export path on argv,
       # exits 0/1/2 (accept/reject/decline). Needed for the soundness suite
       # and as an extra verdict on our own exports.
-      - name: Build arena official kernel checker
-        run: |
-          set -euo pipefail
-          mkdir -p .cache/external
-          if [ ! -x .cache/external/lean-kernel-arena/checkers/official/.lake/build/bin/kernel ]; then
-            rm -rf .cache/external/lean-kernel-arena
-            git clone --depth 1 https://github.com/leanprover/lean-kernel-arena .cache/external/lean-kernel-arena
-          fi
-          (cd .cache/external/lean-kernel-arena/checkers/official && lake build)
+      - name: Build arena official kernel checker from pinned source
+        run: bash scripts/seed_lab/build_arena_checker.sh
 
       # Validate the cached archive against the selected checksum on every
       # run, then extract a fresh suite. A pre-existing prelude does not
       # establish which version of the corpus is present on a warm runner.
       - name: Fetch arena soundness suite
+        env:
+          ARENA_ARTIFACT_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p .cache/external
@@ -160,12 +158,7 @@ jobs:
           arena_dir=".cache/external/arena-tests"
           arena_tmp=$(mktemp -d .cache/external/arena-verify.XXXXXX)
           trap 'rm -rf -- "$arena_tmp"' EXIT
-          if [ ! -f "$arena_archive" ] || ! printf '%s  %s\n' "$ARENA_TESTS_SHA256" "$arena_archive" | sha256sum --check --status; then
-            curl -sSfL -o "$arena_tmp/arena-tests.tar.gz" \
-              https://arena.lean-lang.org/lean-arena-tests.tar.gz
-            printf '%s  %s\n' "$ARENA_TESTS_SHA256" "$arena_tmp/arena-tests.tar.gz" | sha256sum -c -
-            mv -- "$arena_tmp/arena-tests.tar.gz" "$arena_archive"
-          fi
+          python3 scripts/seed_lab/fetch_arena_corpus.py "$arena_archive"
           mkdir "$arena_tmp/tests"
           tar --no-same-owner -xzf "$arena_archive" -C "$arena_tmp/tests"
           test -f "$arena_tmp/tests/good/init-prelude.ndjson"
