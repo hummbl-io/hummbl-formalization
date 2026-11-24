@@ -14,7 +14,7 @@ Canonical statement: [MISSION.md](MISSION.md).
 ## Current library
 
 Lake package `hummbl_formalization` (v0.1.0). Toolchain pin:
-`leanprover/lean4:v4.34.0-rc2`. Mathlib revision is in `lake-manifest.json`.
+`leanprover/lean4:v4.34.1`. Mathlib revision is in `lake-manifest.json`.
 
 | Module | What it contains | What it is not |
 |---|---|---|
@@ -45,7 +45,7 @@ Nothing here is a public claim that a HUMMBL thesis is fully formalized.
 ## Building
 
 Install [elan](https://github.com/leanprover/elan). Use the pin in
-`lean-toolchain` (`leanprover/lean4:v4.34.0-rc2`). Do not substitute
+`lean-toolchain` (`leanprover/lean4:v4.34.1`). Do not substitute
 whatever `stable` currently resolves to.
 
 ```bash
