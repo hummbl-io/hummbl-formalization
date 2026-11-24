@@ -58,6 +58,7 @@ Never mutate an existing candidate into a success.
 
 ## Allowlist (admitted core)
 
-- Lean toolchain: `lean-toolchain` (`leanprover/lean4:v4.34.0-rc2`)
+- Active checking toolchain: `lean-toolchain` (`leanprover/lean4:v4.34.1`, promoted from `leanprover/lean4:v4.34.0-rc2` in PR #57 / commit `ddc3995`, 2026-10-20)
+- Historical admission provenance: frozen `research/seed-lab/admitted.json` (and sibling `research/*/admitted.json` manifests) preserve their original `"toolchain": "leanprover/lean4:v4.34.0-rc2"` admission record and frozen statement SHA-256 identities without retroactive rewriting; `scripts/seed_lab/admit.py` re-verifies statements and live `#print axioms` under the active `lean-toolchain`
 - Imports in `HummblFormalization/SeedLab.lean`: none (Init only)
-- Mathlib is a package dependency of the repo, not of this module
+- Mathlib (along with repo-level PhysLib and Foundation packages in `lakefile.toml`) is a package dependency of the repo, not of this module
