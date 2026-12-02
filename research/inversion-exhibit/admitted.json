@@ -7,7 +7,7 @@
   "allowlist": [
     "Init"
   ],
-  "semantic_review": "pending",
+  "semantic_review": "accepted",
   "statements": [
     {
       "id": "inv.decode-encode",
