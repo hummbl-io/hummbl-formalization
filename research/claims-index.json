@@ -189,6 +189,14 @@
     "inv.no-left-inverse-half": {
       "text": "No total function reconstructs every natural from its halved value: there is no g with g (half n) = n for all n, because 0 and 1 halve to the same value.",
       "source": "HummblFormalization/InversionExhibit.lean (no_left_inverse_half) / research/inversion-exhibit/PROVENANCE.md"
+    },
+    "critical-line.endpoint-perm": {
+      "text": "At a fixed sample and baseline, permuting a finite list of fixed contributions preserves its endpoint for every associative and commutative combiner. Multiplicities are preserved.",
+      "source": "HummblFormalization/CriticalLineExhibit.lean (endpoint_perm)"
+    },
+    "critical-line.prefix-witness": {
+      "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
+      "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
     }
   }
 }
