@@ -13,17 +13,17 @@
 |---|---|---|
 | Lean toolchain | `leanprover/lean4:v4.34.1` | `lean-toolchain` |
 | Export format | `lean4export` v3.1.0 (pinned `c77e795` official checker) | `.github/workflows/lean_action_ci.yml`, `scripts/seed_lab/build_lean4export.sh` |
-| Arena test corpus | 199-file archive fetched from immutable GitHub release asset (`lean-kernel-arena` `#69` recovery) | `.github/workflows/lean_action_ci.yml` |
+| Arena test corpus | 199-file archive fetched from immutable GitHub release asset `releases/assets/784632131` (`#69`) | `.github/workflows/lean_action_ci.yml` |
 | External checkers | `official` (v4.34.x `kernel`), `nanoda` (Rust), `sokonanoda` (Rust) | `.github/workflows/lean_action_ci.yml`, `scripts/seed_lab/external_check.py` |
 | Gated modules | `SeedLab`, `Transformations`, `FieldCarrier`, `AshbyWissnerGross` (+ `CriticalLineExhibit` in `#68` / rebased PR) | `scripts/seed_lab/external_check.py`, `admit.py` (`169` frozen statements) |
 
-**Operational risk noted in `#68`:** If upstream Actions artifacts or release URLs expire/drift (specifically the Jan 18, 2027 expiry noted for Actions artifact `12247744107` with digest `33b658f2ec7a7db27ff361d1eb869d11750a88026ff43c7d97e562f15d154a17`), cold CI builds require retaining a verified mirror of those bytes.
+**Operational risk noted in `#68`:** While `origin/main` uses immutable GitHub release asset `releases/assets/784632131` (`#69`), `#68` also documented a cold-recovery fallback via upstream Actions artifact `12247744107` (digest `33b658f2ec7a7db27ff361d1eb869d11750a88026ff43c7d97e562f15d154a17`), which expires `2027-01-18`; retain an internal verified mirror for both paths.
 
 ---
 
 ## 2. Upstream Kernel-Renovation Delta (`leanprover/lean-kernel-arena#391` / `lean-kernel-arena-beta`)
 
-Observed from `leanprover/lean-kernel-arena#391` (`Preview: the arena after the kernel renovation`) and `leanprover/lean-kernel-arena-beta` (`renovation` branch, pushed `2026-12-01T09:02:33Z`):
+Single-session (`2026-12-02`) GitHub API observations of `leanprover/lean-kernel-arena#391` (`Preview: the arena after the kernel renovation`) and `leanprover/lean-kernel-arena-beta` (`renovation` branch, pushed `2026-12-01T09:02:33Z`):
 
 1. **Export format `3.2.0` (`lean4#16595`, `pr-release-16595-a8ad4db`):**
    - Adds per-inductive flags: `isImpredicative`, `isK`, `hasProjections`, `hasEta`, `hasLargeElim`.
