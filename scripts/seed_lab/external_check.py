@@ -40,6 +40,7 @@ MODULES = [
     "HummblFormalization.SeedLab",
     "HummblFormalization.Transformations",
     "HummblFormalization.FieldCarrier",
+    "HummblFormalization.CriticalLineExhibit",
     "HummblFormalization.AshbyWissnerGross",
 ]
 

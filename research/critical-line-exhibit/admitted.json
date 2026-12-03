@@ -1,0 +1,39 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CriticalLineExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "critical-line.endpoint-perm",
+      "kind": "theorem",
+      "name": "endpoint_perm",
+      "text": "theorem endpoint_perm (add : Value → Value → Value) (baseline : Value)\n    (assoc : ∀ a b c, add (add a b) c = add a (add b c))\n    (comm : ∀ a b, add a b = add b a)\n    (valueAt : Term → Sample → Value) (x : Sample) {xs ys : List Term}\n    (h : xs.Perm ys) : endpoint add baseline valueAt x xs = endpoint add baseline valueAt x ys",
+      "sha256": "29ac914c3f879e8426c4061f82f3d9830542942d4381f6b55c46c96da9b803a6",
+      "bibliography_claim_id": "critical-line.endpoint-perm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "critical-line.prefix-witness",
+      "kind": "theorem",
+      "name": "permuted_replays_differ",
+      "text": "theorem permuted_replays_differ :\n    ([3, -1] : List Int).Perm [-1, 3] ∧\n    endpoint (· + ·) 0 literal () [3, -1] = endpoint (· + ·) 0 literal () [-1, 3] ∧\n    replay (· + ·) 0 literal () [3, -1] = [0, 3, 2] ∧\n    replay (· + ·) 0 literal () [-1, 3] = [0, -1, 2]",
+      "sha256": "2729d6e6dffc76340edd618fcc1a1e16528e9fcee820471356cd8374f8a6a2ef",
+      "bibliography_claim_id": "critical-line.prefix-witness",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

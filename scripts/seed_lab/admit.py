@@ -45,6 +45,12 @@ SCHEMA = "seed-lab.admitted.v0.2"
 
 CORE_MANIFESTS = [
     {
+        "lean": ROOT / "HummblFormalization" / "CriticalLineExhibit.lean",
+        "admitted": ROOT / "research" / "critical-line-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CriticalLineExhibit.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "SeedLab.lean",
         "admitted": ROOT / "research" / "seed-lab" / "admitted.json",
         "schema": SCHEMA,
