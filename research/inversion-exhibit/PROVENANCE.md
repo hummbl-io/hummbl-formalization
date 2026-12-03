@@ -1,9 +1,11 @@
 # Inversion exhibit — provenance and claim texts
 
-Status: DRAFT (untracked). Not admitted. No `admitted.json`, no
-aggregator import, no claims-index entry yet — those land with the PR
-that carries this module through review per
-`docs/protocols/BASE120_REVIEW_PROTOCOL.md`.
+Status: ADMITTED (`#51`, commit `41f6d1fe`); `semantic_review: accepted`
+(2026-12-02 non-author review by `agy`, bus receipt `bd18f17461104955b805dbc4a128802e`).
+Verified on `leanprover/lean4:v4.34.1` (`exit 0`, `#print axioms` exact match to
+`admitted.json`, non-vacuous; explicitly excludes IN1 full formalization and
+`World → World`). Note: `InversionExhibit` remains intentionally unimported by
+`HummblFormalization.lean` / `Base120` until an aggregator decision lands.
 
 Module: `HummblFormalization/InversionExhibit.lean` (Init-only,
 no Mathlib, no `sorry`/`axiom`/`partial`/`unsafe`).
