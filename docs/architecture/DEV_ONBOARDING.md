@@ -5,7 +5,7 @@ Step-by-step local environment setup for `hummbl-formalization` (Lake package `h
 ## Prerequisites
 
 1. **Git 2.40+** — `winget install --id Git.Git -e`
-2. **elan (Lean version manager, v4.2.4+)** — `winget install --id LeanProver.Elan -e` *(or download the checksum-verified release archive from `leanprover/elan`)*
+2. **elan (Lean version manager, v4.2.4+)** — `winget install --id Lean.Elan -e` *(or download the checksum-verified release archive from `leanprover/elan`)*
 3. **Python 3.11+** — `winget install --id Python.Python.3.13 -e` *(all verification scripts under `scripts/` are stdlib-only with zero `pip` dependencies)*
 4. **Rust / Cargo (optional, for `nanoda` / `sokonanoda` external checkers)** — `winget install --id Rustlang.Rustup -e`
 5. **Git Bash or WSL (optional, only for `scripts/seed_lab/build_lean4export.sh`)** — included with Git for Windows (`bash`)

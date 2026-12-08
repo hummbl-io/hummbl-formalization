@@ -276,7 +276,7 @@
           <circle cx="196" cy="14" r="5" fill="#22c55e" class="status-dot" />
           <text x="12" y="27" class="node-label">Arena Soundness Corpus</text>
           <text x="12" y="43" class="node-sub">SHA-256 pinned release tarball</text>
-          <text x="12" y="57" class="node-sub">230 NDJSON (137 good / 92 bad)</text>
+          <text x="12" y="57" class="node-sub">230 NDJSON (137 good/92 bad/+prelude)</text>
         </g>
       </g>
 
@@ -373,7 +373,7 @@ const INFO = {
   "rust-checkers": { title: "Optional Rust Checkers (nanoda / sokonanoda)", path: ".cache/external/nanoda | .cache/external/sokonanoda", status: "optional",
     desc: "Independently implemented Rust kernels built when Cargo is available. Provides cross-language checker diversity to mitigate single-kernel soundness bugs." },
   "arena-suite": { title: "Arena Soundness Corpus", path: ".cache/external/arena-tests/ (SHA-256 pinned GitHub release asset)", status: "healthy",
-    desc: "Immutable release-asset mirror of 230 Lean Kernel Arena NDJSON tests (137 good, 92 bad) verified by SHA-256 before running external_check.py --soundness." },
+    desc: "Immutable release-asset mirror of 230 regular Lean Kernel Arena NDJSON files (137 good/*, 92 bad/*, plus good/init-prelude.ndjson) verified by SHA-256 before running external_check.py --soundness." },
   "ci-workflow": { title: "Lean Action CI Workflow", path: ".github/workflows/lean_action_ci.yml", status: "healthy",
     desc: "Runs 3 jobs on self-hosted Linux runners: (1) seedlab (Init-only build + admit.py + docs-layout-check.py), (2) external-check (lean4export + plural checkers + soundness suite), (3) build (full Mathlib lake build + live axiom audit)." },
   "ext-driver": { title: "External Check Driver", path: "scripts/seed_lab/external_check.py", status: "healthy",
