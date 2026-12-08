@@ -49,13 +49,15 @@ Verification runs across local Lean elaboration, stdlib-only Python admission an
 
 Install [elan](https://github.com/leanprover/elan) and use the exact pin in [lean-toolchain](lean-toolchain) (`leanprover/lean4:v4.34.1`). Do not substitute whatever `stable` currently resolves to. For full Windows/PowerShell setup and troubleshooting, see [docs/architecture/DEV_ONBOARDING.md](docs/architecture/DEV_ONBOARDING.md).
 
-### Fast path (Init-only, no Mathlib download)
+### Fast path (Init-only targets — skips compiling Mathlib)
 
 ```bash
-lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Base120
+lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.InversionExhibit HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.Tenable
 python scripts/seed_lab/admit.py
 python scripts/docs-layout-check.py --check
 ```
+
+*(On a fresh checkout, `lake` still resolves and fetches the package dependencies declared in `lakefile.toml`, while skipping compilation of Mathlib, Physlib, and Foundation. `admit.py` verifies all built Init-only manifests live and explicitly reports `AshbyWissnerGross` as `AXIOM SKIP` until the full build runs.)*
 
 ### Full build (includes Mathlib, Physlib, and Foundation)
 
@@ -94,7 +96,7 @@ python scripts/seed_lab/external_check.py
 ## FAQ
 
 - **Does `lake exe hummbl_formalization` verify the proofs?** No. It only prints a banner; verification runs through `lake build`, `admit.py`, and `external_check.py`.
-- **Why split Init-only targets from `lake build`?** Init-only modules compile without downloading Mathlib, Physlib, or Foundation, enabling fast CI and zero-dependency proof checking.
+- **Why split Init-only targets from `lake build`?** Init-only modules compile without building Mathlib, Physlib, or Foundation `.olean`s, enabling fast CI and lightweight proof checking (note that on a fresh checkout `lake` still resolves `lakefile.toml` packages into `.lake/packages/`).
 - **Why did `admit.py` fail after I edited a theorem?** Frozen statements are hashed by exact UTF-8 source bytes in `research/*/admitted.json`. Per [CONTRACT.md](research/seed-lab/CONTRACT.md), allocate a new candidate ID with `parent_ids` instead of mutating a frozen claim in place.
 - **Does this repo make HUMMBL's Python/Node runtime packages formally verified?** No. Runtime packages in sibling repos do not compile against Lean; proofs here apply strictly to the typed Lean models declared in each module header.
 

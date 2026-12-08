@@ -32,10 +32,10 @@ Every gate script in `scripts/` uses Python's standard library only:
 python --version
 ```
 
-### 4. Fast path — Build Init-only modules (no Mathlib download)
-Matches the Init-only `seedlab` CI job targets (plus `InversionExhibit`, `Base120.BondingRules`, and `Tenable`):
+### 4. Fast path — Build Init-only modules (skips compiling Mathlib)
+Builds the six Init-only `seedlab` CI targets (`SeedLab`, `Transformations`, `Basic`, `FieldCarrier`, `CriticalLineExhibit`, `Base120`) plus the other three Init-only modules (`InversionExhibit`, `Base120.BondingRules`, `Tenable`). *(Note: on a fresh checkout, `lake` still resolves and fetches the package dependencies declared in `lakefile.toml` into `.lake/packages/`, but it does not compile Mathlib, Physlib, or Foundation.)*
 ```powershell
-lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Base120
+lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.InversionExhibit HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.Tenable
 ```
 
 ### 5. Run the local verification gates
@@ -60,7 +60,7 @@ After the full build, re-run `python scripts/seed_lab/admit.py` so live `#print 
 bash scripts/seed_lab/build_lean4export.sh
 python scripts/seed_lab/external_check.py
 ```
-Pass `--exporter <path>`, `--nanoda <path>`, or `--soundness` (when `.cache/external/arena-tests` is populated) to customize checker verification across the five exported modules (`SeedLab`, `Transformations`, `FieldCarrier`, `CriticalLineExhibit`, `AshbyWissnerGross`).
+Pass `--exporter <path>`, `--nanoda <path>`, or `--soundness` (when `.cache/external/arena-tests` is populated) to customize checker verification. `external_check.py` targets five modules (`SeedLab`, `Transformations`, `FieldCarrier`, `CriticalLineExhibit`, `AshbyWissnerGross`): after the Init-only fast path (Step 4) it verifies the four Init-only modules and explicitly reports `AshbyWissnerGross` as `SKIP` until the full Mathlib build (Step 6) has been run.
 
 ## Environment Variables & Git Conventions
 
