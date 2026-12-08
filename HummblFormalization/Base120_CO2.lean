@@ -1,11 +1,14 @@
 /-
 # Base120 CO2: Chunking
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO2
 
-/-- Formal representation of Chunking -/
+/-- Stub for Chunking: two distinct constructors only. -/
 inductive CO2Concept where
   | base
   | transformed

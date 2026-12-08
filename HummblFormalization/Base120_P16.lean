@@ -1,11 +1,14 @@
 /-
 # Base120 P16: Identity-Context Reciprocity
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P16
 
-/-- Formal representation of Identity-Context Reciprocity -/
+/-- Stub for Identity-Context Reciprocity: two distinct constructors only. -/
 inductive P16Concept where
   | base
   | transformed

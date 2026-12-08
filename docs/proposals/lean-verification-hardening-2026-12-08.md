@@ -193,9 +193,8 @@ Each package is independently reviewable. Acceptance criteria are runnable.
 
 ### WP4 — Base120 scope honesty (F3)
 
-- Add a generated scope line to every `Base120_*.lean` header, or rename modules.
-- Acceptance: a test asserts the scope line exists in all 120 files; README
-  table unchanged or updated with the new naming.
+- Every `Base120_*.lean` header states the stub scope, and `admit.py` refuses a family file without the marker.
+- Acceptance: `python scripts/seed_lab/admit.py --static-only` exits 0; overriding the marker exits 1.
 
 ### WP5 — Axiom audit hardening (F4)
 

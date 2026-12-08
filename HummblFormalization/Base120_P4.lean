@@ -1,11 +1,14 @@
 /-
 # Base120 P4: Lens Shifting
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P4
 
-/-- Formal representation of Lens Shifting -/
+/-- Stub for Lens Shifting: two distinct constructors only. -/
 inductive P4Concept where
   | base
   | transformed

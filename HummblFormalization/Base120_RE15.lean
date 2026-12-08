@@ -1,11 +1,14 @@
 /-
 # Base120 RE15: Convergence-Divergence Cycling
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.RE15
 
-/-- Formal representation of Convergence-Divergence Cycling -/
+/-- Stub for Convergence-Divergence Cycling: two distinct constructors only. -/
 inductive RE15Concept where
   | base
   | transformed

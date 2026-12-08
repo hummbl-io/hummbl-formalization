@@ -1,11 +1,14 @@
 /-
 # Base120 P14: Reference Class Framing
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P14
 
-/-- Formal representation of Reference Class Framing -/
+/-- Stub for Reference Class Framing: two distinct constructors only. -/
 inductive P14Concept where
   | base
   | transformed

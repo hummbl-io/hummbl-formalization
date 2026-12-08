@@ -42,6 +42,9 @@ FORBIDDEN = re.compile(
 )
 FORBIDDEN_AXIOMS = {"sorryAx"}
 SCHEMA = "seed-lab.admitted.v0.2"
+# Every Base120 family file is a stub: it must say so in its header, so a
+# doctrine-named module cannot be cited as a formalization of that doctrine.
+BASE120_SCOPE_MARKER = "Scope: stub. Proves only that the two constructors are distinct"
 
 CORE_MANIFESTS = [
     {
@@ -243,6 +246,13 @@ def discover_base120() -> tuple[list[dict], str | None]:
     not_imported = sorted(lean_modules - imported)
     if not_imported:
         return [], "not imported by Base120.lean: " + ", ".join(not_imported)
+    for spec in specs:
+        text = spec["lean"].read_text(encoding="utf-8")
+        if BASE120_SCOPE_MARKER not in text:
+            return [], (
+                f"{spec['module']}: missing scope marker "
+                f"{BASE120_SCOPE_MARKER!r} in the header"
+            )
     return specs, None
 
 
