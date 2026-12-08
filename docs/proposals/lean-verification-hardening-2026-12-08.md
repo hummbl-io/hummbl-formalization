@@ -33,7 +33,7 @@ No P0 findings.
 | F6 | P1 | arena fork | Merged PR #1 title/body describe claim-drift tests; merged content is Nat-literal tests |
 | F7 | P1 | arena fork | Local branch is stale/divergent, adds then deletes ~2,000 lines, has unpushed commits |
 | F3 | P2 | formalization | Base120 is 120 files each proving only `base ≠ transformed` under doctrine-named headers |
-| F4 | P2 | formalization | Axiom audit can be skipped by the manifest it audits (`axiom_inspection: not_run`) |
+| F4 | P2 | formalization | Axiom audit can be skipped by the manifest it audits (`axiom_inspection: not_run`; opt-out removed here) |
 | F8 | P2 | arena fork | No `upstream` remote; sync with `leanprover/lean-kernel-arena` is manual |
 | F9 | P2 | arena fork | `nat-lit-add-bad` depends on `debug.skipKernelTC` and elaborator internals |
 | F10 | P2 | cross-repo | Three Lean versions in use (v4.29.1, v4.34.0-rc2, v4.34.1) with no policy |
@@ -142,8 +142,9 @@ admit.py:11 and admit.py:410-411 skip the `#print axioms` stage when the
 manifest itself declares `"axiom_inspection": "not_run"`. No manifest uses it
 today (checked), but the audited artifact controls whether the audit runs.
 
-Recommendation: refuse `not_run` in CI, or require an operator-signed reason in
-the manifest and print it in the CI log.
+Recommendation (implemented on this branch): the field is refused outright. A
+manifest carrying `axiom_inspection` fails admission, and a negative test in
+`admit.py` asserts that rejection on every run.
 
 ### F8/F9/F10/F11/F5 (P2-P3)
 
@@ -198,9 +199,8 @@ Each package is independently reviewable. Acceptance criteria are runnable.
 
 ### WP5 — Axiom audit hardening (F4)
 
-- Remove the `not_run` path from CI, or require a signed operator reason.
-- Acceptance: a negative unit test that `not_run` is rejected (or that the
-  reason is required and echoed).
+- `axiom_inspection` is refused by `admit.py`; the axiom stage can no longer be switched off by the manifest.
+- Acceptance: `python scripts/seed_lab/admit.py --static-only` exits 0 and its negative test asserts the rejection.
 
 ### WP6 — Fork bookkeeping (F6, F7, F8, F11)
 
