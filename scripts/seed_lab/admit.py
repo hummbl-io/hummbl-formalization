@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "RecursionExhibit.lean",
+        "admitted": ROOT / "research" / "recursion-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RecursionExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
