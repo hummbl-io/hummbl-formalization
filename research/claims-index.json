@@ -585,6 +585,54 @@
     "cc.breaking-requires-major": {
       "text": "Any breaking contract change admitted under ValidEvolution strictly forces a major SemVer bump.",
       "source": "HummblFormalization/ContractCompatExhibit.lean (breakingChange_requires_major)"
+    },
+    "gcomp.run-sys-append": {
+      "text": "Executing concatenated event traces on any transition system equals running the second trace from the state reached by the first.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (runSys_append)"
+    },
+    "gcomp.trace-preserved": {
+      "text": "Every GuardSystem preserves its inductive safety invariant across every finite event trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (guardSystem_trace_preserved)"
+    },
+    "gcomp.conjunction-preserved": {
+      "text": "Strengthening a GuardSystem with a second inductive invariant preserves both invariants jointly across every finite event trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (conjunction_trace_preserved)"
+    },
+    "gcomp.interleave-preserved": {
+      "text": "Interleaving events across two independent GuardSystems preserves both subsystems' invariants jointly across every trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (interleave_trace_preserved)"
+    },
+    "gcomp.interleave-proj-left": {
+      "text": "In an interleaved parallel product, subsystem 1's final state equals running only its own filtered event stream (exact non-interference).",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (interleave_proj_left)"
+    },
+    "gcomp.interleave-proj-right": {
+      "text": "In an interleaved parallel product, subsystem 2's final state equals running only its own filtered event stream (exact non-interference).",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (interleave_proj_right)"
+    },
+    "gcomp.sync-run-eq": {
+      "text": "Running a synchronous lockstep product over a shared event trace decomposes componentwise into independent runs of both subsystems.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sync_run_eq)"
+    },
+    "gcomp.sync-preserved": {
+      "text": "A synchronous lockstep product of two GuardSystems preserves both subsystems' invariants jointly across every finite trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sync_trace_preserved)"
+    },
+    "gcomp.shield-preserved": {
+      "text": "Starting from any safe state (safe s = true), wrapping any transition function with a fail-closed boolean safety shield preserves safe s = true across every finite trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (shield_trace_preserved)"
+    },
+    "gcomp.shield-transparent": {
+      "text": "Whenever the underlying transition function already preserves safe, the runtime shield produces the identical state on every finite trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (shield_transparent_when_safe)"
+    },
+    "gcomp.sim-trace-commutes": {
+      "text": "Any state homomorphism commuting with single-step transitions commutes with every finite event trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_trace_commutes)"
+    },
+    "gcomp.sim-pulls-back-inv": {
+      "text": "A simulation homomorphism into an abstract GuardSystem pulls back its invariant as a trace invariant on the concrete system.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_pulls_back_trace_inv)"
     }
   }
 }

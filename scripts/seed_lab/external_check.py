@@ -48,6 +48,7 @@ MODULES = [
     "HummblFormalization.KillSwitchExhibit",
     "HummblFormalization.CostGovernorExhibit",
     "HummblFormalization.ContractCompatExhibit",
+    "HummblFormalization.GovernanceComposeExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

@@ -27,3 +27,4 @@ import HummblFormalization.CapabilityLatticeExhibit
 import HummblFormalization.KillSwitchExhibit
 import HummblFormalization.CostGovernorExhibit
 import HummblFormalization.ContractCompatExhibit
+import HummblFormalization.GovernanceComposeExhibit
