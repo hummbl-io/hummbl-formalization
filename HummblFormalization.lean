@@ -23,3 +23,4 @@ import HummblFormalization.Logic.IntuitionisticTheorems
 import HummblFormalization.Linguistics.DeterminerGrammar
 import HummblFormalization.EpistemicTierExhibit
 import HummblFormalization.ProvenanceLedger
+import HummblFormalization.AuditTrailExhibit

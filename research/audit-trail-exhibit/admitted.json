@@ -1,0 +1,195 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/AuditTrailExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "audit.init-seq-indexed",
+      "kind": "theorem",
+      "name": "initLog_seqIndexed",
+      "text": "theorem initLog_seqIndexed : SeqIndexed initLog",
+      "sha256": "1f273447bdfc614cf13985e3123f4ee50a230034119a8dc80bceca2a670aa229",
+      "bibliography_claim_id": "audit.init-seq-indexed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.append-seq-indexed",
+      "kind": "theorem",
+      "name": "appendEntry_seqIndexed",
+      "text": "theorem appendEntry_seqIndexed (log : AuditLog) (ts payloadHash : Nat)\n    (hidx : SeqIndexed log) :\n    SeqIndexed (appendEntry log ts payloadHash)",
+      "sha256": "3206f775ecd766923e33645607d18645b9b09b7399e75154f4034056716efc26",
+      "bibliography_claim_id": "audit.append-seq-indexed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.batch-seq-indexed",
+      "kind": "theorem",
+      "name": "appendBatch_seqIndexed",
+      "text": "theorem appendBatch_seqIndexed (batch : List (Nat \u00d7 Nat)) (log : AuditLog)\n    (hidx : SeqIndexed log) :\n    SeqIndexed (appendBatch batch log)",
+      "sha256": "a3047bab38c31252a8d7d97bbd52a1da85968d63ceac693dfd827b1637480e32",
+      "bibliography_claim_id": "audit.batch-seq-indexed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.seq-strictly-ordered",
+      "kind": "theorem",
+      "name": "seqIndexed_strictly_ordered",
+      "text": "theorem seqIndexed_strictly_ordered (log : AuditLog) (hidx : SeqIndexed log) :\n    StrictlySeqOrdered log.entries",
+      "sha256": "1bbca5970a6fa430059886d785aac8a1f35f68aba74493f76b6ebf2add754b48",
+      "bibliography_claim_id": "audit.seq-strictly-ordered",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.seq-unique",
+      "kind": "theorem",
+      "name": "seqIndexed_unique_seq",
+      "text": "theorem seqIndexed_unique_seq (log : AuditLog) (hidx : SeqIndexed log)\n    {i j : Nat} {ei ej : AuditEntry}\n    (hi : entryAt log.entries i = some ei)\n    (hj : entryAt log.entries j = some ej)\n    (hseq : ei.seq = ej.seq) : i = j",
+      "sha256": "5ba63fa60165919d769f596c56f74dce081bc4d8bf7ab9d12bafd95cc572a468",
+      "bibliography_claim_id": "audit.seq-unique",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.append-preserves-existing",
+      "kind": "theorem",
+      "name": "appendEntry_preserves_existing",
+      "text": "theorem appendEntry_preserves_existing (log : AuditLog) (ts payloadHash i : Nat)\n    (hi : i < log.entries.length) :\n    entryAt (appendEntry log ts payloadHash).entries i = entryAt log.entries i",
+      "sha256": "b52f248e32897bfe29467ffe2adba61159bdae64dcdc55cc82ef8427468cc274",
+      "bibliography_claim_id": "audit.append-preserves-existing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.append-places-latest",
+      "kind": "theorem",
+      "name": "appendEntry_places_latest",
+      "text": "theorem appendEntry_places_latest (log : AuditLog) (ts payloadHash : Nat)\n    (hidx : SeqIndexed log) :\n    entryAt (appendEntry log ts payloadHash).entries log.nextSeq =\n    some { seq",
+      "sha256": "681e547a9d087a2591c6095718b03b104e68f37b7e4afafd64fb452c85a27664",
+      "bibliography_claim_id": "audit.append-places-latest",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-mem-iff",
+      "kind": "theorem",
+      "name": "retainSince_mem_iff",
+      "text": "theorem retainSince_mem_iff (cutoff : Nat) (xs : List AuditEntry) (e : AuditEntry) :\n    e \u2208 retainSince cutoff xs \u2194 e \u2208 xs \u2227 cutoff \u2264 e.timestamp",
+      "sha256": "33f06f0d08176164dd3b74cab617c4063f551f351d182cabdb8bec396c275cb5",
+      "bibliography_claim_id": "audit.retain-mem-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-all-fresh",
+      "kind": "theorem",
+      "name": "retainSince_all_fresh",
+      "text": "theorem retainSince_all_fresh (cutoff : Nat) (xs : List AuditEntry) (e : AuditEntry)\n    (hmem : e \u2208 retainSince cutoff xs) : cutoff \u2264 e.timestamp",
+      "sha256": "9bff7cdf02c73ec67efe904cd340b45b0727ccc6059409869f998a558ed6ad7d",
+      "bibliography_claim_id": "audit.retain-all-fresh",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-preserves-in-window",
+      "kind": "theorem",
+      "name": "retainSince_preserves_in_window",
+      "text": "theorem retainSince_preserves_in_window (cutoff : Nat) (xs : List AuditEntry) (e : AuditEntry)\n    (hmem : e \u2208 xs) (hfresh : cutoff \u2264 e.timestamp) : e \u2208 retainSince cutoff xs",
+      "sha256": "d8cdaab48fc562de51480719807003ccbbb21f3dc18b7da9eedba93cf536e54a",
+      "bibliography_claim_id": "audit.retain-preserves-in-window",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-idempotent",
+      "kind": "theorem",
+      "name": "retainSince_idempotent",
+      "text": "theorem retainSince_idempotent (cutoff : Nat) (xs : List AuditEntry) :\n    retainSince cutoff (retainSince cutoff xs) = retainSince cutoff xs",
+      "sha256": "6d8d20061387958c8c62217c7c3ea76bcf2273dd1306cf94711d1e472ace206b",
+      "bibliography_claim_id": "audit.retain-idempotent",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-zero-all",
+      "kind": "theorem",
+      "name": "retainSince_zero_all",
+      "text": "theorem retainSince_zero_all (xs : List AuditEntry) :\n    retainSince 0 xs = xs",
+      "sha256": "2b40b9060c4bd063b5bc2fbba3462a9fcb3c86f41d94b3986e52b49cdbced618",
+      "bibliography_claim_id": "audit.retain-zero-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-monotone-cutoff",
+      "kind": "theorem",
+      "name": "retainSince_monotone_cutoff",
+      "text": "theorem retainSince_monotone_cutoff {c\u2081 c\u2082 : Nat} (hle : c\u2081 \u2264 c\u2082)\n    (xs : List AuditEntry) (e : AuditEntry)\n    (hmem : e \u2208 retainSince c\u2082 xs) : e \u2208 retainSince c\u2081 xs",
+      "sha256": "d53e6e545a4ec49cee1f0d53ee2ffe1c03bf58a76a654b121da051d2a3830cd6",
+      "bibliography_claim_id": "audit.retain-monotone-cutoff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-length-le",
+      "kind": "theorem",
+      "name": "retainSince_length_le",
+      "text": "theorem retainSince_length_le (cutoff : Nat) (xs : List AuditEntry) :\n    (retainSince cutoff xs).length \u2264 xs.length",
+      "sha256": "dcb205f6cd644b7b513caf4f55851fb7fc695eb1dd4be68142a10d44d12c02ef",
+      "bibliography_claim_id": "audit.retain-length-le",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "audit.retain-preserves-strict-order",
+      "kind": "theorem",
+      "name": "retainSince_preserves_strict_order",
+      "text": "theorem retainSince_preserves_strict_order (cutoff : Nat) (xs : List AuditEntry)\n    (hord : StrictlySeqOrdered xs) : StrictlySeqOrdered (retainSince cutoff xs)",
+      "sha256": "c06aba974ceabfbf3263857183a5cd0426cfb9870c64baa35354e66e1aa8a907",
+      "bibliography_claim_id": "audit.retain-preserves-strict-order",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

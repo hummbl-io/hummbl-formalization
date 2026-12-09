@@ -44,6 +44,7 @@ MODULES = [
     "HummblFormalization.AshbyWissnerGross",
     "HummblFormalization.EpistemicTierExhibit",
     "HummblFormalization.ProvenanceLedger",
+    "HummblFormalization.AuditTrailExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""
