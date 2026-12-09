@@ -23,3 +23,4 @@ import HummblFormalization.Logic.IntuitionisticTheorems
 import HummblFormalization.Linguistics.DeterminerGrammar
 import HummblFormalization.QuorumConsensusExhibit
 import HummblFormalization.CausalClockExhibit
+import HummblFormalization.FencingLeaseExhibit
