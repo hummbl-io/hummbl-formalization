@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/QuorumConsensusExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "qc.count-const-false",
+      "kind": "theorem",
+      "name": "countTrue_const_false",
+      "text": "theorem countTrue_const_false {\u03b1 : Type} (vs : List \u03b1) :\n    countTrue (fun _ => false) vs = 0",
+      "sha256": "cace8c130540a965f0ab6ccd1ce97ef48171c2eb4b1b015922ded37bdc339010",
+      "bibliography_claim_id": "qc.count-const-false",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.count-const-true",
+      "kind": "theorem",
+      "name": "countTrue_const_true",
+      "text": "theorem countTrue_const_true {\u03b1 : Type} (vs : List \u03b1) :\n    countTrue (fun _ => true) vs = vs.length",
+      "sha256": "0237a80524b8cb5a40ffad7aa9133a9c03d5f6aac1727f8ae041cda6683d62b6",
+      "bibliography_claim_id": "qc.count-const-true",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.count-le-length",
+      "kind": "theorem",
+      "name": "countTrue_le_length",
+      "text": "theorem countTrue_le_length {\u03b1 : Type} (p : \u03b1 \u2192 Bool) (vs : List \u03b1) :\n    countTrue p vs \u2264 vs.length",
+      "sha256": "5b92f04ef709a509eebccb04e40c8118868db8f4e6a465b79264274ae8399fe6",
+      "bibliography_claim_id": "qc.count-le-length",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.count-complement",
+      "kind": "theorem",
+      "name": "countTrue_complement",
+      "text": "theorem countTrue_complement {\u03b1 : Type} (p : \u03b1 \u2192 Bool) (vs : List \u03b1) :\n    countTrue p vs + countTrue (fun x => bNot (p x)) vs = vs.length",
+      "sha256": "466c177c9c97181ceeed7eac2a79faa483497ede7995b9277c1e54e73032169e",
+      "bibliography_claim_id": "qc.count-complement",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.count-mono",
+      "kind": "theorem",
+      "name": "countTrue_mono",
+      "text": "theorem countTrue_mono {\u03b1 : Type} (p q : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (himp : \u2200 v, v \u2208 vs \u2192 p v = true \u2192 q v = true) :\n    countTrue p vs \u2264 countTrue q vs",
+      "sha256": "e8c199c7ba2d9d4ecb3c994e60e25a47dcc60b4b64d3c13d662c3adf1d246fb8",
+      "bibliography_claim_id": "qc.count-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.inclusion-exclusion",
+      "kind": "theorem",
+      "name": "countTrue_inclusion_exclusion",
+      "text": "theorem countTrue_inclusion_exclusion {\u03b1 : Type} (p q : \u03b1 \u2192 Bool) (vs : List \u03b1) :\n    countTrue (fun x => bAnd (p x) (q x)) vs + countTrue (fun x => bOr (p x) (q x)) vs =\n    countTrue p vs + countTrue q vs",
+      "sha256": "ed8245305909188b1a43502d4f34547086c502462f692db9681f74106c113a5e",
+      "bibliography_claim_id": "qc.inclusion-exclusion",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.inter-lower-bound",
+      "kind": "theorem",
+      "name": "countTrue_inter_lower_bound",
+      "text": "theorem countTrue_inter_lower_bound {\u03b1 : Type} (p q : \u03b1 \u2192 Bool) (vs : List \u03b1) :\n    countTrue p vs + countTrue q vs \u2264\n    countTrue (fun x => bAnd (p x) (q x)) vs + vs.length",
+      "sha256": "e9e3a5c155c70d866aee8e72d244d44904c2e5e36b3a76084ab5e6b417ee5f57",
+      "bibliography_claim_id": "qc.inter-lower-bound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.exists-true-of-pos",
+      "kind": "theorem",
+      "name": "exists_true_of_countTrue_pos",
+      "text": "theorem exists_true_of_countTrue_pos {\u03b1 : Type} (p : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hpos : 0 < countTrue p vs) :\n    \u2203 v, v \u2208 vs \u2227 p v = true",
+      "sha256": "7e929548a9beb375da7bdf31e7b99c6a2184893ff5c8fe8bffe7051b68d9e856",
+      "bibliography_claim_id": "qc.exists-true-of-pos",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.quorum-intersection",
+      "kind": "theorem",
+      "name": "quorum_intersection",
+      "text": "theorem quorum_intersection {\u03b1 : Type} (p q : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hsum : vs.length < countTrue p vs + countTrue q vs) :\n    \u2203 v, v \u2208 vs \u2227 p v = true \u2227 q v = true",
+      "sha256": "a40f48c0d2a2f93f7cc6e805ec7fe551c405f8c65b0962048b82b51fd4637bca",
+      "bibliography_claim_id": "qc.quorum-intersection",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.strict-majority-intersection",
+      "kind": "theorem",
+      "name": "strict_majority_intersection",
+      "text": "theorem strict_majority_intersection {\u03b1 : Type} (p q : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hp : vs.length < 2 * countTrue p vs)\n    (hq : vs.length < 2 * countTrue q vs) :\n    \u2203 v, v \u2208 vs \u2227 p v = true \u2227 q v = true",
+      "sha256": "bf728d7460a838dd4fa85a47bfee5dcb12e8bcc8677aa83d306bca06232474cb",
+      "bibliography_claim_id": "qc.strict-majority-intersection",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.no-conflicting-majorities",
+      "kind": "theorem",
+      "name": "no_conflicting_majorities",
+      "text": "theorem no_conflicting_majorities {\u03b1 : Type} (p q : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hdisj : \u2200 v, v \u2208 vs \u2192 \u00ac(p v = true \u2227 q v = true))\n    (hp : vs.length < 2 * countTrue p vs)\n    (hq : vs.length < 2 * countTrue q vs) : False",
+      "sha256": "f165107c3a3751ad8b01aa84cab50f0534558bc9de0a72f78428eac95066b7f7",
+      "bibliography_claim_id": "qc.no-conflicting-majorities",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.no-yes-and-no-majority",
+      "kind": "theorem",
+      "name": "no_yes_and_no_majority",
+      "text": "theorem no_yes_and_no_majority {\u03b1 : Type} (vote : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hyes : vs.length < 2 * countTrue vote vs)\n    (hno : vs.length < 2 * countTrue (fun x => bNot (vote x)) vs) : False",
+      "sha256": "949a811335e07787e405e1e259f259a02dbef908a85ff409adb5f3bd79f14780",
+      "bibliography_claim_id": "qc.no-yes-and-no-majority",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.honest-add-faulty",
+      "kind": "theorem",
+      "name": "countTrue_le_honest_add_faulty",
+      "text": "theorem countTrue_le_honest_add_faulty {\u03b1 : Type} (r honest : \u03b1 \u2192 Bool) (vs : List \u03b1) :\n    countTrue r vs \u2264\n    countTrue (fun x => bAnd (r x) (honest x)) vs +\n      countTrue (fun x => bNot (honest x)) vs",
+      "sha256": "3d17006c80c0e661ccc8c03b63cfeceb4e492c0e482af90ad6b32efc35153d29",
+      "bibliography_claim_id": "qc.honest-add-faulty",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.bft-quorum-honest-intersection",
+      "kind": "theorem",
+      "name": "bft_quorum_honest_intersection",
+      "text": "theorem bft_quorum_honest_intersection {\u03b1 : Type} (p q honest : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hsum : vs.length + countTrue (fun x => bNot (honest x)) vs <\n      countTrue p vs + countTrue q vs) :\n    \u2203 v, v \u2208 vs \u2227 p v = true \u2227 q v = true \u2227 honest v = true",
+      "sha256": "4183dc20c85bcc169766748f0c7a9cc42bbf8f0a95db6a024d0faa00d869052e",
+      "bibliography_claim_id": "qc.bft-quorum-honest-intersection",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.bft-supermajority-honest-intersection",
+      "kind": "theorem",
+      "name": "bft_supermajority_honest_intersection",
+      "text": "theorem bft_supermajority_honest_intersection {\u03b1 : Type} (p q honest : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hfault : 3 * countTrue (fun x => bNot (honest x)) vs < vs.length)\n    (hp : 2 * vs.length < 3 * countTrue p vs)\n    (hq : 2 * vs.length < 3 * countTrue q vs) :\n    \u2203 v, v \u2208 vs \u2227 p v = true \u2227 q v = true \u2227 honest v = true",
+      "sha256": "6ee676a505fe3028e26a376f24eff425e2557dec5dbeab196434ba200e5ce32d",
+      "bibliography_claim_id": "qc.bft-supermajority-honest-intersection",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "qc.bft-no-conflicting-supermajorities",
+      "kind": "theorem",
+      "name": "bft_no_conflicting_supermajorities",
+      "text": "theorem bft_no_conflicting_supermajorities {\u03b1 : Type} (p q honest : \u03b1 \u2192 Bool) (vs : List \u03b1)\n    (hhonest : \u2200 v, v \u2208 vs \u2192 honest v = true \u2192 \u00ac(p v = true \u2227 q v = true))\n    (hfault : 3 * countTrue (fun x => bNot (honest x)) vs < vs.length)\n    (hp : 2 * vs.length < 3 * countTrue p vs)\n    (hq : 2 * vs.length < 3 * countTrue q vs) : False",
+      "sha256": "3060636ee30f8f584b602636017cacc328cbb4cde73a3fec5e64b608ae2eea4f",
+      "bibliography_claim_id": "qc.bft-no-conflicting-supermajorities",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

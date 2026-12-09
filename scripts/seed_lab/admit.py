@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "QuorumConsensusExhibit.lean",
+        "admitted": ROOT / "research" / "quorum-consensus-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/QuorumConsensusExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

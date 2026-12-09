@@ -197,6 +197,70 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "qc.count-const-false": {
+      "text": "The constantly-false predicate counts zero voters over any finite electorate.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_false)"
+    },
+    "qc.count-const-true": {
+      "text": "The constantly-true predicate counts every voter in the electorate (vs.length).",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_true)"
+    },
+    "qc.count-le-length": {
+      "text": "For any boolean predicate, countTrue p vs never exceeds the total electorate size vs.length.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_le_length)"
+    },
+    "qc.count-complement": {
+      "text": "The count of voters satisfying p plus the count satisfying bNot p equals vs.length.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_complement)"
+    },
+    "qc.count-mono": {
+      "text": "If every voter in vs satisfying p also satisfies q, then countTrue p vs <= countTrue q vs.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_mono)"
+    },
+    "qc.inclusion-exclusion": {
+      "text": "Exact finite inclusion-exclusion: |p and q| + |p or q| = |p| + |q| over any finite electorate.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_inclusion_exclusion)"
+    },
+    "qc.inter-lower-bound": {
+      "text": "For any two predicates p and q on vs, |p| + |q| <= |p and q| + vs.length.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_inter_lower_bound)"
+    },
+    "qc.exists-true-of-pos": {
+      "text": "Constructive witness extraction: whenever countTrue p vs > 0, there exists an explicit voter v in vs with p v = true.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (exists_true_of_countTrue_pos)"
+    },
+    "qc.quorum-intersection": {
+      "text": "Whenever |p| + |q| > vs.length, quorums p and q constructively share at least one voter in vs.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (quorum_intersection)"
+    },
+    "qc.strict-majority-intersection": {
+      "text": "Any two strict majorities (2 * |p| > n and 2 * |q| > n) constructively share at least one voter in vs.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (strict_majority_intersection)"
+    },
+    "qc.no-conflicting-majorities": {
+      "text": "Two mutually exclusive predicates over vs cannot simultaneously achieve strict majorities.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (no_conflicting_majorities)"
+    },
+    "qc.no-yes-and-no-majority": {
+      "text": "A single binary ballot cannot simultaneously have a strict majority of true votes and a strict majority of false votes.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (no_yes_and_no_majority)"
+    },
+    "qc.honest-add-faulty": {
+      "text": "Any subset r of voters satisfies |r| <= |r and honest| + |not honest|.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_le_honest_add_faulty)"
+    },
+    "qc.bft-quorum-honest-intersection": {
+      "text": "Whenever |p| + |q| > n + f (where f is the number of faulty voters), quorums p and q constructively share at least one honest voter.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_quorum_honest_intersection)"
+    },
+    "qc.bft-supermajority-honest-intersection": {
+      "text": "Under the Byzantine fault bound 3 * f < n, any two strict > 2n/3 supermajorities constructively share at least one honest voter.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_supermajority_honest_intersection)"
+    },
+    "qc.bft-no-conflicting-supermajorities": {
+      "text": "Under 3 * f < n, if honest voters never vote for both p and q, no Byzantine coalition can certify conflicting > 2n/3 supermajorities.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_no_conflicting_supermajorities)"
     }
   }
 }
