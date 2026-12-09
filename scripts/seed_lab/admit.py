@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "CapabilityLatticeExhibit.lean",
+        "admitted": ROOT / "research" / "capability-lattice-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CapabilityLatticeExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
