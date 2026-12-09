@@ -197,6 +197,66 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "audit.init-seq-indexed": {
+      "text": "The empty initial audit log satisfies dense sequential indexing SeqIndexed.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (initLog_seqIndexed)"
+    },
+    "audit.append-seq-indexed": {
+      "text": "Appending a single audit entry preserves dense sequential indexing SeqIndexed.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (appendEntry_seqIndexed)"
+    },
+    "audit.batch-seq-indexed": {
+      "text": "Appending any finite batch of audit entries preserves dense sequential indexing SeqIndexed.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (appendBatch_seqIndexed)"
+    },
+    "audit.seq-strictly-ordered": {
+      "text": "Any SeqIndexed audit log has strictly increasing sequence numbers across indices.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (seqIndexed_strictly_ordered)"
+    },
+    "audit.seq-unique": {
+      "text": "In any SeqIndexed audit log, equal sequence numbers imply identical entry indices.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (seqIndexed_unique_seq)"
+    },
+    "audit.append-preserves-existing": {
+      "text": "Appending a new entry leaves every previously recorded audit entry at index i < log.entries.length unchanged.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (appendEntry_preserves_existing)"
+    },
+    "audit.append-places-latest": {
+      "text": "In a SeqIndexed audit log, appending a record writes it at exact index log.nextSeq.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (appendEntry_places_latest)"
+    },
+    "audit.retain-mem-iff": {
+      "text": "An entry appears in retainSince cutoff xs if and only if it belongs to xs and satisfies cutoff <= e.timestamp.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_mem_iff)"
+    },
+    "audit.retain-all-fresh": {
+      "text": "Every surviving entry in retainSince cutoff xs satisfies cutoff <= e.timestamp (zero expired records retained).",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_all_fresh)"
+    },
+    "audit.retain-preserves-in-window": {
+      "text": "Every entry in xs meeting cutoff <= e.timestamp is preserved by retainSince cutoff xs.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_preserves_in_window)"
+    },
+    "audit.retain-idempotent": {
+      "text": "Applying retainSince cutoff twice yields the exact same retained list as applying it once.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_idempotent)"
+    },
+    "audit.retain-zero-all": {
+      "text": "Retention pruning with cutoff 0 preserves every entry in the audit log unchanged.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_zero_all)"
+    },
+    "audit.retain-monotone-cutoff": {
+      "text": "If c1 <= c2, every entry retained at cutoff c2 is also retained at cutoff c1 (stricter cutoffs never resurrect purged records).",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_monotone_cutoff)"
+    },
+    "audit.retain-length-le": {
+      "text": "Retention pruning never increases the length of the audit entry list.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_length_le)"
+    },
+    "audit.retain-preserves-strict-order": {
+      "text": "Retention pruning preserves strict chronological sequence ordering across all surviving entries.",
+      "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_preserves_strict_order)"
     }
   }
 }

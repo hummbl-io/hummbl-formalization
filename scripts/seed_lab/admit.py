@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "AuditTrailExhibit.lean",
+        "admitted": ROOT / "research" / "audit-trail-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/AuditTrailExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
