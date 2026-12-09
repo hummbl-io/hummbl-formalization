@@ -197,6 +197,70 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "de.split-length-add": {
+      "text": "Partitioning a list with splitBy p conserves exact total item count: (splitBy p xs).1.length + (splitBy p xs).2.length = xs.length.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_length_add)"
+    },
+    "de.split-mem-fst-iff": {
+      "text": "An element belongs to the first half of splitBy p xs iff it belongs to xs and satisfies p y = true.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_mem_fst_iff)"
+    },
+    "de.split-mem-snd-iff": {
+      "text": "An element belongs to the second half of splitBy p xs iff it belongs to xs and satisfies p y = false.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_mem_snd_iff)"
+    },
+    "de.split-disjoint": {
+      "text": "The two halves produced by splitBy p xs are disjoint: no element appears in both halves.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_disjoint)"
+    },
+    "de.split-complete": {
+      "text": "The two halves produced by splitBy p xs cover xs completely: every element of xs belongs to the first or second half.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_complete)"
+    },
+    "de.split-append": {
+      "text": "List partitioning distributes homomorphically over list concatenation: splitBy p (xs ++ ys) concatenates the corresponding halves.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_append)"
+    },
+    "de.sum-split-add": {
+      "text": "Divide-and-conquer sum conservation: summing the two halves of splitBy p xs recovers listSum xs exactly.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (listSum_splitBy_add)"
+    },
+    "de.factorizable-comp": {
+      "text": "Orthogonal product factorability is closed under composition of product maps.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_comp)"
+    },
+    "de.map-fst-snd-comm": {
+      "text": "Independent coordinate-local updates mapFst f and mapSnd g commute on every product state.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (mapFst_mapSnd_comm)"
+    },
+    "de.factorizable-eq-seq-local": {
+      "text": "Every factorizable product map decomposes into sequential independent coordinate-local updates.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_eq_seq_local)"
+    },
+    "de.factorizable-fst-indep": {
+      "text": "For any factorizable product map F, the first output coordinate is independent of changes to the second input coordinate.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_fst_indep)"
+    },
+    "de.constraint-isolated-snd": {
+      "text": "Any predicate depending solely on the first coordinate is invariant under arbitrary second-coordinate updates mapSnd g.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (constraint_isolated_under_mapSnd)"
+    },
+    "de.factorizable-preserves-isolated-fst": {
+      "text": "If F is factorizable and P depends solely on coordinate 1, verifying coordinate-1 preservation locally lifts to global preservation P (F p).",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_preserves_isolated_fst)"
+    },
+    "de.coupled-swap-not-factorizable": {
+      "text": "The coordinate-swap map on Bool x Bool is not orthogonally factorizable.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_not_factorizable)"
+    },
+    "de.xor-coupled-not-factorizable": {
+      "text": "The half-coupled XOR map (a, b) -> (a, xor a b) on Bool x Bool is not orthogonally factorizable despite preserving coordinate 1.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (xorCoupled_not_factorizable)"
+    },
+    "de.coupled-swap-breaks-isolation": {
+      "text": "Coupled coordinate swap breaks first-coordinate constraint isolation on a concrete Bool x Bool witness.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_breaks_isolation)"
     }
   }
 }

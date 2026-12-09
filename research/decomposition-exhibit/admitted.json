@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/DecompositionExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "de.split-length-add",
+      "kind": "theorem",
+      "name": "splitBy_length_add",
+      "text": "theorem splitBy_length_add {α : Type} (p : α → Bool) (xs : List α) :\n    (splitBy p xs).1.length + (splitBy p xs).2.length = xs.length",
+      "sha256": "cb374329711c598a3730854fd634ba55c2e5468e2bbd03690a470cacaa987497",
+      "bibliography_claim_id": "de.split-length-add",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.split-mem-fst-iff",
+      "kind": "theorem",
+      "name": "splitBy_mem_fst_iff",
+      "text": "theorem splitBy_mem_fst_iff {α : Type} (p : α → Bool) (xs : List α) (y : α) :\n    y ∈ (splitBy p xs).1 ↔ y ∈ xs ∧ p y = true",
+      "sha256": "8c7d1b9131b9fc0d07cae3b8ab5d6fe09357484c8462fd01d8ca20bdc3bbeb13",
+      "bibliography_claim_id": "de.split-mem-fst-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.split-mem-snd-iff",
+      "kind": "theorem",
+      "name": "splitBy_mem_snd_iff",
+      "text": "theorem splitBy_mem_snd_iff {α : Type} (p : α → Bool) (xs : List α) (y : α) :\n    y ∈ (splitBy p xs).2 ↔ y ∈ xs ∧ p y = false",
+      "sha256": "385ec534708f10cb87054103fd47ac49ed280b834308d765fb41f36148141cef",
+      "bibliography_claim_id": "de.split-mem-snd-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.split-disjoint",
+      "kind": "theorem",
+      "name": "splitBy_disjoint",
+      "text": "theorem splitBy_disjoint {α : Type} (p : α → Bool) (xs : List α) (y : α) :\n    ¬ (y ∈ (splitBy p xs).1 ∧ y ∈ (splitBy p xs).2)",
+      "sha256": "0ce54f00f2766de4b2cb252e5086918ee79868ee7248a052180410aa3e62a750",
+      "bibliography_claim_id": "de.split-disjoint",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.split-complete",
+      "kind": "theorem",
+      "name": "splitBy_complete",
+      "text": "theorem splitBy_complete {α : Type} (p : α → Bool) (xs : List α) (y : α)\n    (hy : y ∈ xs) :\n    y ∈ (splitBy p xs).1 ∨ y ∈ (splitBy p xs).2",
+      "sha256": "1201f456eb9d67e3c636c806ed4f9a8bfe700b418d8b2ba7581149d92c7679f0",
+      "bibliography_claim_id": "de.split-complete",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.split-append",
+      "kind": "theorem",
+      "name": "splitBy_append",
+      "text": "theorem splitBy_append {α : Type} (p : α → Bool) (xs ys : List α) :\n    splitBy p (xs ++ ys) =\n    ((splitBy p xs).1 ++ (splitBy p ys).1, (splitBy p xs).2 ++ (splitBy p ys).2)",
+      "sha256": "b31de53030247acaf4b4d018e1e67e97a763d4267ed5c84f5263d661f23205c1",
+      "bibliography_claim_id": "de.split-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.sum-split-add",
+      "kind": "theorem",
+      "name": "listSum_splitBy_add",
+      "text": "theorem listSum_splitBy_add (p : Nat → Bool) (xs : List Nat) :\n    listSum (splitBy p xs).1 + listSum (splitBy p xs).2 = listSum xs",
+      "sha256": "e2142f81dfdeccb68db19184fe3321084bad569d847d8958def1631701868274",
+      "bibliography_claim_id": "de.sum-split-add",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.factorizable-comp",
+      "kind": "theorem",
+      "name": "factorizable_comp",
+      "text": "theorem factorizable_comp {A₁ B₁ A₂ B₂ A₃ B₃ : Type}\n    {F : A₁ × B₁ → A₂ × B₂} {G : A₂ × B₂ → A₃ × B₃}\n    (hF : Factorizable F) (hG : Factorizable G) :\n    Factorizable (fun p => G (F p))",
+      "sha256": "aec145cd97452a20039c02ab7a1d4199370dd6783eda91ccd2cb6ad3cb0f0403",
+      "bibliography_claim_id": "de.factorizable-comp",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.map-fst-snd-comm",
+      "kind": "theorem",
+      "name": "mapFst_mapSnd_comm",
+      "text": "theorem mapFst_mapSnd_comm {A B C D : Type} (f : A → C) (g : B → D) (p : A × B) :\n    mapFst f (mapSnd g p) = mapSnd g (mapFst f p)",
+      "sha256": "e5464849fa1207bb0a3ea03b4bb1527313865b383b32cf51da54a903f40037f1",
+      "bibliography_claim_id": "de.map-fst-snd-comm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.factorizable-eq-seq-local",
+      "kind": "theorem",
+      "name": "factorizable_eq_seq_local",
+      "text": "theorem factorizable_eq_seq_local {A B C D : Type} {F : A × B → C × D}\n    (hF : Factorizable F) :\n    ∃ (f₁ : A → C) (f₂ : B → D), ∀ p, F p = mapSnd f₂ (mapFst f₁ p)",
+      "sha256": "d74e2dac32f2a3a0ab7c79851e4132101e6e96ed3a66537e0709dc7262561310",
+      "bibliography_claim_id": "de.factorizable-eq-seq-local",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.factorizable-fst-indep",
+      "kind": "theorem",
+      "name": "factorizable_fst_indep",
+      "text": "theorem factorizable_fst_indep {A B C D : Type} {F : A × B → C × D}\n    (hF : Factorizable F) (a : A) (b₁ b₂ : B) :\n    (F (a, b₁)).1 = (F (a, b₂)).1",
+      "sha256": "d00a5c1d2fcc8a035635fa19079b82a2bf970378ee3271b0ce1aa9c612a67977",
+      "bibliography_claim_id": "de.factorizable-fst-indep",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.constraint-isolated-snd",
+      "kind": "theorem",
+      "name": "constraint_isolated_under_mapSnd",
+      "text": "theorem constraint_isolated_under_mapSnd {A B : Type} {P : A × B → Prop}\n    (hiso : DependsOnlyFst P) (g : B → B) (p : A × B) (hp : P p) :\n    P (mapSnd g p)",
+      "sha256": "0d64abdab91a042602a27ac63f2069988e966d6e98419d47f080117f1fb1d98b",
+      "bibliography_claim_id": "de.constraint-isolated-snd",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.factorizable-preserves-isolated-fst",
+      "kind": "theorem",
+      "name": "factorizable_preserves_isolated_fst",
+      "text": "theorem factorizable_preserves_isolated_fst {A B : Type}\n    {F : A × B → A × B} {P : A × B → Prop}\n    (hF : Factorizable F) (hiso : DependsOnlyFst P)\n    (hlocal : ∀ a b, P (a, b) → P ((F (a, b)).1, b))\n    (p : A × B) (hp : P p) :\n    P (F p)",
+      "sha256": "89ac96b35fc67cb8b7b3cf9717f0bd0d80e95f182dff3338b503a84c25f7f558",
+      "bibliography_claim_id": "de.factorizable-preserves-isolated-fst",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.coupled-swap-not-factorizable",
+      "kind": "theorem",
+      "name": "coupledSwap_not_factorizable",
+      "text": "theorem coupledSwap_not_factorizable : ¬ Factorizable coupledSwap",
+      "sha256": "3d646aef4d1d31d1a41361dedc0c6e128473161ebc27d68969de944fdf2fe587",
+      "bibliography_claim_id": "de.coupled-swap-not-factorizable",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.xor-coupled-not-factorizable",
+      "kind": "theorem",
+      "name": "xorCoupled_not_factorizable",
+      "text": "theorem xorCoupled_not_factorizable : ¬ Factorizable xorCoupled",
+      "sha256": "44c3ede0eda20d56bd5c11e7c746304fe06567636c9adfec8b841a175870e498",
+      "bibliography_claim_id": "de.xor-coupled-not-factorizable",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "de.coupled-swap-breaks-isolation",
+      "kind": "theorem",
+      "name": "coupledSwap_breaks_isolation",
+      "text": "theorem coupledSwap_breaks_isolation :\n    ∃ (P : Bool × Bool → Prop) (p : Bool × Bool),\n      DependsOnlyFst P ∧ P p ∧ ¬ P (coupledSwap p)",
+      "sha256": "7f01e359430a410124777a080f7caaf9fbbb3e059e281bc035caddd96af964c0",
+      "bibliography_claim_id": "de.coupled-swap-breaks-isolation",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
