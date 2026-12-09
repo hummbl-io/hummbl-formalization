@@ -197,6 +197,78 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "epi.tier-antisymm": {
+      "text": "The five-level evidence tier order is antisymmetric: mutual tierLe implies equality.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (tierLe_antisymm)"
+    },
+    "epi.tier-total": {
+      "text": "Every pair of evidence tiers is comparable under tierLe.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (tierLe_total)"
+    },
+    "epi.min-comm": {
+      "text": "The weakest-link meet operation tierMin is commutative.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (tierMin_comm)"
+    },
+    "epi.min-assoc": {
+      "text": "The weakest-link meet operation tierMin is associative.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (tierMin_assoc)"
+    },
+    "epi.min-idem": {
+      "text": "The weakest-link meet operation tierMin is idempotent.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (tierMin_idem)"
+    },
+    "epi.min-mono": {
+      "text": "The weakest-link meet operation tierMin is monotone in both arguments.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (tierMin_mono)"
+    },
+    "epi.derive-le-claim": {
+      "text": "A compound claim's derived tier never exceeds its own claim tier.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (deriveTier_le_claim)"
+    },
+    "epi.derive-le-premise": {
+      "text": "A compound claim's derived tier never exceeds the tier of any premise in its premise list.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (deriveTier_le_premise)"
+    },
+    "epi.derive-append-le-right": {
+      "text": "Prepending additional premises to a derivation can never raise the derived evidence tier.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (deriveTier_append_le_right)"
+    },
+    "epi.unverified-premise-taints": {
+      "text": "Any single unverified premise collapses a compound claim's derived tier to unverified.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (unverified_premise_taints)"
+    },
+    "epi.multi-kernel-requires-all": {
+      "text": "A compound claim reaches multiKernelVerified only when the claim itself and every premise are multiKernelVerified.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (deriveTier_multiKernel_requires_all)"
+    },
+    "epi.promote-without-witness-noop": {
+      "text": "An unverified witness leaves the evidence tier strictly unchanged.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (promote_without_witness_noop)"
+    },
+    "epi.promote-never-demotes": {
+      "text": "Witness-gated promotion never lowers an evidence tier.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (promote_never_demotes)"
+    },
+    "epi.promote-bounded-by-max": {
+      "text": "Witness-gated promotion never exceeds the maximum of the current tier and the witness target tier.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (promote_bounded_by_max)"
+    },
+    "epi.demote-never-promotes": {
+      "text": "Capping demotion never raises an evidence tier above its current level.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (demote_never_promotes)"
+    },
+    "epi.depends-on-rank-lt": {
+      "text": "In a strictly rank-increasing ClaimGraph, every transitive DependsOn chain strictly increases rank.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (dependsOn_rank_lt)"
+    },
+    "epi.no-circular-justification": {
+      "text": "No claim in a strictly rank-increasing ClaimGraph can circularly justify itself.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (no_circular_justification)"
+    },
+    "epi.no-mutual-justification": {
+      "text": "No two claims in a strictly rank-increasing ClaimGraph can mutually justify each other.",
+      "source": "HummblFormalization/EpistemicTierExhibit.lean (no_mutual_justification)"
     }
   }
 }

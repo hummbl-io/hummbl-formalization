@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "EpistemicTierExhibit.lean",
+        "admitted": ROOT / "research" / "epistemic-tier-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/EpistemicTierExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

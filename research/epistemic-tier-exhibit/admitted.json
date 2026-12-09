@@ -1,0 +1,231 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/EpistemicTierExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "epi.tier-antisymm",
+      "kind": "theorem",
+      "name": "tierLe_antisymm",
+      "text": "theorem tierLe_antisymm {a b : EvidenceTier} (hab : tierLe a b) (hba : tierLe b a) :\n    a = b",
+      "sha256": "a4c9fa172d20c995146589aee6ee62adb8135512d38a3b59ba09056876739b26",
+      "bibliography_claim_id": "epi.tier-antisymm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.tier-total",
+      "kind": "theorem",
+      "name": "tierLe_total",
+      "text": "theorem tierLe_total (a b : EvidenceTier) : tierLe a b \u2228 tierLe b a",
+      "sha256": "a0f725bbf5f5fd1303a4292d84d3423d69772ff84b5efe8b14357de9af3caf64",
+      "bibliography_claim_id": "epi.tier-total",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.min-comm",
+      "kind": "theorem",
+      "name": "tierMin_comm",
+      "text": "theorem tierMin_comm (a b : EvidenceTier) : tierMin a b = tierMin b a",
+      "sha256": "a22f4a6543db00e2232fc96e82682fea3481a29c66e37311c133904acf9d4a3e",
+      "bibliography_claim_id": "epi.min-comm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.min-assoc",
+      "kind": "theorem",
+      "name": "tierMin_assoc",
+      "text": "theorem tierMin_assoc (a b c : EvidenceTier) :\n    tierMin (tierMin a b) c = tierMin a (tierMin b c)",
+      "sha256": "f0a5d7ce3eaa2c1b04e0efcbce4f870eedf0d7125adc407e10cdb8931fd553b1",
+      "bibliography_claim_id": "epi.min-assoc",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.min-idem",
+      "kind": "theorem",
+      "name": "tierMin_idem",
+      "text": "theorem tierMin_idem (a : EvidenceTier) : tierMin a a = a",
+      "sha256": "41453bf4de272a3b03ad948fd38a7f468d66c48d02e7260567df3680b66bdf20",
+      "bibliography_claim_id": "epi.min-idem",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.min-mono",
+      "kind": "theorem",
+      "name": "tierMin_mono",
+      "text": "theorem tierMin_mono {a\u2081 a\u2082 b\u2081 b\u2082 : EvidenceTier}\n    (ha : tierLe a\u2081 a\u2082) (hb : tierLe b\u2081 b\u2082) :\n    tierLe (tierMin a\u2081 b\u2081) (tierMin a\u2082 b\u2082)",
+      "sha256": "3f5ac46927df4bad9c5bc09247d5bde9182b497bed32282562c8fb385a043567",
+      "bibliography_claim_id": "epi.min-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.derive-le-claim",
+      "kind": "theorem",
+      "name": "deriveTier_le_claim",
+      "text": "theorem deriveTier_le_claim (ps : List EvidenceTier) (claimTier : EvidenceTier) :\n    tierLe (deriveTier ps claimTier) claimTier",
+      "sha256": "0045fde95bbf62d8fd11ab75f43154cc6b54d4d710a8dd35d02de9be468d845b",
+      "bibliography_claim_id": "epi.derive-le-claim",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.derive-le-premise",
+      "kind": "theorem",
+      "name": "deriveTier_le_premise",
+      "text": "theorem deriveTier_le_premise (ps : List EvidenceTier) (claimTier p : EvidenceTier)\n    (hmem : p \u2208 ps) :\n    tierLe (deriveTier ps claimTier) p",
+      "sha256": "deb3cf54eb5e7f20240d750c0a5f4ab7729e94dbb3e0798cfe3190839c0ff7cc",
+      "bibliography_claim_id": "epi.derive-le-premise",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.derive-append-le-right",
+      "kind": "theorem",
+      "name": "deriveTier_append_le_right",
+      "text": "theorem deriveTier_append_le_right (ps\u2081 ps\u2082 : List EvidenceTier) (claimTier : EvidenceTier) :\n    tierLe (deriveTier (ps\u2081 ++ ps\u2082) claimTier) (deriveTier ps\u2082 claimTier)",
+      "sha256": "68541b3f9fd6c1403a3f6682381594c9998a9c41be65af8232b99ac644424726",
+      "bibliography_claim_id": "epi.derive-append-le-right",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.unverified-premise-taints",
+      "kind": "theorem",
+      "name": "unverified_premise_taints",
+      "text": "theorem unverified_premise_taints (ps : List EvidenceTier) (claimTier : EvidenceTier)\n    (hmem : EvidenceTier.unverified \u2208 ps) :\n    deriveTier ps claimTier = EvidenceTier.unverified",
+      "sha256": "c6f9af886a31ca56d74afc6d4989e563143ee33962d23183ff9a2fa05ed8d8fe",
+      "bibliography_claim_id": "epi.unverified-premise-taints",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.multi-kernel-requires-all",
+      "kind": "theorem",
+      "name": "deriveTier_multiKernel_requires_all",
+      "text": "theorem deriveTier_multiKernel_requires_all (ps : List EvidenceTier) (claimTier : EvidenceTier)\n    (h : deriveTier ps claimTier = EvidenceTier.multiKernelVerified) :\n    claimTier = EvidenceTier.multiKernelVerified \u2227\n      \u2200 p, p \u2208 ps \u2192 p = EvidenceTier.multiKernelVerified",
+      "sha256": "b1d74b951704df4b717f198be10921a83bf8d85c00f427acb90e0b9716b5e517",
+      "bibliography_claim_id": "epi.multi-kernel-requires-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.promote-without-witness-noop",
+      "kind": "theorem",
+      "name": "promote_without_witness_noop",
+      "text": "theorem promote_without_witness_noop (current : EvidenceTier) (w : Witness)\n    (hunv : w.isVerified = false) :\n    promoteWithWitness current w = current",
+      "sha256": "72063f9b3d1f486a3857e9a219d6ce64a282dabbe0196a51422921489f794417",
+      "bibliography_claim_id": "epi.promote-without-witness-noop",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.promote-never-demotes",
+      "kind": "theorem",
+      "name": "promote_never_demotes",
+      "text": "theorem promote_never_demotes (current : EvidenceTier) (w : Witness) :\n    tierLe current (promoteWithWitness current w)",
+      "sha256": "951e14c1be2c3174bc43e3142c866089eaa2c10d40fe927ae89fc7f9e234747f",
+      "bibliography_claim_id": "epi.promote-never-demotes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.promote-bounded-by-max",
+      "kind": "theorem",
+      "name": "promote_bounded_by_max",
+      "text": "theorem promote_bounded_by_max (current : EvidenceTier) (w : Witness) :\n    tierLe (promoteWithWitness current w) (tierMax current w.targetTier)",
+      "sha256": "d40d1c8441c4c76abf4f2c934e6c647643d4f25ec88bdbfd370074c0399aa5b9",
+      "bibliography_claim_id": "epi.promote-bounded-by-max",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.demote-never-promotes",
+      "kind": "theorem",
+      "name": "demote_never_promotes",
+      "text": "theorem demote_never_promotes (current ceiling : EvidenceTier) :\n    tierLe (demote current ceiling) current",
+      "sha256": "edd17ff8c4516e1257c3fe3aa04282f61125a787c1f9bcb66635d07e32dd9164",
+      "bibliography_claim_id": "epi.demote-never-promotes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.depends-on-rank-lt",
+      "kind": "theorem",
+      "name": "dependsOn_rank_lt",
+      "text": "theorem dependsOn_rank_lt (g : ClaimGraph) {u v : Nat} (h : DependsOn g u v) :\n    g.rank u < g.rank v",
+      "sha256": "4ad199ef0240577d50b99064826c3690e374029bc606ba01d52b309f7ad38186",
+      "bibliography_claim_id": "epi.depends-on-rank-lt",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.no-circular-justification",
+      "kind": "theorem",
+      "name": "no_circular_justification",
+      "text": "theorem no_circular_justification (g : ClaimGraph) (u : Nat) :\n    \u00ac DependsOn g u u",
+      "sha256": "5f8c9dbd10e5f326178dd4520c235e70fb831cf336eb5dfaf81e262b7bcaf81f",
+      "bibliography_claim_id": "epi.no-circular-justification",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "epi.no-mutual-justification",
+      "kind": "theorem",
+      "name": "no_mutual_justification",
+      "text": "theorem no_mutual_justification (g : ClaimGraph) {u v : Nat}\n    (huv : DependsOn g u v) (hvu : DependsOn g v u) : False",
+      "sha256": "622126ac299db8a680152c246f896b1c2dcfc384b6f3b9194f167baf0ca9189b",
+      "bibliography_claim_id": "epi.no-mutual-justification",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
