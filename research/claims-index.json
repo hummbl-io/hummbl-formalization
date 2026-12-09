@@ -329,6 +329,70 @@
     "del.two-hop-revoked-blocks-read": {
       "text": "Concrete revocation witness: revoking the first link in twoHopChain blocks even root-permitted read.",
       "source": "HummblFormalization/DelegationExhibit.lean (twoHop_revoked_blocks_read)"
+    },
+    "cap.empty-denies-all": {
+      "text": "The default-deny empty capability set grants zero capabilities.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (emptyCap_denies_all)"
+    },
+    "cap.subset-trans": {
+      "text": "Extensional capability inclusion CapSubset is transitive.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capSubset_trans)"
+    },
+    "cap.inter-mem-iff": {
+      "text": "A capability belongs to capInter a b if and only if it belongs to both a and b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_mem_iff)"
+    },
+    "cap.inter-subset-left": {
+      "text": "Policy intersection capInter a b is contained in a (attenuation never grants new capabilities).",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_subset_left)"
+    },
+    "cap.inter-subset-right": {
+      "text": "Policy intersection capInter a b is contained in policy mask b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_subset_right)"
+    },
+    "cap.inter-glb": {
+      "text": "Policy intersection capInter a b is the greatest lower bound of a and b under CapSubset.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_glb)"
+    },
+    "cap.union-mem-iff": {
+      "text": "A capability belongs to capUnion a b if and only if it belongs to a or b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capUnion_mem_iff)"
+    },
+    "cap.union-lub": {
+      "text": "Capability union capUnion a b is the least upper bound of a and b under CapSubset.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capUnion_lub)"
+    },
+    "cap.revoke-removes": {
+      "text": "Revoking target removes all occurrences so hasCap target (capRevoke target s) = false.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_removes)"
+    },
+    "cap.revoke-preserves-other": {
+      "text": "Revoking target leaves membership of every distinct capability x != target unchanged.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_preserves_other)"
+    },
+    "cap.revoke-subset": {
+      "text": "Revoking any capability produces a subset of the original capability set.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_subset)"
+    },
+    "cap.sod-antitone": {
+      "text": "Separation of duties is downward-closed under CapSubset: narrowing capabilities preserves SoD.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (sod_antitone)"
+    },
+    "cap.inter-preserves-sod": {
+      "text": "Policy intersection always preserves separation of duties.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_preserves_sod)"
+    },
+    "cap.revoke-preserves-sod": {
+      "text": "Revoking any capability always preserves separation of duties.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_preserves_sod)"
+    },
+    "cap.safe-grant-preserves-sod": {
+      "text": "Fail-closed safeGrant always preserves SeparationOfDuties a b across any grant attempt.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (safeGrant_preserves_sod)"
+    },
+    "cap.safe-grant-blocks-conflict": {
+      "text": "When a principal already holds capability a under SeparationOfDuties a b, safeGrant refuses to grant conflicting capability b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (safeGrant_blocks_conflict)"
     }
   }
 }
