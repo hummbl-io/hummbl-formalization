@@ -197,6 +197,66 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "fence.init-well-formed": {
+      "text": "The initial lease coordinator state satisfies LockWellFormed.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (initLock_wellFormed)"
+    },
+    "fence.acquire-next-token-mono": {
+      "text": "Lease acquisition attempts never decrease the coordinator's nextToken counter.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (acquire_nextToken_monotone)"
+    },
+    "fence.live-lease-blocks-takeover": {
+      "text": "While an active lease is unexpired (now < expiry), any acquireLease attempt is rejected and leaves lock state unchanged.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (live_lease_blocks_takeover)"
+    },
+    "fence.acquire-free-issues-token": {
+      "text": "Acquiring a free lease grants a new lease with token = nextToken and increments nextToken by 1.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (acquire_free_issues_token)"
+    },
+    "fence.acquire-expired-issues-token": {
+      "text": "Acquiring over an expired lease (expiry <= now) grants a new lease with token = nextToken and increments nextToken by 1.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (acquire_expired_issues_token)"
+    },
+    "fence.lock-well-formed-acquire": {
+      "text": "Lease acquisition preserves LockWellFormed (active lease token < nextToken).",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (lockWellFormed_acquire)"
+    },
+    "fence.lock-well-formed-trace": {
+      "text": "Every finite sequence of acquire, advance, and release operations preserves LockWellFormed.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (lockWellFormed_trace)"
+    },
+    "fence.successor-token-strictly-greater": {
+      "text": "Replacing an expired lease under LockWellFormed yields a successor lease whose fencing token strictly exceeds the prior lease token.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (successor_token_strictly_greater)"
+    },
+    "fence.highest-token-mono": {
+      "text": "Every fenced write preserves or increases highestToken on the storage resource.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (fencedWrite_highestToken_monotone)"
+    },
+    "fence.trace-highest-token-mono": {
+      "text": "Every finite sequence of fenced writes preserves or increases highestToken on the storage resource.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (runWrites_highestToken_monotone)"
+    },
+    "fence.stale-write-rejected": {
+      "text": "Any write carrying a strictly stale fencing token (token < highestToken) is rejected without modifying value or highestToken.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (stale_write_rejected)"
+    },
+    "fence.current-write-accepted": {
+      "text": "Any write carrying a current or newer fencing token (highestToken <= token) commits newValue and advances highestToken.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (current_write_accepted)"
+    },
+    "fence.zombie-permanently-fenced": {
+      "text": "Once a newer leaseholder with t_old < t_new commits a write, no subsequent trace of writes can ever allow a delayed zombie holding t_old to overwrite storage.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (zombie_permanently_fenced)"
+    },
+    "fence.write-accounting-step": {
+      "text": "Each fenced write attempt increases writesAccepted + staleRejected by exactly 1.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (write_accounting_step)"
+    },
+    "fence.write-accounting-trace": {
+      "text": "Across any finite write trace, writesAccepted + staleRejected increases by exactly the trace length.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (write_accounting_trace)"
     }
   }
 }
