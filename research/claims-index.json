@@ -261,6 +261,78 @@
     "qc.bft-no-conflicting-supermajorities": {
       "text": "Under 3 * f < n, if honest voters never vote for both p and q, no Byzantine coalition can certify conflicting > 2n/3 supermajorities.",
       "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_no_conflicting_supermajorities)"
+    },
+    "clk.lamport-tick-strict": {
+      "text": "Every local Lamport tick strictly increases the scalar timestamp.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamportTick_strict)"
+    },
+    "clk.lamport-receive-gt-local": {
+      "text": "A Lamport message receive produces a timestamp strictly greater than the local clock.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamportReceive_gt_local)"
+    },
+    "clk.lamport-receive-gt-remote": {
+      "text": "A Lamport message receive produces a timestamp strictly greater than the remote sender clock.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamportReceive_gt_remote)"
+    },
+    "clk.lamport-clock-condition": {
+      "text": "In any locally clock-consistent CausalGraph, transitive HappensBefore implies strict scalar timestamp order ts(a) < ts(b).",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamport_clock_condition)"
+    },
+    "clk.happens-before-irrefl": {
+      "text": "No event in a locally clock-consistent CausalGraph can happen before itself.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (happensBefore_irrefl)"
+    },
+    "clk.happens-before-asymm": {
+      "text": "No two events in a locally clock-consistent CausalGraph can mutually happen before each other.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (happensBefore_asymm)"
+    },
+    "clk.vc-le-trans": {
+      "text": "The pointwise vector-clock order vcLe is transitive.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLe_trans)"
+    },
+    "clk.vc-le-antisymm": {
+      "text": "Mutual pointwise dominance vcLe u v and vcLe v u implies pointwise equality vcEq u v.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLe_antisymm_pt)"
+    },
+    "clk.vc-join-lub": {
+      "text": "Coordinatewise merge vcJoin u v is the least upper bound of u and v under vcLe.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_lub)"
+    },
+    "clk.vc-join-comm": {
+      "text": "Coordinatewise merge vcJoin is pointwise commutative.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_comm_pt)"
+    },
+    "clk.vc-join-assoc": {
+      "text": "Coordinatewise merge vcJoin is pointwise associative.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_assoc_pt)"
+    },
+    "clk.vc-join-idem": {
+      "text": "Coordinatewise merge vcJoin is pointwise idempotent.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_idem_pt)"
+    },
+    "clk.vc-lt-trans": {
+      "text": "Strict vector-clock dominance vcLt is transitive.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLt_trans)"
+    },
+    "clk.vc-lt-asymm": {
+      "text": "Strict vector-clock dominance vcLt is asymmetric.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLt_asymm)"
+    },
+    "clk.vc-tick-strict": {
+      "text": "A local tick at node self strictly advances the vector clock under vcLt.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcTick_strict)"
+    },
+    "clk.vc-receive-strict-local": {
+      "text": "A vector-clock receive update strictly dominates the local predecessor clock under vcLt.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcReceive_strict_local)"
+    },
+    "clk.vc-receive-strict-remote": {
+      "text": "A vector-clock receive update strictly dominates the remote sender clock under vcLt.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcReceive_strict_remote)"
+    },
+    "clk.concurrent-two-node-witness": {
+      "text": "Independent local ticks from vcZero on nodes 0 and 1 in a two-node system yield causally incomparable (concurrent) vector clocks.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (concurrent_two_node_witness)"
     }
   }
 }
