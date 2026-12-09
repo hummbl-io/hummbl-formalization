@@ -23,3 +23,4 @@ import HummblFormalization.Logic.IntuitionisticTheorems
 import HummblFormalization.Linguistics.DeterminerGrammar
 import HummblFormalization.PerspectiveExhibit
 import HummblFormalization.CompositionExhibit
+import HummblFormalization.DecompositionExhibit
