@@ -633,6 +633,62 @@
     "rb.transient-burst-terminates": {
       "text": "From inProgress 0 0, pol.maxRetries + 1 consecutive transient failures deterministically terminate in exhausted.",
       "source": "HummblFormalization/RetryBackoffExhibit.lean (transient_burst_terminates)"
+    },
+    "esc.tier-antisymm": {
+      "text": "The five-tier escalation severity order tierLe is antisymmetric.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (tierLe_antisymm)"
+    },
+    "esc.tier-total": {
+      "text": "Every pair of escalation tiers is comparable under tierLe.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (tierLe_total)"
+    },
+    "esc.tier-le-l4": {
+      "text": "l4Executive is the top tier of the five-level escalation hierarchy.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (tierLe_l4Executive)"
+    },
+    "esc.next-tier-monotone": {
+      "text": "Single-step timeout escalation nextTier never lowers escalation severity.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (nextTier_monotone)"
+    },
+    "esc.run-alerts-append": {
+      "text": "Running concatenated alert event traces sequentially equals running the second trace from the state reached by the first.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (runAlerts_append)"
+    },
+    "esc.resolve-closes": {
+      "text": "A resolve event transitions any incident state immediately into resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (resolve_immediately_closes)"
+    },
+    "esc.resolved-absorbing-step": {
+      "text": "Once resolved, every single alert event leaves the incident resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (resolved_absorbing_step)"
+    },
+    "esc.resolved-absorbing-trace": {
+      "text": "Once resolved, every finite alert event trace leaves the incident resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (resolved_absorbing_trace)"
+    },
+    "esc.ack-halts-escalation": {
+      "text": "An acknowledged incident at tier t remains frozen at acked t across any burst of k timeouts.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (ack_halts_escalation)"
+    },
+    "esc.l4-sticky-timeouts": {
+      "text": "An unacknowledged incident at l4Executive remains at unacked l4Executive across any burst of k timeouts.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (l4_sticky_under_timeouts)"
+    },
+    "esc.exact-timeouts-to-exec": {
+      "text": "From unacked t, exactly 4 - tierRank t consecutive timeouts reach unacked l4Executive.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (exact_timeouts_to_executive)"
+    },
+    "esc.four-timeouts-reach-exec": {
+      "text": "From any unacknowledged tier t, 4 consecutive timeouts deterministically reach unacked l4Executive.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (four_timeouts_reach_executive)"
+    },
+    "esc.unacked-timeouts-monotone": {
+      "text": "Any burst of k timeouts from unacked t stays unacknowledged at some tier t' >= t.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (unacked_timeouts_monotone)"
+    },
+    "esc.no-silent-resolution": {
+      "text": "Without an explicit resolve event, no finite event trace can transition a non-resolved incident into resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (no_silent_resolution_without_resolve)"
     }
   }
 }

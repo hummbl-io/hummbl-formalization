@@ -61,7 +61,7 @@ jobs:
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt. Does not run the Wolfram PoC.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Base120 HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Base120 HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit HummblFormalization.EscalationPolicyExhibit
 
       - name: Admit Init-only statements
         run: python3 scripts/seed_lab/admit.py
@@ -99,7 +99,7 @@ jobs:
         run: elan toolchain install "$(cat lean-toolchain)"
 
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit HummblFormalization.EscalationPolicyExhibit
 
       # The exporter reads this repository's oleans, so compile its pinned
       # source with this repository's exact Lean toolchain. The helper
