@@ -41,6 +41,7 @@ MODULES = [
     "HummblFormalization.Transformations",
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
+    "HummblFormalization.TransformationAlgebra",
     "HummblFormalization.AshbyWissnerGross",
 ]
 
