@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "RateLimiterExhibit.lean",
+        "admitted": ROOT / "research" / "rate-limiter-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RateLimiterExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
