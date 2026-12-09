@@ -24,3 +24,4 @@ import HummblFormalization.Linguistics.DeterminerGrammar
 import HummblFormalization.GovernanceGateExhibit
 import HummblFormalization.DelegationExhibit
 import HummblFormalization.CapabilityLatticeExhibit
+import HummblFormalization.KillSwitchExhibit

@@ -98,6 +98,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/CapabilityLatticeExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "KillSwitchExhibit.lean",
+        "admitted": ROOT / "research" / "kill-switch-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/KillSwitchExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
