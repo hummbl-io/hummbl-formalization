@@ -573,6 +573,66 @@
     "rl.burst-bound-without-refill": {
       "text": "Across any finite trace containing no refill events, total consumed tokens never exceed the initial token balance.",
       "source": "HummblFormalization/RateLimiterExhibit.lean (burst_bound_without_refill)"
+    },
+    "rb.pow2-pos": {
+      "text": "Structural powers of two pow2 n are strictly positive for every n.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (pow2_pos)"
+    },
+    "rb.pow2-monotone": {
+      "text": "Structural powers of two are monotonically non-decreasing: a <= b implies pow2 a <= pow2 b.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (pow2_monotone)"
+    },
+    "rb.delay-le-cap": {
+      "text": "Capped exponential backoff delay never exceeds pol.maxDelay for any attempt index.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_le_cap)"
+    },
+    "rb.delay-monotone": {
+      "text": "Capped exponential backoff delay is monotonically non-decreasing in the attempt index.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_monotone)"
+    },
+    "rb.delay-zero-le-base": {
+      "text": "The backoff delay at attempt 0 never exceeds pol.baseDelay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_zero_le_base)"
+    },
+    "rb.delay-ge-floor": {
+      "text": "The backoff delay at every attempt is bounded below by natMin pol.maxDelay pol.baseDelay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_ge_floor)"
+    },
+    "rb.run-retries-append": {
+      "text": "Running concatenated attempt traces sequentially equals running the second trace from the state reached by the first.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (runRetries_append)"
+    },
+    "rb.succeeded-absorbing-trace": {
+      "text": "Once succeeded, every finite attempt trace leaves the retry state unchanged.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (succeeded_absorbing_trace)"
+    },
+    "rb.exhausted-absorbing-trace": {
+      "text": "Once exhausted, every finite attempt trace leaves the retry state unchanged.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (exhausted_absorbing_trace)"
+    },
+    "rb.fatal-aborts-immediately": {
+      "text": "A fatalErr outcome transitions inProgress immediately into exhausted without adding backoff delay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (fatalErr_aborts_immediately)"
+    },
+    "rb.well-formed-init": {
+      "text": "The initial state inProgress 0 0 satisfies the WellFormed retry-budget invariant.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (wellFormed_init)"
+    },
+    "rb.well-formed-preserved": {
+      "text": "Every single retry transition preserves the WellFormed retry-budget and cumulative-wait invariant.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (wellFormed_preserved)"
+    },
+    "rb.well-formed-trace-preserved": {
+      "text": "Every finite sequence of attempt outcomes preserves WellFormed.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (wellFormed_trace_preserved)"
+    },
+    "rb.total-wait-bounded": {
+      "text": "From any well-formed state, total cumulative backoff wait after any finite attempt trace never exceeds pol.maxRetries * pol.maxDelay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (totalWait_bounded_by_budget)"
+    },
+    "rb.transient-burst-terminates": {
+      "text": "From inProgress 0 0, pol.maxRetries + 1 consecutive transient failures deterministically terminate in exhausted.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (transient_burst_terminates)"
     }
   }
 }

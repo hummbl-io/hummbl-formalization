@@ -116,6 +116,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/RateLimiterExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "RetryBackoffExhibit.lean",
+        "admitted": ROOT / "research" / "retry-backoff-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RetryBackoffExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

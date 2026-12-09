@@ -27,3 +27,4 @@ import HummblFormalization.FencingLeaseExhibit
 import HummblFormalization.TaskDagExhibit
 import HummblFormalization.CircuitBreakerExhibit
 import HummblFormalization.RateLimiterExhibit
+import HummblFormalization.RetryBackoffExhibit
