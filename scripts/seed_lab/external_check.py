@@ -42,6 +42,7 @@ MODULES = [
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
     "HummblFormalization.AshbyWissnerGross",
+    "HummblFormalization.KillSwitchExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

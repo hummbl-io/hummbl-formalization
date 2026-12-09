@@ -197,6 +197,78 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "ks.mode-antisymm": {
+      "text": "The four-level kill-switch restriction order is antisymmetric: mutual modeLe implies equality.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (modeLe_antisymm)"
+    },
+    "ks.mode-total": {
+      "text": "Every pair of kill-switch modes is comparable under modeLe.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (modeLe_total)"
+    },
+    "ks.mode-le-emergency": {
+      "text": "Emergency is the top restriction mode: every mode satisfies modeLe m emergency.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (modeLe_emergency)"
+    },
+    "ks.action-antitone-mode": {
+      "text": "Any action tier permitted in a stricter restriction mode is already permitted in every weaker mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (actionAllowed_antitone_mode)"
+    },
+    "ks.action-denied-monotone": {
+      "text": "Escalating from a weaker mode to any stricter mode preserves every denial and can never unlock a previously denied action.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (actionDenied_monotone_mode)"
+    },
+    "ks.normal-allows-all": {
+      "text": "In normal mode, all action tiers are permitted.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (normal_allows_all)"
+    },
+    "ks.halt-noncritical-denies-mutating": {
+      "text": "In haltNoncritical mode, mutating actions are denied.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (haltNoncritical_denies_mutating)"
+    },
+    "ks.halt-all-denies-readonly": {
+      "text": "In haltAll mode, read-only actions are denied.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (haltAll_denies_readOnly)"
+    },
+    "ks.emergency-denies-all": {
+      "text": "In emergency mode, every action tier including safetyCritical is denied.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_denies_all)"
+    },
+    "ks.engage-monotone": {
+      "text": "Engaging any target mode never lowers the active kill-switch restriction mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (engage_monotone)"
+    },
+    "ks.engage-reaches-target": {
+      "text": "Engaging a target mode always leaves the kill switch at least as strict as the target mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (engage_reaches_target)"
+    },
+    "ks.engage-emergency-absorbs": {
+      "text": "Engaging emergency mode from any state deterministically transitions into emergency mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (engage_emergency_absorbs)"
+    },
+    "ks.unauth-disengage-noop": {
+      "text": "A disengage command without authorized = true leaves the kill-switch mode strictly unchanged.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (unauth_disengage_noop)"
+    },
+    "ks.missing-dualack-noop": {
+      "text": "A disengage command without dualAck = true leaves the kill-switch mode strictly unchanged.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (missing_dualAck_disengage_noop)"
+    },
+    "ks.dual-auth-disengage-sets": {
+      "text": "A disengage command with both authorized = true and dualAck = true transitions cleanly to the requested target mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (authorized_dualAck_disengage_sets)"
+    },
+    "ks.no-unauth-downgrade-trace": {
+      "text": "Across any finite command trace lacking a dual-authorized disengage, the kill-switch mode can only remain equal or escalate.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (no_unauth_downgrade_trace)"
+    },
+    "ks.emergency-locked-without-dual-auth": {
+      "text": "Once in emergency mode, any finite command trace lacking a dual-authorized disengage keeps the kill switch locked in emergency.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_locked_without_dual_auth)"
+    },
+    "ks.emergency-denies-all-without-dual-auth": {
+      "text": "Once in emergency mode, every action tier stays denied across any finite command trace lacking a dual-authorized disengage.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_denies_all_without_dual_auth)"
     }
   }
 }
