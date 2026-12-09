@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "TaskDagExhibit.lean",
+        "admitted": ROOT / "research" / "task-dag-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TaskDagExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

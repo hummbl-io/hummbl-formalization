@@ -1,0 +1,171 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/TaskDagExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "dag.prereq-level-lt",
+      "kind": "theorem",
+      "name": "prereq_level_lt",
+      "text": "theorem prereq_level_lt (g : TaskDag) {u v : Nat} (h : Prereq g u v) :\n    g.level u < g.level v",
+      "sha256": "49a6d5c3ba75ef4ea455231585e9699efdcee3d41984820f332f86a686ab5ff1",
+      "bibliography_claim_id": "dag.prereq-level-lt",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.no-circular-dep",
+      "kind": "theorem",
+      "name": "no_circular_dependency",
+      "text": "theorem no_circular_dependency (g : TaskDag) (u : Nat) : \u00ac Prereq g u u",
+      "sha256": "bd78454a53548d7fe5eebe96216ec6bf42ff1d204f51d4013554fc9c8ac6ce57",
+      "bibliography_claim_id": "dag.no-circular-dep",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.no-mutual-deadlock",
+      "kind": "theorem",
+      "name": "no_mutual_deadlock",
+      "text": "theorem no_mutual_deadlock (g : TaskDag) {u v : Nat}\n    (huv : Prereq g u v) (hvu : Prereq g v u) : False",
+      "sha256": "e9a0b3fc005e18de764315bc4c664a83d7d7f8b58469250528aa8ce31f24a520",
+      "bibliography_claim_id": "dag.no-mutual-deadlock",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.no-three-cycle",
+      "kind": "theorem",
+      "name": "no_three_cycle",
+      "text": "theorem no_three_cycle (g : TaskDag) {u v w : Nat}\n    (huv : Prereq g u v) (hvw : Prereq g v w) (hwu : Prereq g w u) : False",
+      "sha256": "013c47fb8a2d6ad781380caa0087c2fa7039e0024941c0312bb7e26ed4a7d2e3",
+      "bibliography_claim_id": "dag.no-three-cycle",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.same-level-independent",
+      "kind": "theorem",
+      "name": "same_level_independent",
+      "text": "theorem same_level_independent (g : TaskDag) {u v : Nat} (heq : g.level u = g.level v) :\n    \u00ac Prereq g u v \u2227 \u00ac Prereq g v u",
+      "sha256": "8719057987e142e5c77711130db83e767f3f5074562bbd33f6b8c906daa197bb",
+      "bibliography_claim_id": "dag.same-level-independent",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.valid-nil",
+      "kind": "theorem",
+      "name": "validSchedule_nil",
+      "text": "theorem validSchedule_nil (g : TaskDag) : ValidSchedule g []",
+      "sha256": "4608346f4b00100b859ba8c445aa289f339b14b9fb96d4623ad9986296e7663d",
+      "bibliography_claim_id": "dag.valid-nil",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.valid-singleton",
+      "kind": "theorem",
+      "name": "validSchedule_singleton",
+      "text": "theorem validSchedule_singleton (g : TaskDag) (t : Nat) : ValidSchedule g [t]",
+      "sha256": "e8579230d618b487ec3d4c7dec70248b16722d0118b56480971600c99af378d6",
+      "bibliography_claim_id": "dag.valid-singleton",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.valid-cons-tail",
+      "kind": "theorem",
+      "name": "validSchedule_cons_tail",
+      "text": "theorem validSchedule_cons_tail (g : TaskDag) (hd : Nat) (tl : Schedule)\n    (hval : ValidSchedule g (hd :: tl)) : ValidSchedule g tl",
+      "sha256": "681f568b476dac39ecd1bcc62edbfb5c021a5169fbcba20eb7f87f5cadf4e444",
+      "bibliography_claim_id": "dag.valid-cons-tail",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.valid-prefix",
+      "kind": "theorem",
+      "name": "validSchedule_prefix",
+      "text": "theorem validSchedule_prefix (g : TaskDag) (s\u2081 s\u2082 : Schedule)\n    (hval : ValidSchedule g (s\u2081 ++ s\u2082)) : ValidSchedule g s\u2081",
+      "sha256": "b6c476fffd3161d7b635bb4ccdf5596e34b74f8f393af9fc4add20acf98069f6",
+      "bibliography_claim_id": "dag.valid-prefix",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.prereq-strictly-earlier",
+      "kind": "theorem",
+      "name": "validSchedule_prereq_strictly_earlier",
+      "text": "theorem validSchedule_prereq_strictly_earlier (g : TaskDag) (sched : Schedule)\n    (hval : ValidSchedule g sched) {i j u v : Nat}\n    (hi : taskAt sched i = some u) (hj : taskAt sched j = some v)\n    (hpre : Prereq g u v) : i < j",
+      "sha256": "c861021d055b6910c95490ca94400c93638c139f11857851efdb5c4a4f2f4da9",
+      "bibliography_claim_id": "dag.prereq-strictly-earlier",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.level-sorted-valid",
+      "kind": "theorem",
+      "name": "levelNonDecreasing_is_validSchedule",
+      "text": "theorem levelNonDecreasing_is_validSchedule (g : TaskDag) (sched : Schedule)\n    (hnd : LevelNonDecreasing g sched) : ValidSchedule g sched",
+      "sha256": "68677fb82caf478b5af76e9d0f6b23e855e25027cf1bd44fa32619c4bf3810f1",
+      "bibliography_claim_id": "dag.level-sorted-valid",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.level-sorted-cons",
+      "kind": "theorem",
+      "name": "levelNonDecreasing_cons",
+      "text": "theorem levelNonDecreasing_cons (g : TaskDag) (hd : Nat) (tl : Schedule)\n    (hmin : \u2200 j v, taskAt tl j = some v \u2192 g.level hd \u2264 g.level v)\n    (htl : LevelNonDecreasing g tl) :\n    LevelNonDecreasing g (hd :: tl)",
+      "sha256": "76e32a34956f17002820203bfe325cf6fdad9e0291aa46685fb7bb941ad4f29f",
+      "bibliography_claim_id": "dag.level-sorted-cons",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "dag.same-level-batch-valid",
+      "kind": "theorem",
+      "name": "same_level_batch_valid",
+      "text": "theorem same_level_batch_valid (g : TaskDag) (sched : Schedule) (k : Nat)\n    (hsame : \u2200 i u, taskAt sched i = some u \u2192 g.level u = k) :\n    ValidSchedule g sched",
+      "sha256": "55a4f236ea2e63191b741c06a1740d2cd7a6fa6307a3231dc7be11b3fc94dd98",
+      "bibliography_claim_id": "dag.same-level-batch-valid",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

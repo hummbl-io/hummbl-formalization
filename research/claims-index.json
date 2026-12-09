@@ -197,6 +197,58 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "dag.prereq-level-lt": {
+      "text": "In a layered TaskDag, every transitive prerequisite chain Prereq g u v strictly increases topological level.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (prereq_level_lt)"
+    },
+    "dag.no-circular-dep": {
+      "text": "No task in a layered TaskDag can depend transitively on itself.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (no_circular_dependency)"
+    },
+    "dag.no-mutual-deadlock": {
+      "text": "No two tasks in a layered TaskDag can mutually depend on each other.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (no_mutual_deadlock)"
+    },
+    "dag.no-three-cycle": {
+      "text": "No three tasks in a layered TaskDag can form a circular dependency cycle.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (no_three_cycle)"
+    },
+    "dag.same-level-independent": {
+      "text": "Any two tasks sharing the same topological level have no transitive prerequisite dependency in either direction.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (same_level_independent)"
+    },
+    "dag.valid-nil": {
+      "text": "The empty task schedule is topologically valid.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_nil)"
+    },
+    "dag.valid-singleton": {
+      "text": "Every single-task schedule is topologically valid.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_singleton)"
+    },
+    "dag.valid-cons-tail": {
+      "text": "Removing the head task from a valid schedule leaves a valid tail schedule.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_cons_tail)"
+    },
+    "dag.valid-prefix": {
+      "text": "Every prefix s1 of a valid concatenated schedule s1 ++ s2 is itself a valid schedule.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_prefix)"
+    },
+    "dag.prereq-strictly-earlier": {
+      "text": "If a prerequisite u and dependent v both appear in a valid schedule, u executes at a strictly earlier index than v.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_prereq_strictly_earlier)"
+    },
+    "dag.level-sorted-valid": {
+      "text": "Any schedule ordered in non-decreasing topological level order is guaranteed to be topologically valid.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (levelNonDecreasing_is_validSchedule)"
+    },
+    "dag.level-sorted-cons": {
+      "text": "Prepending a minimum-level task to a level-sorted schedule preserves LevelNonDecreasing.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (levelNonDecreasing_cons)"
+    },
+    "dag.same-level-batch-valid": {
+      "text": "Any schedule whose tasks all share the same topological level k is topologically valid in any execution order.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (same_level_batch_valid)"
     }
   }
 }
