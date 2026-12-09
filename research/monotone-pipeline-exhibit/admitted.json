@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/MonotonePipelineExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "mp.empty-passes",
+      "kind": "theorem",
+      "name": "empty_pipeline_passes",
+      "text": "theorem empty_pipeline_passes {\u03b1 : Type} (x : \u03b1) :\n    runPipeline ([] : Pipeline \u03b1) x = PipelineOutcome.passed",
+      "sha256": "9fb3e436825e38af1364ef6df3e971d87f4adb1a45050c313e01d41694dd8ee8",
+      "bibliography_claim_id": "mp.empty-passes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.single-pass-iff",
+      "kind": "theorem",
+      "name": "single_gate_pass_iff",
+      "text": "theorem single_gate_pass_iff {\u03b1 : Type} (g : Gate \u03b1) (x : \u03b1) :\n    runPipeline [g] x = PipelineOutcome.passed \u2194 g x = true",
+      "sha256": "08b0dd067212588fcd73baf78661b82a4db06b85405ff00842eb56d3d8ed0d1e",
+      "bibliography_claim_id": "mp.single-pass-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.single-fail-zero",
+      "kind": "theorem",
+      "name": "single_gate_fail_at_zero",
+      "text": "theorem single_gate_fail_at_zero {\u03b1 : Type} (g : Gate \u03b1) (x : \u03b1) (hf : g x = false) :\n    runPipeline [g] x = PipelineOutcome.failedAt 0",
+      "sha256": "91bf992b9cc5c10f2e3f3b7c0cf6373a7320d4a362e41ac48e28e86f779c33d3",
+      "bibliography_claim_id": "mp.single-fail-zero",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.passed-iff-all",
+      "kind": "theorem",
+      "name": "passed_iff_all_gates_pass",
+      "text": "theorem passed_iff_all_gates_pass {\u03b1 : Type} (gates : Pipeline \u03b1) (x : \u03b1) :\n    runPipeline gates x = PipelineOutcome.passed \u2194 \u2200 g, g \u2208 gates \u2192 g x = true",
+      "sha256": "0cc9bf8f1da772db66ea04aef53ebc58de2e8ad929baa76cb60a57e4587f9c64",
+      "bibliography_claim_id": "mp.passed-iff-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.any-fail-blocks",
+      "kind": "theorem",
+      "name": "any_failing_gate_blocks",
+      "text": "theorem any_failing_gate_blocks {\u03b1 : Type} (gates : Pipeline \u03b1) (x : \u03b1) (g : Gate \u03b1)\n    (hmem : g \u2208 gates) (hfail : g x = false) :\n    runPipeline gates x \u2260 PipelineOutcome.passed",
+      "sha256": "5e24845c6b06de518d7f486997953f6ec13bfe8585a688ffc36e7f97afe4da0d",
+      "bibliography_claim_id": "mp.any-fail-blocks",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.append-passed-iff",
+      "kind": "theorem",
+      "name": "pipeline_append_passed_iff",
+      "text": "theorem pipeline_append_passed_iff {\u03b1 : Type} (p\u2081 p\u2082 : Pipeline \u03b1) (x : \u03b1) :\n    runPipeline (p\u2081 ++ p\u2082) x = PipelineOutcome.passed \u2194\n    runPipeline p\u2081 x = PipelineOutcome.passed \u2227 runPipeline p\u2082 x = PipelineOutcome.passed",
+      "sha256": "da1c302e30ff3e64268c7750792be7fd9277c872f7073082a255503ae8bf5043",
+      "bibliography_claim_id": "mp.append-passed-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.append-short-circuit",
+      "kind": "theorem",
+      "name": "pipeline_append_short_circuit",
+      "text": "theorem pipeline_append_short_circuit {\u03b1 : Type} (p\u2081 p\u2082 : Pipeline \u03b1) (x : \u03b1) (k : Nat)\n    (hfail : runPipeline p\u2081 x = PipelineOutcome.failedAt k) :\n    runPipeline (p\u2081 ++ p\u2082) x = PipelineOutcome.failedAt k",
+      "sha256": "a26a4c19bfc188b8c3603a2d442c636249f66c0fcda838b9d4883cd55f737a61",
+      "bibliography_claim_id": "mp.append-short-circuit",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.append-shift-failure",
+      "kind": "theorem",
+      "name": "pipeline_append_shift_failure",
+      "text": "theorem pipeline_append_shift_failure {\u03b1 : Type} (p\u2081 p\u2082 : Pipeline \u03b1) (x : \u03b1) (k : Nat)\n    (hpass : runPipeline p\u2081 x = PipelineOutcome.passed)\n    (hfail : runPipeline p\u2082 x = PipelineOutcome.failedAt k) :\n    runPipeline (p\u2081 ++ p\u2082) x = PipelineOutcome.failedAt (p\u2081.length + k)",
+      "sha256": "2ed577117f64ab7ea51b1dbc56536c942a14cdc52bcf0e26f990583de57ddad9",
+      "bibliography_claim_id": "mp.append-shift-failure",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.prepend-monotone-fail",
+      "kind": "theorem",
+      "name": "prepend_gate_monotone_fail",
+      "text": "theorem prepend_gate_monotone_fail {\u03b1 : Type} (g : Gate \u03b1) (gates : Pipeline \u03b1) (x : \u03b1)\n    (hfail : runPipeline gates x \u2260 PipelineOutcome.passed) :\n    runPipeline (g :: gates) x \u2260 PipelineOutcome.passed",
+      "sha256": "efbf34aaea3c423fdcfbcde52be643f87426fd3c38b5f388c26186ffde7d4a07",
+      "bibliography_claim_id": "mp.prepend-monotone-fail",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.append-monotone-fail-left",
+      "kind": "theorem",
+      "name": "append_pipeline_monotone_fail_left",
+      "text": "theorem append_pipeline_monotone_fail_left {\u03b1 : Type} (p\u2081 p\u2082 : Pipeline \u03b1) (x : \u03b1)\n    (hfail : runPipeline p\u2081 x \u2260 PipelineOutcome.passed) :\n    runPipeline (p\u2081 ++ p\u2082) x \u2260 PipelineOutcome.passed",
+      "sha256": "247d227a17e8c4f300cce2bf8121026327f1abfec1cf654186d09ef9a87a20a6",
+      "bibliography_claim_id": "mp.append-monotone-fail-left",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.append-monotone-fail-right",
+      "kind": "theorem",
+      "name": "append_pipeline_monotone_fail_right",
+      "text": "theorem append_pipeline_monotone_fail_right {\u03b1 : Type} (p\u2081 p\u2082 : Pipeline \u03b1) (x : \u03b1)\n    (hfail : runPipeline p\u2082 x \u2260 PipelineOutcome.passed) :\n    runPipeline (p\u2081 ++ p\u2082) x \u2260 PipelineOutcome.passed",
+      "sha256": "41c7988832508293ca7afd3b3e40aca1b52ce122c61d38ad1c8d94a8aaf9b8a8",
+      "bibliography_claim_id": "mp.append-monotone-fail-right",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.pointwise-mono",
+      "kind": "theorem",
+      "name": "pipeline_pointwise_mono",
+      "text": "theorem pipeline_pointwise_mono {\u03b1 : Type} (gates : Pipeline \u03b1) (x y : \u03b1)\n    (hmono : \u2200 g, g \u2208 gates \u2192 g x = true \u2192 g y = true)\n    (hpass : runPipeline gates x = PipelineOutcome.passed) :\n    runPipeline gates y = PipelineOutcome.passed",
+      "sha256": "94da536fa781c3d7e9491b757c00ca395db429734c3c49cb0a52565b24dd5991",
+      "bibliography_claim_id": "mp.pointwise-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.failed-sound-and-first",
+      "kind": "theorem",
+      "name": "failedAt_sound_and_first",
+      "text": "theorem failedAt_sound_and_first {\u03b1 : Type} (gates : Pipeline \u03b1) (x : \u03b1) (k : Nat)\n    (hfail : runPipeline gates x = PipelineOutcome.failedAt k) :\n    k < gates.length \u2227\n      (\u2203 g, gateAt gates k = some g \u2227 g x = false) \u2227\n      (\u2200 j, j < k \u2192 \u2200 g, gateAt gates j = some g \u2192 g x = true)",
+      "sha256": "9eeaa78998841c96811c5bc82ad243e723332bb0fde1d5c5c1ef5972b4443c03",
+      "bibliography_claim_id": "mp.failed-sound-and-first",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.failed-lt-length",
+      "kind": "theorem",
+      "name": "failedAt_lt_length",
+      "text": "theorem failedAt_lt_length {\u03b1 : Type} (gates : Pipeline \u03b1) (x : \u03b1) (k : Nat)\n    (hfail : runPipeline gates x = PipelineOutcome.failedAt k) :\n    k < gates.length",
+      "sha256": "ba31a9fe9205c7013df02d1030769d2314c7d1bbfff60b35c2cf172e087c6c5a",
+      "bibliography_claim_id": "mp.failed-lt-length",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.failed-gate-fails",
+      "kind": "theorem",
+      "name": "failedAt_gate_fails",
+      "text": "theorem failedAt_gate_fails {\u03b1 : Type} (gates : Pipeline \u03b1) (x : \u03b1) (k : Nat)\n    (hfail : runPipeline gates x = PipelineOutcome.failedAt k) :\n    \u2203 g, gateAt gates k = some g \u2227 g x = false",
+      "sha256": "5a5f379e0c48c70853ac2398f8d6f8a6790712b17e007edbc9458cfa66d216f5",
+      "bibliography_claim_id": "mp.failed-gate-fails",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mp.failed-earlier-pass",
+      "kind": "theorem",
+      "name": "failedAt_earlier_gates_pass",
+      "text": "theorem failedAt_earlier_gates_pass {\u03b1 : Type} (gates : Pipeline \u03b1) (x : \u03b1) (k : Nat)\n    (hfail : runPipeline gates x = PipelineOutcome.failedAt k)\n    (j : Nat) (hj : j < k) (g : Gate \u03b1) (hg : gateAt gates j = some g) :\n    g x = true",
+      "sha256": "600bbcfb81785d6abe92eea2a08bb0e5ae5bbb4d7fe2d4276f862822ad381328",
+      "bibliography_claim_id": "mp.failed-earlier-pass",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
