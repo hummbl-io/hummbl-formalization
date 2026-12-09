@@ -104,6 +104,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/MonotonePipelineExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "IdempotencyExhibit.lean",
+        "admitted": ROOT / "research" / "idempotency-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/IdempotencyExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

@@ -25,3 +25,4 @@ import HummblFormalization.EpistemicTierExhibit
 import HummblFormalization.ProvenanceLedger
 import HummblFormalization.AuditTrailExhibit
 import HummblFormalization.MonotonePipelineExhibit
+import HummblFormalization.IdempotencyExhibit
