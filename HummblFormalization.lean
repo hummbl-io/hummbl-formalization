@@ -24,3 +24,4 @@ import HummblFormalization.Linguistics.DeterminerGrammar
 import HummblFormalization.PerspectiveExhibit
 import HummblFormalization.CompositionExhibit
 import HummblFormalization.DecompositionExhibit
+import HummblFormalization.SystemsExhibit

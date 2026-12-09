@@ -45,6 +45,7 @@ MODULES = [
     "HummblFormalization.PerspectiveExhibit",
     "HummblFormalization.CompositionExhibit",
     "HummblFormalization.DecompositionExhibit",
+    "HummblFormalization.SystemsExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

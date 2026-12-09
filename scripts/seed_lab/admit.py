@@ -98,6 +98,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/DecompositionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "SystemsExhibit.lean",
+        "admitted": ROOT / "research" / "systems-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/SystemsExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

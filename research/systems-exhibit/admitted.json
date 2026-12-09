@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/SystemsExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "sy.total-stock-add",
+      "kind": "theorem",
+      "name": "totalStock_addStock",
+      "text": "theorem totalStock_addStock (xs : List Nat) (i amt : Nat) (hi : i < xs.length) :\n    totalStock (addStock xs i amt) = totalStock xs + amt",
+      "sha256": "af4e689136e6e46ad9b75c6edf248c2262b39be93fb68fda5bc29663b9468225",
+      "bibliography_claim_id": "sy.total-stock-add",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.total-stock-sub",
+      "kind": "theorem",
+      "name": "totalStock_subStock",
+      "text": "theorem totalStock_subStock (xs : List Nat) (i amt : Nat)\n    (hi : i < xs.length) (hle : amt ≤ getStock xs i) :\n    totalStock (subStock xs i amt) + amt = totalStock xs",
+      "sha256": "803c745812d170c7990dd4fa3a3c8615d420a2463193215fd2e4ebe2c1d0f23a",
+      "bibliography_claim_id": "sy.total-stock-sub",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.total-stock-transfer",
+      "kind": "theorem",
+      "name": "totalStock_transfer_eq",
+      "text": "theorem totalStock_transfer_eq (xs : List Nat) (src dst amt : Nat)\n    (hsrc : src < xs.length) (hdst : dst < xs.length)\n    (hle : amt ≤ getStock xs src) :\n    totalStock (transfer xs src dst amt) = totalStock xs",
+      "sha256": "618e34d5a2a3a276ac42e1fdfc8ec74675f957484ee09481f6bfb0021db9c854",
+      "bibliography_claim_id": "sy.total-stock-transfer",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.total-stock-trace",
+      "kind": "theorem",
+      "name": "totalStock_trace_conserved",
+      "text": "theorem totalStock_trace_conserved (ops : List TransferOp) (xs : List Nat)\n    (hvalid : ValidTrace xs ops) :\n    totalStock (runTrace xs ops) = totalStock xs",
+      "sha256": "9db3f3ea498cfaa485665ad0f360b5f4f100c5b6c8a9e7352b4025db19cfc34f",
+      "bibliography_claim_id": "sy.total-stock-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.open-flow-balance",
+      "kind": "theorem",
+      "name": "openFlow_balance",
+      "text": "theorem openFlow_balance (xs : List Nat) (fl : OpenFlow)\n    (hin : fl.inIdx < xs.length) (hout : fl.outIdx < xs.length)\n    (hle : fl.outAmt ≤ getStock (addStock xs fl.inIdx fl.inAmt) fl.outIdx) :\n    totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt",
+      "sha256": "0ae601726a57185ead0730ac9e15350a580b6dde6404f2ac6cdd5daa7ff379d2",
+      "bibliography_claim_id": "sy.open-flow-balance",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.steady-state-balanced",
+      "kind": "theorem",
+      "name": "steady_state_of_balanced_flux",
+      "text": "theorem steady_state_of_balanced_flux (xs : List Nat) (fl : OpenFlow)\n    (hin : fl.inIdx < xs.length) (hout : fl.outIdx < xs.length)\n    (hle : fl.outAmt ≤ getStock (addStock xs fl.inIdx fl.inAmt) fl.outIdx)\n    (hbal : fl.inAmt = fl.outAmt) :\n    totalStock (applyOpenFlow xs fl) = totalStock xs",
+      "sha256": "1e42e0d74628d9550698bd3912c728b0f8ed886bd35645184c417761c01e660f",
+      "bibliography_claim_id": "sy.steady-state-balanced",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.boundary-leak-breaks",
+      "kind": "theorem",
+      "name": "boundary_leak_breaks_conservation",
+      "text": "theorem boundary_leak_breaks_conservation :\n    totalStock (applyOpenFlow [5] ⟨0, 0, 0, 1⟩) < totalStock [5]",
+      "sha256": "56fde431366b18f2f59602f4959329337b97e251429004c30c95516b3b4df57d",
+      "bibliography_claim_id": "sy.boundary-leak-breaks",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.homeostat-fixed",
+      "kind": "theorem",
+      "name": "homeostat_fixed_at_target",
+      "text": "theorem homeostat_fixed_at_target (target : Nat) :\n    homeostat target target = target",
+      "sha256": "102d681d4123e73b131767a571b0f70f393d9c60b71775ee08a86074c7c925ff",
+      "bibliography_claim_id": "sy.homeostat-fixed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.homeostat-reduces-dist",
+      "kind": "theorem",
+      "name": "homeostat_strictly_reduces_dist",
+      "text": "theorem homeostat_strictly_reduces_dist (target x : Nat) (hne : x ≠ target) :\n    dist target (homeostat target x) + 1 = dist target x",
+      "sha256": "2d0c6617c45007f729dce3e3a7bccb3378a5fa6e24f070dd04b812c96bdbb2a4",
+      "bibliography_claim_id": "sy.homeostat-reduces-dist",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.homeostat-converges",
+      "kind": "theorem",
+      "name": "homeostat_converges",
+      "text": "theorem homeostat_converges (target x : Nat) :\n    iterStep (homeostat target) (dist target x) x = target",
+      "sha256": "9e3f25e63c8b5f0a01e0e16586f09d4c88215e773d6aa3ad14ba85e5fdeae191",
+      "bibliography_claim_id": "sy.homeostat-converges",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.homeostat-persists",
+      "kind": "theorem",
+      "name": "homeostat_persists_after_convergence",
+      "text": "theorem homeostat_persists_after_convergence (target x k : Nat) :\n    iterStep (homeostat target) (dist target x + k) x = target",
+      "sha256": "68253f08b28a7e0b30ffd2d80bbed4764a1743d49be2a30fe8326df009970388",
+      "bibliography_claim_id": "sy.homeostat-persists",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.amplify-no-fixed",
+      "kind": "theorem",
+      "name": "amplify_no_fixed_point",
+      "text": "theorem amplify_no_fixed_point (x : Nat) : amplify x ≠ x",
+      "sha256": "ab08018318b7e088b4b370f17aaa5d479ff629974c3a1a6d5cbef7fd46e6cf2a",
+      "bibliography_claim_id": "sy.amplify-no-fixed",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.amplify-escapes-bound",
+      "kind": "theorem",
+      "name": "amplify_escapes_bound",
+      "text": "theorem amplify_escapes_bound (B x : Nat) :\n    B < iterStep amplify (B + 1) x",
+      "sha256": "79c2305dbfed6f052d0b47f77d14e2943dd0f020a80b512bc98c98729ebcec8f",
+      "bibliography_claim_id": "sy.amplify-escapes-bound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.ashby-requisite-variety",
+      "kind": "theorem",
+      "name": "ashby_requisite_variety_obstruction",
+      "text": "theorem ashby_requisite_variety_obstruction\n    {O : Type} (m : Nat)\n    (outcome : Fin (m + 1) → Fin m → O)\n    (hinj : ∀ (r : Fin m) (d₁ d₂ : Fin (m + 1)), outcome d₁ r = outcome d₂ r → d₁ = d₂)\n    (ctrl : Fin (m + 1) → Fin m)\n    (target : O) :\n    ¬ (∀ d : Fin (m + 1), outcome d (ctrl d) = target)",
+      "sha256": "b66e95d3197d48536113ca924ef12f6869d140094b0c5f149df8eb619c4dc81c",
+      "bibliography_claim_id": "sy.ashby-requisite-variety",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.matched-outcome-inj",
+      "kind": "theorem",
+      "name": "matchedOutcome_disturbance_injective",
+      "text": "theorem matchedOutcome_disturbance_injective (m : Nat) (r : Fin (m + 1))\n    (d₁ d₂ : Fin (m + 1)) (h : matchedOutcome m d₁ r = matchedOutcome m d₂ r) :\n    d₁ = d₂",
+      "sha256": "2c8afce7e2c0d1e47c55f83afdbc1fe4888107a16325997f557a76f584940ba3",
+      "bibliography_claim_id": "sy.matched-outcome-inj",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "sy.ashby-sufficient-variety",
+      "kind": "theorem",
+      "name": "ashby_sufficient_variety_witness",
+      "text": "theorem ashby_sufficient_variety_witness (m : Nat) :\n    ∃ (ctrl : Fin (m + 1) → Fin (m + 1)),\n      (∀ (r : Fin (m + 1)) (d₁ d₂ : Fin (m + 1)),\n        matchedOutcome m d₁ r = matchedOutcome m d₂ r → d₁ = d₂) ∧\n      (∀ d : Fin (m + 1), matchedOutcome m d (ctrl d) = 0)",
+      "sha256": "49b5cea31e573dad3426df4555b307d22395e340713ddb8492ae0fa0d0bad5e1",
+      "bibliography_claim_id": "sy.ashby-sufficient-variety",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

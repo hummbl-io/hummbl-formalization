@@ -389,6 +389,70 @@
     "de.coupled-swap-breaks-isolation": {
       "text": "Coupled coordinate swap breaks first-coordinate constraint isolation on a concrete Bool x Bool witness.",
       "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_breaks_isolation)"
+    },
+    "sy.total-stock-add": {
+      "text": "Adding amt to any in-bounds compartment i increases totalStock by exactly amt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_addStock)"
+    },
+    "sy.total-stock-sub": {
+      "text": "Subtracting amt <= getStock xs i from any in-bounds compartment i reduces totalStock by exactly amt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_subStock)"
+    },
+    "sy.total-stock-transfer": {
+      "text": "Any valid internal transfer between in-bounds compartments conserves totalStock identically.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_transfer_eq)"
+    },
+    "sy.total-stock-trace": {
+      "text": "Total stock is strictly conserved across any finite sequence of valid internal compartment transfers.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_trace_conserved)"
+    },
+    "sy.open-flow-balance": {
+      "text": "An open-system boundary step obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (openFlow_balance)"
+    },
+    "sy.steady-state-balanced": {
+      "text": "When boundary inflow equals outflow on a valid open-system step, totalStock remains in dynamic equilibrium.",
+      "source": "HummblFormalization/SystemsExhibit.lean (steady_state_of_balanced_flux)"
+    },
+    "sy.boundary-leak-breaks": {
+      "text": "Withdrawing 1 unit from [5] without matching inflow strictly reduces totalStock, exhibiting boundary-leak non-conservation.",
+      "source": "HummblFormalization/SystemsExhibit.lean (boundary_leak_breaks_conservation)"
+    },
+    "sy.homeostat-fixed": {
+      "text": "The discrete negative-feedback homeostat leaves its target setpoint fixed.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_fixed_at_target)"
+    },
+    "sy.homeostat-reduces-dist": {
+      "text": "For every state x distinct from target, one step of homeostat target decreases dist target x by exactly 1.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_strictly_reduces_dist)"
+    },
+    "sy.homeostat-converges": {
+      "text": "Starting from any state x, iterating homeostat target for dist target x steps reaches target exactly.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_converges)"
+    },
+    "sy.homeostat-persists": {
+      "text": "Once homeostat target reaches target at step dist target x, it remains at target for every subsequent step k.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_persists_after_convergence)"
+    },
+    "sy.amplify-no-fixed": {
+      "text": "The runaway positive-feedback amplifier x -> x + x + 1 has no fixed point on Nat.",
+      "source": "HummblFormalization/SystemsExhibit.lean (amplify_no_fixed_point)"
+    },
+    "sy.amplify-escapes-bound": {
+      "text": "Starting from any x, iterating the positive-feedback amplifier B + 1 times strictly exceeds every finite ceiling B.",
+      "source": "HummblFormalization/SystemsExhibit.lean (amplify_escapes_bound)"
+    },
+    "sy.ashby-requisite-variety": {
+      "text": "Constructive finite Ashby's Law of Requisite Variety: when disturbance-injective dynamics faces m + 1 disturbances under an m-state regulator, no control law holds all disturbances to a single target outcome.",
+      "source": "HummblFormalization/SystemsExhibit.lean (ashby_requisite_variety_obstruction)"
+    },
+    "sy.matched-outcome-inj": {
+      "text": "The concrete matching-variety dynamics matchedOutcome m is disturbance-injective for every fixed regulator action r.",
+      "source": "HummblFormalization/SystemsExhibit.lean (matchedOutcome_disturbance_injective)"
+    },
+    "sy.ashby-sufficient-variety": {
+      "text": "When regulator variety equals disturbance variety (Fin (m + 1)), the identity control law holds every disturbance to target outcome 0 under disturbance-injective dynamics.",
+      "source": "HummblFormalization/SystemsExhibit.lean (ashby_sufficient_variety_witness)"
     }
   }
 }
