@@ -197,6 +197,70 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "co.seq-comp-assoc": {
+      "text": "Sequential composition of total maps is pointwise associative: seqComp (seqComp f g) h a = seqComp f (seqComp g h) a.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqComp_assoc)"
+    },
+    "co.interchange-law": {
+      "text": "Sequential and parallel product composition obey the middle-four interchange law pointwise on pairs.",
+      "source": "HummblFormalization/CompositionExhibit.lean (parComp_seqComp_interchange)"
+    },
+    "co.satisfies-id": {
+      "text": "The identity function satisfies the identity interface contract on every type A.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_id)"
+    },
+    "co.satisfies-seq": {
+      "text": "Modular sequential compositionality: if c1 and c2 are interface-compatible and f, g satisfy c1, c2 respectively, then seqComp f g satisfies seqContract c1 c2.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_seq)"
+    },
+    "co.satisfies-par": {
+      "text": "Modular parallel compositionality: implementations satisfying c1 and c2 independently compose via parComp to satisfy parContract c1 c2.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_par)"
+    },
+    "co.seq-contract-assoc-post": {
+      "text": "Sequential contract postconditions are logically associative across three contract stages.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqContract_assoc_post_iff)"
+    },
+    "co.compatible-seq-right": {
+      "text": "Interface compatibility propagates across multi-stage pipelines: Compatible c1 c2 and Compatible c2 c3 imply Compatible (seqContract c1 c2) c3.",
+      "source": "HummblFormalization/CompositionExhibit.lean (compatible_seq_right)"
+    },
+    "co.compatible-par": {
+      "text": "Parallel contract composition preserves interface compatibility coordinate-wise.",
+      "source": "HummblFormalization/CompositionExhibit.lean (compatible_par)"
+    },
+    "co.refines-contract-trans": {
+      "text": "Liskov-style contract refinement (contravariant precondition, covariant postcondition) is transitive.",
+      "source": "HummblFormalization/CompositionExhibit.lean (refinesContract_trans)"
+    },
+    "co.satisfies-of-refines": {
+      "text": "Substitutability: any implementation satisfying a stronger contract satisfies every weaker contract it refines.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_of_refines)"
+    },
+    "co.seq-contract-mono": {
+      "text": "Sequential contract composition is monotone under refinement when the weaker interface pair is compatible.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqContract_mono)"
+    },
+    "co.par-contract-mono": {
+      "text": "Parallel contract composition is unconditionally monotone under component contract refinement.",
+      "source": "HummblFormalization/CompositionExhibit.lean (parContract_mono)"
+    },
+    "co.modular-substitution-sound": {
+      "text": "End-to-end modular substitution: refined implementations satisfying compatible strong contracts compose to satisfy the weakened composite contract.",
+      "source": "HummblFormalization/CompositionExhibit.lean (modular_substitution_sound)"
+    },
+    "co.emergence-separation": {
+      "text": "On Bool x Bool, setFstTrue and setSndTrue each fail bothTrueContract individually, yet their sequential composition satisfies bothTrueContract for all inputs.",
+      "source": "HummblFormalization/CompositionExhibit.lean (emergence_separation)"
+    },
+    "co.seq-comp-not-comm": {
+      "text": "Sequential composition is not commutative in general: addOne followed by doubleNat differs from doubleNat followed by addOne at input 1.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqComp_not_comm_witness)"
+    },
+    "co.incompatible-composition-fails": {
+      "text": "Interface compatibility is load-bearing: constZero satisfies produceZero and posOrFallback satisfies requirePos, yet Compatible fails and their composition fails seqContract produceZero requirePos.",
+      "source": "HummblFormalization/CompositionExhibit.lean (incompatible_composition_fails)"
     }
   }
 }
