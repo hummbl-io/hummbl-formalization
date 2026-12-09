@@ -104,6 +104,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/KillSwitchExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "CostGovernorExhibit.lean",
+        "admitted": ROOT / "research" / "cost-governor-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CostGovernorExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

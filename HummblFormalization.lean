@@ -25,3 +25,4 @@ import HummblFormalization.GovernanceGateExhibit
 import HummblFormalization.DelegationExhibit
 import HummblFormalization.CapabilityLatticeExhibit
 import HummblFormalization.KillSwitchExhibit
+import HummblFormalization.CostGovernorExhibit

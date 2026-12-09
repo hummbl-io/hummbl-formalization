@@ -465,6 +465,70 @@
     "ks.emergency-denies-all-without-dual-auth": {
       "text": "Once in emergency mode, every action tier stays denied across any finite command trace lacking a dual-authorized disengage.",
       "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_denies_all_without_dual_auth)"
+    },
+    "cost.init-within-budget": {
+      "text": "An initialized budget state satisfies the hard ceiling invariant spent <= budget.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (initState_withinBudget)"
+    },
+    "cost.budget-trace-preserved": {
+      "text": "The configured budget ceiling is immutable across every finite sequence of spend requests.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (budget_trace_preserved)"
+    },
+    "cost.spent-monotone": {
+      "text": "Evaluating any spend request never decreases cumulative spend.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (spent_monotone)"
+    },
+    "cost.spent-trace-monotone": {
+      "text": "Evaluating any finite trace of spend requests never decreases cumulative spend.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (spent_trace_monotone)"
+    },
+    "cost.within-budget-preserved": {
+      "text": "Every single governor evaluation preserves the hard budget ceiling spent <= budget.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (withinBudget_preserved)"
+    },
+    "cost.within-budget-trace-preserved": {
+      "text": "Every finite sequence of spend requests preserves the hard budget ceiling spent <= budget.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (withinBudget_trace_preserved)"
+    },
+    "cost.remaining-add-spent": {
+      "text": "Whenever spent <= budget, remaining headroom plus cumulative spend equals the exact budget cap.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (remaining_add_spent)"
+    },
+    "cost.remaining-trace-antitone": {
+      "text": "Remaining headroom is monotonically non-increasing across every finite sequence of spend requests.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (remaining_trace_antitone)"
+    },
+    "cost.affordable-accepted": {
+      "text": "Any request satisfying st.spent + req.cost <= st.budget is accepted by the cost governor.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (affordable_request_accepted)"
+    },
+    "cost.exceeding-rejected": {
+      "text": "Any request whose cost pushes cumulative spend strictly above the budget cap is rejected.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (exceeding_request_rejected)"
+    },
+    "cost.rejected-preserves-spent": {
+      "text": "A rejected request leaves cumulative spend unchanged.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (rejected_preserves_spent)"
+    },
+    "cost.exhausted-denies-positive": {
+      "text": "Once the budget is exhausted (spent = budget), every strictly positive-cost request is rejected.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (exhausted_denies_positive)"
+    },
+    "cost.exhausted-allows-zero": {
+      "text": "A zero-cost request is accepted whenever spent <= budget, even when the budget is otherwise exhausted.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (exhausted_allows_zero_cost)"
+    },
+    "cost.total-decisions-trace": {
+      "text": "Across any finite trace of requests, acceptedCount + rejectedCount increases by exactly the number of requests evaluated.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (total_decisions_trace)"
+    },
+    "cost.spent-reconciles-accepted": {
+      "text": "Final cumulative spend after any finite request trace equals initial spend plus the sum of costs of all accepted requests.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (spent_reconciles_acceptedCost)"
+    },
+    "cost.accepted-cost-bounded": {
+      "text": "Whenever initial spend is within budget, the total cost of all accepted requests over any finite trace never exceeds initial remaining headroom.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (acceptedCost_bounded_by_remaining)"
     }
   }
 }
