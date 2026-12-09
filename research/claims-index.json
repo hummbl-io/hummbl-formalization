@@ -197,6 +197,74 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "gov.prefix-length-le": {
+      "text": "Append-only log extension is length-monotone: if log1 is a prefix of log2, then log1.length <= log2.length.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_length_le)"
+    },
+    "gov.prefix-preserves-mem": {
+      "text": "Receipt permanence: any entry present in an append-only log remains present in every prefix extension.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_preserves_mem)"
+    },
+    "gov.prefix-preserves-get": {
+      "text": "Historical immutability: every entry at index i < log1.length keeps its exact value in every append-only extension log2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_preserves_get)"
+    },
+    "gov.valid-accept-bool-iff": {
+      "text": "The executable receipt filter isValidAcceptBool head r agrees identically with the logical specification ValidAccept head r.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isValidAcceptBool_true_iff)"
+    },
+    "gov.self-review-not-valid": {
+      "text": "A review receipt whose reviewerSeat equals authorSeat is never a valid accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (self_review_not_valid)"
+    },
+    "gov.same-lineage-not-valid": {
+      "text": "A review receipt whose reviewerLineage equals authorLineage is never a valid accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (same_lineage_not_valid)"
+    },
+    "gov.stale-head-not-valid": {
+      "text": "A review receipt bound to a commit head distinct from the current head is never a valid accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (stale_head_not_valid)"
+    },
+    "gov.accept-seats-nodup": {
+      "text": "The deduplicated reviewer-seat list acceptSeats head log contains no duplicate seats.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (acceptSeats_noDup)"
+    },
+    "gov.ballot-stuffing-bounded": {
+      "text": "Ballot-stuffing obstruction: any log whose receipts all originate from a single reviewer seat yields at most 1 deduplicated accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (ballot_stuffing_bounded)"
+    },
+    "gov.head-movement-voids-accepts": {
+      "text": "Head-movement invalidation: a log containing only receipts for head1 produces zero valid accepts for any distinct head2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (head_movement_voids_accepts)"
+    },
+    "gov.empty-log-blocks": {
+      "text": "Fail-closed default: an empty receipt log never authorizes merge for any minQuorum >= 1.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (empty_log_blocks_merge)"
+    },
+    "gov.veto-blocks-merge": {
+      "text": "Fail-closed veto dominance: any veto receipt on the current head blocks MergeAuthorized regardless of accept count.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (veto_blocks_merge)"
+    },
+    "gov.single-seat-blocks-quorum-two": {
+      "text": "No single reviewer seat can satisfy a consensus merge gate requiring minQuorum >= 2, regardless of repeated receipts.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (single_seat_cannot_meet_two_quorum)"
+    },
+    "gov.head-movement-blocks-merge": {
+      "text": "Moving to a new commit head2 != head1 blocks MergeAuthorized for any minQuorum >= 1 on a head1-only receipt log.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (head_movement_blocks_merge)"
+    },
+    "gov.blocking-permanent-append": {
+      "text": "Under append-only log extension, any blocking signal recorded on head persists in every extended log.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (blocking_signal_permanent_under_append)"
+    },
+    "gov.two-seat-authorized": {
+      "text": "Concrete witness: two independent cross-lineage accepts on head 42 authorize MergeAuthorized 42 2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (twoSeatLog_authorized)"
+    },
+    "gov.two-seat-veto-revokes": {
+      "text": "Appending a veto receipt on head 42 to twoSeatLog revokes MergeAuthorized 42 2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (twoSeatLog_veto_revokes)"
     }
   }
 }
