@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/DelegationExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "del.attenuate-sub-left",
+      "kind": "theorem",
+      "name": "attenuate_sub_left",
+      "text": "theorem attenuate_sub_left {Act : Type} (s₁ s₂ : Scope Act) :\n    SubScope (attenuate s₁ s₂) s₁",
+      "sha256": "4b14622318306c9caaafb3b1c77e493cb7682dea72127d9c79df8ca01b3d9c79",
+      "bibliography_claim_id": "del.attenuate-sub-left",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.attenuate-greatest",
+      "kind": "theorem",
+      "name": "attenuate_greatest",
+      "text": "theorem attenuate_greatest {Act : Type} {k s₁ s₂ : Scope Act}\n    (h₁ : SubScope k s₁) (h₂ : SubScope k s₂) :\n    SubScope k (attenuate s₁ s₂)",
+      "sha256": "af1c861c15843686a0733a65e0617b95e579b7f27b2c6612ac53b4c0646f79a4",
+      "bibliography_claim_id": "del.attenuate-greatest",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.attenuate-mono",
+      "kind": "theorem",
+      "name": "attenuate_mono",
+      "text": "theorem attenuate_mono {Act : Type} {s₁ s₂ t₁ t₂ : Scope Act}\n    (h₁ : SubScope s₁ t₁) (h₂ : SubScope s₂ t₂) :\n    SubScope (attenuate s₁ s₂) (attenuate t₁ t₂)",
+      "sha256": "5c12468ce96a9b68a61b5d8aa925f3603d15ac5e50c35a90dfcbc61aae6ac3cb",
+      "bibliography_claim_id": "del.attenuate-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.effective-scope-mono",
+      "kind": "theorem",
+      "name": "effectiveScope_mono",
+      "text": "theorem effectiveScope_mono {Act : Type} {r₁ r₂ : Scope Act}\n    (hsub : SubScope r₁ r₂) (chain : List (DelegationLink Act)) :\n    SubScope (effectiveScope r₁ chain) (effectiveScope r₂ chain)",
+      "sha256": "e3795c509591aabb3d111d0b1b1db4203d0e0ecbfcf8fee26f0e22b8c2ed2c63",
+      "bibliography_claim_id": "del.effective-scope-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.chain-non-escalation",
+      "kind": "theorem",
+      "name": "chain_non_escalation",
+      "text": "theorem chain_non_escalation {Act : Type} (root : Scope Act)\n    (chain : List (DelegationLink Act)) :\n    SubScope (effectiveScope root chain) root",
+      "sha256": "2d74e7a808e0d1c5c0a29c612359d078038373a9e61432e8039d63875785460f",
+      "bibliography_claim_id": "del.chain-non-escalation",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.effective-scope-empty-root",
+      "kind": "theorem",
+      "name": "effectiveScope_empty_root",
+      "text": "theorem effectiveScope_empty_root {Act : Type} (chain : List (DelegationLink Act)) (a : Act) :\n    effectiveScope (emptyScope : Scope Act) chain a = false",
+      "sha256": "48dd66c85d8180ab83a45acc2bcf7a3061cff55f258e5efec0c4d40c200880b9",
+      "bibliography_claim_id": "del.effective-scope-empty-root",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.chain-bounded-by-link",
+      "kind": "theorem",
+      "name": "chain_bounded_by_every_link",
+      "text": "theorem chain_bounded_by_every_link {Act : Type} (root : Scope Act)\n    (chain : List (DelegationLink Act)) (l : DelegationLink Act) (hmem : l ∈ chain) :\n    SubScope (effectiveScope root chain) l.requested",
+      "sha256": "006503a858ab2ee4e97559e9ca7969ef1fe2eff1483914a04d0b1e9c737b2a7f",
+      "bibliography_claim_id": "del.chain-bounded-by-link",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.revoked-link-zeros-chain",
+      "kind": "theorem",
+      "name": "revoked_link_zeros_chain",
+      "text": "theorem revoked_link_zeros_chain {Act : Type} (root : Scope Act)\n    (chain : List (DelegationLink Act)) (l : DelegationLink Act)\n    (hmem : l ∈ chain) (hrev : l.revoked = true) (a : Act) :\n    effectiveScope root chain a = false",
+      "sha256": "850eb9413f1da954697823d5edd69c28bd69c166fcbeb8b604bdee3f7546ea08",
+      "bibliography_claim_id": "del.revoked-link-zeros-chain",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.append-chain-attenuates",
+      "kind": "theorem",
+      "name": "append_chain_attenuates",
+      "text": "theorem append_chain_attenuates {Act : Type} (root : Scope Act)\n    (c₁ c₂ : List (DelegationLink Act)) :\n    SubScope (effectiveScope root (c₁ ++ c₂)) (effectiveScope root c₁)",
+      "sha256": "4b6ed06187f6fb3136109fa910cf2be40f945bb6756d27c1e1612375a05ade2a",
+      "bibliography_claim_id": "del.append-chain-attenuates",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.kill-switch-halts-all",
+      "kind": "theorem",
+      "name": "killSwitch_halts_all",
+      "text": "theorem killSwitch_halts_all {Act : Type} (root : Scope Act)\n    (chain : List (DelegationLink Act)) (a : Act) :\n    authorized true root chain a = false",
+      "sha256": "8447f037319a9e4c3d590ac790ed02f5ac152c631ef2e6e98ec0005106d7b96f",
+      "bibliography_claim_id": "del.kill-switch-halts-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.authorized-implies-root",
+      "kind": "theorem",
+      "name": "authorized_implies_root",
+      "text": "theorem authorized_implies_root {Act : Type} (ks : Bool) (root : Scope Act)\n    (chain : List (DelegationLink Act)) (a : Act)\n    (hauth : authorized ks root chain a = true) :\n    ks = false ∧ root a = true",
+      "sha256": "1c383a2605c38c835a0ddcc6e3ffaa0d0632e8dddc82321b28bdbb3c70115bec",
+      "bibliography_claim_id": "del.authorized-implies-root",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.valid-depth-length-le",
+      "kind": "theorem",
+      "name": "validDepthChain_length_le",
+      "text": "theorem validDepthChain_length_le {Act : Type} (d : Nat)\n    (chain : List (DelegationLink Act)) (h : ValidDepthChain d chain) :\n    chain.length ≤ d",
+      "sha256": "84f3edb8a027ff54cb3f59fecd70f097f03643b5dd0e022fcf37a567ba8ca6d9",
+      "bibliography_claim_id": "del.valid-depth-length-le",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.zero-depth-forbids",
+      "kind": "theorem",
+      "name": "zero_depth_forbids_subdelegation",
+      "text": "theorem zero_depth_forbids_subdelegation {Act : Type}\n    (l : DelegationLink Act) (ls : List (DelegationLink Act)) :\n    ¬ ValidDepthChain 0 (l :: ls)",
+      "sha256": "39add142419f18d24c061a2cfec73fe5ebe205bae4f5f20bbd9d26076ad8bd2f",
+      "bibliography_claim_id": "del.zero-depth-forbids",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.no-chain-exceeding-depth",
+      "kind": "theorem",
+      "name": "no_chain_exceeding_depth",
+      "text": "theorem no_chain_exceeding_depth {Act : Type} (d : Nat)\n    (chain : List (DelegationLink Act)) (hgt : d < chain.length) :\n    ¬ ValidDepthChain d chain",
+      "sha256": "adbcbfd395bf6d16f17e8f867a0ab2e1a7a0b73bee5ad9a02d1be75726126218",
+      "bibliography_claim_id": "del.no-chain-exceeding-depth",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.two-hop-blocks-merge",
+      "kind": "theorem",
+      "name": "twoHop_blocks_escalation_merge",
+      "text": "theorem twoHop_blocks_escalation_merge :\n    authorized false readAndEdit twoHopChain Action.merge = false",
+      "sha256": "ef02ae4d21bb3db646ddbf43451ced999fbdf0d2fa5ac715f7988d85e951b70d",
+      "bibliography_claim_id": "del.two-hop-blocks-merge",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "del.two-hop-revoked-blocks-read",
+      "kind": "theorem",
+      "name": "twoHop_revoked_blocks_read",
+      "text": "theorem twoHop_revoked_blocks_read :\n    authorized false readAndEdit twoHopRevoked Action.read = false",
+      "sha256": "d05df56ddda060fc088a06134d180eca122d6277ea7f24e14d9e452e63a2a9a3",
+      "bibliography_claim_id": "del.two-hop-revoked-blocks-read",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

@@ -265,6 +265,70 @@
     "gov.two-seat-veto-revokes": {
       "text": "Appending a veto receipt on head 42 to twoSeatLog revokes MergeAuthorized 42 2.",
       "source": "HummblFormalization/GovernanceGateExhibit.lean (twoSeatLog_veto_revokes)"
+    },
+    "del.attenuate-sub-left": {
+      "text": "Scope attenuation never widens capability: attenuate s1 s2 is a subscope of s1.",
+      "source": "HummblFormalization/DelegationExhibit.lean (attenuate_sub_left)"
+    },
+    "del.attenuate-greatest": {
+      "text": "Scope attenuation is the exact greatest lower bound in the SubScope preorder.",
+      "source": "HummblFormalization/DelegationExhibit.lean (attenuate_greatest)"
+    },
+    "del.attenuate-mono": {
+      "text": "Scope attenuation is monotone in both arguments under SubScope.",
+      "source": "HummblFormalization/DelegationExhibit.lean (attenuate_mono)"
+    },
+    "del.effective-scope-mono": {
+      "text": "Chain evaluation effectiveScope is monotone in the root capability scope.",
+      "source": "HummblFormalization/DelegationExhibit.lean (effectiveScope_mono)"
+    },
+    "del.chain-non-escalation": {
+      "text": "Fundamental non-escalation: across any finite delegation chain, effectiveScope root chain is contained in root.",
+      "source": "HummblFormalization/DelegationExhibit.lean (chain_non_escalation)"
+    },
+    "del.effective-scope-empty-root": {
+      "text": "Any delegation chain rooted in emptyScope authorizes no actions.",
+      "source": "HummblFormalization/DelegationExhibit.lean (effectiveScope_empty_root)"
+    },
+    "del.chain-bounded-by-link": {
+      "text": "Effective scope across a delegation chain is simultaneously contained in every link's requested scope.",
+      "source": "HummblFormalization/DelegationExhibit.lean (chain_bounded_by_every_link)"
+    },
+    "del.revoked-link-zeros-chain": {
+      "text": "Transitive revocation soundness: revoking any single link anywhere in a chain collapses effectiveScope to false for every action.",
+      "source": "HummblFormalization/DelegationExhibit.lean (revoked_link_zeros_chain)"
+    },
+    "del.append-chain-attenuates": {
+      "text": "Appending additional delegation links can only attenuate effective authority, never widen it.",
+      "source": "HummblFormalization/DelegationExhibit.lean (append_chain_attenuates)"
+    },
+    "del.kill-switch-halts-all": {
+      "text": "Fail-closed kill-switch dominance: when killSwitch = true, authorized returns false for every action regardless of root scope or chain.",
+      "source": "HummblFormalization/DelegationExhibit.lean (killSwitch_halts_all)"
+    },
+    "del.authorized-implies-root": {
+      "text": "If authorized returns true, then the kill switch is disengaged and the root scope permits the action.",
+      "source": "HummblFormalization/DelegationExhibit.lean (authorized_implies_root)"
+    },
+    "del.valid-depth-length-le": {
+      "text": "Every strictly depth-decreasing delegation chain starting from root depth d has length at most d.",
+      "source": "HummblFormalization/DelegationExhibit.lean (validDepthChain_length_le)"
+    },
+    "del.zero-depth-forbids": {
+      "text": "A delegate at depth 0 cannot execute any further sub-delegation.",
+      "source": "HummblFormalization/DelegationExhibit.lean (zero_depth_forbids_subdelegation)"
+    },
+    "del.no-chain-exceeding-depth": {
+      "text": "No delegation chain longer than its root depth budget d can satisfy ValidDepthChain d.",
+      "source": "HummblFormalization/DelegationExhibit.lean (no_chain_exceeding_depth)"
+    },
+    "del.two-hop-blocks-merge": {
+      "text": "Concrete escalation refutation: a second delegate requesting fullScope under a readAndEdit root cannot obtain merge permission.",
+      "source": "HummblFormalization/DelegationExhibit.lean (twoHop_blocks_escalation_merge)"
+    },
+    "del.two-hop-revoked-blocks-read": {
+      "text": "Concrete revocation witness: revoking the first link in twoHopChain blocks even root-permitted read.",
+      "source": "HummblFormalization/DelegationExhibit.lean (twoHop_revoked_blocks_read)"
     }
   }
 }
