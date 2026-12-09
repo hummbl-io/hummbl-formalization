@@ -453,6 +453,66 @@
     "sy.ashby-sufficient-variety": {
       "text": "When regulator variety equals disturbance variety (Fin (m + 1)), the identity control law holds every disturbance to target outcome 0 under disturbance-injective dynamics.",
       "source": "HummblFormalization/SystemsExhibit.lean (ashby_sufficient_variety_witness)"
+    },
+    "xa.eval-append": {
+      "text": "Hexad program evaluation is a monoid homomorphism over concatenation: evalProgram I (p ++ q) s = evalProgram I q (evalProgram I p s).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_append)"
+    },
+    "xa.eval-assoc": {
+      "text": "Hexad program evaluation is associative over list concatenation.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_assoc)"
+    },
+    "xa.eval-preserves-invariant": {
+      "text": "Any state invariant preserved by every individual Hexad operator step is preserved across every finite program.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_preserves_invariant)"
+    },
+    "xa.eval-repeat-add": {
+      "text": "Repeated execution repeatProgram (m + n) p equals running repeatProgram m p followed by repeatProgram n p.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_repeat_add)"
+    },
+    "xa.context-congruence": {
+      "text": "Observational program equivalence is a congruence under arbitrary left and right program contexts pre ++ p ++ post.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_context_congruence)"
+    },
+    "xa.push-norm-sound": {
+      "text": "Under any interpreter obeying AlgebraicLaws, a single stack-assisted reduction step pushNorm preserves exact evaluation semantics.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (pushNorm_sound)"
+    },
+    "xa.normalize-sound": {
+      "text": "Under any interpreter obeying AlgebraicLaws, normalize p evaluates identically to p on every state s.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_sound)"
+    },
+    "xa.push-norm-length-le": {
+      "text": "Pushing one operator through pushNorm increases accumulated program length by at most 1.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (pushNorm_length_le)"
+    },
+    "xa.normalize-length-le": {
+      "text": "Strict non-expansion: normalization never increases program length ((normalize p).length <= p.length).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_length_le)"
+    },
+    "xa.normalize-cascading": {
+      "text": "Cascading reduction witness: normalize collapses [CO, IN, IN, DE] to [] in a single structural pass.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_cascading_example)"
+    },
+    "xa.normalize-idempotent-persp": {
+      "text": "Idempotent projection witness: normalize collapses [P, P, P] to [P].",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_idempotent_persp_example)"
+    },
+    "xa.hexad-cycle-covers-all": {
+      "text": "The canonical 6-operator hexadCycle covers every constructor of HexadOp (P, IN, CO, DE, RE, SY).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (hexadCycle_covers_all)"
+    },
+    "xa.demo-lawful": {
+      "text": "Consistency witness: demoInterpreter on Bool x Nat satisfies all three AlgebraicLaws simultaneously.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_lawful)"
+    },
+    "xa.demo-p-in-noncomm": {
+      "text": "Non-commutativity witness under demoInterpreter: [P, IN] and [IN, P] produce distinct outputs from (false, 0).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_P_IN_noncomm)"
+    },
+    "xa.demo-co-de-retraction": {
+      "text": "One-sided section-retraction witness under demoInterpreter: although DE after CO is identity, [DE, CO] on (false, 0) differs from (false, 0).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_CO_DE_not_two_sided_inverse)"
     }
   }
 }

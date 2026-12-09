@@ -1,0 +1,195 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/TransformationAlgebra.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "xa.eval-append",
+      "kind": "theorem",
+      "name": "evalProgram_append",
+      "text": "theorem evalProgram_append {S : Type} (I : Interpreter S) (p q : Program) (s : S) :\n    evalProgram I (p ++ q) s = evalProgram I q (evalProgram I p s)",
+      "sha256": "7ab878262069c308988a2c8d7474d69b1056ff40df6d8113a14ba168480581cf",
+      "bibliography_claim_id": "xa.eval-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.eval-assoc",
+      "kind": "theorem",
+      "name": "evalProgram_assoc",
+      "text": "theorem evalProgram_assoc {S : Type} (I : Interpreter S) (p q r : Program) (s : S) :\n    evalProgram I ((p ++ q) ++ r) s = evalProgram I (p ++ (q ++ r)) s",
+      "sha256": "4a9ec6f9d32142f88a22fef8ff8e51b27442bd2c74b8b4e981aea35cc638212b",
+      "bibliography_claim_id": "xa.eval-assoc",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.eval-preserves-invariant",
+      "kind": "theorem",
+      "name": "evalProgram_preserves_invariant",
+      "text": "theorem evalProgram_preserves_invariant {S : Type} (I : Interpreter S) (Inv : S → Prop)\n    (hstep : ∀ op s, Inv s → Inv (I.step op s)) (p : Program) (s : S) (hs : Inv s) :\n    Inv (evalProgram I p s)",
+      "sha256": "c132ad3bf01b2b3ba61c196d0fbc6c9862c5b5db3a31ea834c7447d82fdac082",
+      "bibliography_claim_id": "xa.eval-preserves-invariant",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.eval-repeat-add",
+      "kind": "theorem",
+      "name": "evalProgram_repeat_add",
+      "text": "theorem evalProgram_repeat_add {S : Type} (I : Interpreter S)\n    (m n : Nat) (p : Program) (s : S) :\n    evalProgram I (repeatProgram (m + n) p) s =\n    evalProgram I (repeatProgram n p) (evalProgram I (repeatProgram m p) s)",
+      "sha256": "023a9ea58b7cc0c8bfb75e939d42a8b4dcd02a215eec415c8f79a273969dd878",
+      "bibliography_claim_id": "xa.eval-repeat-add",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.context-congruence",
+      "kind": "theorem",
+      "name": "evalProgram_context_congruence",
+      "text": "theorem evalProgram_context_congruence {S : Type} (I : Interpreter S)\n    {p₁ p₂ : Program} (heq : ProgramEquiv I p₁ p₂)\n    (pre post : Program) (s : S) :\n    evalProgram I (pre ++ p₁ ++ post) s = evalProgram I (pre ++ p₂ ++ post) s",
+      "sha256": "80426f6ff08bbb35bf7d8588c974b61a2853dbb9e92bab4dcd59ac70fbc50f98",
+      "bibliography_claim_id": "xa.context-congruence",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.push-norm-sound",
+      "kind": "theorem",
+      "name": "pushNorm_sound",
+      "text": "theorem pushNorm_sound {S : Type} {I : Interpreter S} (hlaws : AlgebraicLaws I)\n    (op : HexadOp) (acc : Program) (s : S) :\n    evalProgram I (pushNorm op acc) s = evalProgram I acc (I.step op s)",
+      "sha256": "72b83b65407b641c2ac54e11059c1ac7abf9780531756281a9d5dcec008a3575",
+      "bibliography_claim_id": "xa.push-norm-sound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.normalize-sound",
+      "kind": "theorem",
+      "name": "normalize_sound",
+      "text": "theorem normalize_sound {S : Type} {I : Interpreter S} (hlaws : AlgebraicLaws I)\n    (p : Program) (s : S) :\n    evalProgram I (normalize p) s = evalProgram I p s",
+      "sha256": "ffe7e3c0583fbeca76b38028f7fe07071c956959c82e9ec4e8960251bce235ba",
+      "bibliography_claim_id": "xa.normalize-sound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.push-norm-length-le",
+      "kind": "theorem",
+      "name": "pushNorm_length_le",
+      "text": "theorem pushNorm_length_le (op : HexadOp) (acc : Program) :\n    (pushNorm op acc).length ≤ acc.length + 1",
+      "sha256": "272b545bec083284905dfde245924fb30d7b66576da12187fabfb2f93dc132b0",
+      "bibliography_claim_id": "xa.push-norm-length-le",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.normalize-length-le",
+      "kind": "theorem",
+      "name": "normalize_length_le",
+      "text": "theorem normalize_length_le (p : Program) :\n    (normalize p).length ≤ p.length",
+      "sha256": "ddff630c775d863021c19c9739c16f3c85687f41ce591f6afce20441554da5b3",
+      "bibliography_claim_id": "xa.normalize-length-le",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.normalize-cascading",
+      "kind": "theorem",
+      "name": "normalize_cascading_example",
+      "text": "theorem normalize_cascading_example :\n    normalize [HexadOp.CO, HexadOp.IN, HexadOp.IN, HexadOp.DE] = []",
+      "sha256": "74e6b80fcbcf727a2a76fba18aedc2cbb182718a9428b7f2ae7138604f8b898e",
+      "bibliography_claim_id": "xa.normalize-cascading",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.normalize-idempotent-persp",
+      "kind": "theorem",
+      "name": "normalize_idempotent_persp_example",
+      "text": "theorem normalize_idempotent_persp_example :\n    normalize [HexadOp.P, HexadOp.P, HexadOp.P] = [HexadOp.P]",
+      "sha256": "856a0f3fb07dcd663ad6e8d5654e45ff3a569ec0c7c3979acc1009d84c3b3c30",
+      "bibliography_claim_id": "xa.normalize-idempotent-persp",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.hexad-cycle-covers-all",
+      "kind": "theorem",
+      "name": "hexadCycle_covers_all",
+      "text": "theorem hexadCycle_covers_all (op : HexadOp) : op ∈ hexadCycle",
+      "sha256": "90f9e8040f33fe370ba5a0c8cfa94ca64a73d0267f7124158e33a25a24c4c5e5",
+      "bibliography_claim_id": "xa.hexad-cycle-covers-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.demo-lawful",
+      "kind": "theorem",
+      "name": "demoInterpreter_lawful",
+      "text": "theorem demoInterpreter_lawful : AlgebraicLaws demoInterpreter",
+      "sha256": "81424dace1b18d725c2fb0bfe3028ba2708c94361962e51171f2d3bd90c6b632",
+      "bibliography_claim_id": "xa.demo-lawful",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.demo-p-in-noncomm",
+      "kind": "theorem",
+      "name": "demoInterpreter_P_IN_noncomm",
+      "text": "theorem demoInterpreter_P_IN_noncomm :\n    evalProgram demoInterpreter [HexadOp.P, HexadOp.IN] (false, 0) ≠\n    evalProgram demoInterpreter [HexadOp.IN, HexadOp.P] (false, 0)",
+      "sha256": "889438f79b3a6ab212be14bfce5fa32e60f9d7cdece73e34b350fbcbfa851083",
+      "bibliography_claim_id": "xa.demo-p-in-noncomm",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "xa.demo-co-de-retraction",
+      "kind": "theorem",
+      "name": "demoInterpreter_CO_DE_not_two_sided_inverse",
+      "text": "theorem demoInterpreter_CO_DE_not_two_sided_inverse :\n    evalProgram demoInterpreter [HexadOp.DE, HexadOp.CO] (false, 0) ≠ (false, 0)",
+      "sha256": "e9e793904217cc75b7c4e984f5b2def6e35ca91fb1e8ca074da7a692b217667d",
+      "bibliography_claim_id": "xa.demo-co-de-retraction",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
