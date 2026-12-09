@@ -1,0 +1,183 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/EscalationPolicyExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "esc.tier-antisymm",
+      "kind": "theorem",
+      "name": "tierLe_antisymm",
+      "text": "theorem tierLe_antisymm {a b : Tier} (hab : tierLe a b) (hba : tierLe b a) : a = b",
+      "sha256": "088be4e0843ff519c777e6aba6c1b124ab6ffdea2222e0d0ec6a0b32522f17cc",
+      "bibliography_claim_id": "esc.tier-antisymm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.tier-total",
+      "kind": "theorem",
+      "name": "tierLe_total",
+      "text": "theorem tierLe_total (a b : Tier) : tierLe a b \u2228 tierLe b a",
+      "sha256": "6062bf1918cd2eeb75b8688f3da715a6810a2f9c98aad788291ade7aeb12241f",
+      "bibliography_claim_id": "esc.tier-total",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.tier-le-l4",
+      "kind": "theorem",
+      "name": "tierLe_l4Executive",
+      "text": "theorem tierLe_l4Executive (t : Tier) : tierLe t Tier.l4Executive",
+      "sha256": "5d66090f4c8cb5925c1593dd66c3c1bcbd0431983d399e87b488f133580528a0",
+      "bibliography_claim_id": "esc.tier-le-l4",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.next-tier-monotone",
+      "kind": "theorem",
+      "name": "nextTier_monotone",
+      "text": "theorem nextTier_monotone (t : Tier) : tierLe t (nextTier t)",
+      "sha256": "13c263d66cf51447ad566ba0c9ca1aa3ad140ccc51e9d371b4a52d39bd689578",
+      "bibliography_claim_id": "esc.next-tier-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.run-alerts-append",
+      "kind": "theorem",
+      "name": "runAlerts_append",
+      "text": "theorem runAlerts_append (evs\u2081 evs\u2082 : List AlertEvent) (st : IncidentState) :\n    runAlerts (evs\u2081 ++ evs\u2082) st = runAlerts evs\u2082 (runAlerts evs\u2081 st)",
+      "sha256": "8c7594b23909add7feacad735074a96d51fca275b91769af5b3b4e2490ebbe3b",
+      "bibliography_claim_id": "esc.run-alerts-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.resolve-closes",
+      "kind": "theorem",
+      "name": "resolve_immediately_closes",
+      "text": "theorem resolve_immediately_closes (st : IncidentState) :\n    stepAlert st AlertEvent.resolve = IncidentState.resolved",
+      "sha256": "d700d8e8edb14e779554a0cfd05fa296dfb5b0b7231a90d93a9a444ac35aa079",
+      "bibliography_claim_id": "esc.resolve-closes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.resolved-absorbing-step",
+      "kind": "theorem",
+      "name": "resolved_absorbing_step",
+      "text": "theorem resolved_absorbing_step (ev : AlertEvent) :\n    stepAlert IncidentState.resolved ev = IncidentState.resolved",
+      "sha256": "9b1ca576ce3a835ea5bf42d30f70f7e82e5058b194bb09f407f840a03af16abe",
+      "bibliography_claim_id": "esc.resolved-absorbing-step",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.resolved-absorbing-trace",
+      "kind": "theorem",
+      "name": "resolved_absorbing_trace",
+      "text": "theorem resolved_absorbing_trace (evs : List AlertEvent) :\n    runAlerts evs IncidentState.resolved = IncidentState.resolved",
+      "sha256": "22afabf408f9b8245cc5280e7fd1e985c12b6ec740ec6fb884668b7fc1aa5079",
+      "bibliography_claim_id": "esc.resolved-absorbing-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.ack-halts-escalation",
+      "kind": "theorem",
+      "name": "ack_halts_escalation",
+      "text": "theorem ack_halts_escalation (t : Tier) (k : Nat) :\n    runAlerts (replicateEv k AlertEvent.timeout) (IncidentState.acked t) =\n    IncidentState.acked t",
+      "sha256": "e169e2df399a684c8f47d1197617987487f1e90c7029bf440021eeca2974cb19",
+      "bibliography_claim_id": "esc.ack-halts-escalation",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.l4-sticky-timeouts",
+      "kind": "theorem",
+      "name": "l4_sticky_under_timeouts",
+      "text": "theorem l4_sticky_under_timeouts (k : Nat) :\n    runAlerts (replicateEv k AlertEvent.timeout) (IncidentState.unacked Tier.l4Executive) =\n    IncidentState.unacked Tier.l4Executive",
+      "sha256": "67a53b66a8d46f6bd3f5a65da160c5255c0143fcfa86d8240f6ff6dd56211dc0",
+      "bibliography_claim_id": "esc.l4-sticky-timeouts",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.exact-timeouts-to-exec",
+      "kind": "theorem",
+      "name": "exact_timeouts_to_executive",
+      "text": "theorem exact_timeouts_to_executive (t : Tier) :\n    runAlerts (replicateEv (4 - tierRank t) AlertEvent.timeout) (IncidentState.unacked t) =\n    IncidentState.unacked Tier.l4Executive",
+      "sha256": "bfaa25568dcffe4f45c6e0e5fd3d39bc4fdecaafc666e0afe8bed49e24501982",
+      "bibliography_claim_id": "esc.exact-timeouts-to-exec",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.four-timeouts-reach-exec",
+      "kind": "theorem",
+      "name": "four_timeouts_reach_executive",
+      "text": "theorem four_timeouts_reach_executive (t : Tier) :\n    runAlerts (replicateEv 4 AlertEvent.timeout) (IncidentState.unacked t) =\n    IncidentState.unacked Tier.l4Executive",
+      "sha256": "9024cb349595f9d38e4549838cad2d1ed5091cc630a778460e201d45f315361b",
+      "bibliography_claim_id": "esc.four-timeouts-reach-exec",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.unacked-timeouts-monotone",
+      "kind": "theorem",
+      "name": "unacked_timeouts_monotone",
+      "text": "theorem unacked_timeouts_monotone (k : Nat) (t : Tier) :\n    \u2203 t', runAlerts (replicateEv k AlertEvent.timeout) (IncidentState.unacked t) =\n      IncidentState.unacked t' \u2227 tierLe t t'",
+      "sha256": "2b68f3c3da308e258e82f6b02cb04e1ab5ed95ebbf0f2951cc0426dd6e9e3fe6",
+      "bibliography_claim_id": "esc.unacked-timeouts-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "esc.no-silent-resolution",
+      "kind": "theorem",
+      "name": "no_silent_resolution_without_resolve",
+      "text": "theorem no_silent_resolution_without_resolve (evs : List AlertEvent) (st : IncidentState)\n    (hactive : st \u2260 IncidentState.resolved)\n    (hno : hasResolve evs = false) :\n    runAlerts evs st \u2260 IncidentState.resolved",
+      "sha256": "cd1d9f55ca17d25ae640b2ec5bc020d9c7ac0d5e6f1b59875cc7ab8f7e897750",
+      "bibliography_claim_id": "esc.no-silent-resolution",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
