@@ -197,6 +197,70 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "cb.run-events-append": {
+      "text": "Running concatenated event traces sequentially is equivalent to running the first trace and then running the second trace from the resulting breaker state.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (runEvents_append)"
+    },
+    "cb.open-denies-requests": {
+      "text": "In the open state, the circuit breaker admission gate always denies requests regardless of remaining cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_denies_requests)"
+    },
+    "cb.open-stays-open-failures": {
+      "text": "Any burst of k consecutive failure events in the open state leaves the breaker unchanged in the same open state.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_stays_open_under_failures)"
+    },
+    "cb.open-stays-open-successes": {
+      "text": "Any burst of k consecutive success events in the open state leaves the breaker unchanged in the same open state.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_stays_open_under_successes)"
+    },
+    "cb.closed-success-resets": {
+      "text": "A success event while closed resets the consecutive failure counter to zero.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (closed_success_resets_failures)"
+    },
+    "cb.half-open-failure-reopens": {
+      "text": "A failed probe in the half-open state immediately re-enters the open state with full cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (halfOpen_failure_reopens)"
+    },
+    "cb.half-open-success-closes": {
+      "text": "A successful probe in the half-open state immediately closes the breaker with zero accumulated failures.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (halfOpen_success_closes)"
+    },
+    "cb.well-formed-preserved": {
+      "text": "Whenever cfg.threshold > 0, every single breaker transition preserves the WellFormed invariant (closed failures < threshold, open remaining <= cooldown).",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (wellFormed_preserved)"
+    },
+    "cb.well-formed-trace-preserved": {
+      "text": "Whenever cfg.threshold > 0, every finite trace of events preserves the WellFormed invariant.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (wellFormed_trace_preserved)"
+    },
+    "cb.fewer-failures-stay-closed": {
+      "text": "From closed f, any burst of k consecutive failures with f + k < cfg.threshold keeps the breaker closed at count f + k.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (fewer_failures_stay_closed)"
+    },
+    "cb.threshold-failures-trip-open": {
+      "text": "With cfg.threshold > 0, starting from closed 0, exactly cfg.threshold consecutive failures deterministically trip the breaker to openState cfg.cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (threshold_failures_trip_open)"
+    },
+    "cb.open-fewer-ticks-stay-open": {
+      "text": "From openState r, any k <= r cooldown ticks keep the breaker in openState (r - k) without prematurely entering halfOpen.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_fewer_ticks_stay_open)"
+    },
+    "cb.open-fewer-ticks-deny": {
+      "text": "From openState r, any prefix of k <= r cooldown ticks continues to deny all requests.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_fewer_ticks_deny_requests)"
+    },
+    "cb.open-ticks-to-half-open": {
+      "text": "From openState r, exactly r + 1 ticks deterministically advance the breaker to halfOpen.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_ticks_to_halfOpen)"
+    },
+    "cb.open-cooldown-recovery": {
+      "text": "From openState cfg.cooldown, cfg.cooldown + 1 ticks followed by a successful probe recover cleanly to closed 0.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_cooldown_recovery_liveness)"
+    },
+    "cb.open-cooldown-failed-probe": {
+      "text": "From openState cfg.cooldown, cfg.cooldown + 1 ticks followed by a failed probe immediately re-open the breaker to openState cfg.cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_cooldown_failed_probe_reopens)"
     }
   }
 }

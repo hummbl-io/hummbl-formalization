@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CircuitBreakerExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "cb.run-events-append",
+      "kind": "theorem",
+      "name": "runEvents_append",
+      "text": "theorem runEvents_append (cfg : Config) (evs\u2081 evs\u2082 : List Event) (st : BreakerState) :\n    runEvents cfg (evs\u2081 ++ evs\u2082) st = runEvents cfg evs\u2082 (runEvents cfg evs\u2081 st)",
+      "sha256": "0d75f7b1d4f3d7ea9faf8d553413f7b44ab52a79658bfa7d55826ed44705db0a",
+      "bibliography_claim_id": "cb.run-events-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-denies-requests",
+      "kind": "theorem",
+      "name": "open_denies_requests",
+      "text": "theorem open_denies_requests (r : Nat) :\n    allowsRequest (BreakerState.openState r) = false",
+      "sha256": "3e10d83aefb1c03bbdefcbc4e499637355d1361b15b362d6fc4ea57a02fbb54b",
+      "bibliography_claim_id": "cb.open-denies-requests",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-stays-open-failures",
+      "kind": "theorem",
+      "name": "open_stays_open_under_failures",
+      "text": "theorem open_stays_open_under_failures (cfg : Config) (r k : Nat) :\n    runEvents cfg (replicateEv k Event.failure) (BreakerState.openState r) =\n    BreakerState.openState r",
+      "sha256": "1d3d5c3fbce9badb2c7e12363ad9ebc745d97a65b56b77f3eb325118aa010e4a",
+      "bibliography_claim_id": "cb.open-stays-open-failures",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-stays-open-successes",
+      "kind": "theorem",
+      "name": "open_stays_open_under_successes",
+      "text": "theorem open_stays_open_under_successes (cfg : Config) (r k : Nat) :\n    runEvents cfg (replicateEv k Event.success) (BreakerState.openState r) =\n    BreakerState.openState r",
+      "sha256": "fa64ddc25aff10f07b68861a88951c22c6482b2ecc4858ecc1757c022d5dc5e8",
+      "bibliography_claim_id": "cb.open-stays-open-successes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.closed-success-resets",
+      "kind": "theorem",
+      "name": "closed_success_resets_failures",
+      "text": "theorem closed_success_resets_failures (cfg : Config) (f : Nat) :\n    stepBreaker cfg (BreakerState.closed f) Event.success = BreakerState.closed 0",
+      "sha256": "728a5d79d24826a266620495957481d5d12085bbcf7a242763ac1c11bd414121",
+      "bibliography_claim_id": "cb.closed-success-resets",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.half-open-failure-reopens",
+      "kind": "theorem",
+      "name": "halfOpen_failure_reopens",
+      "text": "theorem halfOpen_failure_reopens (cfg : Config) :\n    stepBreaker cfg BreakerState.halfOpen Event.failure =\n    BreakerState.openState cfg.cooldown",
+      "sha256": "dce8495ad761c935b24fa75b5f46538ee774de324928fc2f7b7255be72529029",
+      "bibliography_claim_id": "cb.half-open-failure-reopens",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.half-open-success-closes",
+      "kind": "theorem",
+      "name": "halfOpen_success_closes",
+      "text": "theorem halfOpen_success_closes (cfg : Config) :\n    stepBreaker cfg BreakerState.halfOpen Event.success =\n    BreakerState.closed 0",
+      "sha256": "9425f50aeec5a1a64c3290477c7d45dedbede9863212ea7d483f4f654bf3cdeb",
+      "bibliography_claim_id": "cb.half-open-success-closes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.well-formed-preserved",
+      "kind": "theorem",
+      "name": "wellFormed_preserved",
+      "text": "theorem wellFormed_preserved (cfg : Config) (hpos : 0 < cfg.threshold)\n    (st : BreakerState) (ev : Event) (hwf : WellFormed cfg st) :\n    WellFormed cfg (stepBreaker cfg st ev)",
+      "sha256": "466df3bb5c6f2d85fecc7375bb5b0f424eb778db7d8392fe108f3193e71cef5e",
+      "bibliography_claim_id": "cb.well-formed-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.well-formed-trace-preserved",
+      "kind": "theorem",
+      "name": "wellFormed_trace_preserved",
+      "text": "theorem wellFormed_trace_preserved (cfg : Config) (hpos : 0 < cfg.threshold)\n    (evs : List Event) (st : BreakerState) (hwf : WellFormed cfg st) :\n    WellFormed cfg (runEvents cfg evs st)",
+      "sha256": "62664b12725bf75882c4159c9e1d46f3ce14af592e391ecba11d9838c83c0c69",
+      "bibliography_claim_id": "cb.well-formed-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.fewer-failures-stay-closed",
+      "kind": "theorem",
+      "name": "fewer_failures_stay_closed",
+      "text": "theorem fewer_failures_stay_closed (cfg : Config) (k f : Nat)\n    (hlt : f + k < cfg.threshold) :\n    runEvents cfg (replicateEv k Event.failure) (BreakerState.closed f) =\n    BreakerState.closed (f + k)",
+      "sha256": "858ddaf6ca6f7f2fd30c3d653cd39b9f163550c3ff108c6ce242a9a5014e27dc",
+      "bibliography_claim_id": "cb.fewer-failures-stay-closed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.threshold-failures-trip-open",
+      "kind": "theorem",
+      "name": "threshold_failures_trip_open",
+      "text": "theorem threshold_failures_trip_open (cfg : Config) (hpos : 0 < cfg.threshold) :\n    runEvents cfg (replicateEv cfg.threshold Event.failure) (BreakerState.closed 0) =\n    BreakerState.openState cfg.cooldown",
+      "sha256": "e8268ad0a78cf76a018bf781d0bca3022516a01c513e6cb18c6e60b672e40155",
+      "bibliography_claim_id": "cb.threshold-failures-trip-open",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-fewer-ticks-stay-open",
+      "kind": "theorem",
+      "name": "open_fewer_ticks_stay_open",
+      "text": "theorem open_fewer_ticks_stay_open (cfg : Config) (k r : Nat) (hle : k \u2264 r) :\n    runEvents cfg (replicateEv k Event.tick) (BreakerState.openState r) =\n    BreakerState.openState (r - k)",
+      "sha256": "7aac33c8f7c878edd1f93097087a1cacb700a038f95a3a1542595eb26f2ee5af",
+      "bibliography_claim_id": "cb.open-fewer-ticks-stay-open",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-fewer-ticks-deny",
+      "kind": "theorem",
+      "name": "open_fewer_ticks_deny_requests",
+      "text": "theorem open_fewer_ticks_deny_requests (cfg : Config) (k r : Nat) (hle : k \u2264 r) :\n    allowsRequest (runEvents cfg (replicateEv k Event.tick) (BreakerState.openState r)) = false",
+      "sha256": "a95793e374cb160f16b6876a3248e1a4c951d58ebffcb576d945550b182a771e",
+      "bibliography_claim_id": "cb.open-fewer-ticks-deny",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-ticks-to-half-open",
+      "kind": "theorem",
+      "name": "open_ticks_to_halfOpen",
+      "text": "theorem open_ticks_to_halfOpen (cfg : Config) (r : Nat) :\n    runEvents cfg (replicateEv (r + 1) Event.tick) (BreakerState.openState r) =\n    BreakerState.halfOpen",
+      "sha256": "728942aefb423f56283a067cab1b2b243db37afe179e0e17a5d8e54b1a2749ff",
+      "bibliography_claim_id": "cb.open-ticks-to-half-open",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-cooldown-recovery",
+      "kind": "theorem",
+      "name": "open_cooldown_recovery_liveness",
+      "text": "theorem open_cooldown_recovery_liveness (cfg : Config) :\n    runEvents cfg (replicateEv (cfg.cooldown + 1) Event.tick ++ [Event.success])\n      (BreakerState.openState cfg.cooldown) =\n    BreakerState.closed 0",
+      "sha256": "4d9b818a8dcd9c27d03908aa2285a130627da38e0880e435dd453c2960286c09",
+      "bibliography_claim_id": "cb.open-cooldown-recovery",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cb.open-cooldown-failed-probe",
+      "kind": "theorem",
+      "name": "open_cooldown_failed_probe_reopens",
+      "text": "theorem open_cooldown_failed_probe_reopens (cfg : Config) :\n    runEvents cfg (replicateEv (cfg.cooldown + 1) Event.tick ++ [Event.failure])\n      (BreakerState.openState cfg.cooldown) =\n    BreakerState.openState cfg.cooldown",
+      "sha256": "9505d32aadcfd6caa20a26e00e9159dd02181145f5479c7344c94594192803bb",
+      "bibliography_claim_id": "cb.open-cooldown-failed-probe",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
