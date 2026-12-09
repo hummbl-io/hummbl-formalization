@@ -24,3 +24,4 @@ import HummblFormalization.Linguistics.DeterminerGrammar
 import HummblFormalization.EpistemicTierExhibit
 import HummblFormalization.ProvenanceLedger
 import HummblFormalization.AuditTrailExhibit
+import HummblFormalization.MonotonePipelineExhibit

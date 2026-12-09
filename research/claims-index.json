@@ -377,6 +377,70 @@
     "audit.retain-preserves-strict-order": {
       "text": "Retention pruning preserves strict chronological sequence ordering across all surviving entries.",
       "source": "HummblFormalization/AuditTrailExhibit.lean (retainSince_preserves_strict_order)"
+    },
+    "mp.empty-passes": {
+      "text": "An empty gate pipeline passes unconditionally.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (empty_pipeline_passes)"
+    },
+    "mp.single-pass-iff": {
+      "text": "A single-gate pipeline passes if and only if that gate returns true.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (single_gate_pass_iff)"
+    },
+    "mp.single-fail-zero": {
+      "text": "A failing single-gate pipeline reports failure at stage index 0.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (single_gate_fail_at_zero)"
+    },
+    "mp.passed-iff-all": {
+      "text": "A finite gate pipeline passes if and only if every gate in the pipeline accepts the artifact.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (passed_iff_all_gates_pass)"
+    },
+    "mp.any-fail-blocks": {
+      "text": "Any single failing gate anywhere in a pipeline blocks passage (fail-closed).",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (any_failing_gate_blocks)"
+    },
+    "mp.append-passed-iff": {
+      "text": "A concatenated pipeline p1 ++ p2 passes if and only if both p1 and p2 pass.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (pipeline_append_passed_iff)"
+    },
+    "mp.append-short-circuit": {
+      "text": "If p1 fails at stage k, then p1 ++ p2 short-circuits with the exact verdict failedAt k.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (pipeline_append_short_circuit)"
+    },
+    "mp.append-shift-failure": {
+      "text": "If p1 passes and p2 fails at stage k, then p1 ++ p2 fails at stage p1.length + k.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (pipeline_append_shift_failure)"
+    },
+    "mp.prepend-monotone-fail": {
+      "text": "Prepending any gate to a failing pipeline can never produce a passing outcome.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (prepend_gate_monotone_fail)"
+    },
+    "mp.append-monotone-fail-left": {
+      "text": "Appending any suffix pipeline to a failing pipeline p1 can never produce a passing outcome.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (append_pipeline_monotone_fail_left)"
+    },
+    "mp.append-monotone-fail-right": {
+      "text": "Prepending any prefix pipeline to a failing pipeline p2 can never produce a passing outcome.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (append_pipeline_monotone_fail_right)"
+    },
+    "mp.pointwise-mono": {
+      "text": "If every gate passing on x also passes on y, then pipeline passage transfers from x to y.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (pipeline_pointwise_mono)"
+    },
+    "mp.failed-sound-and-first": {
+      "text": "Whenever runPipeline gates x = failedAt k, k < gates.length, gate k exists and fails, and every earlier gate j < k passed.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (failedAt_sound_and_first)"
+    },
+    "mp.failed-lt-length": {
+      "text": "Any reported failure index k is strictly less than the pipeline length.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (failedAt_lt_length)"
+    },
+    "mp.failed-gate-fails": {
+      "text": "At a reported failure index k, the k-th gate exists and evaluates to false.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (failedAt_gate_fails)"
+    },
+    "mp.failed-earlier-pass": {
+      "text": "At a reported failure index k, every gate at index j < k evaluates to true.",
+      "source": "HummblFormalization/MonotonePipelineExhibit.lean (failedAt_earlier_gates_pass)"
     }
   }
 }

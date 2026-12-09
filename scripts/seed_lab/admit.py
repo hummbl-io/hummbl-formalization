@@ -98,6 +98,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/AuditTrailExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "MonotonePipelineExhibit.lean",
+        "admitted": ROOT / "research" / "monotone-pipeline-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/MonotonePipelineExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
