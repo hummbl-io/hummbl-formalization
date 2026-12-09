@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "ProvenanceLedger.lean",
+        "admitted": ROOT / "research" / "provenance-ledger" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ProvenanceLedger.lean",
+    },
 ]
 
 SORRY_ONLY = [
