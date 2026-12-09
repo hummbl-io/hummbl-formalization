@@ -529,6 +529,62 @@
     "cost.accepted-cost-bounded": {
       "text": "Whenever initial spend is within budget, the total cost of all accepted requests over any finite trace never exceeds initial remaining headroom.",
       "source": "HummblFormalization/CostGovernorExhibit.lean (acceptedCost_bounded_by_remaining)"
+    },
+    "cc.backward-compat-refl": {
+      "text": "Every contract schema is backward-compatible with itself.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (backwardCompatible_refl)"
+    },
+    "cc.backward-compat-trans": {
+      "text": "Backward compatibility is transitive across multi-step schema evolution chains.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (backwardCompatible_trans)"
+    },
+    "cc.preserves-existing-field": {
+      "text": "Under BackwardCompatible old new, every field present in old remains present in new with identical FieldType.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (compatible_preserves_existing_field)"
+    },
+    "cc.new-required-was-old-required": {
+      "text": "Under BackwardCompatible old new, every required field in new was already required in old with the same FieldType.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (compatible_new_required_was_old_required)"
+    },
+    "cc.add-optional-compatible": {
+      "text": "Appending an optional field to the end of a contract schema is always backward-compatible.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (addOptionalField_compatible)"
+    },
+    "cc.relax-field-compatible": {
+      "text": "Relaxing any existing field from required to optional while preserving its type is always backward-compatible.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (relaxField_compatible)"
+    },
+    "cc.add-required-breaking": {
+      "text": "Appending a fresh required field strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (addRequiredField_breaking)"
+    },
+    "cc.remove-field-breaking": {
+      "text": "Removing any field present in old strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (removeField_breaking)"
+    },
+    "cc.change-type-breaking": {
+      "text": "Changing an existing field's FieldType strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (changeFieldType_breaking)"
+    },
+    "cc.tighten-required-breaking": {
+      "text": "Tightening an existing optional field to required strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (tightenOptionalToRequired_breaking)"
+    },
+    "cc.patch-compatible": {
+      "text": "A valid patch evolution guarantees backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (validEvolution_patch_compatible)"
+    },
+    "cc.minor-compatible": {
+      "text": "A valid minor evolution guarantees backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (validEvolution_minor_compatible)"
+    },
+    "cc.non-major-trans": {
+      "text": "Composing two valid non-major evolutions preserves backward compatibility across the combined transition.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (validEvolution_nonMajor_trans)"
+    },
+    "cc.breaking-requires-major": {
+      "text": "Any breaking contract change admitted under ValidEvolution strictly forces a major SemVer bump.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (breakingChange_requires_major)"
     }
   }
 }

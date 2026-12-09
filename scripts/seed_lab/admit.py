@@ -110,6 +110,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/CostGovernorExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "ContractCompatExhibit.lean",
+        "admitted": ROOT / "research" / "contract-compat-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ContractCompatExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
