@@ -197,6 +197,70 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "idem.step-prefix": {
+      "text": "Processing any single request ID extends the seen log strictly by appending at the tail.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (stepId_prefix)"
+    },
+    "idem.run-prefix": {
+      "text": "Processing any finite sequence of request IDs extends the seen log strictly by appending at the tail.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (runIds_prefix)"
+    },
+    "idem.run-preserves-mem": {
+      "text": "Every previously seen request ID remains present in the seen log after any finite delivery trace.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (runIds_preserves_mem)"
+    },
+    "idem.seen-contains-all-inputs": {
+      "text": "Every request ID delivered in a finite trace is permanently recorded in the final seen log.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (seen_contains_all_inputs)"
+    },
+    "idem.duplicate-flagged": {
+      "text": "Any request ID already present in the seen log is flagged as a duplicate upon redelivery.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (duplicate_flagged)"
+    },
+    "idem.fresh-accepted": {
+      "text": "Any request ID absent from the seen log is accepted as non-duplicate.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (fresh_accepted)"
+    },
+    "idem.duplicate-no-effect": {
+      "text": "Redelivering an already-seen request ID produces zero change to appliedCount and leaves the seen log unchanged.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (duplicate_no_effect)"
+    },
+    "idem.fresh-records-and-increments": {
+      "text": "Delivering an unseen request ID records it in seen and increments appliedCount by exactly one.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (fresh_records_and_increments)"
+    },
+    "idem.second-delivery-duplicate": {
+      "text": "Immediately redelivering any request ID after a first delivery is always flagged as a duplicate.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (second_delivery_is_duplicate)"
+    },
+    "idem.replay-k-same-effects": {
+      "text": "Delivering the same request ID k + 1 consecutive times yields the exact same appliedCount and seen log as delivering it once.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (replay_k_times_same_effects)"
+    },
+    "idem.init-well-formed": {
+      "text": "The empty initial ledger satisfies WellFormed (NoDup seen and appliedCount = seen.length).",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (initState_wellFormed)"
+    },
+    "idem.well-formed-preserved": {
+      "text": "Every single delivery preserves WellFormed (NoDup seen and appliedCount = seen.length).",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (wellFormed_preserved)"
+    },
+    "idem.well-formed-trace-preserved": {
+      "text": "Every finite sequence of deliveries preserves WellFormed (NoDup seen and appliedCount = seen.length).",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (wellFormed_trace_preserved)"
+    },
+    "idem.total-processed-trace": {
+      "text": "Across any finite delivery trace, appliedCount + duplicateCount increases by exactly the number of delivered request IDs.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (total_processed_trace)"
+    },
+    "idem.applied-monotone": {
+      "text": "Processing a request ID never decreases appliedCount.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (appliedCount_monotone)"
+    },
+    "idem.applied-bounded-by-inputs": {
+      "text": "Across any finite delivery trace, appliedCount increases by at most the number of delivered request IDs.",
+      "source": "HummblFormalization/IdempotencyExhibit.lean (appliedCount_bounded_by_inputs)"
     }
   }
 }
