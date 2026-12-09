@@ -509,6 +509,70 @@
     "cb.open-cooldown-failed-probe": {
       "text": "From openState cfg.cooldown, cfg.cooldown + 1 ticks followed by a failed probe immediately re-open the breaker to openState cfg.cooldown.",
       "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_cooldown_failed_probe_reopens)"
+    },
+    "rl.full-within-capacity": {
+      "text": "A full token bucket initialized at capacity satisfies tokens <= capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (fullBucket_withinCapacity)"
+    },
+    "rl.config-trace-preserved": {
+      "text": "Capacity and refillRate remain strictly immutable across every finite sequence of bucket events.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (config_trace_preserved)"
+    },
+    "rl.within-capacity-preserved": {
+      "text": "Every single consume or refill event preserves the hard capacity ceiling tokens <= capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (withinCapacity_preserved)"
+    },
+    "rl.within-capacity-trace-preserved": {
+      "text": "Every finite sequence of consume and refill events preserves tokens <= capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (withinCapacity_trace_preserved)"
+    },
+    "rl.affordable-consume-accepted": {
+      "text": "A consume request with cost <= tokens is allowed by the token bucket.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (affordable_consume_accepted)"
+    },
+    "rl.exceeding-consume-rejected": {
+      "text": "A consume request whose cost strictly exceeds available tokens is throttled.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (exceeding_consume_rejected)"
+    },
+    "rl.rejected-preserves-tokens": {
+      "text": "A throttled consume request leaves the token balance unchanged without draining tokens.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (rejected_preserves_tokens)"
+    },
+    "rl.empty-denies-positive": {
+      "text": "An empty token bucket (tokens = 0) throttles every strictly positive-cost consume request.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (empty_denies_positive)"
+    },
+    "rl.zero-cost-always-accepted": {
+      "text": "A zero-cost consume request is always allowed regardless of current token balance.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (zero_cost_always_accepted)"
+    },
+    "rl.zero-cost-preserves-tokens": {
+      "text": "A zero-cost consume request leaves the token balance unchanged.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (zero_cost_preserves_tokens)"
+    },
+    "rl.refill-monotone": {
+      "text": "Whenever tokens <= capacity, a refill event never decreases the available token balance.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (refill_monotone)"
+    },
+    "rl.refill-bounded-by-rate": {
+      "text": "A single refill event increases tokens by at most refillRate.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (refill_bounded_by_rate)"
+    },
+    "rl.refill-capped-by-capacity": {
+      "text": "A single refill event never raises tokens above capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (refill_capped_by_capacity)"
+    },
+    "rl.conservation-upper-bound": {
+      "text": "Across any finite event trace, final remaining tokens plus total consumed tokens never exceed initial tokens plus refillCount * refillRate.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (bucket_conservation_upper_bound)"
+    },
+    "rl.consumed-throughput-ceiling": {
+      "text": "Total tokens consumed across any finite trace never exceed initial tokens plus refillCount * refillRate.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (consumed_bounded_by_initial_plus_refills)"
+    },
+    "rl.burst-bound-without-refill": {
+      "text": "Across any finite trace containing no refill events, total consumed tokens never exceed the initial token balance.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (burst_bound_without_refill)"
     }
   }
 }

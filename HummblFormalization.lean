@@ -26,3 +26,4 @@ import HummblFormalization.CausalClockExhibit
 import HummblFormalization.FencingLeaseExhibit
 import HummblFormalization.TaskDagExhibit
 import HummblFormalization.CircuitBreakerExhibit
+import HummblFormalization.RateLimiterExhibit
