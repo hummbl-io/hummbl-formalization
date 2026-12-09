@@ -104,6 +104,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/TaskDagExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "CircuitBreakerExhibit.lean",
+        "admitted": ROOT / "research" / "circuit-breaker-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CircuitBreakerExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
