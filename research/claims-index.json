@@ -197,6 +197,70 @@
     "critical-line.prefix-witness": {
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
+    },
+    "p.blindspot-free-of-injective": {
+      "text": "Every injective observation frame over arbitrary state and observable types has no blindspots.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspotFree_of_injective)"
+    },
+    "p.injective-of-blindspot-free": {
+      "text": "Over a state type with decidable equality, a blindspot-free observation frame is injective.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (injective_of_blindspotFree)"
+    },
+    "p.refines-trans": {
+      "text": "Frame refinement is transitive: if f refines g and g refines k, then f refines k.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_trans)"
+    },
+    "p.refines-of-factors-through": {
+      "text": "If observation frame g factors through f via deterministic post-processing, then f refines g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_of_factorsThrough)"
+    },
+    "p.blindspot-propagates": {
+      "text": "Coarsening along frame refinement preserves blindspots: any blindspot of a finer frame remains a blindspot of every coarser frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspot_propagates)"
+    },
+    "p.no-left-inverse-of-blindspot": {
+      "text": "Any observation frame possessing a blindspot admits no total left inverse recovering every state from its observable.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (no_left_inverse_of_blindspot)"
+    },
+    "p.refines-prod-iff": {
+      "text": "Universal meet property of product frames: a frame k refines prodFrame f g iff k refines both f and g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_prod_iff)"
+    },
+    "p.blindspot-prod-iff": {
+      "text": "A pair of states is a blindspot of prodFrame f g iff it is simultaneously a blindspot of f and a blindspot of g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspot_prod_iff)"
+    },
+    "p.respects-frame-of-refines": {
+      "text": "Any state predicate that respects a coarser frame also respects every finer frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (respectsFrame_of_refines)"
+    },
+    "p.not-respects-frame-of-blindspot-split": {
+      "text": "If two f-indistinguishable states disagree on a predicate P, then P does not respect frame f.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (not_respectsFrame_of_blindspot_split)"
+    },
+    "p.boundary-object-agrees-on-both": {
+      "text": "A boundary object assigns the same shared value to any pair of states that are indistinguishable under either constituent frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (boundaryObject_agrees_on_both)"
+    },
+    "p.boundary-object-shared-invariant": {
+      "text": "Any predicate on the shared carrier of a boundary object induces a state invariant respected simultaneously by both constituent frames.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (boundaryObject_shared_invariant)"
+    },
+    "p.pigeonhole-blindspot": {
+      "text": "Constructive finite pigeonhole obstruction: every frame mapping Fin (n + 1) into Fin n possesses a blindspot.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (pigeonhole_blindspot)"
+    },
+    "p.no-injective-compressing-frame": {
+      "text": "No observation frame from Fin (n + 1) to Fin n is injective.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (no_injective_compressing_frame)"
+    },
+    "p.multi-perspective-disambiguation": {
+      "text": "On Bool x Bool, fstFrame and sndFrame each have blindspots while their combined product frame is blindspot-free.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (multi_perspective_disambiguation)"
+    },
+    "p.fst-prop-not-respects-right-view": {
+      "text": "On Nat x Nat x Nat, the left-only predicate (s.1 = 0) does not respect rightView, separating shared middle-coordinate invariants from view-local properties.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (fstProp_not_respects_rightView)"
     }
   }
 }
