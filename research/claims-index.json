@@ -269,6 +269,54 @@
     "epi.no-mutual-justification": {
       "text": "No two claims in a strictly rank-increasing ClaimGraph can mutually justify each other.",
       "source": "HummblFormalization/EpistemicTierExhibit.lean (no_mutual_justification)"
+    },
+    "prov.valid-append": {
+      "text": "Appending a newly hashed block via appendBlock preserves ValidChain.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (validChain_appendBlock)"
+    },
+    "prov.valid-build": {
+      "text": "Building a chain from any finite payload list via buildChain yields a ValidChain.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (validChain_buildChain)"
+    },
+    "prov.payloads-build": {
+      "text": "Extracting payloads from buildChain hashFn genesis ps recovers ps identically.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (payloads_buildChain)"
+    },
+    "prov.valid-deterministic": {
+      "text": "Two valid chains under the same hashFn and genesis with equal payload lists are identically equal.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (validChain_deterministic)"
+    },
+    "prov.same-tip-equal-chains": {
+      "text": "Under CollisionFree hashFn and GenesisDistinct hashFn genesis, two valid chains sharing the same tip are identically equal.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (same_tip_implies_equal_chains)"
+    },
+    "prov.same-tip-equal-payloads": {
+      "text": "Under CollisionFree hashFn and GenesisDistinct hashFn genesis, two valid chains sharing the same tip have identical payload histories.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (same_tip_implies_equal_payloads)"
+    },
+    "prov.tamper-breaks-validity-or-tip": {
+      "text": "Under CollisionFree and GenesisDistinct, a chain with payloads differing from a valid chain cannot both remain valid and preserve its tip.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (tamper_payloads_breaks_validity_or_tip)"
+    },
+    "prov.replace-payload-invalidates": {
+      "text": "Under CollisionFree hashFn, mutating a single block payload in place at any valid index to a distinct value invalidates ValidChain.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (replacePayloadAt_invalidates)"
+    },
+    "prov.forgery-yields-collision": {
+      "text": "Over decidable Payload and Hash types, two valid equal-length chains with distinct payloads and equal tips constructively yield a HashCollision.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (equal_length_forgery_yields_collision)"
+    },
+    "prov.link-collision-free": {
+      "text": "The free commitment constructor LedgerHash.link is constructively CollisionFree.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (link_collisionFree)"
+    },
+    "prov.link-genesis-distinct": {
+      "text": "The free commitment constructor LedgerHash.link satisfies GenesisDistinct against LedgerHash.genesis.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (link_genesisDistinct)"
+    },
+    "prov.concrete-tamper-detected": {
+      "text": "On sampleChain [20, 10] under LedgerHash, the unmodified chain is valid while replacing payload 10 with 99 invalidates ValidChain.",
+      "source": "HummblFormalization/ProvenanceLedger.lean (concrete_tamper_detected)"
     }
   }
 }

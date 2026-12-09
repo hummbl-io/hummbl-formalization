@@ -1,0 +1,159 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/ProvenanceLedger.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "prov.valid-append",
+      "kind": "theorem",
+      "name": "validChain_appendBlock",
+      "text": "theorem validChain_appendBlock {Payload Hash : Type}\n    (hashFn : Hash → Payload → Hash) (genesis : Hash)\n    {chain : List (Block Payload Hash)} (hv : ValidChain hashFn genesis chain)\n    (p : Payload) :\n    ValidChain hashFn genesis (appendBlock hashFn genesis chain p)",
+      "sha256": "f553f720b31e04f3d6c77eef40a98aa3f138039d9d68b2aae28757eca34926af",
+      "bibliography_claim_id": "prov.valid-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.valid-build",
+      "kind": "theorem",
+      "name": "validChain_buildChain",
+      "text": "theorem validChain_buildChain {Payload Hash : Type}\n    (hashFn : Hash → Payload → Hash) (genesis : Hash) (ps : List Payload) :\n    ValidChain hashFn genesis (buildChain hashFn genesis ps)",
+      "sha256": "5ffe20669428afd0561ba4f5eab9ee54ad096311f753a206622a334499202175",
+      "bibliography_claim_id": "prov.valid-build",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.payloads-build",
+      "kind": "theorem",
+      "name": "payloads_buildChain",
+      "text": "theorem payloads_buildChain {Payload Hash : Type}\n    (hashFn : Hash → Payload → Hash) (genesis : Hash) (ps : List Payload) :\n    payloads (buildChain hashFn genesis ps) = ps",
+      "sha256": "b6b719e6ac2d81cce4daca18ba5fb3530066053a4ce3480304e6feeb5e1470fb",
+      "bibliography_claim_id": "prov.payloads-build",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.valid-deterministic",
+      "kind": "theorem",
+      "name": "validChain_deterministic",
+      "text": "theorem validChain_deterministic {Payload Hash : Type}\n    (hashFn : Hash → Payload → Hash) (genesis : Hash)\n    {c₁ c₂ : List (Block Payload Hash)}\n    (hv₁ : ValidChain hashFn genesis c₁) (hv₂ : ValidChain hashFn genesis c₂)\n    (hp : payloads c₁ = payloads c₂) :\n    c₁ = c₂",
+      "sha256": "d56ca2adc34b60491870ef4c551f40e759ced4af6f8af9949d70f7e32798d0af",
+      "bibliography_claim_id": "prov.valid-deterministic",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.same-tip-equal-chains",
+      "kind": "theorem",
+      "name": "same_tip_implies_equal_chains",
+      "text": "theorem same_tip_implies_equal_chains {Payload Hash : Type}\n    {hashFn : Hash → Payload → Hash} {genesis : Hash}\n    (hcf : CollisionFree hashFn) (hgd : GenesisDistinct hashFn genesis)\n    {c₁ c₂ : List (Block Payload Hash)}\n    (hv₁ : ValidChain hashFn genesis c₁) (hv₂ : ValidChain hashFn genesis c₂)\n    (htip : chainTip genesis c₁ = chainTip genesis c₂) :\n    c₁ = c₂",
+      "sha256": "5e80088000f44d0e6f96885ed68b92f96e16afaeb3bd02a14561499d040f22bb",
+      "bibliography_claim_id": "prov.same-tip-equal-chains",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.same-tip-equal-payloads",
+      "kind": "theorem",
+      "name": "same_tip_implies_equal_payloads",
+      "text": "theorem same_tip_implies_equal_payloads {Payload Hash : Type}\n    {hashFn : Hash → Payload → Hash} {genesis : Hash}\n    (hcf : CollisionFree hashFn) (hgd : GenesisDistinct hashFn genesis)\n    {c₁ c₂ : List (Block Payload Hash)}\n    (hv₁ : ValidChain hashFn genesis c₁) (hv₂ : ValidChain hashFn genesis c₂)\n    (htip : chainTip genesis c₁ = chainTip genesis c₂) :\n    payloads c₁ = payloads c₂",
+      "sha256": "2b23b5f7cd746b78a348f4f1fd4bb086836cdefe5b20ef483897b86e43ed3de3",
+      "bibliography_claim_id": "prov.same-tip-equal-payloads",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.tamper-breaks-validity-or-tip",
+      "kind": "theorem",
+      "name": "tamper_payloads_breaks_validity_or_tip",
+      "text": "theorem tamper_payloads_breaks_validity_or_tip {Payload Hash : Type}\n    {hashFn : Hash → Payload → Hash} {genesis : Hash}\n    (hcf : CollisionFree hashFn) (hgd : GenesisDistinct hashFn genesis)\n    {c₁ c₂ : List (Block Payload Hash)}\n    (hv₁ : ValidChain hashFn genesis c₁)\n    (hdiff : payloads c₁ ≠ payloads c₂) :\n    ¬ (ValidChain hashFn genesis c₂ ∧ chainTip genesis c₂ = chainTip genesis c₁)",
+      "sha256": "ef41d651d881b776d4eb05957ff5b4c0901c81511cbf06149de40fc5bb8aba8e",
+      "bibliography_claim_id": "prov.tamper-breaks-validity-or-tip",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.replace-payload-invalidates",
+      "kind": "theorem",
+      "name": "replacePayloadAt_invalidates",
+      "text": "theorem replacePayloadAt_invalidates {Payload Hash : Type}\n    {hashFn : Hash → Payload → Hash} {genesis : Hash}\n    (hcf : CollisionFree hashFn)\n    (c : List (Block Payload Hash)) (i : Nat) (p p' : Payload)\n    (hv : ValidChain hashFn genesis c)\n    (hget : getPayloadAt c i = some p)\n    (hne : p ≠ p') :\n    ¬ ValidChain hashFn genesis (replacePayloadAt c i p')",
+      "sha256": "e813fe652390db77ed9f8625a94114f416a9540f8d54eb7ab33010c8fa678559",
+      "bibliography_claim_id": "prov.replace-payload-invalidates",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.forgery-yields-collision",
+      "kind": "theorem",
+      "name": "equal_length_forgery_yields_collision",
+      "text": "theorem equal_length_forgery_yields_collision {Payload Hash : Type}\n    [DecidableEq Payload] [DecidableEq Hash]\n    {hashFn : Hash → Payload → Hash} {genesis : Hash}\n    {c₁ c₂ : List (Block Payload Hash)}\n    (hlen : c₁.length = c₂.length)\n    (hv₁ : ValidChain hashFn genesis c₁) (hv₂ : ValidChain hashFn genesis c₂)\n    (htip : chainTip genesis c₁ = chainTip genesis c₂)\n    (hdiff : payloads c₁ ≠ payloads c₂) :\n    HashCollision hashFn",
+      "sha256": "3d00bad418d4fbb65cbb995d19d5de050ae9bb60e6d25f87ff2dd090dfa4bd65",
+      "bibliography_claim_id": "prov.forgery-yields-collision",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.link-collision-free",
+      "kind": "theorem",
+      "name": "link_collisionFree",
+      "text": "theorem link_collisionFree : CollisionFree LedgerHash.link",
+      "sha256": "a2197f12f715aa6b66c291edf2f20d541c9a9a9c4cf4b316b6ceb0bd4d11bcc9",
+      "bibliography_claim_id": "prov.link-collision-free",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.link-genesis-distinct",
+      "kind": "theorem",
+      "name": "link_genesisDistinct",
+      "text": "theorem link_genesisDistinct : GenesisDistinct LedgerHash.link LedgerHash.genesis",
+      "sha256": "adec7bcbb84734552670178e08937746845dfee4dcfdd4187a7bb5b287448fe5",
+      "bibliography_claim_id": "prov.link-genesis-distinct",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "prov.concrete-tamper-detected",
+      "kind": "theorem",
+      "name": "concrete_tamper_detected",
+      "text": "theorem concrete_tamper_detected :\n    ValidChain LedgerHash.link LedgerHash.genesis sampleChain ∧\n    ¬ ValidChain LedgerHash.link LedgerHash.genesis (replacePayloadAt sampleChain 1 99)",
+      "sha256": "ed42862ed1bd09b21d3ea6472f8ee690b8418a7ececf2c90e5d311a2d69e3730",
+      "bibliography_claim_id": "prov.concrete-tamper-detected",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
