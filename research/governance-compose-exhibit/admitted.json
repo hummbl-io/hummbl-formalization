@@ -1,0 +1,159 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/GovernanceComposeExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "gcomp.run-sys-append",
+      "kind": "theorem",
+      "name": "runSys_append",
+      "text": "theorem runSys_append {S E : Type} (step : S \u2192 E \u2192 S) (es\u2081 es\u2082 : List E) (s : S) :\n    runSys step (es\u2081 ++ es\u2082) s = runSys step es\u2082 (runSys step es\u2081 s)",
+      "sha256": "946cdb9653547ad8307cfe1a40a05b893363c4c9dbf52b4f54cc3ee690f2b379",
+      "bibliography_claim_id": "gcomp.run-sys-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.trace-preserved",
+      "kind": "theorem",
+      "name": "guardSystem_trace_preserved",
+      "text": "theorem guardSystem_trace_preserved {S E : Type} (G : GuardSystem S E)\n    (es : List E) (s : S) (hinv : G.inv s) :\n    G.inv (runSys G.step es s)",
+      "sha256": "196e9a077ee396086f0c909314a9f45f0acca3f0aae75d938392daa5e197cbf6",
+      "bibliography_claim_id": "gcomp.trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.conjunction-preserved",
+      "kind": "theorem",
+      "name": "conjunction_trace_preserved",
+      "text": "theorem conjunction_trace_preserved {S E : Type} (G : GuardSystem S E) (inv\u2082 : S \u2192 Prop)\n    (hpres\u2082 : \u2200 s e, inv\u2082 s \u2192 inv\u2082 (G.step s e))\n    (es : List E) (s : S) (h1 : G.inv s) (h2 : inv\u2082 s) :\n    G.inv (runSys G.step es s) \u2227 inv\u2082 (runSys G.step es s)",
+      "sha256": "08a0969827e0bd96f6181aa010dd01fb9e9d7236128f0792dee3701db671bd5e",
+      "bibliography_claim_id": "gcomp.conjunction-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.interleave-preserved",
+      "kind": "theorem",
+      "name": "interleave_trace_preserved",
+      "text": "theorem interleave_trace_preserved {S\u2081 S\u2082 E\u2081 E\u2082 : Type}\n    (G\u2081 : GuardSystem S\u2081 E\u2081) (G\u2082 : GuardSystem S\u2082 E\u2082)\n    (es : List (Sum E\u2081 E\u2082)) (s\u2081 : S\u2081) (s\u2082 : S\u2082)\n    (h1 : G\u2081.inv s\u2081) (h2 : G\u2082.inv s\u2082) :\n    G\u2081.inv (runSys (interleaveStep G\u2081.step G\u2082.step) es (s\u2081, s\u2082)).1 \u2227\n      G\u2082.inv (runSys (interleaveStep G\u2081.step G\u2082.step) es (s\u2081, s\u2082)).2",
+      "sha256": "73a5aac8bbec65c4c412b46c18a00ec4cd8895aa27503a861af04eefdb1e1c0e",
+      "bibliography_claim_id": "gcomp.interleave-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.interleave-proj-left",
+      "kind": "theorem",
+      "name": "interleave_proj_left",
+      "text": "theorem interleave_proj_left {S\u2081 S\u2082 E\u2081 E\u2082 : Type}\n    (step\u2081 : S\u2081 \u2192 E\u2081 \u2192 S\u2081) (step\u2082 : S\u2082 \u2192 E\u2082 \u2192 S\u2082)\n    (es : List (Sum E\u2081 E\u2082)) (s\u2081 : S\u2081) (s\u2082 : S\u2082) :\n    (runSys (interleaveStep step\u2081 step\u2082) es (s\u2081, s\u2082)).1 =\n    runSys step\u2081 (filterLeft es) s\u2081",
+      "sha256": "e8cc65bdba0a24d547d3c13e85180ccfb1e84411790a85ec60f9283f2f644cb6",
+      "bibliography_claim_id": "gcomp.interleave-proj-left",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.interleave-proj-right",
+      "kind": "theorem",
+      "name": "interleave_proj_right",
+      "text": "theorem interleave_proj_right {S\u2081 S\u2082 E\u2081 E\u2082 : Type}\n    (step\u2081 : S\u2081 \u2192 E\u2081 \u2192 S\u2081) (step\u2082 : S\u2082 \u2192 E\u2082 \u2192 S\u2082)\n    (es : List (Sum E\u2081 E\u2082)) (s\u2081 : S\u2081) (s\u2082 : S\u2082) :\n    (runSys (interleaveStep step\u2081 step\u2082) es (s\u2081, s\u2082)).2 =\n    runSys step\u2082 (filterRight es) s\u2082",
+      "sha256": "a4298b68c4013d27547bf346362622a69c7e66e920818ace2c9e40f279a36705",
+      "bibliography_claim_id": "gcomp.interleave-proj-right",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.sync-run-eq",
+      "kind": "theorem",
+      "name": "sync_run_eq",
+      "text": "theorem sync_run_eq {S\u2081 S\u2082 E : Type} (step\u2081 : S\u2081 \u2192 E \u2192 S\u2081) (step\u2082 : S\u2082 \u2192 E \u2192 S\u2082)\n    (es : List E) (s\u2081 : S\u2081) (s\u2082 : S\u2082) :\n    runSys (syncStep step\u2081 step\u2082) es (s\u2081, s\u2082) =\n    (runSys step\u2081 es s\u2081, runSys step\u2082 es s\u2082)",
+      "sha256": "4908f6d45acde45a2aafeb59eb9d1016c0f1cf61dadc56794dbce5a6b8343969",
+      "bibliography_claim_id": "gcomp.sync-run-eq",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.sync-preserved",
+      "kind": "theorem",
+      "name": "sync_trace_preserved",
+      "text": "theorem sync_trace_preserved {S\u2081 S\u2082 E : Type} (G\u2081 : GuardSystem S\u2081 E) (G\u2082 : GuardSystem S\u2082 E)\n    (es : List E) (s\u2081 : S\u2081) (s\u2082 : S\u2082) (h1 : G\u2081.inv s\u2081) (h2 : G\u2082.inv s\u2082) :\n    G\u2081.inv (runSys (syncStep G\u2081.step G\u2082.step) es (s\u2081, s\u2082)).1 \u2227\n      G\u2082.inv (runSys (syncStep G\u2081.step G\u2082.step) es (s\u2081, s\u2082)).2",
+      "sha256": "b6472273d6cf4e28da208f234ed0edf81e099248b8b0ccc73a65ec18933e1b64",
+      "bibliography_claim_id": "gcomp.sync-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.shield-preserved",
+      "kind": "theorem",
+      "name": "shield_trace_preserved",
+      "text": "theorem shield_trace_preserved {S E : Type} (rawStep : S \u2192 E \u2192 S) (safe : S \u2192 Bool)\n    (es : List E) (s : S) (hs : safe s = true) :\n    safe (runSys (shieldStep rawStep safe) es s) = true",
+      "sha256": "2b2cba8ab4fd0b36706489f0ad39f66d56f5d2848e375cedee4d14da15cc6883",
+      "bibliography_claim_id": "gcomp.shield-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.shield-transparent",
+      "kind": "theorem",
+      "name": "shield_transparent_when_safe",
+      "text": "theorem shield_transparent_when_safe {S E : Type} (rawStep : S \u2192 E \u2192 S) (safe : S \u2192 Bool)\n    (hraw : \u2200 s e, safe s = true \u2192 safe (rawStep s e) = true)\n    (es : List E) (s : S) (hs : safe s = true) :\n    runSys (shieldStep rawStep safe) es s = runSys rawStep es s",
+      "sha256": "6cb41ac8998bc6dca50f5558d5f29738027b842c66eea138facd8fbe56fe5577",
+      "bibliography_claim_id": "gcomp.shield-transparent",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.sim-trace-commutes",
+      "kind": "theorem",
+      "name": "sim_trace_commutes",
+      "text": "theorem sim_trace_commutes {S\u2081 S\u2082 E : Type}\n    (step\u2081 : S\u2081 \u2192 E \u2192 S\u2081) (step\u2082 : S\u2082 \u2192 E \u2192 S\u2082) (h : S\u2081 \u2192 S\u2082)\n    (hcomm : \u2200 s e, h (step\u2081 s e) = step\u2082 (h s) e)\n    (es : List E) (s : S\u2081) :\n    h (runSys step\u2081 es s) = runSys step\u2082 es (h s)",
+      "sha256": "d82e1a63afced6173d10e457476aabf51943fa74e92cb560a1e33013ee905d11",
+      "bibliography_claim_id": "gcomp.sim-trace-commutes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gcomp.sim-pulls-back-inv",
+      "kind": "theorem",
+      "name": "sim_pulls_back_trace_inv",
+      "text": "theorem sim_pulls_back_trace_inv {S\u2081 S\u2082 E : Type}\n    (step\u2081 : S\u2081 \u2192 E \u2192 S\u2081) (G\u2082 : GuardSystem S\u2082 E) (h : S\u2081 \u2192 S\u2082)\n    (hcomm : \u2200 s e, h (step\u2081 s e) = G\u2082.step (h s) e)\n    (es : List E) (s : S\u2081) (hinit : G\u2082.inv (h s)) :\n    G\u2082.inv (h (runSys step\u2081 es s))",
+      "sha256": "97993e73ae3131cbe19bc4c76f481ad174e928c595956bb6e4fac6dda98f1c82",
+      "bibliography_claim_id": "gcomp.sim-pulls-back-inv",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
