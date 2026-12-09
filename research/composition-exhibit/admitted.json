@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CompositionExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "co.seq-comp-assoc",
+      "kind": "theorem",
+      "name": "seqComp_assoc",
+      "text": "theorem seqComp_assoc {A B C D : Type} (f : A → B) (g : B → C) (h : C → D) (a : A) :\n    seqComp (seqComp f g) h a = seqComp f (seqComp g h) a",
+      "sha256": "e962c7f2b07b40b4314d4e0fa99d455cd44a4eeee95ddeb857d38c9ad00435dc",
+      "bibliography_claim_id": "co.seq-comp-assoc",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.interchange-law",
+      "kind": "theorem",
+      "name": "parComp_seqComp_interchange",
+      "text": "theorem parComp_seqComp_interchange {A₁ A₂ B₁ B₂ C₁ C₂ : Type}\n    (f₁ : A₁ → B₁) (f₂ : A₂ → B₂) (g₁ : B₁ → C₁) (g₂ : B₂ → C₂) (p : A₁ × A₂) :\n    seqComp (parComp f₁ f₂) (parComp g₁ g₂) p =\n    parComp (seqComp f₁ g₁) (seqComp f₂ g₂) p",
+      "sha256": "da9070cedcb56588714e678a7a624fdc78db35f9c3915ab9c9942613eea077bb",
+      "bibliography_claim_id": "co.interchange-law",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.satisfies-id",
+      "kind": "theorem",
+      "name": "satisfies_id",
+      "text": "theorem satisfies_id {A : Type} : Satisfies (id : A → A) (idContract A)",
+      "sha256": "2cc6dc45de624e2ff325fb72bb0459fc50b59b7416a4d8b7395b103425f70671",
+      "bibliography_claim_id": "co.satisfies-id",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.satisfies-seq",
+      "kind": "theorem",
+      "name": "satisfies_seq",
+      "text": "theorem satisfies_seq {A B C : Type}\n    {f : A → B} {g : B → C}\n    {c₁ : Contract A B} {c₂ : Contract B C}\n    (hcompat : Compatible c₁ c₂)\n    (hf : Satisfies f c₁) (hg : Satisfies g c₂) :\n    Satisfies (seqComp f g) (seqContract c₁ c₂)",
+      "sha256": "21fbe71927b10b740e9e41e1b3180fec170c2a78d0c532f7a7e6f98383dfacb5",
+      "bibliography_claim_id": "co.satisfies-seq",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.satisfies-par",
+      "kind": "theorem",
+      "name": "satisfies_par",
+      "text": "theorem satisfies_par {A₁ A₂ B₁ B₂ : Type}\n    {f₁ : A₁ → B₁} {f₂ : A₂ → B₂}\n    {c₁ : Contract A₁ B₁} {c₂ : Contract A₂ B₂}\n    (h₁ : Satisfies f₁ c₁) (h₂ : Satisfies f₂ c₂) :\n    Satisfies (parComp f₁ f₂) (parContract c₁ c₂)",
+      "sha256": "9db0c6f5961ee6645b3be3561b6a553a2bd0931eadc2190f8f9e83b34e6319d3",
+      "bibliography_claim_id": "co.satisfies-par",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.seq-contract-assoc-post",
+      "kind": "theorem",
+      "name": "seqContract_assoc_post_iff",
+      "text": "theorem seqContract_assoc_post_iff {A B C D : Type}\n    (c₁ : Contract A B) (c₂ : Contract B C) (c₃ : Contract C D)\n    (a : A) (d : D) :\n    (seqContract (seqContract c₁ c₂) c₃).post a d ↔\n    (seqContract c₁ (seqContract c₂ c₃)).post a d",
+      "sha256": "e0b475973d1924830dc24ee1a4dbf007ca4ca3f2b607c39461eed3bae2b91c0c",
+      "bibliography_claim_id": "co.seq-contract-assoc-post",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.compatible-seq-right",
+      "kind": "theorem",
+      "name": "compatible_seq_right",
+      "text": "theorem compatible_seq_right {A B C D : Type}\n    {c₁ : Contract A B} {c₂ : Contract B C} {c₃ : Contract C D}\n    (h12 : Compatible c₁ c₂) (h23 : Compatible c₂ c₃) :\n    Compatible (seqContract c₁ c₂) c₃",
+      "sha256": "a15d51fcf4050be5243bb4930d53a048853c99e4610ddb7d31304ab4c6fb28b1",
+      "bibliography_claim_id": "co.compatible-seq-right",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.compatible-par",
+      "kind": "theorem",
+      "name": "compatible_par",
+      "text": "theorem compatible_par {A₁ A₂ B₁ B₂ C₁ C₂ : Type}\n    {c₁ : Contract A₁ B₁} {c₂ : Contract A₂ B₂}\n    {d₁ : Contract B₁ C₁} {d₂ : Contract B₂ C₂}\n    (h₁ : Compatible c₁ d₁) (h₂ : Compatible c₂ d₂) :\n    Compatible (parContract c₁ c₂) (parContract d₁ d₂)",
+      "sha256": "8e7b5b85fbd69b044877b9a7d498ba0d74f527b47f683f7608f40eb81a866cb1",
+      "bibliography_claim_id": "co.compatible-par",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.refines-contract-trans",
+      "kind": "theorem",
+      "name": "refinesContract_trans",
+      "text": "theorem refinesContract_trans {A B : Type}\n    {c₁ c₂ c₃ : Contract A B}\n    (h₁₂ : RefinesContract c₁ c₂) (h₂₃ : RefinesContract c₂ c₃) :\n    RefinesContract c₁ c₃",
+      "sha256": "cf6cee1a8f861be52acff75be4ac995ca4c877697f18a6602116382748916227",
+      "bibliography_claim_id": "co.refines-contract-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.satisfies-of-refines",
+      "kind": "theorem",
+      "name": "satisfies_of_refines",
+      "text": "theorem satisfies_of_refines {A B : Type}\n    {f : A → B} {cStrong cWeak : Contract A B}\n    (href : RefinesContract cStrong cWeak)\n    (hf : Satisfies f cStrong) :\n    Satisfies f cWeak",
+      "sha256": "ae7e31e8525cccb846e78ca62b53b610d4b66adc9fe53e129bd206dc0e6c445e",
+      "bibliography_claim_id": "co.satisfies-of-refines",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.seq-contract-mono",
+      "kind": "theorem",
+      "name": "seqContract_mono",
+      "text": "theorem seqContract_mono {A B C : Type}\n    {c₁Strong c₁Weak : Contract A B}\n    {c₂Strong c₂Weak : Contract B C}\n    (h₁ : RefinesContract c₁Strong c₁Weak)\n    (h₂ : RefinesContract c₂Strong c₂Weak)\n    (hcompatWeak : Compatible c₁Weak c₂Weak) :\n    RefinesContract (seqContract c₁Strong c₂Strong) (seqContract c₁Weak c₂Weak)",
+      "sha256": "9491bc3cb01418635f23d9f927a8c2180f827e3f9c9388b471e39d8c3bd2a752",
+      "bibliography_claim_id": "co.seq-contract-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.par-contract-mono",
+      "kind": "theorem",
+      "name": "parContract_mono",
+      "text": "theorem parContract_mono {A₁ A₂ B₁ B₂ : Type}\n    {c₁Strong c₁Weak : Contract A₁ B₁}\n    {c₂Strong c₂Weak : Contract A₂ B₂}\n    (h₁ : RefinesContract c₁Strong c₁Weak)\n    (h₂ : RefinesContract c₂Strong c₂Weak) :\n    RefinesContract (parContract c₁Strong c₂Strong) (parContract c₁Weak c₂Weak)",
+      "sha256": "b65516c7e52900047bee7a4f8a8bc939616f8e2828592744aab10d107f8e5c29",
+      "bibliography_claim_id": "co.par-contract-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.modular-substitution-sound",
+      "kind": "theorem",
+      "name": "modular_substitution_sound",
+      "text": "theorem modular_substitution_sound {A B C : Type}\n    {f : A → B} {g : B → C}\n    {c₁Strong c₁Weak : Contract A B}\n    {c₂Strong c₂Weak : Contract B C}\n    (h₁ : RefinesContract c₁Strong c₁Weak)\n    (h₂ : RefinesContract c₂Strong c₂Weak)\n    (hcompatStrong : Compatible c₁Strong c₂Strong)\n    (hcompatWeak : Compatible c₁Weak c₂Weak)\n    (hf : Satisfies f c₁Strong) (hg : Satisfies g c₂Strong) :\n    Satisfies (seqComp f g) (seqContract c₁Weak c₂Weak)",
+      "sha256": "31b61d6a8dcd5641056cc5bf962446b62e794ccafda274398dc5dd9a2fe97c0c",
+      "bibliography_claim_id": "co.modular-substitution-sound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.emergence-separation",
+      "kind": "theorem",
+      "name": "emergence_separation",
+      "text": "theorem emergence_separation :\n    ¬ Satisfies setFstTrue bothTrueContract ∧\n    ¬ Satisfies setSndTrue bothTrueContract ∧\n    Satisfies (seqComp setFstTrue setSndTrue) bothTrueContract",
+      "sha256": "0be789e04457d7b7f9d7afe595f8e9574b457fa8f88e9afbf9c30038b821c6d5",
+      "bibliography_claim_id": "co.emergence-separation",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.seq-comp-not-comm",
+      "kind": "theorem",
+      "name": "seqComp_not_comm_witness",
+      "text": "theorem seqComp_not_comm_witness :\n    seqComp addOne doubleNat 1 ≠ seqComp doubleNat addOne 1",
+      "sha256": "23cb6066bfc939a98018928a33d9ae40381ba3d8c7e6f50c366ecdefaabd0caa",
+      "bibliography_claim_id": "co.seq-comp-not-comm",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "co.incompatible-composition-fails",
+      "kind": "theorem",
+      "name": "incompatible_composition_fails",
+      "text": "theorem incompatible_composition_fails :\n    Satisfies constZero produceZero ∧\n    Satisfies posOrFallback requirePos ∧\n    ¬ Compatible produceZero requirePos ∧\n    ¬ Satisfies (seqComp constZero posOrFallback) (seqContract produceZero requirePos)",
+      "sha256": "6b6cedc4fb173ca9b379b20c4ddd925ca237c97ffc8c8ee7c8752283fa08a294",
+      "bibliography_claim_id": "co.incompatible-composition-fails",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
