@@ -80,6 +80,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "CausalClockExhibit.lean",
+        "admitted": ROOT / "research" / "causal-clock-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CausalClockExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
