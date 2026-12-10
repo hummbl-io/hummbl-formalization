@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_SY7.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "SY7_is_defined",
       "formal_result": "proved",
       "text": "theorem SY7_is_defined : SY7Concept.base ≠ SY7Concept.transformed",
-      "sha256": "36108116637db8c8a56bf7740a62a61fcf914189a267838cbb4e93dd6a7737be"
+      "sha256": "d61e8e592f3f4e4ba9df5b78a83f976560cd0b44cdf8e97e87c28d7b65e58cbf"
     }
   ]
 }
