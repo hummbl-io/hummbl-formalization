@@ -1,11 +1,14 @@
 /-
 # Base120 IN2: Premortem Analysis
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN2
 
-/-- Formal representation of Premortem Analysis -/
+/-- Stub for Premortem Analysis: two distinct constructors only. -/
 inductive IN2Concept where
   | base
   | transformed

@@ -1,11 +1,14 @@
 /-
 # Base120 SY6: Feedback Structure Mapping
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY6
 
-/-- Formal representation of Feedback Structure Mapping -/
+/-- Stub for Feedback Structure Mapping: two distinct constructors only. -/
 inductive SY6Concept where
   | base
   | transformed

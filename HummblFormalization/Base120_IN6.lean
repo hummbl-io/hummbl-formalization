@@ -1,11 +1,14 @@
 /-
 # Base120 IN6: Inverse/Proof by Contradiction
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN6
 
-/-- Formal representation of Inverse/Proof by Contradiction -/
+/-- Stub for Inverse/Proof by Contradiction: two distinct constructors only. -/
 inductive IN6Concept where
   | base
   | transformed
