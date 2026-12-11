@@ -1,7 +1,8 @@
 # Hamlet commission pilot: specification
 
-- **Status:** v0.2. The owner approved v0.1 and these corrections on 2026-12-11.
-  Section 9 lists what changed. Independent peer review of v0.2 is pending.
+- **Status:** v0.3. The owner approved v0.1 and both sets of corrections on
+  2026-12-11. Section 9 lists what changed. Independent peer review of v0.3 is
+  pending.
   Nothing here is proved, admitted or built.
 - **Date:** 2026-12-11
 - **Author:** `claude-code`
@@ -16,18 +17,18 @@ test a HUMMBL claim about acting on shared state.
 
 ### 1.1 The claim under test
 
-> What an agent saw is only known to be true as of when it saw it. A document
-> alone can't show whether its issuer authorized it. Acting is safe if the
-> order is checked against the issuer's record in the same step, or if an
-> earlier check against that record is tied to the exact document acted on.
-> This assumes orders are never revoked.
+> What an agent saw was true when it saw it, but may have changed since. A
+> document alone doesn't always show whether its issuer authorized it. Acting
+> is safe if the order is checked against the issuer's record in the same step,
+> or if an earlier check against that record is tied to the exact document acted
+> on. This assumes orders are never revoked.
 
 "Safe" means only that every order carried out was issued. The claim gives two
 checks that are enough. It does not say they are the only ones.
 
-In fleet terms, a plan, a review or a permission is only known to be true as
-of the version someone observed. The artifact can change, and the artifact
-alone may not show that it changed.
+In fleet terms, a plan, a review or a permission describes the version someone
+observed. The artifact can change, and the artifact alone may not show that it
+changed.
 
 ### 1.2 Why this plot thread
 
@@ -119,9 +120,9 @@ Each fact carries one value from each column.
 
 | ID | Fact | Where | Lines | Tags |
 |---|---|---|---|---|
-| E1 | Claudius's sealed process orders Hamlet's death | 4.3, "The present death of Hamlet. Do it, England" | 4544, 4554–4556 | enacted, textual |
+| E1 | Claudius's "sovereign process" to England calls for Hamlet's death | 4.3, "The present death of Hamlet. Do it, England" | 4554–4556 | enacted, textual |
 | E2 | Hamlet unsealed the commission and read an order for his own death | 5.2, "to unseal / Their grand commission" | 6002–6010 | reported, textual |
-| E3 | Hamlet hands Horatio "the commission". That it is the original from E2 is our inference | 5.2, "Here's the commission, read it at more leisure" | 6016 | enacted, textual |
+| E3 | Hamlet offers Horatio "the commission" to read | 5.2, "Here's the commission, read it at more leisure" | 6016 | enacted, textual |
 | E4 | Hamlet wrote a replacement ordering the bearers' deaths | 5.2, "Devis'd a new commission" | 6026, 6037–6046 | reported, textual |
 | E5 | He sealed it with a signet matching the Danish seal | 5.2, "I had my father's signet in my purse" | 6053–6056 | reported, textual |
 | E6 | The swap went unnoticed | 5.2, "The changeling never known" | 6057 | reported, textual |
@@ -134,8 +135,14 @@ Each fact carries one value from each column.
 
 The swap (E2, E4–E6) is never staged. We know it from Hamlet's account. E1,
 E7 and E8 support that account from outside it: Claudius ordered one death,
-England reports another, and Horatio, who was handed a commission, denies that
-the King ordered it. This support is limited: Horatio may be relying on Hamlet.
+England reports another, and Horatio, who was offered a commission to read,
+denies that the King ordered it. This support is limited: Horatio may be
+relying on Hamlet.
+
+Two readings here are ours, and no theorem uses either. The commission in E3 is
+the original from E2. The process in E1 was sealed: Claudius says only that
+"everything is seal'd and done / That else leans on th'affair" (4544–4545). E2
+does say that Hamlet had to unseal the commission.
 
 ### 2.4 Excluded passage
 
@@ -234,8 +241,8 @@ length, so a rule cannot separate them by using the clock. Both replay under
 | A1 | A seal is a yes/no property and a matching signet produces a valid one | H3 and H4 need a richer seal |
 | A2 | `issued` only grows, so orders are never revoked | H5 and H7 do not cover revocation, and neither does the claim |
 | A3 | Hamlet's account of the swap is accurate | `play` becomes a hypothetical trace; the general theorems still hold |
-| A4 | An agent's evidence is the document's contents and seal | An outside channel would give England more to go on |
-| A5 | Travel, custody and timing do not matter | None expected; no theorem mentions them |
+| A4 | An agent's evidence is the document's contents and seal, and the tick at which it saw them | An outside channel would give England more to go on |
+| A5 | Travel, custody and real elapsed time do not matter. Event order and ticks do, and the model keeps both | None expected; no theorem mentions travel, custody or elapsed time |
 | A6 | England inspected before acting (E11) | `inspect england` is dropped from both traces; H4 is restated over what `execute` shows England |
 | A7 | `approve` and `sameStep` can read the issuer's record exactly as it is at that moment | H5 and H7 say nothing about a delayed or forged record |
 
@@ -254,19 +261,22 @@ length, so a rule cannot separate them by using the clock. Both replay under
 | ID | Informal statement | Kind | Rests on |
 |---|---|---|---|
 | H1 `asOf_sound` | For every policy and event list `es` that replays to `w`: if `w.seen a = (d, t)`, then the first `t` events of `es` replay to a world whose packet is `d` | General | Model only |
-| H2 `seen_goes_stale` | In the world `play` replays to, Claudius's `seen` entry is `({killHamlet, sealed}, 1)`. That was the packet after event 1 and is not the packet now, and no later event in `play` is by him | Witness | A3 |
+| H2 `seen_goes_stale` | Under `open`, `play` replays to a world where Claudius's `seen` entry is `({killHamlet, sealed}, 1)`. That was the packet after event 1 and is not the packet now, and no later event in `play` is by him | Witness | A3 |
 | H3 `exclusive_seal_sound` | For every policy: if every `alter` in `es` has `hasSignet = false`, then in the world `es` replays to, a sealed packet's order is in `issued` | General | A1 |
-| H4 `no_document_rule` | After the first three events of `play` and of `genuine`, `seen england` is equal, so every function from that entry to yes/no gives the same answer. The packet's order is in `issued` in `genuine` and not in `play` | Impossibility | A1, A4, A6, and E12, which is counterfactual |
+| H4 `no_document_rule` | Under `open`, after the first three events of `play` and of `genuine`, `seen england` is equal, so every function from that entry to yes/no gives the same answer. But `authorized` (below) is true in `genuine` and false in `play` | Impossibility | A1, A4, A6, and E12, which is counterfactual |
 | H5 `issuer_checked_safe` | Under `sameStep`, every order in `done` is in `issued`, for every event list that replays | General | A2, A7 |
 | H6 `split_check_unsafe` | Under `split`, some event list replays to a world with an order in `done` that is not in `issued` | Counterexample | Hypothetical approval; not in the play |
 | H7 `bound_approval_safe` | Under `bound`, every order in `done` is in `issued`, for every event list that replays | General | A2, A7, hypothetical approval |
+
+`authorized w` is true exactly when `w.packet` holds a document whose order is
+in `w.issued`. It reads the whole world, not one agent's view.
 
 How the claim maps to the theorems:
 
 | Part of the claim | Theorems |
 |---|---|
-| What was seen is known true only as of then | H1, H2 |
-| A document alone can't show authorization | H4. H3 gives the exception: it can when nobody else has the signet |
+| What was seen was true then, but may have changed | H1 for "was true", H2 for "may have changed" |
+| A document alone doesn't always show authorization | H4, by one matched pair of cases. H3 gives a case where the seal is enough: nobody else has the signet |
 | Checked in the same step | H5 |
 | Earlier check tied to the exact document | H7. H6 shows why the tie is needed |
 
@@ -289,7 +299,7 @@ with a required result.
 | C1 | H1 | `[issue killHamlet]` | `open` | `seen claudius = ({killHamlet, sealed}, 1)`, so H1 is not empty |
 | C2 | H3 | `[issue killHamlet, inspect england]` | `open` | The hypothesis holds and the packet is sealed, so H3 is not empty |
 | C3 | H3 | First two events of `play` | `open` | With the signet allowed, the packet is sealed and its order is not in `issued` |
-| C4 | H4 | First three events of `play` and of `genuine` | `open` | A rule that also reads `issued` tells them apart |
+| C4 | H4 | First three events of `play` and of `genuine` | `open` | `authorized` is false after `play`'s three events and true after `genuine`'s |
 | C5 | H5 | `[issue killHamlet, execute england]` | `sameStep` | Replays, with `done = [killHamlet]`, so the policy does not refuse everything |
 | C6 | H5 | `play` | `open`, then `sameStep` | Under `open`, carries out an order never issued. Under `sameStep`, fails |
 | C7 | H6 | `[issue killHamlet, approve england, alter hamlet killBearers true, execute england]` | `split`, then `bound` | Under `split`, this is H6's witness. Under `bound`, fails |
@@ -414,12 +424,14 @@ Approved by the owner in session on 2026-12-11.
 
 | # | Decision | Outcome |
 |---|---|---|
-| D1 | The claim in 1.1 | v0.1 wording approved, then replaced by the v0.2 wording, also approved |
+| D1 | The claim in 1.1 | Approved as worded in v0.3, replacing the approved v0.1 and v0.2 wordings |
 | D2 | Scope of the theorems | H6 and H7 are included. They match how reviews bind to an exact head |
 | D3 | Timing | No Lean until #86 is settled |
-| D4 | Second exhibit | The Mousetrap (3.2): evidence that is ambiguous rather than outdated |
+| D4 | Second exhibit | The Mousetrap (Act 3, scene 2 of the play): evidence that is ambiguous rather than outdated |
 
-## 9. Changes from v0.1
+## 9. Changes since v0.1
+
+### 9.1 From v0.1 to v0.2
 
 v0.1 was commit `06db4e2d75f4c5f16ed787382378b83e82d0c169`. Two reviews covered
 it. `pi` returned adopt, but its transcript shows no examination of the
@@ -437,7 +449,22 @@ findings.
 | P2: overlap with #82 is conceptual, not a proof | 4.4 corrected, `GovernanceComposeExhibit` added |
 
 Codex also answered that the v0.1 claim was stronger than its theorems. Section
-1.1 is reworded, and 4.1 maps each part to a theorem.
+1.1 was reworded, and 4.1 maps each part to a theorem.
+
+### 9.2 From v0.2 to v0.3
+
+v0.2 was commit `2aa554473bf6b697de7553abb964044b967fc54d`. A second Codex
+review returned adopt-with-edits with six findings. It judged H1 and H3 to H7
+true.
+
+| Codex finding on v0.2 | Change |
+|---|---|
+| P1: H2 names no policy, and `play` replays only under `open` | H2 and H4 now say `open` |
+| P1: the claim speaks of knowledge, and "can't show" is broader than H4 | 1.1 reworded; the mapping in 4.1 says that H4 is one matched pair |
+| P2: E1 and E3 say more than their lines | Both reworded; our readings are listed under the table |
+| P2: A4 and A5 do not match the model's use of ticks and order | Both corrected |
+| P2: C4 uses an undefined rule | `authorized` defined in 4.1 and used in H4 and C4 |
+| P2: D4's "3.2" looks like a section of this spec | It meant Act 3, scene 2, and now says so |
 
 ## Verification receipt
 
