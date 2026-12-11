@@ -1,8 +1,8 @@
 # Hamlet commission pilot: specification
 
-- **Status:** v0.3. The owner approved v0.1 and both sets of corrections on
-  2026-12-11. Section 9 lists what changed. Independent peer review of v0.3 is
-  pending.
+- **Status:** v0.4. The owner approved v0.1 and the v0.2 and v0.3 corrections on
+  2026-12-11. v0.4 adds references only. Section 9 lists what changed.
+  Independent peer review of v0.4 is pending.
   Nothing here is proved, admitted or built.
 - **Date:** 2026-12-11
 - **Author:** `claude-code`
@@ -58,6 +58,13 @@ cannot observe, so the claim is about what a check can and cannot establish.
   Forest and Cavazza, "Structural Analysis of Narratives with the Coq Proof
   Assistant" (ITP 2011), is earlier work. Only its abstract-level description
   has been read for this draft.
+- That this is the first Lean proof about checking an agent's action before it
+  runs. Diefenbach, "A Bounded, Machine-Checkable Governance Kernel for
+  Trust-Gated Agent Execution" (2026), reports a Lean 4 theorem that an open
+  circuit blocks a spending action before the budget changes. Tether (Sistla and
+  others, 2026) enforces stateful agent policies written in Lean 4. H5 is in
+  the same family. From their abstracts, neither is about a forged document or
+  an issuer's record. Only the abstracts have been read.
 - That any HUMMBL service implements this model.
 - That an issuer check was possible in the play. Section 3.5 covers this.
 - That checking the issuer's record is *necessary* for safety.
@@ -330,9 +337,14 @@ Read at the heads shown, on 2026-12-11.
 | #84 `98ce0e17` | `FencingLeaseExhibit` | `stale_write_rejected` | Related stale-actor defence. It has no issuer or document |
 
 None of these modules states H1, H3, H5 or H7 for issued orders and documents.
-`GovernanceComposeExhibit` was read in part: its general trace and shield
-theorems and its list of declarations. Read it in full before H5 and H7 are
-frozen.
+All of `GovernanceComposeExhibit` has been read. Two details matter for reuse:
+
+- Its `step` always returns a state, while ours can fail. To apply
+  `guardSystem_trace_preserved`, use `Option World` as the state, keep `none`
+  as `none`, and let the invariant hold for `none`.
+- Its `shieldStep` refuses an event by staying in the same state. Ours fails
+  the whole replay. H5 is therefore not a direct instance of
+  `shield_trace_preserved`.
 
 ### 4.5 Finite check
 
@@ -374,7 +386,10 @@ and admits nothing.
 
 `semantic_review` stays `pending` until an independent peer reviewer from another model
 lineage answers these questions. The Base120 review protocol puts debate about
-meaning out of scope. This pilot needs that debate.
+meaning out of scope. This pilot needs that debate: compiling does not show that
+a statement says what was intended. Zhang and others (2026) measured that gap
+for machine-translated statements. It ranged from 1.3 to 29.5 percentage points
+across eight systems.
 
 1. Does each event match its ledger row and tags?
 2. Does any theorem depend on an interpretive or counterfactual fact without
@@ -466,6 +481,13 @@ true.
 | P2: C4 uses an undefined rule | `authorized` defined in 4.1 and used in H4 and C4 |
 | P2: D4's "3.2" looks like a section of this spec | It meant Act 3, scene 2, and now says so |
 
+### 9.3 From v0.3 to v0.4
+
+v0.3 was commit `466af23736190938962b683eaccc291371292ad9` and was not reviewed.
+v0.4 adds related work to 1.4 and 5.3, and completes the reading of
+`GovernanceComposeExhibit` in 4.4. The claim, evidence, model, theorems and
+controls are unchanged.
+
 ## Verification receipt
 
 Commands run on 2026-12-11 for the GitHub state above.
@@ -484,5 +506,12 @@ External sources:
 - [Project Gutenberg #1524](https://www.gutenberg.org/ebooks/1524)
 - [Project Gutenberg #2265](https://www.gutenberg.org/ebooks/2265)
 - [Bosser et al. 2011](https://research.tees.ac.uk/en/publications/structural-analysis-of-narratives-with-the-coq-proof-assistant/)
+- [Diefenbach 2026](https://doi.org/10.5281/zenodo.21488065), version
+  `d4-kernel-preprint-v2-2026-07-22`, read through its DataCite record
+- [Sistla et al. 2026, Tether](https://arxiv.org/abs/2611.25599v1), abstract
+- [Zhang et al. 2026, Beyond Compilation](https://arxiv.org/abs/2606.31002v5),
+  abstract
+- These three were found through the prior-art report in the open PR
+  `hummbl-io/agents#2567`, then checked at the records above
 - [Folger XML downloads](https://folgerdigitaltexts.org/download/xml.html),
   read through a search summary, not the licence page itself
