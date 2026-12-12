@@ -7,8 +7,9 @@ Stages per manifest:
   3. negative tests (altered claim, stale hash, planted sorry are rejected)
   4. bibliography_claim_id allocation against research/claims-index.json
   5. axiom manifest: `#print axioms` per frozen statement via `lake env lean`,
-     compared against the recorded `axioms` field. Skipped when the manifest
-     declares `"axiom_inspection": "not_run"`, or with --static-only.
+     compared against the recorded `axioms` field. Skipped with
+     --static-only, when the module is not built in this environment, or for
+     Base120 stubs. A manifest cannot opt out.
 
 `--write-axioms` populates the `axioms` fields from a live kernel report,
 then re-verifies them in the same run.
@@ -42,6 +43,9 @@ FORBIDDEN = re.compile(
 )
 FORBIDDEN_AXIOMS = {"sorryAx"}
 SCHEMA = "seed-lab.admitted.v0.2"
+# Every Base120 family file is a stub: it must say so in its header, so a
+# doctrine-named module cannot be cited as a formalization of that doctrine.
+BASE120_SCOPE_MARKER = "Scope: stub. Proves only that the two constructors are distinct"
 
 CORE_MANIFESTS = [
     {
@@ -170,6 +174,16 @@ def check_claim_ids(records: list[dict], claims: dict) -> list[str]:
     return errors
 
 
+def check_manifest_fields(data: dict, adm: Path) -> str | None:
+    """Fields that would let a manifest switch off its own audit."""
+    if "axiom_inspection" in data:
+        return (
+            f"{adm}: axiom_inspection is no longer accepted; the axiom stage "
+            "cannot be switched off by the manifest"
+        )
+    return None
+
+
 def negative_tests(src: str, records: list[dict]) -> list[str]:
     errors = []
     bogus = dict(records[0])
@@ -190,6 +204,8 @@ def negative_tests(src: str, records: list[dict]) -> list[str]:
     ):
         if not check_forbidden(src + "\n" + planted + "\n", "poison"):
             errors.append(f"planted form was not rejected: {planted!r}")
+    if not check_manifest_fields({"axiom_inspection": "not_run"}, Path("poison.json")):
+        errors.append("axiom_inspection opt-out was not rejected")
     return errors
 
 
@@ -243,6 +259,13 @@ def discover_base120() -> tuple[list[dict], str | None]:
     not_imported = sorted(lean_modules - imported)
     if not_imported:
         return [], "not imported by Base120.lean: " + ", ".join(not_imported)
+    for spec in specs:
+        text = spec["lean"].read_text(encoding="utf-8")
+        if BASE120_SCOPE_MARKER not in text:
+            return [], (
+                f"{spec['module']}: missing scope marker "
+                f"{BASE120_SCOPE_MARKER!r} in the header"
+            )
     return specs, None
 
 
@@ -384,6 +407,9 @@ def main() -> int:
             return fail(f"unexpected schema in {adm}")
         if data.get("module") != spec["module"]:
             return fail(f"module path mismatch in {adm}")
+        field_err = check_manifest_fields(data, adm)
+        if field_err:
+            return fail(field_err)
         hits = check_forbidden(src, lean.name)
         if hits:
             return fail("forbidden token:\n  " + "\n  ".join(hits))
@@ -411,11 +437,6 @@ def main() -> int:
             print(f"AXIOM SKIP: {spec['module']} Base120 stub (textual only)")
             n_stmt += len(recs)
             n_base120 += 1
-            n_axiom_skipped += len(recs)
-            continue
-        if data.get("axiom_inspection") == "not_run":
-            print(f"AXIOM SKIP: {adm} declares axiom_inspection=not_run")
-            n_stmt += len(recs)
             n_axiom_skipped += len(recs)
             continue
         if not module_importable(spec["module"]):

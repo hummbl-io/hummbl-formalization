@@ -69,6 +69,15 @@ jobs:
       - name: Check docs layout
         run: python3 scripts/docs-layout-check.py --check
 
+      - name: Check pins
+        run: python3 scripts/check_pins.py
+
+      - name: Check admission coverage
+        run: python3 scripts/seed_lab/coverage_check.py
+
+      - name: Check license claims
+        run: python3 scripts/check_license.py
+
   external-check:
     name: External kernel check (leanchecker)
     runs-on: [self-hosted, Linux]

@@ -103,3 +103,11 @@ python scripts/seed_lab/external_check.py
 ## License
 
 Proprietary — all rights reserved. See [LICENSE](LICENSE).
+
+## Logic and linguistics pilots
+
+`HummblFormalization.Logic` defines a small propositional proof system and
+proves soundness against Boolean valuation semantics. `HummblFormalization.Linguistics`
+uses indexed syntax trees and finite number/person features to prove parser
+soundness for a subject--verb agreement fragment. These are typed pilots;
+empirical language claims still require explicit data and evidence.

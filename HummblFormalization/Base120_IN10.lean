@@ -1,11 +1,14 @@
 /-
 # Base120 IN10: Red Teaming
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN10
 
-/-- Formal representation of Red Teaming -/
+/-- Stub for Red Teaming: two distinct constructors only. -/
 inductive IN10Concept where
   | base
   | transformed
