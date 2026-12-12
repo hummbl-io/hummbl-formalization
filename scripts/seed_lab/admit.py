@@ -84,6 +84,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "TameSlice.lean",
+        "admitted": ROOT / "research" / "tame-slice" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TameSlice.lean",
+    },
 ]
 
 SORRY_ONLY = [

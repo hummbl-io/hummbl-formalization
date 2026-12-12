@@ -21,3 +21,4 @@ import HummblFormalization.Physics.KinematicsWithDim
 import HummblFormalization.Base120.BondingRules
 import HummblFormalization.Logic.IntuitionisticTheorems
 import HummblFormalization.Linguistics.DeterminerGrammar
+import HummblFormalization.TameSlice
