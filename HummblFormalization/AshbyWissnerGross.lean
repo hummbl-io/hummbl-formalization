@@ -77,7 +77,7 @@ Wissner-Gross's causal entropic principle are "dual statements."
 -/
 
 import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 namespace HummblFormalization.AshbyWissnerGross

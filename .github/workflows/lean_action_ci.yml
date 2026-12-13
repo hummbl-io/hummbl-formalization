@@ -61,13 +61,22 @@ jobs:
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt. Does not run the Wolfram PoC.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Base120
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.AshbyFiniteVariety HummblFormalization.Base120
 
       - name: Admit Init-only statements
         run: python3 scripts/seed_lab/admit.py
 
       - name: Check docs layout
         run: python3 scripts/docs-layout-check.py --check
+
+      - name: Check pins
+        run: python3 scripts/check_pins.py
+
+      - name: Check admission coverage
+        run: python3 scripts/seed_lab/coverage_check.py
+
+      - name: Check license claims
+        run: python3 scripts/check_license.py
 
   external-check:
     name: External kernel check (leanchecker)
@@ -99,7 +108,7 @@ jobs:
         run: elan toolchain install "$(cat lean-toolchain)"
 
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.AshbyFiniteVariety
 
       # The exporter reads this repository's oleans, so compile its pinned
       # source with this repository's exact Lean toolchain. The helper

@@ -65,7 +65,7 @@ afterward.
 
 ## License
 
-Apache 2.0 — see [LICENSE](LICENSE).
+Proprietary — all rights reserved. See [LICENSE](LICENSE).
 
 ## Logic and linguistics pilots
 

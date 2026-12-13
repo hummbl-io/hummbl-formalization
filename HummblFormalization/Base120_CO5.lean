@@ -1,11 +1,14 @@
 /-
 # Base120 CO5: Emergence
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO5
 
-/-- Formal representation of Emergence -/
+/-- Stub for Emergence: two distinct constructors only. -/
 inductive CO5Concept where
   | base
   | transformed

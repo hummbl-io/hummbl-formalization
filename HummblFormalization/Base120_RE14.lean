@@ -1,11 +1,14 @@
 /-
 # Base120 RE14: Spiral Learning
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.RE14
 
-/-- Formal representation of Spiral Learning -/
+/-- Stub for Spiral Learning: two distinct constructors only. -/
 inductive RE14Concept where
   | base
   | transformed

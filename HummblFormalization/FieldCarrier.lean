@@ -469,12 +469,12 @@ theorem cellConflict_ab_to_a_bc (a b c : Grid 2 2) {bc : Grid 2 2}
     | none => simp [ha, hb] at h
     | some vb =>
       simp [ha, hb] at h
-      simp [hbcg, hb, ha]
+      simp [hbcg, hb]
       cases hc : c.get x y with
       | none => simp [h]
       | some vc =>
         have heq := cellConflict_false_eq b c x y nbcxy hb hc
-        simp [hc, heq]
+        simp
         exact (heq ▸ h)
 
 theorem hasConflict_of_cell (a b : Grid 2 2) {x y : Fin 2}

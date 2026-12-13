@@ -1,11 +1,14 @@
 /-
 # Base120 SY4: Requisite Variety
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY4
 
-/-- Formal representation of Requisite Variety -/
+/-- Stub for Requisite Variety: two distinct constructors only. -/
 inductive SY4Concept where
   | base
   | transformed

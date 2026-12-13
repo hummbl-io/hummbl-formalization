@@ -2,6 +2,7 @@
 -- Import modules here that should be built as part of the library.
 import HummblFormalization.Basic
 import HummblFormalization.AshbyWissnerGross
+import HummblFormalization.AshbyFiniteVariety
 import HummblFormalization.SeedLab
 import HummblFormalization.Transformations
 import HummblFormalization.FieldCarrier
@@ -9,6 +10,7 @@ import HummblFormalization.CriticalLineExhibit
 import HummblFormalization.InversionExhibit
 import HummblFormalization.Base120
 import HummblFormalization.Tenable
+import HummblFormalization.TenableTheory
 import HummblFormalization.Logic
 import HummblFormalization.Linguistics
 import HummblFormalization.Physics.Dimensional
