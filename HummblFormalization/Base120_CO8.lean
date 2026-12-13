@@ -1,11 +1,14 @@
 /-
 # Base120 CO8: Layered Abstraction
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO8
 
-/-- Formal representation of Layered Abstraction -/
+/-- Stub for Layered Abstraction: two distinct constructors only. -/
 inductive CO8Concept where
   | base
   | transformed

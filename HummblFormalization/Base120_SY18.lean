@@ -1,11 +1,14 @@
 /-
 # Base120 SY18: Measurement & Telemetry
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY18
 
-/-- Formal representation of Measurement & Telemetry -/
+/-- Stub for Measurement & Telemetry: two distinct constructors only. -/
 inductive SY18Concept where
   | base
   | transformed

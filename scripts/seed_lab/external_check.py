@@ -41,8 +41,9 @@ MODULES = [
     "HummblFormalization.Transformations",
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
-    "HummblFormalization.Base120.PipelineAlgebra",
+    "HummblFormalization.TenableTheory",
     "HummblFormalization.AshbyWissnerGross",
+    "HummblFormalization.Base120.PipelineAlgebra",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

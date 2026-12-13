@@ -1,11 +1,14 @@
 /-
 # Base120 CO7: Network Effects
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO7
 
-/-- Formal representation of Network Effects -/
+/-- Stub for Network Effects: two distinct constructors only. -/
 inductive CO7Concept where
   | base
   | transformed

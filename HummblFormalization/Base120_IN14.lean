@@ -1,11 +1,14 @@
 /-
 # Base120 IN14: Second-Order Effects (Inverted)
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN14
 
-/-- Formal representation of Second-Order Effects (Inverted) -/
+/-- Stub for Second-Order Effects (Inverted): two distinct constructors only. -/
 inductive IN14Concept where
   | base
   | transformed

@@ -1,11 +1,14 @@
 /-
 # Base120 IN5: Negative Space Framing
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN5
 
-/-- Formal representation of Negative Space Framing -/
+/-- Stub for Negative Space Framing: two distinct constructors only. -/
 inductive IN5Concept where
   | base
   | transformed

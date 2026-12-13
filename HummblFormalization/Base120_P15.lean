@@ -1,11 +1,14 @@
 /-
 # Base120 P15: Assumption Surfacing
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P15
 
-/-- Formal representation of Assumption Surfacing -/
+/-- Stub for Assumption Surfacing: two distinct constructors only. -/
 inductive P15Concept where
   | base
   | transformed

@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/TenableTheory.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.1",
+  "imports": [
+    "HummblFormalization.Tenable"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "tenable.covered-add-blindspots",
+      "kind": "theorem",
+      "name": "covered_add_blindspots",
+      "text": "theorem covered_add_blindspots (Ps : List Perspective) :\n    (covered Ps).length + (blindspots Ps).length = 10",
+      "sha256": "bfd496c922eb3538ca8ca905183ef387a847f09e46f8210a7c541864b223ca26",
+      "bibliography_claim_id": "tenable.covered-add-blindspots",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.iff-blindspots-empty",
+      "kind": "theorem",
+      "name": "tenable_iff_blindspots_empty",
+      "text": "theorem tenable_iff_blindspots_empty (Ps : List Perspective) :\n    Tenable Ps ↔ blindspots Ps = []",
+      "sha256": "6874241c10605fdaaec5d1e75ff569b012e58841c2828d5deb8e91ac8a2d9ed1",
+      "bibliography_claim_id": "tenable.iff-blindspots-empty",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.singleton-untenable-le-9",
+      "kind": "theorem",
+      "name": "singleton_untenable_iff_coverCount_le_9",
+      "text": "theorem singleton_untenable_iff_coverCount_le_9 (p : Perspective) :\n    ¬ Tenable [p] ↔ coverCount p ≤ 9",
+      "sha256": "b8199b15105f697b9650535e94ac24fd37f41216ffc3f2a9d5adebc65888a066",
+      "bibliography_claim_id": "tenable.singleton-untenable-le-9",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.append-covers-blindspots",
+      "kind": "theorem",
+      "name": "append_tenable_iff_covers_blindspots",
+      "text": "theorem append_tenable_iff_covers_blindspots (Ps Qs : List Perspective) :\n    Tenable (Ps ++ Qs) ↔ HeldUnder (blindspots Ps) Qs",
+      "sha256": "a1dd3800ae9325fa75954c873f29d74328a64d2cc9afe14954e975a180ba5ca1",
+      "bibliography_claim_id": "tenable.append-covers-blindspots",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.blindspot-strict-shrink-iff",
+      "kind": "theorem",
+      "name": "blindspot_strict_shrink_iff",
+      "text": "theorem blindspot_strict_shrink_iff (q : Perspective) (Ps : List Perspective) :\n    (blindspots (q :: Ps)).length < (blindspots Ps).length ↔\n      ∃ r ∈ blindspots Ps, q.covers r = true",
+      "sha256": "f868c41a7b99cd6e38538084a74b105d125ff689e467019f18c4d3e73f919426",
+      "bibliography_claim_id": "tenable.blindspot-strict-shrink-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.cardinality-lower-bound",
+      "kind": "theorem",
+      "name": "tenable_cardinality_lower_bound",
+      "text": "theorem tenable_cardinality_lower_bound (k : Nat) (Ps : List Perspective)\n    (ht : Tenable Ps) (hcap : ∀ p ∈ Ps, coverCount p ≤ k) :\n    10 ≤ k * Ps.length",
+      "sha256": "fe70c77ec4fe35b9bc446906ecc2e9bab4e70da286e078e21e0b09a892072c70",
+      "bibliography_claim_id": "tenable.cardinality-lower-bound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.bullseye-length-ge-2",
+      "kind": "theorem",
+      "name": "bullseye_length_ge_2",
+      "text": "theorem bullseye_length_ge_2 (Ps : List Perspective) (hb : Bullseye Ps) :\n    2 ≤ Ps.length",
+      "sha256": "9b96832857b0ba179d3afa9da99386edb1ae8ceef1814b8689e35c2a0da776bf",
+      "bibliography_claim_id": "tenable.bullseye-length-ge-2",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.cap3-length-ge-4",
+      "kind": "theorem",
+      "name": "tenable_cap3_length_ge_4",
+      "text": "theorem tenable_cap3_length_ge_4 (Ps : List Perspective)\n    (ht : Tenable Ps) (hcap : ∀ p ∈ Ps, coverCount p ≤ 3) :\n    4 ≤ Ps.length",
+      "sha256": "15a272cf09d0608cd4b38c9af87beb6a446c6852f0959a26dec60209082f21a2",
+      "bibliography_claim_id": "tenable.cap3-length-ge-4",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.cap1-length-ge-10",
+      "kind": "theorem",
+      "name": "tenable_cap1_length_ge_10",
+      "text": "theorem tenable_cap1_length_ge_10 (Ps : List Perspective)\n    (ht : Tenable Ps) (hcap : ∀ p ∈ Ps, coverCount p ≤ 1) :\n    10 ≤ Ps.length",
+      "sha256": "b3f3149aa528eabbac135f382f5773e68f9d0425a488a0a2b6d565988d74bf5e",
+      "bibliography_claim_id": "tenable.cap1-length-ge-10",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.irredundant-unique-witness",
+      "kind": "theorem",
+      "name": "irredundant_iff_unique_witness",
+      "text": "theorem irredundant_iff_unique_witness (Ps : List Perspective) (ht : Tenable Ps) :\n    Irredundant Ps ↔\n      ∀ (pre post : List Perspective) (p : Perspective),\n        Ps = pre ++ p :: post →\n        ∃ r : RittelWebber, p.covers r = true ∧ coveredBy (pre ++ post) r = false",
+      "sha256": "221cb7ee98dcc12e6497dbab29caf8fecfc496994653ca8f8636304d238bdfba",
+      "bibliography_claim_id": "tenable.irredundant-unique-witness",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.irredundant-length-le-10",
+      "kind": "theorem",
+      "name": "irredundant_length_le_10",
+      "text": "theorem irredundant_length_le_10 (Ps : List Perspective)\n    (ht : Tenable Ps) (hirr : Irredundant Ps) : Ps.length ≤ 10",
+      "sha256": "f45c322e5ec42ad5fe72d6c4a8915c4cfc47da7899714506f6cf3fdfb9a8ca14",
+      "bibliography_claim_id": "tenable.irredundant-length-le-10",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.minimal-bullseye-bounds",
+      "kind": "theorem",
+      "name": "minimalBullseye_bounds",
+      "text": "theorem minimalBullseye_bounds (Ps : List Perspective) (hm : MinimalBullseye Ps) :\n    2 ≤ Ps.length ∧ Ps.length ≤ 10",
+      "sha256": "8903ed14c390fec3919b0056c77490e0c7da72e5ebe2a9da397d674bc14890ac",
+      "bibliography_claim_id": "tenable.minimal-bullseye-bounds",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.prune-bullseye-is-minimal",
+      "kind": "theorem",
+      "name": "prune_bullseye_is_minimal",
+      "text": "theorem prune_bullseye_is_minimal (Ps : List Perspective) (hb : Bullseye Ps) :\n    MinimalBullseye (prune Ps)",
+      "sha256": "527be97a1ea3f9c40fb55426e23de85bc26d54ddcb3a2949cbf5dd2791f7ea2e",
+      "bibliography_claim_id": "tenable.prune-bullseye-is-minimal",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.witness-has-minimal",
+      "kind": "theorem",
+      "name": "witness_has_minimal",
+      "text": "theorem witness_has_minimal (w : TenAbleWitness) :\n    ∃ Qs : List Perspective,\n      MinimalBullseye Qs ∧ (∀ q ∈ Qs, q ∈ w.lenses) ∧\n      2 ≤ Qs.length ∧ Qs.length ≤ 10",
+      "sha256": "751da455ceece9dced2394102556f44ed61e596bfa5d24b30d560178080abbd4",
+      "bibliography_claim_id": "tenable.witness-has-minimal",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.pair-minimal-bullseye",
+      "kind": "theorem",
+      "name": "pair_minimalBullseye",
+      "text": "theorem pair_minimalBullseye :\n    MinimalBullseye [alpha, beta] ∧ [alpha, beta].length = 2",
+      "sha256": "2ad5905d47fbbf4fbd2d847ded3f4960ecc738f9a108012315095f3fb27450da",
+      "bibliography_claim_id": "tenable.pair-minimal-bullseye",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.decagon-singleton-minimal",
+      "kind": "theorem",
+      "name": "decagon_singleton_minimalBullseye",
+      "text": "theorem decagon_singleton_minimalBullseye :\n    MinimalBullseye singletonLenses ∧ singletonLenses.length = 10",
+      "sha256": "14eb72a4140f226076d534fa7cf36aceb548f6070466fb1804eda5ba19694e31",
+      "bibliography_claim_id": "tenable.decagon-singleton-minimal",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

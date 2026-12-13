@@ -1,11 +1,14 @@
 /-
 # Base120 SY9: Phase Transitions & Tipping Points
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY9
 
-/-- Formal representation of Phase Transitions & Tipping Points -/
+/-- Stub for Phase Transitions & Tipping Points: two distinct constructors only. -/
 inductive SY9Concept where
   | base
   | transformed

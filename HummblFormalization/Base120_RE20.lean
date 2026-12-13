@@ -1,11 +1,14 @@
 /-
 # Base120 RE20: Recursive Governance (Guardrails that Learn)
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.RE20
 
-/-- Formal representation of Recursive Governance (Guardrails that Learn) -/
+/-- Stub for Recursive Governance (Guardrails that Learn): two distinct constructors only. -/
 inductive RE20Concept where
   | base
   | transformed
