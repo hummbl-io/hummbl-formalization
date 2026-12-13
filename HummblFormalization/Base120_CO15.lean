@@ -1,11 +1,14 @@
 /-
 # Base120 CO15: Combinatorial Design
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO15
 
-/-- Formal representation of Combinatorial Design -/
+/-- Stub for Combinatorial Design: two distinct constructors only. -/
 inductive CO15Concept where
   | base
   | transformed

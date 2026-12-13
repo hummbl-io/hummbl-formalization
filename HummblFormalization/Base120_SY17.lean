@@ -1,11 +1,14 @@
 /-
 # Base120 SY17: Policy Feedbacks
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY17
 
-/-- Formal representation of Policy Feedbacks -/
+/-- Stub for Policy Feedbacks: two distinct constructors only. -/
 inductive SY17Concept where
   | base
   | transformed

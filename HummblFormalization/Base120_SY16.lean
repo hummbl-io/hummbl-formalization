@@ -1,11 +1,14 @@
 /-
 # Base120 SY16: Ecosystem Strategy
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY16
 
-/-- Formal representation of Ecosystem Strategy -/
+/-- Stub for Ecosystem Strategy: two distinct constructors only. -/
 inductive SY16Concept where
   | base
   | transformed

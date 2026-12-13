@@ -1,11 +1,14 @@
 /-
 # Base120 DE6: Taxonomy/Classification
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.DE6
 
-/-- Formal representation of Taxonomy/Classification -/
+/-- Stub for Taxonomy/Classification: two distinct constructors only. -/
 inductive DE6Concept where
   | base
   | transformed
