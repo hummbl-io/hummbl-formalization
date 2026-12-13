@@ -43,6 +43,7 @@ MODULES = [
     "HummblFormalization.Transformations",
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
+    "HummblFormalization.TenableTheory",
     "HummblFormalization.AshbyWissnerGross",
 ]
 
