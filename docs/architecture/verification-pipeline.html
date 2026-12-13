@@ -40,6 +40,10 @@
   .swatch { width: 18px; height: 12px; display: inline-block; border-radius: 3px; flex-shrink: 0; }
   .node { cursor: pointer; transition: opacity 0.15s ease; }
   .node:hover rect, .node:hover path, .node:hover polygon { filter: brightness(1.22); }
+  .node:focus-visible, .group-header:focus-visible, button:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+  }
   .group-header { cursor: pointer; user-select: none; }
   .group-body.hidden { display: none; }
   .edge { fill: none; pointer-events: none; }
@@ -55,11 +59,11 @@
     <h1>hummbl-formalization — Lean 4 to External-Checker Verification Pipeline</h1>
     <div class="meta">Snapshot d403897d &bull; Toolchain leanprover/lean4:v4.34.1 &bull; 142 .lean files (127 manifests: 7 core + 120 Base120) &bull; 185 frozen statements</div>
   </div>
-  <div class="meta">Generated: 2026-12-08T15:08-05:00 &bull; Target: main (73f24b6)</div>
+  <div class="meta">Verification scope &bull; main at d403897d</div>
 </header>
 
 <div class="toolbar">
-  <span>Toggle layer groups (click canvas headers or buttons):</span>
+  <span>Use Tab to inspect components. Press Enter or Space to activate a control.</span>
   <button data-toggle="g-sources">1. Sources &amp; Manifests</button>
   <button data-toggle="g-build">2. Compiler &amp; Build</button>
   <button data-toggle="g-gates">3. Admission &amp; Layout Gates</button>
@@ -70,7 +74,7 @@
 
 <div class="layout">
   <div class="canvas-wrap">
-    <svg id="diagram" viewBox="0 0 1180 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verification pipeline architecture diagram">
+    <svg id="diagram" viewBox="0 0 1180 650" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Verification pipeline architecture diagram">
       <defs>
         <marker id="arr-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0,1 L9,5 L0,9 z" fill="#94a3b8" />
@@ -223,7 +227,7 @@
           <text x="12" y="58" class="node-sub">   120 Base120 + Basic/Base120)</text>
           <text x="12" y="72" class="node-sub">2. SHA-256 frozen statement hash</text>
           <text x="12" y="85" class="node-sub">3. Negative self-tests + claims ID</text>
-          <text x="12" y="98" class="node-sub">4. Live #print axioms audit</text>
+          <text x="12" y="98" class="node-sub">4. Live core audits only</text>
         </g>
 
         <g class="node" data-id="docs-gate" transform="translate(488,246)">
@@ -314,11 +318,11 @@
   </div>
 
   <aside class="sidebar">
-    <div class="card" id="inspector">
-      <h2>Component Inspector</h2>
-      <div class="detail-title" id="d-title">Hover or click any node</div>
+    <div class="card" id="inspector" role="region" aria-labelledby="inspector-heading" aria-live="polite" aria-atomic="true">
+      <h2 id="inspector-heading">Component Inspector</h2>
+      <div class="detail-title" id="d-title">Focus, hover over, or select a component</div>
       <div class="detail-path" id="d-path">hummbl-formalization/</div>
-      <p class="detail-desc" id="d-desc">Select a node on the diagram to inspect its exact file path, trust role, and verification contract. Click layer titles or toolbar buttons to collapse/expand groups.</p>
+      <p class="detail-desc" id="d-desc">Select a node on the diagram to inspect its exact file path, trust role, and verification contract. Use the toolbar or a layer heading to collapse or expand its group.</p>
       <div id="d-badges"><span class="badge b-healthy">17 nodes</span><span class="badge b-external">22 connections</span></div>
     </div>
 
@@ -361,7 +365,7 @@ const INFO = {
   "ext-deps": { title: "External Lean Libraries", path: "lakefile.toml (mathlib, physlib, Foundation)", status: "optional",
     desc: "Required only for Mathlib/Physlib/Foundation modules (AshbyWissnerGross, AgreementGrammar, FoundationBridge, Physics/*). Init-only modules have zero third-party Lean imports." },
   "admit": { title: "Admission Gate (admit.py)", path: "scripts/seed_lab/admit.py", status: "healthy",
-    desc: "Stdlib-only Python gate running 5 stages: comment-stripped forbidden token scan (sorry/admit/sorryAx/native_decide/axiom/partial/unsafe) across 7 core modules + 120 Base120 stubs + Basic/Base120, exact SHA-256 frozen statement checks, negative self-tests, claims-index validation, and live #print axioms audit." },
+    desc: "Stdlib-only Python gate running 5 stages: comment-stripped forbidden token scan (sorry/admit/sorryAx/native_decide/axiom/partial/unsafe) across 7 core modules + 120 Base120 stubs + Basic/Base120, exact SHA-256 frozen statement checks, negative self-tests, claims-index validation, and live #print axioms checks for importable core modules. The 120 Base120 stubs receive textual checks only, even after compilation." },
   "docs-gate": { title: "Docs Layout Gate", path: "scripts/docs-layout-check.py", status: "healthy",
     desc: "Stdlib-only guard enforcing hummbl.docs-layout.v1: verifies allowed root markdown, no loose files at docs/ root, up-to-date docs/README.md table counts, and runs throwaway negative self-tests." },
   "fail-gate": { title: "Fail / Reject Sink", path: "Exit code != 0 in CI", status: "error",
@@ -375,7 +379,7 @@ const INFO = {
   "arena-suite": { title: "Arena Soundness Corpus", path: ".cache/external/arena-tests/ (SHA-256 pinned GitHub release asset)", status: "healthy",
     desc: "Immutable release-asset mirror of 230 regular Lean Kernel Arena NDJSON files (137 good/*, 92 bad/*, plus good/init-prelude.ndjson) verified by SHA-256 before running external_check.py --soundness." },
   "ci-workflow": { title: "Lean Action CI Workflow", path: ".github/workflows/lean_action_ci.yml", status: "healthy",
-    desc: "Runs 3 jobs on self-hosted Linux runners: (1) seedlab (Init-only build + admit.py + docs-layout-check.py), (2) external-check (lean4export + plural checkers + soundness suite), (3) build (full Mathlib lake build + live axiom audit)." },
+    desc: "Runs 3 jobs on self-hosted Linux runners: (1) seedlab (Init-only build + admit.py + docs-layout-check.py), (2) external-check (lean4export + plural checkers + soundness suite), (3) build (full Mathlib lake build + live core axiom audit)." },
   "ext-driver": { title: "External Check Driver", path: "scripts/seed_lab/external_check.py", status: "healthy",
     desc: "Orchestrates importability probing, NDJSON export, plural checker verdicts (leanchecker, nanoda, sokonanoda, arena official), and --soundness corpus validation." },
   "banner-cli": { title: "Main.lean Banner Executable", path: "Main.lean (lake exe hummbl_formalization)", status: "optional",
@@ -391,15 +395,32 @@ function showDetail(id) {
   const lbl = d.status === "healthy" ? "Enforced / Healthy" : d.status === "error" ? "Rejection Gate" : "Optional / Conditional";
   document.getElementById("d-badges").innerHTML = `<span class="badge ${cls}">${lbl}</span>`;
 }
+// SVG groups and text lack the native focus and activation behavior of HTML buttons.
+function makeSvgButton(el, label) {
+  el.setAttribute("role", "button");
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("aria-label", label);
+  el.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+}
 document.querySelectorAll(".node").forEach(el => {
-  el.addEventListener("mouseenter", () => showDetail(el.dataset.id));
-  el.addEventListener("click", () => showDetail(el.dataset.id));
+  const id = el.dataset.id;
+  makeSvgButton(el, INFO[id].title);
+  el.setAttribute("aria-controls", "inspector");
+  const inspect = () => showDetail(id);
+  el.addEventListener("focus", inspect);
+  el.addEventListener("mouseenter", inspect);
+  el.addEventListener("click", inspect);
 });
 function toggleGroup(gid) {
   const grp = document.getElementById(gid);
   if (!grp) return;
   const hidden = grp.classList.toggle("hidden");
   document.querySelectorAll(`[data-toggle="${gid}"]`).forEach(el => {
+    el.setAttribute("aria-expanded", String(!hidden));
     if (el.tagName === "BUTTON") el.classList.toggle("collapsed", hidden);
     if (el.classList.contains("layer-title")) {
       el.textContent = (hidden ? "\u25B8 " : "\u25BE ") + el.textContent.slice(2);
@@ -407,6 +428,9 @@ function toggleGroup(gid) {
   });
 }
 document.querySelectorAll("[data-toggle]").forEach(el => {
+  if (el.classList.contains("group-header")) makeSvgButton(el, el.textContent.slice(2));
+  el.setAttribute("aria-controls", el.dataset.toggle);
+  el.setAttribute("aria-expanded", "true");
   el.addEventListener("click", () => toggleGroup(el.dataset.toggle));
 });
 document.getElementById("btn-reset").addEventListener("click", () => {

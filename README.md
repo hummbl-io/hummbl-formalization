@@ -39,7 +39,7 @@ Module headers in the `.lean` files are the scope of record for those proofs. Re
 Verification runs across local Lean elaboration, stdlib-only Python admission and docs-layout checks, and independent external-kernel replay (see the interactive diagram in [docs/architecture/verification-pipeline.html](docs/architecture/verification-pipeline.html)):
 
 1. **Elaboration (`lake build`)**: Compiles Lean modules under the exact pinned compiler in [lean-toolchain](lean-toolchain) (`leanprover/lean4:v4.34.1`).
-2. **Admission (`scripts/seed_lab/admit.py`)**: Strips comments and blocks forbidden tokens (`sorry`, `admit`, `sorryAx`, `native_decide`, `axiom`, `partial`, `unsafe`), verifies SHA-256 frozen statement hashes across 127 manifests (185 frozen statements across 7 core modules and 120 `Base120_*` stubs at `d403897d`), checks `bibliography_claim_id` entries in [research/claims-index.json](research/claims-index.json), runs negative self-tests, and audits live `#print axioms` output.
+2. **Admission (`scripts/seed_lab/admit.py`)**: Strips comments and blocks forbidden tokens (`sorry`, `admit`, `sorryAx`, `native_decide`, `axiom`, `partial`, `unsafe`), verifies SHA-256 frozen statement hashes across 127 manifests (185 frozen statements across 7 core modules and 120 `Base120_*` stubs at `d403897d`), checks `bibliography_claim_id` entries in [research/claims-index.json](research/claims-index.json), runs negative self-tests, and checks live `#print axioms` output for importable core modules. The 120 Base120 stubs receive textual checks only.
 3. **Repository checks** verify dependency pins, account for every Lean module, and compare license summaries with the license file. **Docs Layout (`scripts/docs-layout-check.py`)**: Enforces `hummbl.docs-layout.v1` and keeps [docs/README.md](docs/README.md) synced with document-class subdirectories.
 4. **Independent External Kernels (`scripts/seed_lab/external_check.py`)**: Exports compiled `.olean` modules with `lean4export` to NDJSON and replays them through `leanchecker` and optional independent Rust checkers (`nanoda`, `sokonanoda`) alongside a SHA-256 pinned 230-test Lean Kernel Arena soundness corpus.
 
@@ -60,7 +60,12 @@ python scripts/seed_lab/coverage_check.py
 python scripts/check_license.py
 ```
 
-*(On a fresh checkout, `lake` still resolves and fetches the package dependencies declared in `lakefile.toml`, while skipping compilation of Mathlib, Physlib, and Foundation. `admit.py` verifies all built Init-only manifests live and explicitly reports `AshbyWissnerGross` as `AXIOM SKIP` until the full build runs.)*
+On a fresh checkout, Lake resolves and fetches the dependencies in `lakefile.toml`.
+This build skips compiling Mathlib, Physlib, and Foundation. At `d403897d`, the
+commands above check 60 core statements live. The five statements in
+`AshbyWissnerGross` need the full build. The 120 Base120 stubs receive textual
+checks even when their `.olean` files exist. `admit.py` reports both groups
+as `AXIOM SKIP` on a fresh fast build.
 
 ### Full build (includes Mathlib, Physlib, and Foundation)
 
