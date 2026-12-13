@@ -84,6 +84,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/InversionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "TenableTheory.lean",
+        "admitted": ROOT / "research" / "tenable-theory" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TenableTheory.lean",
+    },
 ]
 
 SORRY_ONLY = [
