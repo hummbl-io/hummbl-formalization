@@ -1,11 +1,14 @@
 /-
 # Base120 DE10: Abstraction Laddering
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.DE10
 
-/-- Formal representation of Abstraction Laddering -/
+/-- Stub for Abstraction Laddering: two distinct constructors only. -/
 inductive DE10Concept where
   | base
   | transformed

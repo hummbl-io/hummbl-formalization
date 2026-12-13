@@ -1,11 +1,14 @@
 /-
 # Base120 CO3: Functional Composition
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO3
 
-/-- Formal representation of Functional Composition -/
+/-- Stub for Functional Composition: two distinct constructors only. -/
 inductive CO3Concept where
   | base
   | transformed

@@ -1,11 +1,14 @@
 /-
 # Base120 IN7: Boundary Testing
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN7
 
-/-- Formal representation of Boundary Testing -/
+/-- Stub for Boundary Testing: two distinct constructors only. -/
 inductive IN7Concept where
   | base
   | transformed

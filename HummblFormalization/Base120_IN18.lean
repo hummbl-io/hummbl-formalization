@@ -1,11 +1,14 @@
 /-
 # Base120 IN18: Kill-Criteria & Stop Rules
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.IN18
 
-/-- Formal representation of Kill-Criteria & Stop Rules -/
+/-- Stub for Kill-Criteria & Stop Rules: two distinct constructors only. -/
 inductive IN18Concept where
   | base
   | transformed

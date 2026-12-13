@@ -1,11 +1,14 @@
 /-
 # Base120 RE8: Bootstrapping
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.RE8
 
-/-- Formal representation of Bootstrapping -/
+/-- Stub for Bootstrapping: two distinct constructors only. -/
 inductive RE8Concept where
   | base
   | transformed
