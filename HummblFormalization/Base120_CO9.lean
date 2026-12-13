@@ -1,11 +1,14 @@
 /-
 # Base120 CO9: Interface Contracts
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO9
 
-/-- Formal representation of Interface Contracts -/
+/-- Stub for Interface Contracts: two distinct constructors only. -/
 inductive CO9Concept where
   | base
   | transformed

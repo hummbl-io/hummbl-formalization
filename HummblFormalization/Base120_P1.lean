@@ -1,11 +1,14 @@
 /-
 # Base120 P1: First Principles Framing
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P1
 
-/-- Formal representation of First Principles Framing -/
+/-- Stub for First Principles Framing: two distinct constructors only. -/
 inductive P1Concept where
   | base
   | transformed

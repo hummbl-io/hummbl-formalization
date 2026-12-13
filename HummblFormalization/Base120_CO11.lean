@@ -1,11 +1,14 @@
 /-
 # Base120 CO11: Pattern Composition (Tiling)
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO11
 
-/-- Formal representation of Pattern Composition (Tiling) -/
+/-- Stub for Pattern Composition (Tiling): two distinct constructors only. -/
 inductive CO11Concept where
   | base
   | transformed

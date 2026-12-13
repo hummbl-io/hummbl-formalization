@@ -1,11 +1,14 @@
 /-
 # Base120 P7: Perspective Switching
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P7
 
-/-- Formal representation of Perspective Switching -/
+/-- Stub for Perspective Switching: two distinct constructors only. -/
 inductive P7Concept where
   | base
   | transformed

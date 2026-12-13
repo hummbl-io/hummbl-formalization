@@ -1,11 +1,14 @@
 /-
 # Base120 CO10: Pipeline Orchestration
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO10
 
-/-- Formal representation of Pipeline Orchestration -/
+/-- Stub for Pipeline Orchestration: two distinct constructors only. -/
 inductive CO10Concept where
   | base
   | transformed
