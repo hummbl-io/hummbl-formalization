@@ -6,7 +6,7 @@ import Init
 Deepening exhibit for the Base120 **RE** (Recursion) family. Formalizes
 deterministic discrete iteration (`iter f n x`) without `partial`, `sorry`, or
 external dependencies, separating convergent processes (ranking-measure
-contraction and bounded monotone ascent) from non-convergent oscillators.
+contraction and bounded inflationary ascent) from non-convergent oscillators.
 Iteration algebra and convergence uniqueness hold over arbitrary types `α`;
 constructive measure convergence and executable search (`findFix`) assume
 `[DecidableEq α]` to decide fixed points without classical axioms.
@@ -27,9 +27,9 @@ constructive measure convergence and executable search (`findFix`) assume
    search proved sound with exact step minimality (`findFix_sound`), complete
    (`findFix_complete`), exact on failure (`findFix_none_iff`), and monotone in
    fuel (`findFix_mono`).
-5. **Bounded monotone ascent**: any non-decreasing operator on `Nat` bounded
-   above by `B` converges in `≤ B - x` steps (`bounded_monotone_converges`,
-   `bounded_monotone_stabilizes`).
+5. **Bounded inflationary ascent** requires `n ≤ f n ≤ B` for every `n ≤ B`.
+   From any `x ≤ B`, iteration reaches a fixed point in at most `B - x` steps
+   (`bounded_monotone_converges`, `bounded_monotone_stabilizes`).
 6. **Concrete contraction vs oscillation separation**:
    * `halve` (floor division by 2, characterized by `halve_spec`) satisfies
      strict measure decrease and converges to its unique fixed point `0` in
@@ -462,10 +462,10 @@ theorem measure_findFix_succeeds {α : Type} [DecidableEq α]
   exact ⟨k, iter f m x, hk, hsome, hconv, hmin⟩
 
 -------------------------------------------------------------------------------
--- Section 5: Bounded monotone ascent (discrete Kleene fixed-point theorem)
+-- Section 5: Bounded inflationary ascent on natural numbers
 -------------------------------------------------------------------------------
 
-/-- `f` is non-decreasing and stays within `[0, B]` on every `n ≤ B`. -/
+/-- Each input `n ≤ B` satisfies `n ≤ f n ≤ B`. No order preservation is required. -/
 def BoundedMonotone (B : Nat) (f : Nat → Nat) : Prop :=
   ∀ n : Nat, n ≤ B → n ≤ f n ∧ f n ≤ B
 
@@ -502,14 +502,14 @@ private theorem bounded_monotone_bound (B : Nat) (f : Nat → Nat)
         rw [iter_succ_inner]
         exact hfix'
 
-/-- Discrete bounded monotone convergence: any non-decreasing `f` bounded by `B`
-    converges from `x ≤ B` in at most `B - x` steps. -/
+/-- If `n ≤ f n ≤ B` for every `n ≤ B`, iteration from any `x ≤ B` reaches
+    a fixed point in at most `B - x` steps. -/
 theorem bounded_monotone_converges (B : Nat) (f : Nat → Nat)
     (hm : BoundedMonotone B f) (x : Nat) (hx : x ≤ B) :
     ∃ k : Nat, k ≤ B - x ∧ IsFixedPoint f (iter f k x) :=
   bounded_monotone_bound B f hm (B - x) x hx (Nat.le_refl (B - x))
 
-/-- Running a bounded monotone operator for `B - x` steps reaches its fixed point. -/
+/-- Under bounded inflationary ascent from `x ≤ B`, step `B - x` is a fixed point. -/
 theorem bounded_monotone_stabilizes (B : Nat) (f : Nat → Nat)
     (hm : BoundedMonotone B f) (x : Nat) (hx : x ≤ B) :
     IsFixedPoint f (iter f (B - x) x) := by

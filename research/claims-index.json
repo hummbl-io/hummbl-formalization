@@ -303,7 +303,7 @@
       "source": "HummblFormalization/RecursionExhibit.lean (findFix_mono)"
     },
     "re.bounded-monotone-converges": {
-      "text": "If f : Nat -> Nat is non-decreasing and stays within [0, B] on inputs <= B, then from any x <= B there exists k <= B - x such that iter f k x is a fixed point of f.",
+      "text": "If f : Nat -> Nat satisfies n <= f n <= B for every n <= B, then from any x <= B there exists k <= B - x such that iter f k x is a fixed point of f.",
       "source": "HummblFormalization/RecursionExhibit.lean (bounded_monotone_converges)"
     },
     "re.halve-converges-to-zero": {
