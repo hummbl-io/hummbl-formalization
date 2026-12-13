@@ -39,8 +39,8 @@ Module headers in the `.lean` files are the scope of record for those proofs. Re
 Verification runs across local Lean elaboration, stdlib-only Python admission and docs-layout checks, and independent external-kernel replay (see the interactive diagram in [docs/architecture/verification-pipeline.html](docs/architecture/verification-pipeline.html)):
 
 1. **Elaboration (`lake build`)**: Compiles Lean modules under the exact pinned compiler in [lean-toolchain](lean-toolchain) (`leanprover/lean4:v4.34.1`).
-2. **Admission (`scripts/seed_lab/admit.py`)**: Strips comments and blocks forbidden tokens (`sorry`, `admit`, `sorryAx`, `native_decide`, `axiom`, `partial`, `unsafe`), verifies SHA-256 frozen statement hashes across 126 manifests (169 frozen statements: 6 core modules + 120 `Base120_*` stubs), checks `bibliography_claim_id` entries in [research/claims-index.json](research/claims-index.json), runs negative self-tests, and audits live `#print axioms` output.
-3. **Docs Layout (`scripts/docs-layout-check.py`)**: Enforces `hummbl.docs-layout.v1` and keeps [docs/README.md](docs/README.md) synced with document-class subdirectories.
+2. **Admission (`scripts/seed_lab/admit.py`)**: Strips comments and blocks forbidden tokens (`sorry`, `admit`, `sorryAx`, `native_decide`, `axiom`, `partial`, `unsafe`), verifies SHA-256 frozen statement hashes across 127 manifests (185 frozen statements across 7 core modules and 120 `Base120_*` stubs at `d403897d`), checks `bibliography_claim_id` entries in [research/claims-index.json](research/claims-index.json), runs negative self-tests, and audits live `#print axioms` output.
+3. **Repository checks** verify dependency pins, account for every Lean module, and compare license summaries with the license file. **Docs Layout (`scripts/docs-layout-check.py`)**: Enforces `hummbl.docs-layout.v1` and keeps [docs/README.md](docs/README.md) synced with document-class subdirectories.
 4. **Independent External Kernels (`scripts/seed_lab/external_check.py`)**: Exports compiled `.olean` modules with `lean4export` to NDJSON and replays them through `leanchecker` and optional independent Rust checkers (`nanoda`, `sokonanoda`) alongside a SHA-256 pinned 230-test Lean Kernel Arena soundness corpus.
 
 `lake exe hummbl_formalization` prints a banner only. It is **not** a `sorry` audit and **not** a verification receipt. `scripts/poc_oracle_bridge.py` is a design note, not a gate.
@@ -52,9 +52,12 @@ Install [elan](https://github.com/leanprover/elan) and use the exact pin in [lea
 ### Fast path (Init-only targets — skips compiling Mathlib)
 
 ```bash
-lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.InversionExhibit HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.Tenable
+lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.InversionExhibit HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.Tenable HummblFormalization.TenableTheory
 python scripts/seed_lab/admit.py
 python scripts/docs-layout-check.py --check
+python scripts/check_pins.py
+python scripts/seed_lab/coverage_check.py
+python scripts/check_license.py
 ```
 
 *(On a fresh checkout, `lake` still resolves and fetches the package dependencies declared in `lakefile.toml`, while skipping compilation of Mathlib, Physlib, and Foundation. `admit.py` verifies all built Init-only manifests live and explicitly reports `AshbyWissnerGross` as `AXIOM SKIP` until the full build runs.)*

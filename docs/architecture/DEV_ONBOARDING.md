@@ -33,15 +33,18 @@ python --version
 ```
 
 ### 4. Fast path — Build Init-only modules (skips compiling Mathlib)
-Builds the six Init-only `seedlab` CI targets (`SeedLab`, `Transformations`, `Basic`, `FieldCarrier`, `CriticalLineExhibit`, `Base120`) plus the other three Init-only modules (`InversionExhibit`, `Base120.BondingRules`, `Tenable`). *(Note: on a fresh checkout, `lake` still resolves and fetches the package dependencies declared in `lakefile.toml` into `.lake/packages/`, but it does not compile Mathlib, Physlib, or Foundation.)*
+Builds the seven Init-only `seedlab` CI targets (`SeedLab`, `Transformations`, `Basic`, `FieldCarrier`, `CriticalLineExhibit`, `TenableTheory`, `Base120`) plus the other three Init-only modules (`InversionExhibit`, `Base120.BondingRules`, `Tenable`). *(Note: on a fresh checkout, `lake` still resolves and fetches the package dependencies declared in `lakefile.toml` into `.lake/packages/`, but it does not compile Mathlib, Physlib, or Foundation.)*
 ```powershell
-lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.InversionExhibit HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.Tenable
+lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.InversionExhibit HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.Tenable HummblFormalization.TenableTheory
 ```
 
 ### 5. Run the local verification gates
 ```powershell
 python scripts/seed_lab/admit.py
 python scripts/docs-layout-check.py --check
+python scripts/check_pins.py
+python scripts/seed_lab/coverage_check.py
+python scripts/check_license.py
 ```
 *(Use `python scripts/seed_lab/admit.py --static-only` before building `.olean` files to run forbidden-token, frozen-hash, negative-test, and `claims-index.json` checks without live `#print axioms`.)*
 
@@ -70,11 +73,11 @@ Pass `--exporter <path>`, `--nanoda <path>`, or `--soundness` (when `.cache/exte
 
 ## Verify Setup Checklist (Expected Output)
 
-Running the local gates after an Init-only build produces:
+The Init-only build at `d403897d` produced the following counts. Run the checks above to see current totals.
 
 ```text
-DOCS LAYOUT OK: 3 document-class directories, index current
-ADMIT OK: 169 frozen statements (120 Base120 modules), modules clean ...
+DOCS LAYOUT OK: 4 document-class directories, index current
+ADMIT OK: 185 frozen statements (120 Base120 modules), modules clean ...
 ```
 
 *(Note: `lake exe hummbl_formalization` prints a banner only—its exit code `0` is **not** a proof audit or `sorry` check.)*

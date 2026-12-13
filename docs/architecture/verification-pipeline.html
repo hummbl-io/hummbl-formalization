@@ -53,7 +53,7 @@
 <header>
   <div>
     <h1>hummbl-formalization — Lean 4 to External-Checker Verification Pipeline</h1>
-    <div class="meta">Toolchain: leanprover/lean4:v4.34.1 &bull; 141 .lean files (126 manifests: 6 core + 120 Base120) &bull; 169 frozen statements</div>
+    <div class="meta">Snapshot d403897d &bull; Toolchain leanprover/lean4:v4.34.1 &bull; 142 .lean files (127 manifests: 7 core + 120 Base120) &bull; 185 frozen statements</div>
   </div>
   <div class="meta">Generated: 2026-12-08T15:08-05:00 &bull; Target: main (73f24b6)</div>
 </header>
@@ -152,7 +152,7 @@
           <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
           <text x="12" y="42" class="node-label">Lean 4 Source Library</text>
           <text x="12" y="57" class="node-sub">HummblFormalization/*.lean</text>
-          <text x="12" y="70" class="node-sub">141 files (120 Base120 + 21 core)</text>
+          <text x="12" y="70" class="node-sub">142 files (120 Base120 + 22 other)</text>
         </g>
 
         <g class="node" data-id="claims-idx" transform="translate(26,168)">
@@ -170,7 +170,7 @@
           <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
           <text x="12" y="42" class="node-label">Admitted Manifests</text>
           <text x="12" y="57" class="node-sub">research/*/admitted.json (126)</text>
-          <text x="12" y="70" class="node-sub">169 frozen statements (v0.2)</text>
+          <text x="12" y="70" class="node-sub">185 frozen statements (v0.2)</text>
         </g>
 
         <g class="node" data-id="pins-docs" transform="translate(26,378)">
@@ -190,7 +190,7 @@
           <circle cx="170" cy="14" r="5" fill="#22c55e" class="status-dot" />
           <text x="12" y="28" class="node-label">elan + Lake Elaborator</text>
           <text x="12" y="44" class="node-sub">elan 4.2.4 / lean v4.34.1</text>
-          <text x="12" y="58" class="node-sub">Init-only 6-target fast path</text>
+          <text x="12" y="58" class="node-sub">Init-only 7-target fast path</text>
           <text x="12" y="71" class="node-sub">or full lake build (+ Mathlib)</text>
         </g>
 
@@ -219,7 +219,7 @@
           <rect width="198" height="108" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
           <circle cx="184" cy="14" r="5" fill="#22c55e" class="status-dot" />
           <text x="12" y="28" class="node-label">Admission Gate (admit.py)</text>
-          <text x="12" y="45" class="node-sub">1. Forbidden token scan (6 core +</text>
+          <text x="12" y="45" class="node-sub">1. Forbidden token scan (7 core +</text>
           <text x="12" y="58" class="node-sub">   120 Base120 + Basic/Base120)</text>
           <text x="12" y="72" class="node-sub">2. SHA-256 frozen statement hash</text>
           <text x="12" y="85" class="node-sub">3. Negative self-tests + claims ID</text>
@@ -347,21 +347,21 @@
 <script>
 const INFO = {
   "lean-src": { title: "Lean 4 Source Library", path: "HummblFormalization/**/*.lean", status: "healthy",
-    desc: "141 .lean files: 6 core manifest-bound modules (CriticalLineExhibit, SeedLab, Transformations, FieldCarrier, AshbyWissnerGross, InversionExhibit), 120 Base120_* anchor stubs, and 15 additional modules (Basic, Base120, BondingRules, Tenable, Logic/*, Linguistics/*, Physics/*)." },
+    desc: "142 .lean files: 7 core manifest-bound modules (CriticalLineExhibit, SeedLab, Transformations, FieldCarrier, AshbyWissnerGross, InversionExhibit, TenableTheory), 120 Base120_* anchor stubs, and 15 additional modules (Basic, Base120, BondingRules, Tenable, Logic/*, Linguistics/*, Physics/*)." },
   "claims-idx": { title: "Claims Index", path: "research/claims-index.json", status: "healthy",
     desc: "Maps every bibliography_claim_id in admitted.json manifests to the exact informal prose claim it formalizes. admit.py rejects missing IDs or 'TBD' placeholders." },
-  "manifests": { title: "Admitted Manifests", path: "research/*/admitted.json (126 manifests)", status: "healthy",
-    desc: "Schema seed-lab.admitted.v0.2 manifests freezing 169 statements by exact UTF-8 SHA-256 hash and permitted #print axioms sets across 6 core modules and 120 Base120 stubs." },
+  "manifests": { title: "Admitted Manifests", path: "research/*/admitted.json (127 manifests)", status: "healthy",
+    desc: "Schema seed-lab.admitted.v0.2 manifests freezing 185 statements by exact UTF-8 SHA-256 hash and permitted #print axioms sets across 7 core modules and 120 Base120 stubs." },
   "pins-docs": { title: "Pins, Lockfile & Docs Layout", path: "lean-toolchain | lake-manifest.json | .docs-layout.json | research/PINS.md", status: "healthy",
     desc: "Pins compiler leanprover/lean4:v4.34.1, Mathlib rev d13f23b..., Physlib rev 9b22984..., Foundation rev 611d57c..., and the hummbl.docs-layout.v1 root allowlist." },
   "elan-lake": { title: "elan + Lake Elaborator", path: "lakefile.toml | lean-toolchain", status: "healthy",
-    desc: "Checksum-verified elan 4.2.4 installs leanprover/lean4:v4.34.1. Fast CI job builds 6 Init-only targets (SeedLab, Transformations, Basic, FieldCarrier, CriticalLineExhibit, Base120); full build job elaborates Mathlib, Physlib, and Foundation." },
+    desc: "Checksum-verified elan 4.2.4 installs leanprover/lean4:v4.34.1. Fast CI job builds 7 Init-only targets (SeedLab, Transformations, Basic, FieldCarrier, CriticalLineExhibit, TenableTheory, Base120). The full build job elaborates Mathlib, Physlib, and Foundation." },
   "oleans": { title: "Compiled .olean Cache", path: ".lake/build/lib/lean/*.olean", status: "healthy",
     desc: "Binary Lean kernel artifacts consumed by admit.py (#print axioms via lake env lean) and lean4export (NDJSON export). Self-hosted CI runners persist .lake with clean: false." },
   "ext-deps": { title: "External Lean Libraries", path: "lakefile.toml (mathlib, physlib, Foundation)", status: "optional",
     desc: "Required only for Mathlib/Physlib/Foundation modules (AshbyWissnerGross, AgreementGrammar, FoundationBridge, Physics/*). Init-only modules have zero third-party Lean imports." },
   "admit": { title: "Admission Gate (admit.py)", path: "scripts/seed_lab/admit.py", status: "healthy",
-    desc: "Stdlib-only Python gate running 5 stages: comment-stripped forbidden token scan (sorry/admit/sorryAx/native_decide/axiom/partial/unsafe) across 6 core modules + 120 Base120 stubs + Basic/Base120, exact SHA-256 frozen statement checks, negative self-tests, claims-index validation, and live #print axioms audit." },
+    desc: "Stdlib-only Python gate running 5 stages: comment-stripped forbidden token scan (sorry/admit/sorryAx/native_decide/axiom/partial/unsafe) across 7 core modules + 120 Base120 stubs + Basic/Base120, exact SHA-256 frozen statement checks, negative self-tests, claims-index validation, and live #print axioms audit." },
   "docs-gate": { title: "Docs Layout Gate", path: "scripts/docs-layout-check.py", status: "healthy",
     desc: "Stdlib-only guard enforcing hummbl.docs-layout.v1: verifies allowed root markdown, no loose files at docs/ root, up-to-date docs/README.md table counts, and runs throwaway negative self-tests." },
   "fail-gate": { title: "Fail / Reject Sink", path: "Exit code != 0 in CI", status: "error",
