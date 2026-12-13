@@ -198,6 +198,70 @@
       "text": "The integer orders [3, -1] and [-1, 3] are permutations. From zero their endpoints agree, and their exact replay sequences are [0, 3, 2] and [0, -1, 2].",
       "source": "HummblFormalization/CriticalLineExhibit.lean (permuted_replays_differ)"
     },
+    "tenable.covered-add-blindspots": {
+      "text": "For every perspective list Ps, the number of covered Rittel-Webber properties plus the number of blindspots equals 10.",
+      "source": "HummblFormalization/TenableTheory.lean (covered_add_blindspots)"
+    },
+    "tenable.iff-blindspots-empty": {
+      "text": "A perspective list Ps is Tenable if and only if blindspots Ps is empty.",
+      "source": "HummblFormalization/TenableTheory.lean (tenable_iff_blindspots_empty)"
+    },
+    "tenable.singleton-untenable-le-9": {
+      "text": "A singleton perspective list [p] is not Tenable if and only if coverCount p <= 9.",
+      "source": "HummblFormalization/TenableTheory.lean (singleton_untenable_iff_coverCount_le_9)"
+    },
+    "tenable.append-covers-blindspots": {
+      "text": "Appending perspective list Qs to Ps is Tenable if and only if Qs holds all blindspots of Ps (HeldUnder (blindspots Ps) Qs).",
+      "source": "HummblFormalization/TenableTheory.lean (append_tenable_iff_covers_blindspots)"
+    },
+    "tenable.blindspot-strict-shrink-iff": {
+      "text": "Adding a lens q to Ps strictly reduces the length of blindspots Ps if and only if q covers at least one property in blindspots Ps.",
+      "source": "HummblFormalization/TenableTheory.lean (blindspot_strict_shrink_iff)"
+    },
+    "tenable.cardinality-lower-bound": {
+      "text": "If Ps is Tenable and every lens in Ps covers at most k Rittel-Webber properties, then 10 <= k * Ps.length.",
+      "source": "HummblFormalization/TenableTheory.lean (tenable_cardinality_lower_bound)"
+    },
+    "tenable.bullseye-length-ge-2": {
+      "text": "Every Bullseye perspective list Ps has length at least 2.",
+      "source": "HummblFormalization/TenableTheory.lean (bullseye_length_ge_2)"
+    },
+    "tenable.cap3-length-ge-4": {
+      "text": "If Ps is Tenable and every lens in Ps covers at most 3 Rittel-Webber properties, then Ps has length at least 4.",
+      "source": "HummblFormalization/TenableTheory.lean (tenable_cap3_length_ge_4)"
+    },
+    "tenable.cap1-length-ge-10": {
+      "text": "If Ps is Tenable and every lens in Ps covers at most 1 Rittel-Webber property, then Ps has length at least 10.",
+      "source": "HummblFormalization/TenableTheory.lean (tenable_cap1_length_ge_10)"
+    },
+    "tenable.irredundant-unique-witness": {
+      "text": "A Tenable list Ps is Irredundant if and only if every element p in Ps = pre ++ p :: post covers some Rittel-Webber property not covered by pre ++ post.",
+      "source": "HummblFormalization/TenableTheory.lean (irredundant_iff_unique_witness)"
+    },
+    "tenable.irredundant-length-le-10": {
+      "text": "Every Tenable and Irredundant perspective list Ps has length at most 10.",
+      "source": "HummblFormalization/TenableTheory.lean (irredundant_length_le_10)"
+    },
+    "tenable.minimal-bullseye-bounds": {
+      "text": "Every MinimalBullseye perspective list Ps satisfies 2 <= Ps.length and Ps.length <= 10.",
+      "source": "HummblFormalization/TenableTheory.lean (minimalBullseye_bounds)"
+    },
+    "tenable.prune-bullseye-is-minimal": {
+      "text": "For any Bullseye perspective list Ps, greedy pruning prune Ps yields a MinimalBullseye.",
+      "source": "HummblFormalization/TenableTheory.lean (prune_bullseye_is_minimal)"
+    },
+    "tenable.witness-has-minimal": {
+      "text": "Every TenAbleWitness w admits a MinimalBullseye sublist Qs of w.lenses with length between 2 and 10.",
+      "source": "HummblFormalization/TenableTheory.lean (witness_has_minimal)"
+    },
+    "tenable.pair-minimal-bullseye": {
+      "text": "The concrete pair [alpha, beta] is a MinimalBullseye of length 2, witnessing tightness of the lower bound.",
+      "source": "HummblFormalization/TenableTheory.lean (pair_minimalBullseye)"
+    },
+    "tenable.decagon-singleton-minimal": {
+      "text": "The 10-lens specialist decagon singletonLenses is a MinimalBullseye of length 10, witnessing tightness of the upper bound.",
+      "source": "HummblFormalization/TenableTheory.lean (decagon_singleton_minimalBullseye)"
+    },
     "gov.prefix-length-le": {
       "text": "Append-only log extension is length-monotone: if log1 is a prefix of log2, then log1.length <= log2.length.",
       "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_length_le)"

@@ -9,6 +9,7 @@ import HummblFormalization.CriticalLineExhibit
 import HummblFormalization.InversionExhibit
 import HummblFormalization.Base120
 import HummblFormalization.Tenable
+import HummblFormalization.TenableTheory
 import HummblFormalization.Logic
 import HummblFormalization.Linguistics
 import HummblFormalization.Physics.Dimensional

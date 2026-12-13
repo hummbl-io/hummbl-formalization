@@ -1,11 +1,14 @@
 /-
 # Base120 DE12: Constraint Isolation
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.DE12
 
-/-- Formal representation of Constraint Isolation -/
+/-- Stub for Constraint Isolation: two distinct constructors only. -/
 inductive DE12Concept where
   | base
   | transformed
