@@ -1,11 +1,14 @@
 /-
 # Base120 P6: Point-of-View Anchoring
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.P6
 
-/-- Formal representation of Point-of-View Anchoring -/
+/-- Stub for Point-of-View Anchoring: two distinct constructors only. -/
 inductive P6Concept where
   | base
   | transformed

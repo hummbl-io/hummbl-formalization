@@ -1,11 +1,14 @@
 /-
 # Base120 CO1: Synergy Principle
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.CO1
 
-/-- Formal representation of Synergy Principle -/
+/-- Stub for Synergy Principle: two distinct constructors only. -/
 inductive CO1Concept where
   | base
   | transformed

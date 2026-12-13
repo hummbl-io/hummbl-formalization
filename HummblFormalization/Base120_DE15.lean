@@ -1,11 +1,14 @@
 /-
 # Base120 DE15: Decision Tree Expansion
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.DE15
 
-/-- Formal representation of Decision Tree Expansion -/
+/-- Stub for Decision Tree Expansion: two distinct constructors only. -/
 inductive DE15Concept where
   | base
   | transformed

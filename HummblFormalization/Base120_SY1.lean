@@ -1,11 +1,14 @@
 /-
 # Base120 SY1: Leverage Points
+
+Scope: stub. Proves only that the two constructors are distinct; it does not
+model the named principle.
 -/
 import Init
 
 namespace HummblFormalization.Base120.SY1
 
-/-- Formal representation of Leverage Points -/
+/-- Stub for Leverage Points: two distinct constructors only. -/
 inductive SY1Concept where
   | base
   | transformed
