@@ -1,0 +1,168 @@
+{
+  "code_revision": "c6e6c88f3ef75a4ce7acd660d6fa5779d995512c",
+  "source_sha256": {
+    "recipes/synthetic-linear-dynamics/recipe.json": "af7208e49c9ad9eda3549d730487cdf9402dae7fdef7f2cbca5cb46ae0dd8d1e",
+    "recipes/synthetic-linear-dynamics/run_recipe.py": "754a856d0b811243dd5d4f0ba885bac44680452cf48dce9d6137a4e26f78ee54",
+    "recipes/synthetic-linear-dynamics/design.expected.json": "9483b94e2b8910416e4f0fa1a3eb24e8d13e9f879b181e076e9e5b2af4ed52ac",
+    "jepa-anything-core/src/jepa_anything_core/opf.py": "36eeeccd3e15baa5bc34db24cb190fce0eb5f5ea6d0f41ff3f19e1a79dac8751",
+    "jepa-anything-core/src/jepa_anything_core/losses.py": "bf71499b2a7f610c0b78475a0e60ea2c3726b7e94be65a9ead8d2a3acb097097",
+    "jepa-anything-skill/references/config-contract.md": "94399c21bad8a84461834b1f1257712c24da4cb1d8d50ecad62e6084056f5776",
+    "checkpoints/README.md": "543f75f4f6297568a05301b84edd43c4ffb67a496c921af7e699d376510bdefd"
+  },
+  "paper_version": "arXiv:2609.20800v1",
+  "release_revision": "9e427c3e0d43bd14e7e7785257cc0b173b43279e",
+  "release_document_sha256": {
+    "test/evaluate.py": "1c7549f9eef2c058333806dcdd705420ae32bfc22c73348ee0d72bbe438d380e",
+    "README.md": "d370a983ac47956b0736c7432cebcd222ca03605ff9af5cf1826fd2dfe653d32"
+  },
+  "release_checkpoint_lfs_sha256": {
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed11/h6_dense.pt": "1bdd8756b75cab2845a52023d1412d92432bdd9fe1d02b28e74ebfb4c69a24ff",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed11/h6_opf.pt": "88dddf5ff04d57331e276c6def3ed47f2c371668cb25c887d27f018674d434c5",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed23/h6_dense.pt": "1a0da9d05ecadeebfb6789cefaafb0b3bb9cd51eb9f213a15c97d0671a34039c",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed23/h6_opf.pt": "94f0f485691e2283758ff188d795f1ce4f1e5dbf83e78ec00b727b9a1ff80712",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed37/h6_dense.pt": "35be8caf9534f8f9d2ee8f333033ed4a8112732bdd863eb3ee66029e168a590a",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed37/h6_opf.pt": "0caf3a19e9d2262e51db37e6029fd26ece7069930ef1cca9ea0e356d5c48aa2d",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed53/h6_dense.pt": "719f195220a6ad7244f7a9578387e93e2c84d4ce1447dabef15e2d3423b41473",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed53/h6_opf.pt": "64a52640e61d9ce192a76ff87ea088142764e673edb62c3306b51bbc33dc7fa6",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed71/h6_dense.pt": "c56f702929d05299e4b45e92176467ad2ebd1a36b9bc627b6e06b601d22094c4",
+    "04_CITRIS_Intervention/six_step_one_step/checkpoints/seed71/h6_opf.pt": "53ec46317d369f718cfae294ecbaf8308337ed8300027cc25e13c0556f83679a"
+  },
+  "synthetic": {
+    "provenance": {
+      "source_type": "synthetic_generator",
+      "source_name": "local linear state-space generator",
+      "source_version": "1",
+      "license": "CC0-1.0",
+      "created_utc": "2026-08-24T00:00:00Z",
+      "generator_file": "recipes/synthetic-linear-dynamics/run_recipe.py",
+      "generator_algorithm": "python-stdlib-random-v1",
+      "seed": 1729,
+      "raw_external_data": false
+    },
+    "system": {
+      "system_id": "synthetic-coupled-linear-system-v1",
+      "sample_identity_keys": [
+        "system_id",
+        "trajectory_id"
+      ],
+      "state_dim": 4,
+      "control_dim": 1,
+      "observation_dim": 6,
+      "transition": {
+        "type": "discrete_linear_controlled",
+        "state_matrix": [
+          [
+            0.96,
+            0.12,
+            0.02,
+            0.0
+          ],
+          [
+            -0.1,
+            0.94,
+            0.0,
+            0.01
+          ],
+          [
+            0.01,
+            0.0,
+            0.91,
+            0.17
+          ],
+          [
+            0.0,
+            0.02,
+            -0.14,
+            0.9
+          ]
+        ],
+        "control_matrix": [
+          [
+            0.04
+          ],
+          [
+            0.01
+          ],
+          [
+            0.03
+          ],
+          [
+            -0.02
+          ]
+        ],
+        "process_noise_std": 0.01
+      },
+      "observation": {
+        "type": "linear_projection_with_noise",
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.7,
+            -0.2,
+            0.3,
+            0.0
+          ],
+          [
+            0.0,
+            0.4,
+            -0.1,
+            0.8
+          ]
+        ],
+        "noise_std": 0.02
+      },
+      "control": {
+        "type": "known_exogenous_input",
+        "formula": "0.7*sin(0.11*t + phase) + 0.2*cos(0.037*t)",
+        "phase_by_trajectory": true
+      }
+    },
+    "data": {
+      "trajectory_count": 24,
+      "steps_per_trajectory": 96,
+      "split": {
+        "unit": "trajectory_id",
+        "train_ids": [
+          0,
+          15
+        ],
+        "validation_ids": [
+          16,
+          19
+        ],
+        "test_ids": [
+          20,
+          23
+        ]
+      },
+      "normalization": {
+        "fit_on": "train_only",
+        "applies_to": "observation",
+        "target_statistics_visible_to_context": false
+      }
+    }
+  }
+}
