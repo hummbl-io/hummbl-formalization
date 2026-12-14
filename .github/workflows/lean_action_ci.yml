@@ -69,6 +69,14 @@ jobs:
       - name: Admit Init-only statements
         run: python3 scripts/seed_lab/admit.py
 
+      - name: Replay reviewed Seed Lab tree-codec fixtures
+        run: |
+          set -euo pipefail
+          archive="$(mktemp -d "$RUNNER_TEMP/seed-lab-XXXXXX")/comparison"
+          python3 -B scripts/seed_lab/test_compare.py
+          freeze="$(python3 -B scripts/seed_lab/compare.py prepare "$archive")"
+          python3 -B scripts/seed_lab/compare.py finish "$archive" --freeze "$freeze"
+
       - name: Check docs layout
         run: python3 scripts/docs-layout-check.py --check
 
