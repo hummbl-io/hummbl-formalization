@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_P16.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "P16_is_defined",
       "formal_result": "proved",
       "text": "theorem P16_is_defined : P16Concept.base ≠ P16Concept.transformed",
-      "sha256": "46119f7689cf720d09aa723a1a05e1e50aa78306c1129d6352d1810f35440e69"
+      "sha256": "ccfeb3df552b316660386f25a00fbd1d8ae68463db7773c384cf8bc02388a9e6"
     }
   ]
 }

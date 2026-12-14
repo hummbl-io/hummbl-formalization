@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_CO8.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "CO8_is_defined",
       "formal_result": "proved",
       "text": "theorem CO8_is_defined : CO8Concept.base ≠ CO8Concept.transformed",
-      "sha256": "1d90d84fa72bdc41b1b8c67e303993fea14ad19b1a93e835bf647c5b6524b2f5"
+      "sha256": "cec534015536a096058a5387629298b35d1727c0f624ed4fe7712c894308f46a"
     }
   ]
 }

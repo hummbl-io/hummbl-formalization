@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_RE8.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "RE8_is_defined",
       "formal_result": "proved",
       "text": "theorem RE8_is_defined : RE8Concept.base ≠ RE8Concept.transformed",
-      "sha256": "47f4a695c6081edb6a5d44f0003a737058b82cf481bd0c8e51239f74bf5cdd03"
+      "sha256": "b1082f9e783ce73df4650340cf4b02881e76c06174a33c30459d79a4d1e53dc8"
     }
   ]
 }
