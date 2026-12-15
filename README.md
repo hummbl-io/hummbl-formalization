@@ -110,7 +110,7 @@ python scripts/seed_lab/external_check.py
 
 ## License
 
-Proprietary — all rights reserved. See [LICENSE](LICENSE).
+Apache License 2.0 — see [LICENSE](LICENSE).
 
 ## Logic and linguistics pilots
 
