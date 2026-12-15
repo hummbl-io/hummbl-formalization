@@ -1,0 +1,145 @@
+{
+  "repository": "hummbl-io/hummbl-formalization",
+  "issue": 54,
+  "revision": "73f24b6913dcd06d7b0d18edbbbbcc9a62979109",
+  "inputs": {
+    "lean-toolchain": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b",
+    "lake-manifest.json": "da58245fa91c30628aca572e1de28ee8c08f51f99f25194321ac17f86dfd094a",
+    "HummblFormalization/SeedLab.lean": "384fdda743e8954db51c28cf83f37614155ba84f18d4bb19b03f4d64748ec95d",
+    "research/seed-lab/admitted.json": "42d6d7b48bd3b4e533c105ab45b2a25f629dae12f830e588292335378901a55e",
+    "research/claims-index.json": "9316a987d6836ef1a46864231f5d0bcee940417f3eb919a33ad130723909b483",
+    "scripts/seed_lab/admit.py": "f324313f7cb6a32cd069c84b99185a8560bf1497457d0ed2db44add916469330"
+  },
+  "commands": [
+    {
+      "argv": [
+        "lean",
+        "--version"
+      ],
+      "stdin": null,
+      "exit_code": 0,
+      "stdout": "Lean (version 4.34.1, x86_64-w64-windows-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\ProgramData\\hummbl\\python\\python.exe",
+        "-B",
+        "scripts/seed_lab/admit.py",
+        "--static-only"
+      ],
+      "stdin": null,
+      "exit_code": 0,
+      "stdout": "ADMIT OK: 169 frozen statements (120 Base120 modules), modules clean (axioms not run (--static-only))\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "lean",
+        "-o",
+        "HummblFormalization/SeedLab.olean",
+        "HummblFormalization/SeedLab.lean"
+      ],
+      "stdin": null,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "lean",
+        "--stdin"
+      ],
+      "stdin": "import HummblFormalization.SeedLab\n#print axioms HummblFormalization.SeedLab.decompose_compose\n#print axioms HummblFormalization.SeedLab.flatten_collision\n#print axioms HummblFormalization.SeedLab.no_exact_reconstruction\n#print axioms HummblFormalization.SeedLab.reconstruction_up_to_leafEq\n#print axioms HummblFormalization.SeedLab.fromLeaves_flatten_of_rightSpine\n#print axioms HummblFormalization.SeedLab.Frontier.preserveShape\n#print axioms HummblFormalization.SeedLab.unpack_pack\n#print axioms HummblFormalization.SeedLab.unpack_pack_leftAssoc\n",
+      "exit_code": 0,
+      "stdout": "'HummblFormalization.SeedLab.decompose_compose' does not depend on any axioms\n'HummblFormalization.SeedLab.flatten_collision' depends on axioms: [propext]\n'HummblFormalization.SeedLab.no_exact_reconstruction' depends on axioms: [propext]\n'HummblFormalization.SeedLab.reconstruction_up_to_leafEq' depends on axioms: [propext]\n'HummblFormalization.SeedLab.fromLeaves_flatten_of_rightSpine' depends on axioms: [propext]\n'HummblFormalization.SeedLab.Frontier.preserveShape' does not depend on any axioms\n'HummblFormalization.SeedLab.unpack_pack' depends on axioms: [propext]\n'HummblFormalization.SeedLab.unpack_pack_leftAssoc' depends on axioms: [propext]\n",
+      "stderr": ""
+    }
+  ],
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statements": [
+    {
+      "id": "seed-v0.1-cd-lossless",
+      "declaration": "decompose_compose",
+      "formal_result": "proved",
+      "axioms": [],
+      "bibliography_claim_id": "seedlab.compose-decompose-lossless",
+      "frozen_statement_sha256": "c10cc02f849ca2025aa8693778095abc4a310e38906b2c24a46664202d093fd9"
+    },
+    {
+      "id": "seed-v0.1-cd-flatten-collision",
+      "declaration": "flatten_collision",
+      "formal_result": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "bibliography_claim_id": "seedlab.flatten-collision",
+      "frozen_statement_sha256": "ec66fa3a5d264d941c01b7d198eef5f1701517813f6e07c6ca88633e28a03089"
+    },
+    {
+      "id": "seed-v0.1-cd-no-exact-reconstruction",
+      "declaration": "no_exact_reconstruction",
+      "formal_result": "refuted",
+      "axioms": [
+        "propext"
+      ],
+      "bibliography_claim_id": "seedlab.no-exact-reconstruction",
+      "frozen_statement_sha256": "ccd73f21bbe936a8a0681ffb2501a67abcff37f1d6f4d5cead0341b59a7aaadb"
+    },
+    {
+      "id": "seed-v0.1-cd-repair-leafEq",
+      "declaration": "reconstruction_up_to_leafEq",
+      "formal_result": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "bibliography_claim_id": "seedlab.reconstruction-leafeq",
+      "frozen_statement_sha256": "7be98672bef52d371ad3bb600fceed177d50d42c08191e95c79bc72db8c54293"
+    },
+    {
+      "id": "seed-v0.1-cd-repair-rightSpine",
+      "declaration": "fromLeaves_flatten_of_rightSpine",
+      "formal_result": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "bibliography_claim_id": "seedlab.reconstruction-rightspine",
+      "frozen_statement_sha256": "83a22a07e456df7981301118b4c8e170da66a8b23f2af6820908a3fc23c665a6"
+    },
+    {
+      "id": "seed-v0.1-cd-frontier-preserveShape",
+      "declaration": "Frontier.preserveShape",
+      "formal_result": "unresolved",
+      "axioms": [],
+      "bibliography_claim_id": "seedlab.frontier-preserveshape",
+      "frozen_statement_sha256": "2d03e4c19c00cdca0ca6aa153b7e83f7d4ab997b84688e710f9703947fcd8e29"
+    },
+    {
+      "id": "seed-v0.1-cd-repair-preserveShape",
+      "declaration": "unpack_pack",
+      "formal_result": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "bibliography_claim_id": "seedlab.unpack-pack",
+      "frozen_statement_sha256": "4ee4b51a4dc4663fb08d9dd35c334707c1185ff832085e1747f99182f41e3cc2"
+    },
+    {
+      "id": "seed-v0.1-cd-repair-preserveShape-witness",
+      "declaration": "unpack_pack_leftAssoc",
+      "formal_result": "proved",
+      "axioms": [
+        "propext"
+      ],
+      "bibliography_claim_id": "seedlab.unpack-pack-not-rightspine",
+      "frozen_statement_sha256": "25b9db2d35e69eaa592d31200fbff93dd6d67612b8b26cff62ca07de9d173081"
+    }
+  ],
+  "replay_environment": {
+    "working_directory": "clean git archive of the listed revision",
+    "ELAN_TOOLCHAIN": "leanprover/lean4:v4.34.1",
+    "LEAN_PATH_for_import_probe": "absolute path of the extracted archive root"
+  },
+  "checked_utc": "2026-12-10T20:02:57.112010+00:00",
+  "experiment_status": "Baseline only; guidance comparison, proposer runs and holdout evaluation not_run."
+}

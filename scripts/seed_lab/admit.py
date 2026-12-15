@@ -21,7 +21,6 @@ on main; this successor does not delete them.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import shutil
@@ -29,12 +28,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __package__:
+    from . import statement_identity
+else:
+    import statement_identity
+
 ROOT = Path(__file__).resolve().parents[2]
 CLAIMS_INDEX = ROOT / "research" / "claims-index.json"
 # Declaration keywords tolerate leading modifiers/attributes (private axiom,
 # @[simp] unsafe def). `sorry`/`admit`/`sorryAx`/`native_decide` are banned
-# as bare tokens anywhere in code — comments are stripped before scanning;
-# a string literal containing them is an acceptable false positive.
+# as bare tokens in code; comments are masked.
 FORBIDDEN = re.compile(
     r"\bsorry\b|\badmit\b|\bsorryAx\b|\bnative_decide\b"
     r"|^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|meta)\s+)*"
@@ -131,10 +134,6 @@ AXIOM_DEPENDS = re.compile(r"'([^']+)' depends on axioms: \[([^\]]*)\]")
 AXIOM_NONE = re.compile(r"'([^']+)' does not depend on any axioms")
 
 
-def sha256_text(s: str) -> str:
-    return hashlib.sha256(s.encode("utf-8")).hexdigest()
-
-
 def fail(msg: str) -> int:
     print(f"ADMIT FAIL: {msg}", file=sys.stderr)
     return 1
@@ -144,52 +143,23 @@ def ns_of(module: str) -> str:
     return module.replace("/", ".").removesuffix(".lean")
 
 
-def strip_comments(src: str) -> str:
-    out: list[str] = []
-    i = 0
-    n = len(src)
-    depth = 0
-    while i < n:
-        if depth == 0 and src.startswith("--", i):
-            nl = src.find("\n", i)
-            if nl < 0:
-                break
-            out.append("\n")
-            i = nl + 1
-            continue
-        if src.startswith("/-", i):
-            depth += 1
-            i += 2
-            continue
-        if depth and src.startswith("-/", i):
-            depth -= 1
-            i += 2
-            continue
-        if depth:
-            i += 1
-            continue
-        out.append(src[i])
-        i += 1
-    return "".join(out)
-
-
 def check_forbidden(src: str, name: str) -> list[str]:
     hits = []
-    code = strip_comments(src)
+    code = statement_identity.code_mask(src, hide_literals=False)
     for i, line in enumerate(code.splitlines(), 1):
         if FORBIDDEN.search(line):
             hits.append(f"{name} code-line {i}: {line.strip()}")
     return hits
 
 
-def check_statements(src: str, records: list[dict]) -> list[str]:
+def check_statements(module: str, declarations: dict[str, str], records: list[dict]) -> list[str]:
     errors = []
     for rec in records:
         text = rec["text"]
-        if text not in src:
+        if declarations.get(rec["name"]) != text:
             errors.append(f"missing statement {rec['id']}: {text!r}")
             continue
-        digest = sha256_text(text)
+        digest = statement_identity.digest(module, rec["name"], text)
         if digest != rec["sha256"]:
             errors.append(
                 f"hash mismatch {rec['id']}: got {digest}, frozen {rec['sha256']}"
@@ -220,16 +190,16 @@ def check_manifest_fields(data: dict, adm: Path) -> str | None:
     return None
 
 
-def negative_tests(src: str, records: list[dict]) -> list[str]:
+def negative_tests(src: str, module: str, declarations: dict[str, str], records: list[dict]) -> list[str]:
     errors = []
     bogus = dict(records[0])
     bogus["text"] = "theorem altered_claim : False := by sorry"
-    bogus["sha256"] = sha256_text(bogus["text"])
-    if not check_statements(src, [bogus]):
+    bogus["sha256"] = statement_identity.digest(module, bogus["name"], bogus["text"])
+    if not check_statements(module, declarations, [bogus]):
         errors.append("altered claim was not rejected")
     stale = dict(records[0])
     stale["sha256"] = "0" * 64
-    if not check_statements(src, [stale]):
+    if not check_statements(module, declarations, [stale]):
         errors.append("stale hash was not rejected")
     for planted in (
         "theorem planted_sorry : True := by sorry",
@@ -312,48 +282,23 @@ def load_manifests() -> tuple[list[dict], str | None]:
     return CORE_MANIFESTS + base120, None
 
 
-_IMPORTABLE: dict[str, bool] = {}
-
-
 def module_importable(module: str) -> bool:
-    ns = ns_of(module)
-    if ns in _IMPORTABLE:
-        return _IMPORTABLE[ns]
-    scratch = ROOT / ".admit_import_probe.lean"
-    scratch.write_text(f"import {ns}\n", encoding="utf-8")
-    try:
-        proc = subprocess.run(
-            ["lake", "env", "lean", scratch.name],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
-    finally:
-        scratch.unlink(missing_ok=True)
-    _IMPORTABLE[ns] = proc.returncode == 0
-    return _IMPORTABLE[ns]
+    proc = subprocess.run(
+        ["lake", "env", "lean", "--stdin"], cwd=ROOT,
+        input=f"import {ns_of(module)}\n", capture_output=True,
+        encoding="utf-8", errors="replace", timeout=300,
+    )
+    return proc.returncode == 0
 
 
 def collect_axioms(module: str, names: list[str]) -> dict[str, list[str]] | str:
     ns = ns_of(module)
-    scratch = ROOT / ".admit_axioms_scratch.lean"
-    scratch.write_text(
-        f"import {ns}\n" + "".join(f"#print axioms {ns}.{n}\n" for n in names),
-        encoding="utf-8",
+    commands = [f"import {ns}", *(f"#print axioms {ns}.{name}" for name in names)]
+    proc = subprocess.run(
+        ["lake", "env", "lean", "--stdin"], cwd=ROOT,
+        input="\n".join(commands) + "\n", capture_output=True,
+        encoding="utf-8", errors="replace", timeout=900,
     )
-    try:
-        proc = subprocess.run(
-            ["lake", "env", "lean", scratch.name],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=900,
-        )
-    except FileNotFoundError:
-        return "lake not on PATH; axiom stage cannot run"
-    finally:
-        scratch.unlink(missing_ok=True)
     out = proc.stdout + proc.stderr
     if proc.returncode != 0:
         return f"lake env lean failed ({proc.returncode}): {out.strip()[:800]}"
@@ -411,7 +356,15 @@ def main() -> int:
         action="store_true",
         help="skip the lake env axiom stage (textual checks only)",
     )
+    core = {ns_of(spec["module"]) for spec in CORE_MANIFESTS}
+    ap.add_argument("--require-module", action="append", choices=sorted(core), default=[],
+                    help="require live axiom verdicts for this module (repeatable)")
+    ap.add_argument("--require-all-core", action="store_true",
+                    help="require live axiom verdicts for every core manifest")
     args = ap.parse_args()
+    required = core if args.require_all_core else set(args.require_module)
+    if args.static_only and (required or args.write_axioms):
+        ap.error("--static-only cannot verify or write live axioms")
 
     if not args.static_only and shutil.which("lake") is None:
         return fail(
@@ -446,20 +399,25 @@ def main() -> int:
         field_err = check_manifest_fields(data, adm)
         if field_err:
             return fail(field_err)
-        hits = check_forbidden(src, lean.name)
+        if data.get("statement_identity") != statement_identity.VERSION:
+            return fail(f"unexpected statement identity version in {adm}")
+        try:
+            declarations = statement_identity.declarations(src, spec["module"])
+            hits = check_forbidden(src, lean.name)
+        except ValueError as exc:
+            return fail(f"{lean}: {exc}")
         if hits:
             return fail("forbidden token:\n  " + "\n  ".join(hits))
         recs = data.get("statements") or []
         if not recs:
             return fail(f"no frozen statements in {adm}")
-        errs = check_statements(src, recs)
+        errs = check_statements(spec["module"], declarations, recs)
         if errs:
             return fail("\n  ".join(errs))
-        if not spec["module"].startswith("HummblFormalization/Base120_"):
-            errs = check_claim_ids(recs, claims)
-            if errs:
-                return fail("claims index:\n  " + "\n  ".join(errs))
-        neg = negative_tests(src, recs)
+        errs = check_claim_ids(recs, claims)
+        if errs:
+            return fail("claims index:\n  " + "\n  ".join(errs))
+        neg = negative_tests(src, spec["module"], declarations, recs)
         if neg:
             return fail("negative tests:\n  " + "\n  ".join(neg))
         if args.static_only:
@@ -475,7 +433,8 @@ def main() -> int:
             n_base120 += 1
             n_axiom_skipped += len(recs)
             continue
-        if not module_importable(spec["module"]):
+        ns = ns_of(spec["module"])
+        if ns not in required and not module_importable(spec["module"]):
             print(f"AXIOM SKIP: {spec['module']} not built in this environment")
             n_stmt += len(recs)
             n_axiom_skipped += len(recs)
@@ -483,14 +442,14 @@ def main() -> int:
         verdicts = collect_axioms(spec["module"], [r["name"] for r in recs])
         if isinstance(verdicts, str):
             return fail(verdicts)
-        ns = ns_of(spec["module"])
         if args.write_axioms:
             for rec in recs:
                 rec["axioms"] = verdicts[f"{ns}.{rec['name']}"]
-            write_manifest(adm, data)
         errs = check_axioms(spec, recs, verdicts)
         if errs:
             return fail("axiom manifest:\n  " + "\n  ".join(errs))
+        if args.write_axioms:
+            write_manifest(adm, data)
         n_stmt += len(recs)
         n_axiom_ok += len(recs)
     for path in SORRY_ONLY:
@@ -499,6 +458,8 @@ def main() -> int:
         hits = check_forbidden(path.read_text(encoding="utf-8"), path.name)
         if hits:
             return fail("forbidden token:\n  " + "\n  ".join(hits))
+    if not args.static_only and not n_axiom_ok:
+        return fail("no live axiom verdicts; use --static-only for a textual check")
     if args.static_only:
         axiom_note = "axioms not run (--static-only)"
     else:

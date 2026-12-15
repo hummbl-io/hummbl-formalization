@@ -3,3 +3,4 @@
 /research/seed-lab/.cache/
 /research/wolfram-bridge/generated/
 /.cache/
+__pycache__/
