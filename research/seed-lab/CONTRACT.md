@@ -29,10 +29,17 @@ A timeout is not a refutation. A proof is not a novelty certificate.
 
 ## Statement identity
 
-Method `statement-identity.v0.1`: SHA-256 of UTF-8 bytes of the exact
-`theorem` / `def Frontier.` source line(s) plus the module path
-`HummblFormalization/SeedLab.lean`. A hash of a name alone is not
-identity. Frozen records live in `research/seed-lab/admitted.json`.
+Method `statement-identity.v0.2` hashes four UTF-8 fields separated by
+one NUL byte. In order, the fields are the version, repository-relative
+module path (forward slashes), declaration name within its namespace, and
+LF-normalized source text. The last field has no trailing separator. The text covers the complete theorem signature
+through its result type, or the complete definition of a frontier proposition.
+Admission compares against top-level declarations in the expected namespace.
+Ordinary frozen declarations start at column one with indented continuations.
+
+The v0.1 implementation hashed only the recorded text. The v0.2 migration
+retains the IDs and proofs and completes the previously truncated
+`FieldCarrier.overlay_sample` signature from its existing source.
 
 ## Axiom manifest
 
@@ -40,9 +47,12 @@ Each frozen statement records its `axioms` field — the exact set reported
 by `#print axioms` under the pinned toolchain. `admit.py` re-derives the
 set via `lake env lean` on every run and fails on drift or on any
 forbidden axiom (`sorryAx`). `Classical.choice`, `propext`, and
-`Quot.sound` are permitted and recorded, not hidden. A manifest may
-declare `axiom_inspection: not_run` only when its module cannot be built
-in the checking environment; the skip is printed, never silent.
+`Quot.sound` are permitted and recorded, not hidden. The checker rejects manifests that set
+`axiom_inspection`. Optional modules without compiled artifacts are reported
+as skipped. CI requires a live axiom verdict for each
+module selected with `--require-module`, or all core manifests with
+`--require-all-core`. Optional skips are reported. `--static-only` runs
+the source and manifest checks without Lake.
 
 ## Bibliography claims
 

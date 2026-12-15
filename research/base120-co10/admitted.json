@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_CO10.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "CO10_is_defined",
       "formal_result": "proved",
       "text": "theorem CO10_is_defined : CO10Concept.base ≠ CO10Concept.transformed",
-      "sha256": "c994d59b490f56812f8619bec386d5b4a65d7097f26e0c4abbe8811618530bba"
+      "sha256": "96bfda275c07cadfcca07c359116d741f6b671c1b59a47ed4918aa56d411e5d3"
     }
   ]
 }
