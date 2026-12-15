@@ -1,0 +1,1 @@
+Apply DE3 Modularization by separating shape metadata from ordered labels and locating repeated subtrees. Apply CO2 Chunking by counting the literal tokens each eligible subtree replaces. Select the rule whose reusable chunk you want to test.

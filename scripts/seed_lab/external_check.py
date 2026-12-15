@@ -27,6 +27,8 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Callable
+from contextlib import ExitStack
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,6 +43,7 @@ MODULES = [
     "HummblFormalization.Transformations",
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
+    "HummblFormalization.TenableTheory",
     "HummblFormalization.AshbyWissnerGross",
 ]
 
@@ -51,6 +54,14 @@ ARENA_DIR = EXT_DIR / "arena-tests"
 
 def run(cmd: list[str], timeout: int = 3600, **kw) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=ROOT, timeout=timeout, **kw)
+
+
+def run_module_command(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
+    """Use the same timeout status for a Python deadline and a shell wrapper."""
+    try:
+        return run(cmd, **kwargs)
+    except subprocess.TimeoutExpired as exc:
+        return subprocess.CompletedProcess(cmd, 124, stderr=f"timeout after {exc.timeout}s".encode())
 
 
 def _no_coredump() -> None:
@@ -81,16 +92,10 @@ def module_importable(module: str) -> bool:
     """Deeper than the olean check: a stale olean with missing dependency
     oleans (e.g. Mathlib absent in an Init-only job workspace) still exports
     nothing. Probing `import` through `lake env lean` covers both."""
-    scratch = ROOT / ".external_import_probe.lean"
-    scratch.write_text(f"import {module}\n", encoding="utf-8")
-    try:
-        proc = run(
-            ["lake", "env", "lean", scratch.name],
-            capture_output=True,
-            text=True,
-        )
-    finally:
-        scratch.unlink(missing_ok=True)
+    proc = run_module_command(
+        [os.environ.get("LAKE", "lake"), "env", "lean", "--stdin"],
+        input=f"import {module}\n", capture_output=True, encoding="utf-8",
+    )
     return proc.returncode == 0
 
 
@@ -134,15 +139,14 @@ def find_sokonanoda(override: str | None) -> str | None:
     return None
 
 
-def arena_config(tag: str) -> Path:
+def arena_config(directory: Path) -> Path:
     """Arena-matched checker config (stdin + permit-all-axioms), as published
     in lean-kernel-arena/checkers/*.yaml. Static per checker — the export
     travels on stdin. Used wherever verdicts should be comparable to the
     leaderboard. Note: `unsafe_permit_all_axioms` skips axiom-permission
     enforcement — fine for accept/reject discrimination and conversion
     checking; it is NOT an axiom-policy verdict."""
-    EXT_DIR.mkdir(parents=True, exist_ok=True)
-    cfg = EXT_DIR / f"arena-{tag}.json"
+    cfg = directory / "arena-nanoda.json"
     cfg.write_text(
         json.dumps(
             {
@@ -203,52 +207,69 @@ def run_soundness(
     min_correct: int = 1,
 ) -> int:
     """Discrimination gate: bad/ must be rejected, good/ must be accepted,
-    corner-cases count as either. Declines and errors are recorded but not
-    failures — a checker may legitimately not handle a feature. A checker
-    that produces fewer than `min_correct` correct verdicts fails: zero or
-    near-zero correct means the checker crash-looped or declined everything,
-    which is no evidence of discrimination, not a pass."""
+    corner-cases count as either toward the total. Each checker must also
+    accept an ordinary good case and reject a bad case. Wrong verdicts fail
+    the gate. Declines, timeouts, and execution errors reduce the number of
+    correct verdicts available to meet the required minimum."""
     stats = {
-        n: {"correct": 0, "wrong": [], "declined": [], "errors": []}
+        n: {
+            "correct": 0, "ordinary_accepts": 0, "bad_rejects": 0,
+            "wrong": [], "declined": 0, "timeouts": [], "errors": [],
+        }
         for n in checkers
     }
     total = 0
     for group, expected in (("bad", "reject"), ("good", "accept")):
         gdir = tests_dir / group
-        if not gdir.is_dir():
-            continue
-        for test in sorted(gdir.rglob("*.ndjson")):
+        cases = sorted(gdir.rglob("*.ndjson"))
+        if not cases:
+            print(f"SOUNDNESS FAIL: no test cases in {gdir}", file=sys.stderr)
+            return 1
+        for test in cases:
             either = group == "good" and test.parent.name == "corner-cases"
             total += 1
             rel = test.relative_to(tests_dir)
             for name, fn in checkers.items():
-                try:
-                    v = arena_verdict(fn(test, per_test_timeout))
-                except subprocess.TimeoutExpired:
-                    v = "decline"
                 s = stats[name]
-                if v in ("decline", "error"):
-                    s["declined" if v == "decline" else "errors"].append(str(rel))
+                try:
+                    rc = fn(test, per_test_timeout)
+                except subprocess.TimeoutExpired as exc:
+                    s["timeouts"].append(f"{rel} ({exc.timeout}s)")
+                    continue
+                v = arena_verdict(rc)
+                if v == "error":
+                    s["errors"].append(f"{rel} (rc={rc})")
+                elif v == "decline":
+                    s["declined"] += 1
                 elif either or v == expected:
                     s["correct"] += 1
+                    if not either:
+                        key = "ordinary_accepts" if group == "good" else "bad_rejects"
+                        s[key] += 1
                 else:
                     s["wrong"].append(f"{rel} -> {v}")
     ok = True
     for name, s in stats.items():
         print(
             f"soundness {name}: {s['correct']}/{total} correct, "
-            f"{len(s['wrong'])} wrong, {len(s['declined'])} declined, "
-            f"{len(s['errors'])} errors"
+            f"{len(s['wrong'])} wrong, {s['declined']} declined, "
+            f"{len(s['timeouts'])} timed out, {len(s['errors'])} errors"
         )
         for w in s["wrong"]:
             print(f"  WRONG {name}: {w}")
             ok = False
+        for case in s["timeouts"][:10]:
+            print(f"  TIMEOUT {name}: {case}")
         for e in s["errors"][:10]:
             print(f"  ERROR {name}: {e}")
-        if total and s["correct"] < min_correct:
+        if not s["ordinary_accepts"] or not s["bad_rejects"]:
+            print(f"  INSUFFICIENT {name}: {s['ordinary_accepts']} ordinary good accepts, "
+                  f"{s['bad_rejects']} bad rejects (need at least one of each)")
+            ok = False
+        if s["correct"] < min_correct:
             print(
                 f"  INSUFFICIENT {name}: {s['correct']} correct "
-                f"< required {min_correct} (checker produced no verdicts)"
+                f"< required {min_correct}"
             )
             ok = False
     return 0 if ok else 1
@@ -276,14 +297,21 @@ def main() -> int:
         type=int,
         default=1,
         metavar="N",
-        help="fail the soundness stage when any checker produces fewer than N "
+        help="each checker must accept an ordinary good case, reject a bad case, "
+        "and produce at least N "
         "correct verdicts (default 1 — a checker that crash-loops or declines "
         "every test must not pass; raise to require stronger evidence)",
     )
     ap.add_argument(
         "--keep-exports", action="store_true", help="keep the NDJSON export files"
     )
+    ap.add_argument("--require-module", action="append", choices=MODULES, default=[],
+                    help="require an external verdict for this module (repeatable)")
     args = ap.parse_args()
+    if args.soundness_min_correct < 1:
+        ap.error("--soundness-min-correct must be at least 1")
+    if args.soundness_only and args.require_module:
+        ap.error("--soundness-only cannot verify required modules")
 
     # File-based checkers: take an export path, no module/LEAN_PATH context.
     # Usable on our module exports AND on raw arena test files.
@@ -342,9 +370,6 @@ def main() -> int:
         module_checkers["nanoda"] = lambda p, t=3600: run(
             [nanoda, str(nanoda_config(p))], capture_output=True, timeout=t
         ).returncode
-        soundness_checkers["nanoda"] = _stdin_checker(
-            nanoda, arena_config("nanoda"), **NO_COREDUMP
-        )
     if kernel_bin:
         module_checkers["kernel"] = _kernel_checker()
         soundness_checkers["kernel"] = _kernel_checker(**NO_COREDUMP)
@@ -352,6 +377,7 @@ def main() -> int:
         module_checkers["sokonanoda"] = _soko_checker(soko)
         soundness_checkers["sokonanoda"] = _soko_checker(soko, **NO_COREDUMP)
 
+    soundness_rc = 0
     if args.soundness or args.soundness_only:
         if not ARENA_DIR.is_dir():
             print(
@@ -363,22 +389,28 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        if not soundness_checkers:
-            print(
-                "SOUNDNESS FAIL: no file-based checkers found "
-                "(need kernel, nanoda, or sokonanoda)",
-                file=sys.stderr,
+        with TemporaryDirectory(prefix="lean-arena-") as config_dir:
+            if nanoda:
+                soundness_checkers["nanoda"] = _stdin_checker(
+                    nanoda, arena_config(Path(config_dir)), **NO_COREDUMP
+                )
+            if not soundness_checkers:
+                print(
+                    "SOUNDNESS FAIL: no file-based checkers found "
+                    "(need kernel, nanoda, or sokonanoda)",
+                    file=sys.stderr,
+                )
+                return 2
+            print(f"soundness checkers: {', '.join(soundness_checkers)}")
+            soundness_rc = run_soundness(
+                soundness_checkers, ARENA_DIR, min_correct=args.soundness_min_correct
             )
-            return 2
-        print(f"soundness checkers: {', '.join(soundness_checkers)}")
-        rc = run_soundness(
-            soundness_checkers, ARENA_DIR, min_correct=args.soundness_min_correct
-        )
         if args.soundness_only:
-            return rc
+            return soundness_rc
 
     failures: list[str] = []
-    ran = skipped = 0
+    passed: set[str] = set()
+    skipped = 0
     if not args.soundness_only:
         exporter = (
             Path(args.exporter)
@@ -421,61 +453,73 @@ def main() -> int:
                 continue
             if not module_importable(module):
                 print(
-                    f"SKIP {module}: olean present but dependencies not built "
-                    "(not checkable in this environment)"
+                    f"SKIP {module}: Lean could not import the compiled module"
                 )
                 skipped += 1
                 continue
-            export = OUT_DIR / f"{tag}.export"
-            with open(export, "wb") as fh:
-                p = run([os.environ.get("LAKE", "lake"), "env", str(exporter), module], stdout=fh)
-            if p.returncode != 0:
-                if p.returncode in (124, 137, 143):
-                    # Timeout/SIGKILL/SIGTERM — the environment killed the
-                    # export (e.g. OOM on the Mathlib closure). No verdict was
-                    # produced; that is a skip, not a rejection.
-                    print(
-                        f"SKIP {module}: export terminated by environment "
-                        f"(rc={p.returncode}); not checkable here"
-                    )
-                    skipped += 1
-                else:
-                    failures.append(f"{module}: lean4export exited {p.returncode}")
-                continue
-            with open(export, "rb") as fh:
-                p = run(["lake", "env", "leanchecker", module], stdin=fh,
-                        capture_output=True)
-            if p.returncode != 0:
-                if p.returncode in (124, 137, 143):
-                    print(
-                        f"SKIP {module}: leanchecker terminated by environment "
-                        f"(rc={p.returncode}); not checkable here"
-                    )
-                    skipped += 1
-                else:
-                    failures.append(
-                        f"{module}: leanchecker rejected ({p.returncode}) "
-                        f"{p.stderr.decode(errors='replace')[:300]}"
-                    )
-                continue
-            verdicts = ["leanchecker:pass"]
-            for name, fn in module_checkers.items():
-                rc = fn(export)
-                v = arena_verdict(rc)
-                verdicts.append(f"{name}:{v}")
-                if v != "accept":
-                    failures.append(
-                        f"{module}: {name} verdict={v} (rc={rc})"
-                    )
-            ran += 1
-            print(f"PASS {module} [{', '.join(verdicts)}]")
-            if not args.keep_exports:
-                export.unlink(missing_ok=True)
+            with ExitStack() as outputs:
+                directory = outputs.enter_context(TemporaryDirectory(prefix=f"{tag}-", dir=OUT_DIR))
+                export = Path(directory) / f"{tag}.export"
+                with open(export, "wb") as fh:
+                    p = run_module_command([os.environ.get("LAKE", "lake"), "env", str(exporter), module], stdout=fh)
+                if p.returncode != 0:
+                    if p.returncode in (-15, -9, 124, 137, 143):
+                        # Timeout/SIGKILL/SIGTERM — the environment killed the
+                        # export (e.g. OOM on the Mathlib closure). No verdict was
+                        # produced; that is a skip, not a rejection.
+                        print(
+                            f"SKIP {module}: export terminated by environment "
+                            f"(rc={p.returncode}); not checkable here"
+                        )
+                        skipped += 1
+                    else:
+                        failures.append(f"{module}: lean4export exited {p.returncode}")
+                    continue
+                if args.keep_exports:
+                    # Publish only completed exports, after readers have closed the file.
+                    outputs.callback(export.replace, OUT_DIR / export.name)
+                with open(export, "rb") as fh:
+                    p = run_module_command([os.environ.get("LAKE", "lake"), "env", "leanchecker", module], stdin=fh,
+                            capture_output=True)
+                if p.returncode != 0:
+                    if p.returncode in (-15, -9, 124, 137, 143):
+                        print(
+                            f"SKIP {module}: leanchecker terminated by environment "
+                            f"(rc={p.returncode}); not checkable here"
+                        )
+                        skipped += 1
+                    else:
+                        failures.append(
+                            f"{module}: leanchecker rejected ({p.returncode}) "
+                            f"{p.stderr.decode(errors='replace')[:300]}"
+                        )
+                    continue
+                verdicts = ["leanchecker:pass"]
+                previous_failures = len(failures)
+                for name, fn in module_checkers.items():
+                    try:
+                        rc = fn(export)
+                    except subprocess.TimeoutExpired as exc:
+                        failures.append(f"{module}: {name} timed out after {exc.timeout}s")
+                        continue
+                    v = arena_verdict(rc)
+                    verdicts.append(f"{name}:{v}")
+                    if v != "accept":
+                        failures.append(
+                            f"{module}: {name} verdict={v} (rc={rc})"
+                        )
+                if len(failures) == previous_failures:
+                    passed.add(module)
+                    print(f"PASS {module} [{', '.join(verdicts)}]")
 
-        print(f"external check: {ran} passed, {skipped} skipped, {len(failures)} failed")
+        for module in sorted(set(args.require_module) - passed):
+            failures.append(f"{module}: missing required external pass")
+        if not passed and not failures:
+            failures.append("no module received an external pass")
+        print(f"external check: {len(passed)} passed, {skipped} skipped, {len(failures)} failed")
     for f in failures:
         print(f"  FAIL {f}", file=sys.stderr)
-    return 1 if failures else 0
+    return 1 if failures else soundness_rc
 
 
 if __name__ == "__main__":
