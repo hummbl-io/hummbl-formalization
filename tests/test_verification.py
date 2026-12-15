@@ -1,0 +1,224 @@
+import io
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "seed_lab"))
+import admit
+import external_check as external
+import statement_identity as identity
+
+
+class StatementIdentityTests(unittest.TestCase):
+    module = "HummblFormalization/Example.lean"
+    header = "theorem sample (n : Nat := 0) :\n    n = n"
+
+    def test_binds_complete_active_signature(self):
+        source = f"""namespace HummblFormalization.Example
+/- nested /- example -/
+{self.header} := rfl
+-/
+def description := r#"example
+{self.header} := rfl
+"#
+namespace Other
+{self.header} := rfl
+end Other
+{self.header} := by rfl
+end HummblFormalization.Example
+"""
+        known = identity.declarations(source, self.module)
+        self.assertEqual(known, {"sample": self.header})
+        self.assertEqual(identity.declarations(source.replace(" := by rfl", " ∧ True := by simp"),
+                                               self.module)["sample"], self.header + " ∧ True")
+        self.assertEqual(identity.declarations(source.replace(self.header + " := by rfl", ""),
+                                               self.module), {})
+        record = {"id": "sample", "name": "sample", "text": self.header,
+                  "sha256": identity.digest(self.module, "sample", self.header)}
+        self.assertEqual(admit.check_statements(self.module, known, [record]), [])
+        self.assertTrue(admit.check_statements("Other.lean", known, [record]))
+        self.assertTrue(admit.check_statements(self.module, known, [dict(record, name="other")]))
+        prefix = "theorem sample (n : Nat := 0) :"
+        truncated = dict(record, text=prefix, sha256=identity.digest(self.module, "sample", prefix))
+        self.assertTrue(admit.check_statements(self.module, known, [truncated]))
+
+    def test_frontier_identity_includes_body(self):
+        src = "namespace HummblFormalization.Example\ndef Frontier.test : Prop :=\n  True\nend\n"
+        actual = identity.declarations(src, self.module)["Frontier.test"]
+        self.assertEqual(actual, "def Frontier.test : Prop :=\n  True")
+
+
+class AdmissionTests(unittest.TestCase):
+    def run_admission(self, *args):
+        with patch.object(sys, "argv", ["admit.py", *args]), \
+             redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return admit.main()
+
+    def test_static_without_lake_checks_base120_claims(self):
+        with patch.object(admit.shutil, "which", return_value=None):
+            self.assertEqual(self.run_admission("--static-only"), 0)
+            check_ids = admit.check_claim_ids
+            def missing_p1(records, claims):
+                return check_ids(records, {k: v for k, v in claims.items() if k != "BASE120-P1"})
+            with patch.object(admit, "check_claim_ids", side_effect=missing_p1):
+                self.assertNotEqual(self.run_admission("--static-only"), 0)
+
+    def test_required_import_and_zero_verdicts_fail(self):
+        with patch.object(admit.shutil, "which", return_value="lake"), \
+             patch.object(admit, "module_importable", return_value=False), \
+             patch.object(admit, "collect_axioms", return_value="fixture import failed") as collect:
+            self.assertNotEqual(self.run_admission(), 0)
+            collect.assert_not_called()
+            self.assertNotEqual(self.run_admission("--require-module", "HummblFormalization.SeedLab"), 0)
+            self.assertEqual(collect.call_args.args[0], "HummblFormalization/SeedLab.lean")
+            self.assertNotEqual(self.run_admission("--require-all-core"), 0)
+
+
+class ExternalCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
+        for group in ("good", "bad"):
+            (self.root / group).mkdir()
+            (self.root / group / "case.ndjson").touch()
+        self.binary = self.root / "fixture"
+        self.binary.touch()
+        self.absent = self.root / "missing"
+        self.paths = {"Built": self.binary, "Optional": self.absent}
+        for name, value in {
+            "MODULES": list(self.paths), "ARENA_DIR": self.root, "OUT_DIR": self.root,
+            "olean_path": self.paths.get, "module_importable": lambda _: True,
+            "find_kernel": lambda _: "kernel", "find_nanoda": lambda _: None,
+            "find_sokonanoda": lambda _: None,
+        }.items():
+            self.stack.enter_context(patch.object(external, name, value))
+        self.stack.enter_context(patch.object(external.shutil, "which", return_value="lake"))
+
+    def run_check(self, *args, reject_bad=False, runner=None):
+        def run(cmd, **kwargs):
+            rejected = cmd[0] == "kernel" and Path(cmd[1]).parent.name == "bad" and reject_bad
+            return subprocess.CompletedProcess(cmd, int(rejected), b"", b"")
+        with patch.object(external, "run", runner or run), \
+             patch.object(sys, "argv", ["external_check.py", "--exporter", str(self.binary), *args]), \
+             redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            return external.main()
+
+    def test_combined_mode_preserves_each_stage_result(self):
+        self.assertEqual(self.run_check("--soundness", "--require-module", "Built", reject_bad=True), 0)
+        self.assertNotEqual(self.run_check("--soundness-only"), 0)
+        self.assertNotEqual(self.run_check("--soundness", "--require-module", "Built"), 0)
+        self.assertNotEqual(self.run_check("--soundness", "--require-module", "Optional", reject_bad=True), 0)
+
+    def test_partial_export_preserves_retained_artifact(self):
+        retained = self.root / "Built.export"
+        retained.write_bytes(b"previous complete export")
+
+        def fail_export(cmd, **kwargs):
+            kwargs["stdout"].write(b"partial")
+            return subprocess.CompletedProcess(cmd, 1, b"", b"")
+
+        for options in [(), ("--keep-exports",)]:
+            with self.subTest(options=options):
+                before = set(self.root.iterdir())
+                self.assertNotEqual(self.run_check(*options, runner=fail_export), 0)
+                self.assertEqual(retained.read_bytes(), b"previous complete export")
+                self.assertEqual(set(self.root.iterdir()), before)
+
+    def test_retained_export_is_published_after_check(self):
+        retained = self.root / "Built.export"
+        retained.write_bytes(b"old")
+        def check(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"new")
+            elif cmd[0] == "kernel":
+                self.assertEqual(Path(cmd[1]).read_bytes(), b"new")
+                self.assertEqual(retained.read_bytes(), b"old")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        self.assertEqual(self.run_check("--keep-exports", runner=check), 0)
+        self.assertEqual(retained.read_bytes(), b"new")
+
+    def test_optional_export_deadline_keeps_required_verdict(self):
+        self.paths["Optional"] = self.binary
+        def expire_optional(cmd, **kwargs):
+            if "stdout" in kwargs and cmd[-1] == "Optional":
+                kwargs["stdout"].write(b"partial")
+                raise subprocess.TimeoutExpired(cmd, 5)
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        before = set(self.root.iterdir())
+        self.assertEqual(self.run_check("--require-module", "Built", runner=expire_optional), 0)
+        self.assertNotEqual(self.run_check("--require-module", "Optional", runner=expire_optional), 0)
+        self.assertEqual(set(self.root.iterdir()), before)
+
+    def test_overlapping_runs_read_their_own_exports(self):
+        observed = []
+        def inner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"inner")
+            if cmd[0] == "kernel":
+                observed.append(Path(cmd[1]).read_bytes())
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        def outer(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"outer")
+            if cmd[0] == "kernel":
+                self.assertEqual(self.run_check(runner=inner), 0)
+                observed.append(Path(cmd[1]).read_bytes())
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        before = set(self.root.iterdir())
+        self.assertEqual(self.run_check(runner=outer), 0)
+        self.assertEqual(observed, [b"inner", b"outer"])
+        self.assertEqual(set(self.root.iterdir()), before)
+
+    def test_arena_timeout_decline_and_crash_are_distinct(self):
+        for name in ("decline", "crash", "timeout"):
+            (self.root / "good" / (name + ".ndjson")).touch()
+
+        def checker(path, timeout):
+            if path.stem == "timeout":
+                raise subprocess.TimeoutExpired(["kernel"], timeout)
+            if path.stem == "decline":
+                return 2
+            if path.stem == "crash":
+                return -9
+            return int(path.parent.name == "bad")
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(external.run_soundness({"fixture": checker}, self.root), 0)
+        self.assertIn("1 declined", output.getvalue())
+        self.assertIn("1 timed out", output.getvalue())
+        self.assertIn("rc=-9", output.getvalue())
+        self.assertIn("timeout.ndjson", output.getvalue())
+
+    def test_each_checker_must_discriminate_in_both_directions(self):
+        corner = self.root / "good" / "corner-cases"
+        corner.mkdir()
+        (corner / "policy.ndjson").touch()
+        checkers = {
+            "accept-only": lambda path, _: 2 if path.parent.name == "bad" else 0,
+            "reject-only": lambda path, _: 2 if path.parent.name == "good" else 1,
+        }
+        with redirect_stdout(io.StringIO()):
+            self.assertNotEqual(external.run_soundness(checkers, self.root), 0)
+            for name, checker in checkers.items():
+                with self.subTest(name=name):
+                    self.assertNotEqual(external.run_soundness({name: checker}, self.root), 0)
+
+    def test_no_module_verdict_and_empty_arena_fail(self):
+        self.paths["Built"] = self.absent
+        self.assertNotEqual(self.run_check(), 0)
+        (self.root / "bad" / "case.ndjson").unlink()
+        self.assertNotEqual(self.run_check("--soundness-only", reject_bad=True), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
