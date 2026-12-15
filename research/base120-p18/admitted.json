@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_P18.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "P18_is_defined",
       "formal_result": "proved",
       "text": "theorem P18_is_defined : P18Concept.base ≠ P18Concept.transformed",
-      "sha256": "9ff1cf0d20633dd114b85bda89b7276eb2c421be63045755f64096ad3a3dd4a3"
+      "sha256": "1dbdff4ebb9ae3c24900d83d5e48047b3eedf2b82c7762f4b30efb0ac868a58a"
     }
   ]
 }

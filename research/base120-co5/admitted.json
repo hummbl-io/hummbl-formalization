@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_CO5.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "CO5_is_defined",
       "formal_result": "proved",
       "text": "theorem CO5_is_defined : CO5Concept.base ≠ CO5Concept.transformed",
-      "sha256": "ea08ddefa500ccafca467586f63048fc23c7d19b1a26fd927d333d6a872859e1"
+      "sha256": "721e0e686fb31720a478398315b2d68c0201d977f93ab69a83d46bcd63b881a5"
     }
   ]
 }

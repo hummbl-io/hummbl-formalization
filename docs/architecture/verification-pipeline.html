@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>hummbl-formalization — Verification Pipeline Architecture</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #e2e8f0; --muted: #94a3b8;
+    --blue: #38bdf8; --green: #22c55e; --yellow: #eab308; --red: #ef4444; --orange: #f97316;
+    --purple: #a855f7; --gray: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
+  header h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+  header .meta { font-size: 0.8rem; color: var(--muted); }
+  .toolbar { display: flex; gap: 8px; padding: 10px 20px; background: #162033; border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .toolbar span { font-size: 0.8rem; color: var(--muted); margin-right: 4px; }
+  button { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; }
+  button:hover { border-color: var(--blue); }
+  button.collapsed { opacity: 0.55; border-style: dashed; }
+  .layout { display: grid; grid-template-columns: 1fr 310px; gap: 14px; padding: 14px 20px; }
+  @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } }
+  .canvas-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; overflow-x: auto; }
+  svg { width: 100%; min-width: 1060px; height: auto; display: block; }
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .card h2 { margin: 0 0 8px 0; font-size: 0.92rem; color: var(--blue); }
+  .detail-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+  .detail-path { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.75rem; color: #cbd5e1; background: #0f172a; padding: 4px 6px; border-radius: 4px; margin-bottom: 8px; word-break: break-all; }
+  .detail-desc { font-size: 0.82rem; line-height: 1.45; color: #cbd5e1; margin: 0 0 8px 0; }
+  .badge { display: inline-block; font-size: 0.72rem; padding: 2px 7px; border-radius: 99px; font-weight: 600; margin-right: 5px; }
+  .b-healthy { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid var(--green); }
+  .b-optional { background: rgba(234,179,8,0.18); color: #fde047; border: 1px solid var(--yellow); }
+  .b-error { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--red); }
+  .b-external { background: rgba(148,163,184,0.18); color: #cbd5e1; border: 1px solid var(--gray); }
+  .legend-grid { display: grid; grid-template-columns: 1fr; gap: 6px; font-size: 0.78rem; color: #cbd5e1; }
+  .legend-row { display: flex; align-items: center; gap: 8px; }
+  .swatch { width: 18px; height: 12px; display: inline-block; border-radius: 3px; flex-shrink: 0; }
+  .node { cursor: pointer; transition: opacity 0.15s ease; }
+  .node:hover rect, .node:hover path, .node:hover polygon { filter: brightness(1.22); }
+  .node:focus-visible, .group-header:focus-visible, button:focus-visible {
+    outline: 3px solid #facc15;
+    outline-offset: 3px;
+  }
+  .group-header { cursor: pointer; user-select: none; }
+  .group-body.hidden { display: none; }
+  .edge { fill: none; pointer-events: none; }
+  .node-label { font-size: 11px; font-weight: 600; fill: #f8fafc; pointer-events: none; }
+  .node-sub { font-size: 9.5px; fill: #94a3b8; pointer-events: none; }
+  .layer-title { font-size: 11px; font-weight: 700; fill: #cbd5e1; letter-spacing: 0.03em; }
+  .status-dot { stroke: #0f172a; stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>hummbl-formalization — Lean 4 to External-Checker Verification Pipeline</h1>
+    <div class="meta">Snapshot d403897d &bull; Toolchain leanprover/lean4:v4.34.1 &bull; 142 .lean files (127 manifests: 7 core + 120 Base120) &bull; 185 frozen statements</div>
+  </div>
+  <div class="meta">Verification scope &bull; main at d403897d</div>
+</header>
+
+<div class="toolbar">
+  <span>Use Tab to inspect components. Press Enter or Space to activate a control.</span>
+  <button data-toggle="g-sources">1. Sources &amp; Manifests</button>
+  <button data-toggle="g-build">2. Compiler &amp; Build</button>
+  <button data-toggle="g-gates">3. Admission &amp; Layout Gates</button>
+  <button data-toggle="g-external">4. Export &amp; External Checkers</button>
+  <button data-toggle="g-ci">5. CI &amp; Verdicts</button>
+  <button id="btn-reset">Expand All</button>
+</div>
+
+<div class="layout">
+  <div class="canvas-wrap">
+    <svg id="diagram" viewBox="0 0 1180 650" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Verification pipeline architecture diagram">
+      <defs>
+        <marker id="arr-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#94a3b8" />
+        </marker>
+        <marker id="arr-thick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#38bdf8" />
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#ef4444" />
+        </marker>
+        <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#22c55e" />
+        </marker>
+      </defs>
+
+      <!-- Layer containers -->
+      <rect x="12" y="16" width="215" height="500" rx="10" fill="#131c2e" stroke="#334155" />
+      <text x="24" y="38" class="layer-title group-header" data-toggle="g-sources">&#9662; 1. SOURCES &amp; STORES</text>
+
+      <rect x="242" y="16" width="215" height="500" rx="10" fill="#131c2e" stroke="#334155" />
+      <text x="254" y="38" class="layer-title group-header" data-toggle="g-build">&#9662; 2. COMPILER &amp; BUILD</text>
+
+      <rect x="472" y="16" width="230" height="500" rx="10" fill="#131c2e" stroke="#334155" />
+      <text x="484" y="38" class="layer-title group-header" data-toggle="g-gates">&#9662; 3. ADMISSION &amp; GATES</text>
+
+      <rect x="717" y="16" width="245" height="500" rx="10" fill="#131c2e" stroke="#334155" />
+      <text x="729" y="38" class="layer-title group-header" data-toggle="g-external">&#9662; 4. EXPORT &amp; CHECKERS</text>
+
+      <rect x="977" y="16" width="190" height="500" rx="10" fill="#131c2e" stroke="#334155" />
+      <text x="989" y="38" class="layer-title group-header" data-toggle="g-ci">&#9662; 5. CI &amp; VERDICTS</text>
+
+      <!-- Trust boundary summary -->
+      <rect x="12" y="530" width="1155" height="106" rx="10" fill="#161f32" stroke="#475569" stroke-dasharray="6,4" />
+      <text x="26" y="551" class="layer-title">TRUST BOUNDARY SUMMARY</text>
+      <text x="26" y="572" class="node-sub" style="font-size:11px; fill:#cbd5e1;">Primary Kernel (Lean 4 v4.34.1): elaborates .lean &#8594; .olean &amp; answers #print axioms</text>
+      <text x="26" y="592" class="node-sub" style="font-size:11px; fill:#cbd5e1;">Admission &amp; Layout Perimeter (Python stdlib, no network): scripts/seed_lab/admit.py + scripts/docs-layout-check.py</text>
+      <text x="26" y="612" class="node-sub" style="font-size:11px; fill:#cbd5e1;">Independent Verifier Perimeter (checker diversity): lean4export NDJSON &#8594; leanchecker + nanoda/sokonanoda + pinned 230-test arena soundness corpus</text>
+
+      <!-- Connections (22 edges) -->
+      <g id="edges">
+        <!-- High-frequency primary pipeline (thick blue) -->
+        <path class="edge" d="M210,104 L258,104" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arr-thick)" />
+        <path class="edge" d="M350,150 L350,238" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arr-thick)" />
+        <path class="edge" d="M442,278 L488,136" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr-thick)" />
+        <path class="edge" d="M442,278 L735,108" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arr-thick)" />
+        <path class="edge" d="M840,148 L840,192" stroke="#22c55e" stroke-width="2.5" marker-end="url(#arr-green)" />
+        <path class="edge" d="M840,148 C905,165 925,245 895,295" stroke="#22c55e" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arr-green)" />
+
+        <!-- Synchronous source-to-gate inputs (solid gray) -->
+        <path class="edge" d="M210,118 L488,118" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M210,206 L488,132" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M210,308 L488,146" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M210,418 L258,122" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M210,418 L488,286" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-solid)" />
+
+        <!-- External dependencies (dashed) -->
+        <path class="edge" d="M350,390 L350,152" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M840,410 L840,362" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M775,410 L775,264" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-solid)" />
+
+        <!-- Failure / Reject paths (red) -->
+        <path class="edge" d="M588,186 L588,408" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+        <path class="edge" d="M588,342 L588,408" stroke="#ef4444" stroke-width="1.6" marker-end="url(#arr-red)" />
+        <path class="edge" d="M735,235 L685,432" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-red)" />
+
+        <!-- CI orchestration links -->
+        <path class="edge" d="M992,126 L686,126" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M992,262 L944,232" stroke="#22c55e" stroke-width="1.7" marker-end="url(#arr-green)" />
+        <path class="edge" d="M992,272 L944,322" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr-green)" />
+        <path class="edge" d="M1072,175 L1072,226" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr-solid)" />
+        <path class="edge" d="M1072,306 L1072,380" stroke="#22c55e" stroke-width="1.8" marker-end="url(#arr-green)" />
+      </g>
+
+      <!-- LAYER 1: SOURCES & STORES (4 nodes) -->
+      <g id="g-sources" class="group-body">
+        <g class="node" data-id="lean-src" transform="translate(26,64)">
+          <path d="M0,12 C0,4 184,4 184,12 L184,74 C184,82 0,82 0,74 Z" fill="#1e293b" stroke="#f97316" stroke-width="2" />
+          <ellipse cx="92" cy="12" rx="92" ry="8" fill="#273549" stroke="#f97316" stroke-width="1.5" />
+          <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="42" class="node-label">Lean 4 Source Library</text>
+          <text x="12" y="57" class="node-sub">HummblFormalization/*.lean</text>
+          <text x="12" y="70" class="node-sub">142 files (120 Base120 + 22 other)</text>
+        </g>
+
+        <g class="node" data-id="claims-idx" transform="translate(26,168)">
+          <path d="M0,12 C0,4 184,4 184,12 L184,72 C184,80 0,80 0,72 Z" fill="#1e293b" stroke="#f97316" stroke-width="2" />
+          <ellipse cx="92" cy="12" rx="92" ry="8" fill="#273549" stroke="#f97316" stroke-width="1.5" />
+          <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="42" class="node-label">Claims Index</text>
+          <text x="12" y="57" class="node-sub">research/claims-index.json</text>
+          <text x="12" y="69" class="node-sub">Informal prose &#8596; claim IDs</text>
+        </g>
+
+        <g class="node" data-id="manifests" transform="translate(26,270)">
+          <path d="M0,12 C0,4 184,4 184,12 L184,76 C184,84 0,84 0,76 Z" fill="#1e293b" stroke="#f97316" stroke-width="2" />
+          <ellipse cx="92" cy="12" rx="92" ry="8" fill="#273549" stroke="#f97316" stroke-width="1.5" />
+          <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="42" class="node-label">Admitted Manifests</text>
+          <text x="12" y="57" class="node-sub">research/*/admitted.json (126)</text>
+          <text x="12" y="70" class="node-sub">185 frozen statements (v0.2)</text>
+        </g>
+
+        <g class="node" data-id="pins-docs" transform="translate(26,378)">
+          <path d="M0,12 C0,4 184,4 184,12 L184,76 C184,84 0,84 0,76 Z" fill="#1e293b" stroke="#f97316" stroke-width="2" />
+          <ellipse cx="92" cy="12" rx="92" ry="8" fill="#273549" stroke="#f97316" stroke-width="1.5" />
+          <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="42" class="node-label">Pins, Lockfile &amp; Layout</text>
+          <text x="12" y="57" class="node-sub">lean-toolchain (v4.34.1)</text>
+          <text x="12" y="70" class="node-sub">lake-manifest.json &bull; .docs-layout</text>
+        </g>
+      </g>
+
+      <!-- LAYER 2: COMPILER & BUILD (3 nodes) -->
+      <g id="g-build" class="group-body">
+        <g class="node" data-id="elan-lake" transform="translate(258,68)">
+          <rect width="184" height="82" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="170" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="28" class="node-label">elan + Lake Elaborator</text>
+          <text x="12" y="44" class="node-sub">elan 4.2.4 / lean v4.34.1</text>
+          <text x="12" y="58" class="node-sub">Init-only 7-target fast path</text>
+          <text x="12" y="71" class="node-sub">or full lake build (+ Mathlib)</text>
+        </g>
+
+        <g class="node" data-id="oleans" transform="translate(258,238)">
+          <path d="M0,12 C0,4 184,4 184,12 L184,74 C184,82 0,82 0,74 Z" fill="#1e293b" stroke="#f97316" stroke-width="2" />
+          <ellipse cx="92" cy="12" rx="92" ry="8" fill="#273549" stroke="#f97316" stroke-width="1.5" />
+          <circle cx="170" cy="24" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="42" class="node-label">Compiled .olean Cache</text>
+          <text x="12" y="57" class="node-sub">.lake/build/lib/lean/*.olean</text>
+          <text x="12" y="70" class="node-sub">Kernel-elaborated artifacts</text>
+        </g>
+
+        <g class="node" data-id="ext-deps" transform="translate(258,390)">
+          <rect width="184" height="84" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4" />
+          <circle cx="170" cy="14" r="5" fill="#eab308" class="status-dot" />
+          <text x="12" y="28" class="node-label">External Lean Libraries</text>
+          <text x="12" y="44" class="node-sub">mathlib (v4.34.1)</text>
+          <text x="12" y="58" class="node-sub">physlib (v4.34.1)</text>
+          <text x="12" y="71" class="node-sub">Foundation (pinned rev)</text>
+        </g>
+      </g>
+
+      <!-- LAYER 3: ADMISSION & LAYOUT GATES (3 nodes) -->
+      <g id="g-gates" class="group-body">
+        <g class="node" data-id="admit" transform="translate(488,78)">
+          <rect width="198" height="108" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="184" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="28" class="node-label">Admission Gate (admit.py)</text>
+          <text x="12" y="45" class="node-sub">1. Forbidden token scan (7 core +</text>
+          <text x="12" y="58" class="node-sub">   120 Base120 + Basic/Base120)</text>
+          <text x="12" y="72" class="node-sub">2. SHA-256 frozen statement hash</text>
+          <text x="12" y="85" class="node-sub">3. Negative self-tests + claims ID</text>
+          <text x="12" y="98" class="node-sub">4. Live core audits only</text>
+        </g>
+
+        <g class="node" data-id="docs-gate" transform="translate(488,246)">
+          <rect width="198" height="96" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="184" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="28" class="node-label">Docs Layout Gate</text>
+          <text x="12" y="45" class="node-sub">scripts/docs-layout-check.py</text>
+          <text x="12" y="60" class="node-sub">Enforces hummbl.docs-layout.v1,</text>
+          <text x="12" y="74" class="node-sub">class subdirs &amp; docs/README.md</text>
+          <text x="12" y="88" class="node-sub">plus throwaway negative tests</text>
+        </g>
+
+        <g class="node" data-id="fail-gate" transform="translate(488,408)">
+          <rect width="198" height="72" rx="10" fill="#2a161b" stroke="#ef4444" stroke-width="2" />
+          <circle cx="184" cy="14" r="5" fill="#ef4444" class="status-dot" />
+          <text x="12" y="28" class="node-label">Fail / Reject Sink (rc != 0)</text>
+          <text x="12" y="45" class="node-sub">sorryAx, hash drift, missing claim,</text>
+          <text x="12" y="59" class="node-sub">docs layout drift, kernel reject</text>
+        </g>
+      </g>
+
+      <!-- LAYER 4: EXPORT & EXTERNAL CHECKERS (4 nodes) -->
+      <g id="g-external" class="group-body">
+        <g class="node" data-id="export-pipe" transform="translate(734,70)">
+          <polygon points="16,0 212,0 196,78 0,78" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+          <circle cx="192" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="24" y="28" class="node-label">lean4export NDJSON Pipe</text>
+          <text x="24" y="44" class="node-sub">build_lean4export.sh (076e8e57)</text>
+          <text x="24" y="58" class="node-sub">.cache/external/out/*.ndjson</text>
+        </g>
+
+        <g class="node" data-id="leanchecker" transform="translate(734,192)">
+          <rect width="210" height="72" rx="2" fill="#1e293b" stroke="#22c55e" stroke-width="2" />
+          <circle cx="196" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="27" class="node-label">leanchecker + Arena Official</text>
+          <text x="12" y="43" class="node-sub">Independent small checker</text>
+          <text x="12" y="57" class="node-sub">Checks exported NDJSON (5 mods)</text>
+        </g>
+
+        <g class="node" data-id="rust-checkers" transform="translate(734,290)">
+          <rect width="210" height="72" rx="2" fill="#1e293b" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,3" />
+          <circle cx="196" cy="14" r="5" fill="#eab308" class="status-dot" />
+          <text x="12" y="27" class="node-label">Rust Kernels (Optional)</text>
+          <text x="12" y="43" class="node-sub">nanoda &amp; sokonanoda (Cargo)</text>
+          <text x="12" y="57" class="node-sub">Cross-language checker diversity</text>
+        </g>
+
+        <g class="node" data-id="arena-suite" transform="translate(734,410)">
+          <rect width="210" height="72" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6,4" />
+          <circle cx="196" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="27" class="node-label">Arena Soundness Corpus</text>
+          <text x="12" y="43" class="node-sub">SHA-256 pinned release tarball</text>
+          <text x="12" y="57" class="node-sub">230 NDJSON (137 good/92 bad/+prelude)</text>
+        </g>
+      </g>
+
+      <!-- LAYER 5: CI ORCHESTRATION (3 nodes) -->
+      <g id="g-ci" class="group-body">
+        <g class="node" data-id="ci-workflow" transform="translate(992,70)">
+          <rect width="160" height="105" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="146" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="28" class="node-label">Lean Action CI</text>
+          <text x="12" y="44" class="node-sub">lean_action_ci.yml</text>
+          <text x="12" y="59" class="node-sub">&bull; seedlab (Init-only)</text>
+          <text x="12" y="73" class="node-sub">&bull; external-check</text>
+          <text x="12" y="87" class="node-sub">&bull; build (full Mathlib)</text>
+        </g>
+
+        <g class="node" data-id="ext-driver" transform="translate(992,226)">
+          <rect width="160" height="80" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <circle cx="146" cy="14" r="5" fill="#22c55e" class="status-dot" />
+          <text x="12" y="28" class="node-label">external_check.py</text>
+          <text x="12" y="44" class="node-sub">Runs exporter, checkers,</text>
+          <text x="12" y="58" class="node-sub">&amp; --soundness suite</text>
+          <text x="12" y="71" class="node-sub">(rc=0/1/2 verdicts)</text>
+        </g>
+
+        <g class="node" data-id="banner-cli" transform="translate(992,380)">
+          <rect width="160" height="84" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4" />
+          <circle cx="146" cy="14" r="5" fill="#eab308" class="status-dot" />
+          <text x="12" y="28" class="node-label">Main.lean Banner</text>
+          <text x="12" y="44" class="node-sub">lake exe hummbl_...</text>
+          <text x="12" y="58" class="node-sub">Informational only;</text>
+          <text x="12" y="71" class="node-sub">NOT a proof receipt</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card" id="inspector" role="region" aria-labelledby="inspector-heading" aria-live="polite" aria-atomic="true">
+      <h2 id="inspector-heading">Component Inspector</h2>
+      <div class="detail-title" id="d-title">Focus, hover over, or select a component</div>
+      <div class="detail-path" id="d-path">hummbl-formalization/</div>
+      <p class="detail-desc" id="d-desc">Select a node on the diagram to inspect its exact file path, trust role, and verification contract. Use the toolbar or a layer heading to collapse or expand its group.</p>
+      <div id="d-badges"><span class="badge b-healthy">17 nodes</span><span class="badge b-external">22 connections</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Legend — Shapes &amp; Colors</h2>
+      <div class="legend-grid">
+        <div class="legend-row"><span class="swatch" style="border:2px solid #38bdf8; border-radius:6px;"></span> Service / Gate (rounded blue)</div>
+        <div class="legend-row"><span class="swatch" style="border:2px solid #22c55e;"></span> Checker / Adapter (green rect)</div>
+        <div class="legend-row"><span class="swatch" style="border:2px dashed #94a3b8;"></span> External / Non-gate (dashed gray)</div>
+        <div class="legend-row"><span class="swatch" style="border:2px solid #f97316; border-radius:9px;"></span> Data Store / Artifact (orange)</div>
+        <div class="legend-row"><span class="swatch" style="border:2px solid #a855f7; transform:skewX(-15deg);"></span> Export Pipe / Channel (purple)</div>
+        <hr style="border:0; border-top:1px solid #334155; width:100%; margin:4px 0;" />
+        <div class="legend-row"><span class="swatch" style="background:#38bdf8; height:3px;"></span> Thick blue: primary proof artifact flow</div>
+        <div class="legend-row"><span class="swatch" style="background:#94a3b8; height:2px;"></span> Solid gray: synchronous check / input</div>
+        <div class="legend-row"><span class="swatch" style="border-top:2px dashed #94a3b8; height:0;"></span> Dashed: optional / async / external</div>
+        <div class="legend-row"><span class="swatch" style="background:#ef4444; height:2px;"></span> Red: failure / rejection path</div>
+        <hr style="border:0; border-top:1px solid #334155; width:100%; margin:4px 0;" />
+        <div class="legend-row"><span class="swatch" style="background:#22c55e; width:10px; height:10px; border-radius:50%;"></span> Healthy / enforced in CI</div>
+        <div class="legend-row"><span class="swatch" style="background:#eab308; width:10px; height:10px; border-radius:50%;"></span> Optional / conditional / non-gate</div>
+        <div class="legend-row"><span class="swatch" style="background:#ef4444; width:10px; height:10px; border-radius:50%;"></span> Failure / reject termination</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const INFO = {
+  "lean-src": { title: "Lean 4 Source Library", path: "HummblFormalization/**/*.lean", status: "healthy",
+    desc: "142 .lean files: 7 core manifest-bound modules (CriticalLineExhibit, SeedLab, Transformations, FieldCarrier, AshbyWissnerGross, InversionExhibit, TenableTheory), 120 Base120_* anchor stubs, and 15 additional modules (Basic, Base120, BondingRules, Tenable, Logic/*, Linguistics/*, Physics/*)." },
+  "claims-idx": { title: "Claims Index", path: "research/claims-index.json", status: "healthy",
+    desc: "Maps every bibliography_claim_id in admitted.json manifests to the exact informal prose claim it formalizes. admit.py rejects missing IDs or 'TBD' placeholders." },
+  "manifests": { title: "Admitted Manifests", path: "research/*/admitted.json (127 manifests)", status: "healthy",
+    desc: "Schema seed-lab.admitted.v0.2 manifests freezing 185 statements by exact UTF-8 SHA-256 hash and permitted #print axioms sets across 7 core modules and 120 Base120 stubs." },
+  "pins-docs": { title: "Pins, Lockfile & Docs Layout", path: "lean-toolchain | lake-manifest.json | .docs-layout.json | research/PINS.md", status: "healthy",
+    desc: "Pins compiler leanprover/lean4:v4.34.1, Mathlib rev d13f23b..., Physlib rev 9b22984..., Foundation rev 611d57c..., and the hummbl.docs-layout.v1 root allowlist." },
+  "elan-lake": { title: "elan + Lake Elaborator", path: "lakefile.toml | lean-toolchain", status: "healthy",
+    desc: "Checksum-verified elan 4.2.4 installs leanprover/lean4:v4.34.1. Fast CI job builds 7 Init-only targets (SeedLab, Transformations, Basic, FieldCarrier, CriticalLineExhibit, TenableTheory, Base120). The full build job elaborates Mathlib, Physlib, and Foundation." },
+  "oleans": { title: "Compiled .olean Cache", path: ".lake/build/lib/lean/*.olean", status: "healthy",
+    desc: "Binary Lean kernel artifacts consumed by admit.py (#print axioms via lake env lean) and lean4export (NDJSON export). Self-hosted CI runners persist .lake with clean: false." },
+  "ext-deps": { title: "External Lean Libraries", path: "lakefile.toml (mathlib, physlib, Foundation)", status: "optional",
+    desc: "Required only for Mathlib/Physlib/Foundation modules (AshbyWissnerGross, AgreementGrammar, FoundationBridge, Physics/*). Init-only modules have zero third-party Lean imports." },
+  "admit": { title: "Admission Gate (admit.py)", path: "scripts/seed_lab/admit.py", status: "healthy",
+    desc: "Stdlib-only Python gate running 5 stages: comment-stripped forbidden token scan (sorry/admit/sorryAx/native_decide/axiom/partial/unsafe) across 7 core modules + 120 Base120 stubs + Basic/Base120, exact SHA-256 frozen statement checks, negative self-tests, claims-index validation, and live #print axioms checks for importable core modules. The 120 Base120 stubs receive textual checks only, even after compilation." },
+  "docs-gate": { title: "Docs Layout Gate", path: "scripts/docs-layout-check.py", status: "healthy",
+    desc: "Stdlib-only guard enforcing hummbl.docs-layout.v1: verifies allowed root markdown, no loose files at docs/ root, up-to-date docs/README.md table counts, and runs throwaway negative self-tests." },
+  "fail-gate": { title: "Fail / Reject Sink", path: "Exit code != 0 in CI", status: "error",
+    desc: "Any forbidden token, frozen-statement hash drift, axiom drift (sorryAx), missing claim ID, docs layout drift, or independent kernel rejection halts verification." },
+  "export-pipe": { title: "lean4export NDJSON Pipe", path: "scripts/seed_lab/build_lean4export.sh -> .cache/external/out/*.ndjson", status: "healthy",
+    desc: "Builds lean4export from reviewed commit 076e8e57 under ELAN_TOOLCHAIN=leanprover/lean4:v4.34.1 and exports compiled .olean modules into standalone NDJSON proof terms." },
+  "leanchecker": { title: "leanchecker + Arena Official Kernel", path: "lake env leanchecker | .cache/external/lean-kernel-arena/checkers/official", status: "healthy",
+    desc: "Independent small checker shipped with the Lean toolchain plus the Lean Kernel Arena official binary; validates exported NDJSON across 5 gated modules (SeedLab, Transformations, FieldCarrier, CriticalLineExhibit, AshbyWissnerGross)." },
+  "rust-checkers": { title: "Optional Rust Checkers (nanoda / sokonanoda)", path: ".cache/external/nanoda | .cache/external/sokonanoda", status: "optional",
+    desc: "Independently implemented Rust kernels built when Cargo is available. Provides cross-language checker diversity to mitigate single-kernel soundness bugs." },
+  "arena-suite": { title: "Arena Soundness Corpus", path: ".cache/external/arena-tests/ (SHA-256 pinned GitHub release asset)", status: "healthy",
+    desc: "Immutable release-asset mirror of 230 regular Lean Kernel Arena NDJSON files (137 good/*, 92 bad/*, plus good/init-prelude.ndjson) verified by SHA-256 before running external_check.py --soundness." },
+  "ci-workflow": { title: "Lean Action CI Workflow", path: ".github/workflows/lean_action_ci.yml", status: "healthy",
+    desc: "Runs 3 jobs on self-hosted Linux runners: (1) seedlab (Init-only build + admit.py + docs-layout-check.py), (2) external-check (lean4export + plural checkers + soundness suite), (3) build (full Mathlib lake build + live core axiom audit)." },
+  "ext-driver": { title: "External Check Driver", path: "scripts/seed_lab/external_check.py", status: "healthy",
+    desc: "Orchestrates importability probing, NDJSON export, plural checker verdicts (leanchecker, nanoda, sokonanoda, arena official), and --soundness corpus validation." },
+  "banner-cli": { title: "Main.lean Banner Executable", path: "Main.lean (lake exe hummbl_formalization)", status: "optional",
+    desc: "Prints an informational library banner only. Explicitly documented in README.md and MATHLIB_POLICY.md as NOT a sorry audit and NOT a verification receipt." }
+};
+
+function showDetail(id) {
+  const d = INFO[id]; if (!d) return;
+  document.getElementById("d-title").textContent = d.title;
+  document.getElementById("d-path").textContent = d.path;
+  document.getElementById("d-desc").textContent = d.desc;
+  const cls = d.status === "healthy" ? "b-healthy" : d.status === "error" ? "b-error" : "b-optional";
+  const lbl = d.status === "healthy" ? "Enforced / Healthy" : d.status === "error" ? "Rejection Gate" : "Optional / Conditional";
+  document.getElementById("d-badges").innerHTML = `<span class="badge ${cls}">${lbl}</span>`;
+}
+// SVG groups and text lack the native focus and activation behavior of HTML buttons.
+function makeSvgButton(el, label) {
+  el.setAttribute("role", "button");
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("aria-label", label);
+  el.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+}
+document.querySelectorAll(".node").forEach(el => {
+  const id = el.dataset.id;
+  makeSvgButton(el, INFO[id].title);
+  el.setAttribute("aria-controls", "inspector");
+  const inspect = () => showDetail(id);
+  el.addEventListener("focus", inspect);
+  el.addEventListener("mouseenter", inspect);
+  el.addEventListener("click", inspect);
+});
+function toggleGroup(gid) {
+  const grp = document.getElementById(gid);
+  if (!grp) return;
+  const hidden = grp.classList.toggle("hidden");
+  document.querySelectorAll(`[data-toggle="${gid}"]`).forEach(el => {
+    el.setAttribute("aria-expanded", String(!hidden));
+    if (el.tagName === "BUTTON") el.classList.toggle("collapsed", hidden);
+    if (el.classList.contains("layer-title")) {
+      el.textContent = (hidden ? "\u25B8 " : "\u25BE ") + el.textContent.slice(2);
+    }
+  });
+}
+document.querySelectorAll("[data-toggle]").forEach(el => {
+  if (el.classList.contains("group-header")) makeSvgButton(el, el.textContent.slice(2));
+  el.setAttribute("aria-controls", el.dataset.toggle);
+  el.setAttribute("aria-expanded", "true");
+  el.addEventListener("click", () => toggleGroup(el.dataset.toggle));
+});
+document.getElementById("btn-reset").addEventListener("click", () => {
+  document.querySelectorAll(".group-body.hidden").forEach(g => toggleGroup(g.id));
+});
+</script>
+</body>
+</html>
