@@ -18,8 +18,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Admit Init-only statements
-        run: python3 scripts/seed_lab/admit.py
+      - name: Test verification gates
+        run: python3 -m unittest discover -s tests
+
+      - name: Check frozen statements (static)
+        run: python3 scripts/seed_lab/admit.py --static-only
 
       - name: Check docs layout
         run: python3 scripts/docs-layout-check.py --check

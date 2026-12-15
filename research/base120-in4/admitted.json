@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_IN4.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "IN4_is_defined",
       "formal_result": "proved",
       "text": "theorem IN4_is_defined : IN4Concept.base ≠ IN4Concept.transformed",
-      "sha256": "76d84157fc077a93882baaa676bbbf40f4c59ffe511e0002feb50d0f8fafd210"
+      "sha256": "851d9df035e2d11b822805a5c61ce197f53f9ab74fc8b2a02c42a56a39584c01"
     }
   ]
 }

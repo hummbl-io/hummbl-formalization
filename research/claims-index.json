@@ -321,6 +321,486 @@
     "re.toggle-no-decreasing-measure": {
       "text": "No ranking measure mu : Bool -> Nat strictly decreases on every non-fixed step of toggle.",
       "source": "HummblFormalization/RecursionExhibit.lean (toggle_no_decreasing_measure)"
+    },
+    "BASE120-CO1": {
+      "text": "The base and transformed constructors of CO1Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO1.lean (CO1_is_defined)"
+    },
+    "BASE120-CO10": {
+      "text": "The base and transformed constructors of CO10Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO10.lean (CO10_is_defined)"
+    },
+    "BASE120-CO11": {
+      "text": "The base and transformed constructors of CO11Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO11.lean (CO11_is_defined)"
+    },
+    "BASE120-CO12": {
+      "text": "The base and transformed constructors of CO12Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO12.lean (CO12_is_defined)"
+    },
+    "BASE120-CO13": {
+      "text": "The base and transformed constructors of CO13Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO13.lean (CO13_is_defined)"
+    },
+    "BASE120-CO14": {
+      "text": "The base and transformed constructors of CO14Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO14.lean (CO14_is_defined)"
+    },
+    "BASE120-CO15": {
+      "text": "The base and transformed constructors of CO15Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO15.lean (CO15_is_defined)"
+    },
+    "BASE120-CO16": {
+      "text": "The base and transformed constructors of CO16Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO16.lean (CO16_is_defined)"
+    },
+    "BASE120-CO17": {
+      "text": "The base and transformed constructors of CO17Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO17.lean (CO17_is_defined)"
+    },
+    "BASE120-CO18": {
+      "text": "The base and transformed constructors of CO18Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO18.lean (CO18_is_defined)"
+    },
+    "BASE120-CO19": {
+      "text": "The base and transformed constructors of CO19Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO19.lean (CO19_is_defined)"
+    },
+    "BASE120-CO2": {
+      "text": "The base and transformed constructors of CO2Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO2.lean (CO2_is_defined)"
+    },
+    "BASE120-CO20": {
+      "text": "The base and transformed constructors of CO20Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO20.lean (CO20_is_defined)"
+    },
+    "BASE120-CO3": {
+      "text": "The base and transformed constructors of CO3Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO3.lean (CO3_is_defined)"
+    },
+    "BASE120-CO4": {
+      "text": "The base and transformed constructors of CO4Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO4.lean (CO4_is_defined)"
+    },
+    "BASE120-CO5": {
+      "text": "The base and transformed constructors of CO5Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO5.lean (CO5_is_defined)"
+    },
+    "BASE120-CO6": {
+      "text": "The base and transformed constructors of CO6Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO6.lean (CO6_is_defined)"
+    },
+    "BASE120-CO7": {
+      "text": "The base and transformed constructors of CO7Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO7.lean (CO7_is_defined)"
+    },
+    "BASE120-CO8": {
+      "text": "The base and transformed constructors of CO8Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO8.lean (CO8_is_defined)"
+    },
+    "BASE120-CO9": {
+      "text": "The base and transformed constructors of CO9Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO9.lean (CO9_is_defined)"
+    },
+    "BASE120-DE1": {
+      "text": "The base and transformed constructors of DE1Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE1.lean (DE1_is_defined)"
+    },
+    "BASE120-DE10": {
+      "text": "The base and transformed constructors of DE10Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE10.lean (DE10_is_defined)"
+    },
+    "BASE120-DE11": {
+      "text": "The base and transformed constructors of DE11Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE11.lean (DE11_is_defined)"
+    },
+    "BASE120-DE12": {
+      "text": "The base and transformed constructors of DE12Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE12.lean (DE12_is_defined)"
+    },
+    "BASE120-DE13": {
+      "text": "The base and transformed constructors of DE13Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE13.lean (DE13_is_defined)"
+    },
+    "BASE120-DE14": {
+      "text": "The base and transformed constructors of DE14Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE14.lean (DE14_is_defined)"
+    },
+    "BASE120-DE15": {
+      "text": "The base and transformed constructors of DE15Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE15.lean (DE15_is_defined)"
+    },
+    "BASE120-DE16": {
+      "text": "The base and transformed constructors of DE16Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE16.lean (DE16_is_defined)"
+    },
+    "BASE120-DE17": {
+      "text": "The base and transformed constructors of DE17Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE17.lean (DE17_is_defined)"
+    },
+    "BASE120-DE18": {
+      "text": "The base and transformed constructors of DE18Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE18.lean (DE18_is_defined)"
+    },
+    "BASE120-DE19": {
+      "text": "The base and transformed constructors of DE19Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE19.lean (DE19_is_defined)"
+    },
+    "BASE120-DE2": {
+      "text": "The base and transformed constructors of DE2Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE2.lean (DE2_is_defined)"
+    },
+    "BASE120-DE20": {
+      "text": "The base and transformed constructors of DE20Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE20.lean (DE20_is_defined)"
+    },
+    "BASE120-DE3": {
+      "text": "The base and transformed constructors of DE3Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE3.lean (DE3_is_defined)"
+    },
+    "BASE120-DE4": {
+      "text": "The base and transformed constructors of DE4Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE4.lean (DE4_is_defined)"
+    },
+    "BASE120-DE5": {
+      "text": "The base and transformed constructors of DE5Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE5.lean (DE5_is_defined)"
+    },
+    "BASE120-DE6": {
+      "text": "The base and transformed constructors of DE6Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE6.lean (DE6_is_defined)"
+    },
+    "BASE120-DE7": {
+      "text": "The base and transformed constructors of DE7Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE7.lean (DE7_is_defined)"
+    },
+    "BASE120-DE8": {
+      "text": "The base and transformed constructors of DE8Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE8.lean (DE8_is_defined)"
+    },
+    "BASE120-DE9": {
+      "text": "The base and transformed constructors of DE9Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_DE9.lean (DE9_is_defined)"
+    },
+    "BASE120-IN1": {
+      "text": "The base and transformed constructors of IN1Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN1.lean (IN1_is_defined)"
+    },
+    "BASE120-IN10": {
+      "text": "The base and transformed constructors of IN10Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN10.lean (IN10_is_defined)"
+    },
+    "BASE120-IN11": {
+      "text": "The base and transformed constructors of IN11Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN11.lean (IN11_is_defined)"
+    },
+    "BASE120-IN12": {
+      "text": "The base and transformed constructors of IN12Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN12.lean (IN12_is_defined)"
+    },
+    "BASE120-IN13": {
+      "text": "The base and transformed constructors of IN13Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN13.lean (IN13_is_defined)"
+    },
+    "BASE120-IN14": {
+      "text": "The base and transformed constructors of IN14Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN14.lean (IN14_is_defined)"
+    },
+    "BASE120-IN15": {
+      "text": "The base and transformed constructors of IN15Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN15.lean (IN15_is_defined)"
+    },
+    "BASE120-IN16": {
+      "text": "The base and transformed constructors of IN16Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN16.lean (IN16_is_defined)"
+    },
+    "BASE120-IN17": {
+      "text": "The base and transformed constructors of IN17Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN17.lean (IN17_is_defined)"
+    },
+    "BASE120-IN18": {
+      "text": "The base and transformed constructors of IN18Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN18.lean (IN18_is_defined)"
+    },
+    "BASE120-IN19": {
+      "text": "The base and transformed constructors of IN19Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN19.lean (IN19_is_defined)"
+    },
+    "BASE120-IN2": {
+      "text": "The base and transformed constructors of IN2Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN2.lean (IN2_is_defined)"
+    },
+    "BASE120-IN20": {
+      "text": "The base and transformed constructors of IN20Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN20.lean (IN20_is_defined)"
+    },
+    "BASE120-IN3": {
+      "text": "The base and transformed constructors of IN3Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN3.lean (IN3_is_defined)"
+    },
+    "BASE120-IN4": {
+      "text": "The base and transformed constructors of IN4Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN4.lean (IN4_is_defined)"
+    },
+    "BASE120-IN5": {
+      "text": "The base and transformed constructors of IN5Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN5.lean (IN5_is_defined)"
+    },
+    "BASE120-IN6": {
+      "text": "The base and transformed constructors of IN6Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN6.lean (IN6_is_defined)"
+    },
+    "BASE120-IN7": {
+      "text": "The base and transformed constructors of IN7Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN7.lean (IN7_is_defined)"
+    },
+    "BASE120-IN8": {
+      "text": "The base and transformed constructors of IN8Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN8.lean (IN8_is_defined)"
+    },
+    "BASE120-IN9": {
+      "text": "The base and transformed constructors of IN9Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_IN9.lean (IN9_is_defined)"
+    },
+    "BASE120-P1": {
+      "text": "The base and transformed constructors of P1Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P1.lean (P1_is_defined)"
+    },
+    "BASE120-P10": {
+      "text": "The base and transformed constructors of P10Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P10.lean (P10_is_defined)"
+    },
+    "BASE120-P11": {
+      "text": "The base and transformed constructors of P11Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P11.lean (P11_is_defined)"
+    },
+    "BASE120-P12": {
+      "text": "The base and transformed constructors of P12Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P12.lean (P12_is_defined)"
+    },
+    "BASE120-P13": {
+      "text": "The base and transformed constructors of P13Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P13.lean (P13_is_defined)"
+    },
+    "BASE120-P14": {
+      "text": "The base and transformed constructors of P14Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P14.lean (P14_is_defined)"
+    },
+    "BASE120-P15": {
+      "text": "The base and transformed constructors of P15Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P15.lean (P15_is_defined)"
+    },
+    "BASE120-P16": {
+      "text": "The base and transformed constructors of P16Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P16.lean (P16_is_defined)"
+    },
+    "BASE120-P17": {
+      "text": "The base and transformed constructors of P17Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P17.lean (P17_is_defined)"
+    },
+    "BASE120-P18": {
+      "text": "The base and transformed constructors of P18Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P18.lean (P18_is_defined)"
+    },
+    "BASE120-P19": {
+      "text": "The base and transformed constructors of P19Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P19.lean (P19_is_defined)"
+    },
+    "BASE120-P2": {
+      "text": "The base and transformed constructors of P2Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P2.lean (P2_is_defined)"
+    },
+    "BASE120-P20": {
+      "text": "The base and transformed constructors of P20Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P20.lean (P20_is_defined)"
+    },
+    "BASE120-P3": {
+      "text": "The base and transformed constructors of P3Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P3.lean (P3_is_defined)"
+    },
+    "BASE120-P4": {
+      "text": "The base and transformed constructors of P4Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P4.lean (P4_is_defined)"
+    },
+    "BASE120-P5": {
+      "text": "The base and transformed constructors of P5Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P5.lean (P5_is_defined)"
+    },
+    "BASE120-P6": {
+      "text": "The base and transformed constructors of P6Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P6.lean (P6_is_defined)"
+    },
+    "BASE120-P7": {
+      "text": "The base and transformed constructors of P7Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P7.lean (P7_is_defined)"
+    },
+    "BASE120-P8": {
+      "text": "The base and transformed constructors of P8Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P8.lean (P8_is_defined)"
+    },
+    "BASE120-P9": {
+      "text": "The base and transformed constructors of P9Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_P9.lean (P9_is_defined)"
+    },
+    "BASE120-RE1": {
+      "text": "The base and transformed constructors of RE1Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE1.lean (RE1_is_defined)"
+    },
+    "BASE120-RE10": {
+      "text": "The base and transformed constructors of RE10Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE10.lean (RE10_is_defined)"
+    },
+    "BASE120-RE11": {
+      "text": "The base and transformed constructors of RE11Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE11.lean (RE11_is_defined)"
+    },
+    "BASE120-RE12": {
+      "text": "The base and transformed constructors of RE12Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE12.lean (RE12_is_defined)"
+    },
+    "BASE120-RE13": {
+      "text": "The base and transformed constructors of RE13Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE13.lean (RE13_is_defined)"
+    },
+    "BASE120-RE14": {
+      "text": "The base and transformed constructors of RE14Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE14.lean (RE14_is_defined)"
+    },
+    "BASE120-RE15": {
+      "text": "The base and transformed constructors of RE15Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE15.lean (RE15_is_defined)"
+    },
+    "BASE120-RE16": {
+      "text": "The base and transformed constructors of RE16Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE16.lean (RE16_is_defined)"
+    },
+    "BASE120-RE17": {
+      "text": "The base and transformed constructors of RE17Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE17.lean (RE17_is_defined)"
+    },
+    "BASE120-RE18": {
+      "text": "The base and transformed constructors of RE18Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE18.lean (RE18_is_defined)"
+    },
+    "BASE120-RE19": {
+      "text": "The base and transformed constructors of RE19Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE19.lean (RE19_is_defined)"
+    },
+    "BASE120-RE2": {
+      "text": "The base and transformed constructors of RE2Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE2.lean (RE2_is_defined)"
+    },
+    "BASE120-RE20": {
+      "text": "The base and transformed constructors of RE20Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE20.lean (RE20_is_defined)"
+    },
+    "BASE120-RE3": {
+      "text": "The base and transformed constructors of RE3Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE3.lean (RE3_is_defined)"
+    },
+    "BASE120-RE4": {
+      "text": "The base and transformed constructors of RE4Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE4.lean (RE4_is_defined)"
+    },
+    "BASE120-RE5": {
+      "text": "The base and transformed constructors of RE5Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE5.lean (RE5_is_defined)"
+    },
+    "BASE120-RE6": {
+      "text": "The base and transformed constructors of RE6Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE6.lean (RE6_is_defined)"
+    },
+    "BASE120-RE7": {
+      "text": "The base and transformed constructors of RE7Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE7.lean (RE7_is_defined)"
+    },
+    "BASE120-RE8": {
+      "text": "The base and transformed constructors of RE8Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE8.lean (RE8_is_defined)"
+    },
+    "BASE120-RE9": {
+      "text": "The base and transformed constructors of RE9Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_RE9.lean (RE9_is_defined)"
+    },
+    "BASE120-SY1": {
+      "text": "The base and transformed constructors of SY1Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY1.lean (SY1_is_defined)"
+    },
+    "BASE120-SY10": {
+      "text": "The base and transformed constructors of SY10Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY10.lean (SY10_is_defined)"
+    },
+    "BASE120-SY11": {
+      "text": "The base and transformed constructors of SY11Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY11.lean (SY11_is_defined)"
+    },
+    "BASE120-SY12": {
+      "text": "The base and transformed constructors of SY12Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY12.lean (SY12_is_defined)"
+    },
+    "BASE120-SY13": {
+      "text": "The base and transformed constructors of SY13Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY13.lean (SY13_is_defined)"
+    },
+    "BASE120-SY14": {
+      "text": "The base and transformed constructors of SY14Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY14.lean (SY14_is_defined)"
+    },
+    "BASE120-SY15": {
+      "text": "The base and transformed constructors of SY15Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY15.lean (SY15_is_defined)"
+    },
+    "BASE120-SY16": {
+      "text": "The base and transformed constructors of SY16Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY16.lean (SY16_is_defined)"
+    },
+    "BASE120-SY17": {
+      "text": "The base and transformed constructors of SY17Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY17.lean (SY17_is_defined)"
+    },
+    "BASE120-SY18": {
+      "text": "The base and transformed constructors of SY18Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY18.lean (SY18_is_defined)"
+    },
+    "BASE120-SY19": {
+      "text": "The base and transformed constructors of SY19Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY19.lean (SY19_is_defined)"
+    },
+    "BASE120-SY2": {
+      "text": "The base and transformed constructors of SY2Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY2.lean (SY2_is_defined)"
+    },
+    "BASE120-SY20": {
+      "text": "The base and transformed constructors of SY20Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY20.lean (SY20_is_defined)"
+    },
+    "BASE120-SY3": {
+      "text": "The base and transformed constructors of SY3Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY3.lean (SY3_is_defined)"
+    },
+    "BASE120-SY4": {
+      "text": "The base and transformed constructors of SY4Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY4.lean (SY4_is_defined)"
+    },
+    "BASE120-SY5": {
+      "text": "The base and transformed constructors of SY5Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY5.lean (SY5_is_defined)"
+    },
+    "BASE120-SY6": {
+      "text": "The base and transformed constructors of SY6Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY6.lean (SY6_is_defined)"
+    },
+    "BASE120-SY7": {
+      "text": "The base and transformed constructors of SY7Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY7.lean (SY7_is_defined)"
+    },
+    "BASE120-SY8": {
+      "text": "The base and transformed constructors of SY8Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY8.lean (SY8_is_defined)"
+    },
+    "BASE120-SY9": {
+      "text": "The base and transformed constructors of SY9Concept are distinct.",
+      "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY9.lean (SY9_is_defined)"
     }
   }
 }

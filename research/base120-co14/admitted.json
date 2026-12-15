@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_CO14.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "CO14_is_defined",
       "formal_result": "proved",
       "text": "theorem CO14_is_defined : CO14Concept.base ≠ CO14Concept.transformed",
-      "sha256": "6264d6caabb3a54e2c0cb7ba953d0c659b20b2988a49ff54ee7cf79c8051b136"
+      "sha256": "35716128d961f71a984956c9af2122cdf2f96bc00d60d4c2b94d780f42c84328"
     }
   ]
 }
