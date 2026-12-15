@@ -1,7 +1,10 @@
 name: Lean Action CI
 
 on:
+  # PRs already run the full suite for feature branches.
   push:
+    branches: [main]
+    tags: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -63,8 +66,25 @@ jobs:
       - name: Lake build Init-only modules
         run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.Base120.PipelineAlgebra
 
+      - name: Test verification gates
+        run: python3 -m unittest discover -s tests
+
       - name: Admit Init-only statements
-        run: python3 scripts/seed_lab/admit.py
+        run: >-
+          python3 scripts/seed_lab/admit.py
+          --require-module HummblFormalization.SeedLab
+          --require-module HummblFormalization.Transformations
+          --require-module HummblFormalization.FieldCarrier
+          --require-module HummblFormalization.CriticalLineExhibit
+          --require-module HummblFormalization.TenableTheory
+
+      - name: Replay reviewed Seed Lab tree-codec fixtures
+        run: |
+          set -euo pipefail
+          archive="$(mktemp -d "$RUNNER_TEMP/seed-lab-XXXXXX")/comparison"
+          python3 -B scripts/seed_lab/test_compare.py
+          freeze="$(python3 -B scripts/seed_lab/compare.py prepare "$archive")"
+          python3 -B scripts/seed_lab/compare.py finish "$archive" --freeze "$freeze"
 
       - name: Check docs layout
         run: python3 scripts/docs-layout-check.py --check
@@ -200,7 +220,13 @@ jobs:
           echo "bad=$(find "$arena_dir/bad" -name '*.ndjson' | wc -l) good=$(find "$arena_dir/good" -name '*.ndjson' | wc -l)"
 
       - name: External check (leanchecker verdicts)
-        run: python3 scripts/seed_lab/external_check.py --soundness
+        run: >-
+          python3 scripts/seed_lab/external_check.py --soundness
+          --require-module HummblFormalization.SeedLab
+          --require-module HummblFormalization.Transformations
+          --require-module HummblFormalization.FieldCarrier
+          --require-module HummblFormalization.CriticalLineExhibit
+          --require-module HummblFormalization.TenableTheory
 
   build:
     runs-on: [self-hosted, Linux]
@@ -244,10 +270,10 @@ jobs:
         run: lake build
 
       # Full-build workspace has every olean (incl. Ashby–WG + Mathlib), so
-      # this is where the axiom stage verifies all four manifests live. The
+      # this is where the axiom stage requires every core manifest live. The
       # Init-only job skips it via the importability probe.
       - name: Admit all statements (incl. axiom stage)
-        run: python3 scripts/seed_lab/admit.py
+        run: python3 scripts/seed_lab/admit.py --require-all-core
 
       - name: Run formalization executable
         run: lake exe hummbl_formalization

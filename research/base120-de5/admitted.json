@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_DE5.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "DE5_is_defined",
       "formal_result": "proved",
       "text": "theorem DE5_is_defined : DE5Concept.base ≠ DE5Concept.transformed",
-      "sha256": "354fc5369acc948d13778cf794a87ea5cf500dd6e77370b3dd18337f71b29468"
+      "sha256": "348af6a2de695fb48cc928b1acfe58f1e6c102df0e9962752aba2b84070b27d7"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/Base120_CO2.lean",
   "toolchain": "leanprover/lean4:v4.34.0-rc2",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -19,7 +19,7 @@
       "name": "CO2_is_defined",
       "formal_result": "proved",
       "text": "theorem CO2_is_defined : CO2Concept.base ≠ CO2Concept.transformed",
-      "sha256": "9e8c36286ddf75ab95ff6deadcea8da800c49bff0bcd214fc35303ab8d0c2792"
+      "sha256": "c19405b27e07f72a7e1d64b6cb744147d59ca4646d111380254b3354ec61ccc2"
     }
   ]
 }
