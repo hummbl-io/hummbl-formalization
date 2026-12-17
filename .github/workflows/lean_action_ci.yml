@@ -129,10 +129,15 @@ jobs:
         run: |
           set -euo pipefail
           free -h || true
-          sudo fallocate -l 12G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=12288
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          if ! sudo swapon --show | grep -q '/swapfile-extra'; then
+            if [ ! -f /swapfile-extra ]; then
+              sudo fallocate -l 12G /swapfile-extra \
+                || sudo dd if=/dev/zero of=/swapfile-extra bs=1M count=12288 status=none
+              sudo chmod 600 /swapfile-extra
+              sudo mkswap /swapfile-extra
+            fi
+            sudo swapon /swapfile-extra
+          fi
           free -h || true
 
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
