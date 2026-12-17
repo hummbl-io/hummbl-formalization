@@ -257,14 +257,12 @@ jobs:
           echo "bad=$(find "$arena_dir/bad" -name '*.ndjson' | wc -l) good=$(find "$arena_dir/good" -name '*.ndjson' | wc -l)"
 
       - name: External check (leanchecker verdicts)
-        # JOB_TIMEOUT is a hard ceiling under the job's 90 minutes. Without it a
-        # hosted runner kills the step silently at the infrastructure limit and
-        # the log ends on a bare exit 143 (seen on run 49444717715: 2m23s of
-        # stderr silence, no verdict line). This way the step fails loudly and
-        # names the budget it hit.
+        # 75-minute step budget under the job's 90-minute ceiling. If the suite
+        # ever exceeds it, GitHub fails this step explicitly with a timeout
+        # message, instead of the bare exit 143 a runner-level kill produces
+        # (run 49444717715 died that way before the swap fix). The script has
+        # no aggregate deadline of its own, so the budget lives here.
         timeout-minutes: 75
-        env:
-          JOB_TIMEOUT: 4000
         run: >-
           python3 scripts/seed_lab/external_check.py --soundness
           --require-module HummblFormalization.SeedLab
