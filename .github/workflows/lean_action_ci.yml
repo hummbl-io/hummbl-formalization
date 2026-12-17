@@ -119,6 +119,22 @@ jobs:
             /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL
           sudo apt-get clean
           df -h / | tail -1
+
+      - name: Add swap for the kernel-check suite
+        # The soundness suite feeds multi-MB NDJSON exports (largest: 10.4 MB)
+        # through three kernels. On the fleet runner this takes 27-35 min and
+        # passes; on a 16 GB hosted runner the step is SIGTERMed at ~2m23s with
+        # no output. Add swap so the kernels can page instead of the cgroup
+        # being killed. Diagnostic free -h lines bracket the change.
+        run: |
+          set -euo pipefail
+          free -h || true
+          sudo fallocate -l 12G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=12288
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h || true
+
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
