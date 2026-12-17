@@ -105,6 +105,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # Keep the Rust checker builds. They only add time (4m55s to 5m37s on
+      # run 49444717715 attempt 2); they are not what killed the job.
+      -
+        name: Free ~30 GB of hosted-runner disk before building checkers
+        run: |
+          set -euo pipefail
+          df -h / | tail -1
+          # Lean toolchain + lake build + three Rust checkers + the arena
+          # suite + 10 MB exports. The stock runner image carries ~14 GB of
+          # preinstalled tool caches this job never uses.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+          df -h / | tail -1
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
@@ -222,6 +236,14 @@ jobs:
           echo "bad=$(find "$arena_dir/bad" -name '*.ndjson' | wc -l) good=$(find "$arena_dir/good" -name '*.ndjson' | wc -l)"
 
       - name: External check (leanchecker verdicts)
+        # JOB_TIMEOUT is a hard ceiling under the job's 90 minutes. Without it a
+        # hosted runner kills the step silently at the infrastructure limit and
+        # the log ends on a bare exit 143 (seen on run 49444717715: 2m23s of
+        # stderr silence, no verdict line). This way the step fails loudly and
+        # names the budget it hit.
+        timeout-minutes: 75
+        env:
+          JOB_TIMEOUT: 4000
         run: >-
           python3 scripts/seed_lab/external_check.py --soundness
           --require-module HummblFormalization.SeedLab
