@@ -21,6 +21,7 @@ SUMMARIES = ("README.md", "SECURITY.md")
 
 # family -> substrings that identify it in LICENSE and in a summary line
 FAMILIES = {
+    "dual": ("mit or apache-2.0",),
     "proprietary": ("proprietary", "all rights reserved"),
     "apache-2.0": ("apache",),
     "mit": ("mit license",),
