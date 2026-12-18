@@ -512,6 +512,6 @@ External sources:
 - [Zhang et al. 2026, Beyond Compilation](https://arxiv.org/abs/2606.31002v5),
   abstract
 - These three were found through the prior-art report in the open PR
-  `hummbl-io/agents#2567`, then checked at the records above
+  `hummbl-io/agents (internal repo — fleet members only)#2567`, then checked at the records above
 - [Folger XML downloads](https://folgerdigitaltexts.org/download/xml.html),
   read through a search summary, not the licence page itself
