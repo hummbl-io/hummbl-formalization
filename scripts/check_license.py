@@ -29,11 +29,16 @@ FAMILIES = {
 
 # Clauses describing a past license state must not pose as the current
 # claim; sentences containing these markers are dropped before
-# classification.
+# classification. Sentence splits require trailing whitespace so the
+# decimal in "2.0" does not fragment a clause.
 _HISTORICAL = ("previously", "formerly", "prior to", "historically",
                "no longer", "superseded", "was licensed", "were licensed",
                "originally", "used to be")
-_MIT_RE = re.compile(r"\bmit\b")
+_SENTENCE_SPLIT = re.compile(r"(?<=[!?)\n])|(?<=\.)\s+")
+# Dual requires MIT and Apache named near each other, neither glued to a
+# hyphenated prefix (so LICENSE-MIT / LICENSE-APACHE filenames do not count).
+_DUAL_RE = re.compile(
+    r"(?<![-\w])mit\b[^\n]{0,60}?\bapache\b|(?<![-\w])apache\b[^\n]{0,60}?\bmit\b")
 
 
 def fail(msg: str) -> int:
@@ -43,7 +48,7 @@ def fail(msg: str) -> int:
 
 def _current_text(text: str) -> str:
     kept = [
-        s for s in re.split(r"(?<=[.!?\n])", text.lower())
+        s for s in _SENTENCE_SPLIT.split(text.lower())
         if not any(h in s for h in _HISTORICAL)
     ]
     return " ".join(kept)
@@ -51,7 +56,7 @@ def _current_text(text: str) -> str:
 
 def family_of(text: str) -> str | None:
     lowered = _current_text(text)
-    if _MIT_RE.search(lowered) and "apache" in lowered:
+    if _DUAL_RE.search(lowered):
         return "dual"
     for family, needles in FAMILIES.items():
         if any(n in lowered for n in needles):
@@ -104,6 +109,8 @@ def self_test() -> list[str]:
         "Proprietary - all rights reserved. Previously MIT OR Apache-2.0": "proprietary",
         "Proprietary. Previously dual-licensed under MIT OR Apache-2.0": "proprietary",
         "Apache License\nVersion 2.0, January 2004\nwithout limitation of rights": "apache-2.0",
+        "The MIT OR Apache-2.0 license was previously used.": None,
+        "Proprietary - all rights reserved. See LICENSE-MIT and LICENSE-APACHE.": "proprietary",
     }
     for text, want in cases.items():
         got = family_of(text)
