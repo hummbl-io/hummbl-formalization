@@ -133,11 +133,14 @@ compliance rather than proof-level, but relevant for regulator-facing framing.
 | Policy prose to formal rules | P2T, manual authoring | open; no formal fidelity guarantee anywhere |
 | Theorem reuse across projects | Theorem Notary | covered for Lean, preprint stage |
 | Public transparency of proof artifacts | thsis.org proof log, MVPS envelope | covered in design, early deployment |
-| Drift detection on reviewed statements | this project (statement-identity v0.2) | no direct competitor found in this survey |
+| Drift detection on reviewed statements | this project (statement-identity v0.2); partial overlap: TAP certificate version binding at contract granularity | no direct competitor found at per-statement admission-gate granularity in this survey |
 | Algebraic properties of governance claims | this project (formalization waves) | no direct competitor found in this survey |
 
 The "no direct competitor found" rows are survey-limited: absence of evidence in a one-pass
-desk search, not evidence of absence. Repeat before any external claim of novelty.
+desk search, not evidence of absence. Repeat before any external claim of novelty. Note that
+the drift-detection row was narrowed after the TAP correction: TAP's certificate version
+binding is adjacent coverage at coarse granularity, so the precise claim is per-statement
+admission-gate granularity, not drift detection generally.
 
 ## Implications
 
