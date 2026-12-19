@@ -471,7 +471,7 @@
       "source": "HummblFormalization/SystemsExhibit.lean (totalStock_trace_conserved)"
     },
     "sy.open-flow-balance": {
-      "text": "An open-system boundary step obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
+      "text": "An open-system boundary step with outflow not exceeding available stock after inflow obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
       "source": "HummblFormalization/SystemsExhibit.lean (openFlow_balance)"
     },
     "sy.steady-state-balanced": {
@@ -515,7 +515,7 @@
       "source": "HummblFormalization/SystemsExhibit.lean (matchedOutcome_disturbance_injective)"
     },
     "sy.ashby-sufficient-variety": {
-      "text": "When regulator variety equals disturbance variety (Fin (m + 1)), the identity control law holds every disturbance to target outcome 0 under disturbance-injective dynamics.",
+      "text": "When regulator variety equals disturbance variety (Fin (m + 1)), the identity control law holds every disturbance to target outcome 0 under the concrete matching-variety dynamics matchedOutcome m.",
       "source": "HummblFormalization/SystemsExhibit.lean (ashby_sufficient_variety_witness)"
     },
     "xa.eval-append": {
