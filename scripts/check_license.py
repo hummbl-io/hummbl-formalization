@@ -11,6 +11,7 @@ Usage:
 """
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 import tempfile
@@ -26,9 +27,13 @@ FAMILIES = {
     "mit": ("mit license",),
 }
 
-# Phrases that assert an actual license grant rather than mention one.
-_GRANT = ("licensed under", "dual-licensed", "dual licensed",
-          "released under", "distributed under")
+# Clauses describing a past license state must not pose as the current
+# claim; sentences containing these markers are dropped before
+# classification.
+_HISTORICAL = ("previously", "formerly", "prior to", "historically",
+               "no longer", "superseded", "was licensed", "were licensed",
+               "originally", "used to be")
+_MIT_RE = re.compile(r"\bmit\b")
 
 
 def fail(msg: str) -> int:
@@ -36,16 +41,18 @@ def fail(msg: str) -> int:
     return 1
 
 
+def _current_text(text: str) -> str:
+    kept = [
+        s for s in re.split(r"(?<=[.!?\n])", text.lower())
+        if not any(h in s for h in _HISTORICAL)
+    ]
+    return " ".join(kept)
+
+
 def family_of(text: str) -> str | None:
-    lowered = text.lower()
-    if "mit" in lowered and "apache" in lowered:
-        # Dual only when no proprietary claim competes, or when an
-        # affirmative grant phrase accompanies the dual mention — a
-        # historical "previously MIT OR Apache-2.0" must not mask a
-        # current proprietary claim.
-        proprietary = any(n in lowered for n in FAMILIES["proprietary"])
-        if not proprietary or any(g in lowered for g in _GRANT):
-            return "dual"
+    lowered = _current_text(text)
+    if _MIT_RE.search(lowered) and "apache" in lowered:
+        return "dual"
     for family, needles in FAMILIES.items():
         if any(n in lowered for n in needles):
             return family
@@ -92,10 +99,16 @@ def check(root: Path = ROOT) -> list[str]:
 def self_test() -> list[str]:
     """Negative tests on a throwaway tree, mirroring docs-layout-check.py."""
     errors: list[str] = []
-    if family_of("MIT License or the Apache License, Version 2.0") != "dual":
-        errors.append("equivalent dual-license wording was not classified as dual")
-    if family_of("Proprietary - all rights reserved. Previously MIT OR Apache-2.0") != "proprietary":
-        errors.append("historical dual-license mention masked a proprietary claim")
+    cases = {
+        "MIT License or the Apache License, Version 2.0": "dual",
+        "Proprietary - all rights reserved. Previously MIT OR Apache-2.0": "proprietary",
+        "Proprietary. Previously dual-licensed under MIT OR Apache-2.0": "proprietary",
+        "Apache License\nVersion 2.0, January 2004\nwithout limitation of rights": "apache-2.0",
+    }
+    for text, want in cases.items():
+        got = family_of(text)
+        if got != want:
+            errors.append(f"family_of({text[:40]!r}) = {got!r}, want {want!r}")
     tmp = Path(tempfile.mkdtemp(prefix="license-"))
     try:
         prop = "Copyright (c) 2026. All rights reserved. Proprietary and confidential.\n"
