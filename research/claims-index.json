@@ -1065,6 +1065,78 @@
     "BASE120-SY9": {
       "text": "The base and transformed constructors of SY9Concept are distinct.",
       "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY9.lean (SY9_is_defined)"
+    },
+    "base120.pipeline.valid-chain-bool-iff": {
+      "text": "The computable Boolean checker validChainBool r xs agrees with the inductive predicate ValidChain r xs for every transition rule r and family sequence xs.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (validChainBool_iff)"
+    },
+    "base120.pipeline.legacy-chain-valid-lang": {
+      "text": "Backward compatibility of base120#75: every multi-step chain valid under the pre-#75 rule legacyOK remains valid under langOK.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (legacy_chain_valid_lang)"
+    },
+    "base120.pipeline.append-middle": {
+      "text": "Under any transition rule r, a chain xs ++ a :: ys is valid if and only if both segments meeting at the shared junction a (xs ++ [a] and a :: ys) are valid.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (validChain_append_middle)"
+    },
+    "base120.pipeline.sy-only-last": {
+      "text": "In any valid langOK chain, SY can appear only as the final element: any suffix after SY must be empty.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (lang_SY_only_last)"
+    },
+    "base120.pipeline.p-only-first": {
+      "text": "In any valid langOK chain a :: xs, P cannot appear in the tail xs; P is strictly initial.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (lang_P_only_first)"
+    },
+    "base120.pipeline.lang-eq-stratum-or-swap": {
+      "text": "Under the 5-stratum quotient P < IN < {CO, DE} < RE < SY, langOK a b holds if and only if b lies in a strictly higher stratum than a or (a, b) swaps CO and DE.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (langOK_eq_strict_stratum_or_code_swap)"
+    },
+    "base120.pipeline.condensation-strict-order": {
+      "text": "Collapsing {CO, DE} into one stratum reduces cross-stratum langOK edges to the complete strict total order on the 5 strata (perspective < inversion < code < recursion < synthesis).",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (condensation_is_strict_order)"
+    },
+    "base120.pipeline.lang-reachable-iff": {
+      "text": "Non-empty multi-step reachability Reachable langOK a b holds if and only if b lies in a strictly higher stratum than a or both a and b lie in the {CO, DE} stratum.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (lang_reachable_iff)"
+    },
+    "base120.pipeline.cycle-confined-code": {
+      "text": "A family lies on a non-empty directed cycle in langOK (Reachable langOK a a) if and only if it is CO or DE.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (lang_cycle_confined_to_code)"
+    },
+    "base120.pipeline.cycle-all-members-code": {
+      "text": "Every node (start and all intermediate elements) on any closed valid langOK chain a :: mid ++ [a] belongs to {CO, DE}.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (lang_cycle_all_members_code)"
+    },
+    "base120.pipeline.legacy-length-le-6": {
+      "text": "Every chain valid under the pre-base120#75 rule legacyOK has length at most 6.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (legacy_chain_length_le_6)"
+    },
+    "base120.pipeline.lang-unbounded-chains": {
+      "text": "Under langOK (after base120#75 added CO -> DE), for every natural number n there exists a valid chain xs of length n.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (lang_unbounded_chains)"
+    },
+    "base120.pipeline.strict-stratum-length-le-5": {
+      "text": "Any chain whose transitions strictly advance strata at every step (no CO <-> DE oscillation) has length at most 5.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (strict_stratum_chain_length_le_5)"
+    },
+    "base120.pipeline.loop-strongly-connected": {
+      "text": "Under Rule B (the canonical 6-agent cyclic loop loopOK), every family is reachable from every family in one or more steps.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (loop_strongly_connected)"
+    },
+    "base120.pipeline.sound-matrix-valid-chain": {
+      "text": "Every chain valid under a SoundForLang CompositionMatrix (all admissible cells permitted by langOK) is valid under langOK.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (sound_matrix_validChain)"
+    },
+    "base120.pipeline.sound-matrix-acyclic-no-backedge": {
+      "text": "Any SoundForLang CompositionMatrix that omits either CO -> DE or DE -> CO as admissible admits no non-empty directed cycle.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (sound_matrix_acyclic_without_backedge)"
+    },
+    "base120.pipeline.sound-matrix-length-le-6": {
+      "text": "Any SoundForLang CompositionMatrix that omits either CO -> DE or DE -> CO as admissible bounds every valid chain to length at most 6.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (sound_matrix_length_le_6_without_backedge)"
+    },
+    "base120.pipeline.deprecate-preserves-soundness": {
+      "text": "Marking any cell (x, y) of a SoundForLang CompositionMatrix as deprecated preserves SoundForLang and disables the (x, y) transition.",
+      "source": "HummblFormalization/Base120/PipelineAlgebra.lean (deprecate_preserves_soundness)"
     }
   }
 }
