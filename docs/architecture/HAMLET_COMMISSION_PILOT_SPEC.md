@@ -105,7 +105,7 @@ minor wording. Neither file has been compared with a Second Quarto or First
 Folio facsimile, so this spec makes no claim about those editions.
 
 The Folger edition is not used. Its download page describes the files as free
-for non-commercial use, and this repository is proprietary.
+for non-commercial use.
 
 ### 2.2 Evidence tags
 
