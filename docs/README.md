@@ -6,6 +6,7 @@ regenerate rather than hand-edit.
 
 | Directory | Purpose | Files |
 | --- | --- | ---: |
+| `adr/` | architecture decision records | 1 |
 | `architecture/` | specs, templates, option spaces, reference maps | 4 |
 | `proposals/` |  | 2 |
 | `protocols/` | reviewer acceptance criteria for formalization waves | 1 |
