@@ -79,15 +79,32 @@ What TAP does not cover, by its own admission or silence:
 1. Authoring fidelity: "who confirms that the formal rules mean what the legal text means?"
    TAP defers this to institutions (for SOPs) or authorities (for laws). It is the open
    semantic-fidelity gap, not a solved layer.
-2. Statement drift after review: TAP rebuilds and rechecks the plugin when a rule changes,
-   but nothing binds the *reviewed* contract text to a tamper-evident identity. A quiet edit
-   to the contract before guard regeneration is outside the model.
+2. Statement drift after review: partially covered by TAP, contrary to the first version
+   of this note (see correction below). TAP contracts are human-audited and published locked,
+   and the paper states the certificate "names the exact version of the rule it covers; a new
+   rule needs a new proof." What TAP does not specify: cryptographic digest binding of the
+   exact contract text, per-statement granularity, or an admission gate inside a git review
+   pipeline. Its version binding is at contract-certificate level in a runtime enforcement
+   system, and whether version identifiers are mutable is unspecified.
 3. Claim-level governance algebra: TAP verifies harness enforcement of behavioral rules, not
    algebraic properties of governance claim systems.
 
-Differentiation in one sentence: TAP proves the harness enforces the rules; statement-identity
-makes tampering with the rule statements themselves visible, and the formalization waves here
-prove properties of the governance algebra rather than of a runtime monitor.
+Differentiation in one sentence: TAP proves the harness enforces the rules and versions its
+certificates at contract granularity; statement-identity binds exact statement text at admission
+time inside the review pipeline, and the formalization waves here prove properties of the
+governance algebra rather than of a runtime monitor. The overlap is closer than the first
+version of this note claimed.
+
+## Correction log
+
+2026-12-19 (same day, before merge): the first commit of this note asserted that in TAP
+"nothing binds the *reviewed* contract text to a tamper-evident identity" and described the
+paper as "read in full" when sections 2.2-4 had at that point only been read in part. Both
+defects were caught by re-reading the paper against the published claims before merge. TAP in
+fact uses human-audited locked contracts and certificate version binding ("the certificate
+names the exact version of the rule it covers; a new rule needs a new proof"). The corrected
+text above reflects a complete read. Lesson recorded here rather than silently fixed: absence
+claims about a paper require reading the whole paper first.
 
 ### Policy-to-Tests (P2T)
 
