@@ -21,11 +21,14 @@ SUMMARIES = ("README.md", "SECURITY.md")
 
 # family -> substrings that identify it in LICENSE and in a summary line
 FAMILIES = {
-    "dual": ("mit or apache-2.0",),
     "proprietary": ("proprietary", "all rights reserved"),
     "apache-2.0": ("apache",),
     "mit": ("mit license",),
 }
+
+# Phrases that assert an actual license grant rather than mention one.
+_GRANT = ("licensed under", "dual-licensed", "dual licensed",
+          "released under", "distributed under")
 
 
 def fail(msg: str) -> int:
@@ -35,6 +38,14 @@ def fail(msg: str) -> int:
 
 def family_of(text: str) -> str | None:
     lowered = text.lower()
+    if "mit" in lowered and "apache" in lowered:
+        # Dual only when no proprietary claim competes, or when an
+        # affirmative grant phrase accompanies the dual mention — a
+        # historical "previously MIT OR Apache-2.0" must not mask a
+        # current proprietary claim.
+        proprietary = any(n in lowered for n in FAMILIES["proprietary"])
+        if not proprietary or any(g in lowered for g in _GRANT):
+            return "dual"
     for family, needles in FAMILIES.items():
         if any(n in lowered for n in needles):
             return family
@@ -81,6 +92,10 @@ def check(root: Path = ROOT) -> list[str]:
 def self_test() -> list[str]:
     """Negative tests on a throwaway tree, mirroring docs-layout-check.py."""
     errors: list[str] = []
+    if family_of("MIT License or the Apache License, Version 2.0") != "dual":
+        errors.append("equivalent dual-license wording was not classified as dual")
+    if family_of("Proprietary - all rights reserved. Previously MIT OR Apache-2.0") != "proprietary":
+        errors.append("historical dual-license mention masked a proprietary claim")
     tmp = Path(tempfile.mkdtemp(prefix="license-"))
     try:
         prop = "Copyright (c) 2026. All rights reserved. Proprietary and confidential.\n"
