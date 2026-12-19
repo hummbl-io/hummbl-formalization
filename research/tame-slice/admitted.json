@@ -7,7 +7,7 @@
   "allowlist": [
     "Init"
   ],
-  "semantic_review": "accepted",
+  "semantic_review": "pending",
   "statements": [
     {
       "id": "tame-v0.1-corrected-unbiased",
