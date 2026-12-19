@@ -423,7 +423,7 @@ private theorem findMatch {n : Nat} (f : Frame (Fin (n + 2)) (Fin (n + 1))) :
 
 /-- Constructive finite pigeonhole obstruction: every compressing frame from
     `n + 1` states into `n` observables must have a blindspot. -/
-theorem pigeonhole_blindspot :
+private theorem pigeonholeBlindspotAux :
     ∀ (n : Nat) (f : Frame (Fin (n + 1)) (Fin n)),
       ∃ x y : Fin (n + 1), Blindspot f x y
   | 0, f => Fin.elim0 (f ⟨0, Nat.zero_lt_succ 0⟩)
@@ -436,13 +436,19 @@ theorem pigeonhole_blindspot :
         fun i => hneAll i i.isLt
       let g : Frame (Fin (n + 1)) (Fin n) :=
         fun i => punch (f (finTop n)) (f (finEmbed i)) (hne i)
-      match pigeonhole_blindspot n g with
+      match pigeonholeBlindspotAux n g with
       | ⟨x, y, hxy, hgx⟩ =>
         have hfx : f (finEmbed x) = f (finEmbed y) :=
           punch_injective (f (finTop n)) (hne x) (hne y) hgx
         have hnexy : finEmbed x ≠ finEmbed y :=
           fun he => hxy (finEmbed_injective he)
         ⟨finEmbed x, finEmbed y, hnexy, hfx⟩
+
+/-- Constructive finite pigeonhole obstruction, packaged as the public theorem
+    frozen by the exhibit manifest. -/
+theorem pigeonhole_blindspot :
+    ∀ (n : Nat) (f : Frame (Fin (n + 1)) (Fin n)),
+      ∃ x y : Fin (n + 1), Blindspot f x y := pigeonholeBlindspotAux
 
 /-- No compressing frame from `Fin (n + 1)` to `Fin n` can be injective. -/
 theorem no_injective_compressing_frame (n : Nat) (f : Frame (Fin (n + 1)) (Fin n)) :

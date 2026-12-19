@@ -332,11 +332,11 @@ def demoInterpreter : Interpreter (Bool × Nat) where
     | HexadOp.SY, s => s
 
 /-- Consistency witness: `demoInterpreter` satisfies all three `AlgebraicLaws`. -/
-theorem demoInterpreter_lawful : AlgebraicLaws demoInterpreter where
-  inv_involutive := fun ⟨b, n⟩ => by
-    cases b <;> rfl
-  persp_idempotent := fun ⟨_, _⟩ => rfl
-  de_after_co := fun ⟨_, _⟩ => rfl
+theorem demoInterpreter_lawful : AlgebraicLaws demoInterpreter :=
+  ⟨fun ⟨b, n⟩ => by
+      cases b <;> rfl,
+    fun ⟨_, _⟩ => rfl,
+    fun ⟨_, _⟩ => rfl⟩
 
 /-- Non-commutativity witness at `(false, 0)` under `demoInterpreter`:
     `[P, IN]` and `[IN, P]` produce distinct states. -/
