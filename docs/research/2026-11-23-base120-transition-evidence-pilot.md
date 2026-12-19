@@ -16,7 +16,7 @@ This pilot asks whether one typed model can represent Base120 family
 transitions, navigation, and execution authority without conflating them.
 It does not formalize all Base120 operators or prove runtime governance.
 
-Canonical input: `hummbl-io/base120` `origin/main` commit
+Canonical input: `hummbl-io/base120` (internal repo — fleet members only) `origin/main` commit
 `1f87bb9a11e7765a25a207e47a3fc214f06b6e8d`. The local feature branch was
 not used because it predates PR75.
 
@@ -89,8 +89,8 @@ Generated expressions remain untrusted until independently checked.
 
 ## Sources
 
-- Base120 PR75: https://github.com/hummbl-io/base120/pull/75
-- Canonical AST: https://github.com/hummbl-io/base120/blob/main/base120lang/ast_nodes.py
+- Base120 PR75: https://github.com/hummbl-io/base120/pull/75 (internal repo — fleet members only)
+- Canonical AST: https://github.com/hummbl-io/base120/blob/main/base120lang/ast_nodes.py (internal repo — fleet members only)
 - Lewis (2017): https://arxiv.org/abs/1712.09288 and https://doi.org/10.4204/EPTCS.262.4
 - Lewis and Wu (2022): https://arxiv.org/abs/2101.07758 and https://doi.org/10.1007/s10817-021-09611-1
 - Lu et al. (2024): https://arxiv.org/abs/2406.01940

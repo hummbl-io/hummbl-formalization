@@ -105,7 +105,7 @@ minor wording. Neither file has been compared with a Second Quarto or First
 Folio facsimile, so this spec makes no claim about those editions.
 
 The Folger edition is not used. Its download page describes the files as free
-for non-commercial use, and this repository is proprietary.
+for non-commercial use.
 
 ### 2.2 Evidence tags
 
@@ -512,6 +512,6 @@ External sources:
 - [Zhang et al. 2026, Beyond Compilation](https://arxiv.org/abs/2606.31002v5),
   abstract
 - These three were found through the prior-art report in the open PR
-  `hummbl-io/agents#2567`, then checked at the records above
+  `hummbl-io/agents (internal repo — fleet members only)#2567`, then checked at the records above
 - [Folger XML downloads](https://folgerdigitaltexts.org/download/xml.html),
   read through a search summary, not the licence page itself
