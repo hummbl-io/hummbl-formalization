@@ -48,19 +48,22 @@ def fail(msg: str) -> int:
     return 1
 
 
-def _current_text(text: str) -> str:
+def _current_sentences(text: str) -> list[str]:
     flat = re.sub(r"\s+", " ", text.lower())
-    kept = [
+    return [
         s for s in _SENTENCE_SPLIT.split(flat)
         if not any(h in s for h in _HISTORICAL)
     ]
-    return " ".join(kept)
 
 
 def family_of(text: str) -> str | None:
-    lowered = _current_text(text)
-    if _DUAL_RE.search(lowered):
+    sentences = _current_sentences(text)
+    # Dual must be claimed within a single sentence: co-occurrence across
+    # sentence boundaries ("Licensed under Apache-2.0. Dependencies use MIT")
+    # is not a dual grant.
+    if any(_DUAL_RE.search(s) for s in sentences):
         return "dual"
+    lowered = " ".join(sentences)
     for family, needles in FAMILIES.items():
         if any(n in lowered for n in needles):
             return family
@@ -117,6 +120,8 @@ def self_test() -> list[str]:
         "MIT OR LICENSE-APACHE": "apache-2.0",
         "Apache License, Version 2.0\n\nLicensed under the MIT\nLicense terms": "dual",
         "MIT OR Apache-2.0 (see LICENSE) was previously proprietary.": None,
+        "Licensed under Apache-2.0. Dependencies use MIT.": "apache-2.0",
+        "Apache License Version 2.0 ... submitted works ... limitation of rights": "apache-2.0",
     }
     for text, want in cases.items():
         got = family_of(text)
