@@ -22,8 +22,10 @@ A "glass-box" protocol for publishing and reusing kernel-checked Lean theorems. 
 bind each theorem to its exact statement, assumptions, proof dependencies, and foundational
 axioms; provider signatures record provenance; receiving projects retain authenticated records
 of their own checks. The evaluation explicitly includes attempted statement substitution,
-concealment of dependencies, and forgery of prior checking results — the same threat model
-statement-identity defends against. Reference implementation targets Lean.
+concealment of dependencies, and forgery of prior checking results. Of these axes,
+statement-identity covers only the first: digest pinning detects substitution of reviewed
+statement text, but authenticates neither proof dependencies nor prior checking records.
+Reference implementation targets Lean.
 
 Overlap: exact-statement binding, substitution resistance, reuse across independent projects.
 Difference (unverified pending full read): Theorem Notary certifies theorem *reuse* across
@@ -68,8 +70,11 @@ arXiv:2612.19882 (12 Dec 2026). Read in full HTML form for this note.
 Institutions state Standard Operating Procedures as formal contracts in Lean 4. A coding agent
 develops a guard with a machine-checked proof that it admits exactly the compliant tool calls,
 translated into a harness plugin validated by differential testing. The plugin acts as a
-reference monitor: every tool call is checked before execution, so any admitted run provably
-complies regardless of which model drives the agent. Reported results on 680 held-out tasks
+reference monitor: every tool call is checked before execution. The provable-compliance
+guarantee applies to the Lean guard; the runtime guarantee additionally depends on the
+TypeScript plugin faithfully matching that guard, for which differential testing is
+empirical evidence, not a proof — the paper does not claim translation correctness on
+every input. Reported results on 680 held-out tasks
 across seven SOPBench domains: 100% constraint satisfaction; average compliant task completion
 rising from 56.2% to 85.2% (DeepSeek-V4.1-Flash) and 56.5% to 80.4% (Qwen4-35B-A3B). Closes
 with a call for official formal versions of laws published by the authorities that enact them.
@@ -79,21 +84,23 @@ What TAP does not cover, by its own admission or silence:
 1. Authoring fidelity: "who confirms that the formal rules mean what the legal text means?"
    TAP defers this to institutions (for SOPs) or authorities (for laws). It is the open
    semantic-fidelity gap, not a solved layer.
-2. Statement drift after review: partially covered by TAP, contrary to the first version
-   of this note (see correction below). TAP contracts are human-audited and published locked,
-   and the paper states the certificate "names the exact version of the rule it covers; a new
-   rule needs a new proof." What TAP does not specify: cryptographic digest binding of the
-   exact contract text, per-statement granularity, or an admission gate inside a git review
-   pipeline. Its version binding is at contract-certificate level in a runtime enforcement
-   system, and whether version identifiers are mutable is unspecified.
+2. Statement drift after review: partially covered in TAP's vision, weaker in its
+   implementation than this note's first correction stated (see correction log). In the
+   implemented SOP pipeline, contracts are human-audited and published locked — a procedural
+   control, not a cryptographic one. The stronger binding language ("the certificate names
+   the exact version of the rule it covers; a new rule needs a new proof") appears in
+   Section 4's future vision of official formal laws, not in the description of the
+   implemented system. What TAP does not specify in either layer: cryptographic digest
+   binding of the exact contract text, per-statement granularity, or an admission gate
+   inside a git review pipeline.
 3. Claim-level governance algebra: TAP verifies harness enforcement of behavioral rules, not
    algebraic properties of governance claim systems.
 
-Differentiation in one sentence: TAP proves the harness enforces the rules and versions its
-certificates at contract granularity; statement-identity binds exact statement text at admission
-time inside the review pipeline, and the formalization waves here prove properties of the
-governance algebra rather than of a runtime monitor. The overlap is closer than the first
-version of this note claimed.
+Differentiation in one sentence: TAP proves the harness enforces the rules and envisions
+versioned certificates at contract granularity; statement-identity binds exact statement text
+cryptographically at admission time inside the review pipeline, and the formalization waves
+here prove properties of the governance algebra rather than of a runtime monitor. The overlap
+is closer than the first version of this note claimed, thinner than the second.
 
 ## Correction log
 
@@ -105,6 +112,13 @@ fact uses human-audited locked contracts and certificate version binding ("the c
 names the exact version of the rule it covers; a new rule needs a new proof"). The corrected
 text above reflects a complete read. Lesson recorded here rather than silently fixed: absence
 claims about a paper require reading the whole paper first.
+
+2026-12-19 (second correction, prompted by reviewer findings on the pull request): the first
+correction itself overclaimed. The certificate version-binding quote comes from Section 4's
+future vision of official formal laws, not from the implemented SOP pipeline of Section 2.3;
+and the runtime compliance guarantee was stated without noting it depends on the unproven
+faithfulness of the plugin translation. Both fixed above. Lesson: when correcting an overclaim,
+verify the replacement claim's provenance with the same rigor — a correction is itself a claim.
 
 ### Policy-to-Tests (P2T)
 
@@ -129,7 +143,7 @@ compliance rather than proof-level, but relevant for regulator-facing framing.
 
 | Layer | Who covers it | Gap status |
 | --- | --- | --- |
-| Runtime enforcement of behavioral rules | TAP (verified harness), FORGE (Datalog monitor) | active research, strongest competition |
+| Runtime enforcement of behavioral rules | TAP (proved guard plus empirically tested plugin), FORGE (Datalog monitor) | active research, strongest competition |
 | Policy prose to formal rules | P2T, manual authoring | open; no formal fidelity guarantee anywhere |
 | Theorem reuse across projects | Theorem Notary | covered for Lean, preprint stage |
 | Public transparency of proof artifacts | thsis.org proof log, MVPS envelope | covered in design, early deployment |
@@ -146,7 +160,10 @@ admission-gate granularity, not drift detection generally.
 
 1. Cite Theorem Notary, the MVPS envelope draft, and TAP in any external writing about
    statement-identity. Uncited overlap would be discoverable and would look careless.
-2. The convergence itself is evidence for the design: independent 2025-2026 efforts selected
-   the same pattern (exact-text hashing + Merkle aggregation + kernel checking).
+2. The convergence itself is evidence for the design, with a scope caveat: the systems
+   described here each implement subsets of the pattern (exact-text hashing, Merkle
+   aggregation, kernel checking) rather than the full triple — thsis.org and MVPS carry the
+   hashing and Merkle layers, Theorem Notary the exact-statement and kernel layers. The
+   convergence is on direction, not on any single complete design.
 3. The defensible niche is the composition: drift-evident claim identity plus proved governance
    algebra plus enforcement-layer integration (where TAP/FORGE live), not any single layer.
