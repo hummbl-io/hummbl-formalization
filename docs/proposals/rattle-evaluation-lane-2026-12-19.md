@@ -16,7 +16,7 @@ language) on **2026-12-17**: a research preview, Apache-2.0, **"not maintained
 and not accepting contributions."** It is safe to evaluate as a *reference*,
 not as a dependency. **This proposal recommends a read-only evaluation lane
 and explicitly rejects any change to the medium.** The mission pins Lean 4
-(`MISSION.md` § "Lean 4 is the medium"); a 2-day-old unmaintained preview does
+(`MISSION.md` line 7: "Lean 4 is the medium"); a 2-day-old unmaintained preview does
 not displace it.
 
 ## What is worth looking at (and what is not)

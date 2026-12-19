@@ -14,7 +14,7 @@
 Anthropic open-sourced **github.com/anthropics/rattle** on **2026-12-17**
 (research preview, Apache-2.0). It is directly adjacent to the mission
 (`Make HUMMBL checkable in Lean 4`) — but **not a replacement for Lean 4**.
-The mission pins the medium (§ "Lean 4 is the medium"), and this note
+The mission pins the medium (`MISSION.md` line 7: "Lean 4 is the medium"), and this note
 preserves that: the only question here is *what, if anything, is worth
 reading or borrowing*, not whether to change language.
 
