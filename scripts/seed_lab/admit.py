@@ -94,6 +94,12 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/TenableTheory.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "TameSlice.lean",
+        "admitted": ROOT / "research" / "tame-slice" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TameSlice.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "EpistemicTierExhibit.lean",
         "admitted": ROOT / "research" / "epistemic-tier-exhibit" / "admitted.json",
         "schema": SCHEMA,
