@@ -94,6 +94,42 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/TenableTheory.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "TameSlice.lean",
+        "admitted": ROOT / "research" / "tame-slice" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TameSlice.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "EpistemicTierExhibit.lean",
+        "admitted": ROOT / "research" / "epistemic-tier-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/EpistemicTierExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "ProvenanceLedger.lean",
+        "admitted": ROOT / "research" / "provenance-ledger" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ProvenanceLedger.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "AuditTrailExhibit.lean",
+        "admitted": ROOT / "research" / "audit-trail-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/AuditTrailExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "MonotonePipelineExhibit.lean",
+        "admitted": ROOT / "research" / "monotone-pipeline-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/MonotonePipelineExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "IdempotencyExhibit.lean",
+        "admitted": ROOT / "research" / "idempotency-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/IdempotencyExhibit.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "Base120" / "PipelineAlgebra.lean",
         "admitted": ROOT / "research" / "pipeline-algebra" / "admitted.json",
         "schema": SCHEMA,

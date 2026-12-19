@@ -45,6 +45,11 @@ MODULES = [
     "HummblFormalization.CriticalLineExhibit",
     "HummblFormalization.TenableTheory",
     "HummblFormalization.AshbyWissnerGross",
+    "HummblFormalization.EpistemicTierExhibit",
+    "HummblFormalization.ProvenanceLedger",
+    "HummblFormalization.AuditTrailExhibit",
+    "HummblFormalization.MonotonePipelineExhibit",
+    "HummblFormalization.IdempotencyExhibit",
     "HummblFormalization.Base120.PipelineAlgebra",
 ]
 
