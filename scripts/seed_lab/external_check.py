@@ -44,6 +44,7 @@ MODULES = [
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
     "HummblFormalization.TenableTheory",
+    "HummblFormalization.RecursionExhibit",
     "HummblFormalization.AshbyWissnerGross",
 ]
 
