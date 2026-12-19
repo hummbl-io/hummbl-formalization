@@ -50,6 +50,14 @@ MODULES = [
     "HummblFormalization.AuditTrailExhibit",
     "HummblFormalization.MonotonePipelineExhibit",
     "HummblFormalization.IdempotencyExhibit",
+    "HummblFormalization.QuorumConsensusExhibit",
+    "HummblFormalization.CausalClockExhibit",
+    "HummblFormalization.FencingLeaseExhibit",
+    "HummblFormalization.TaskDagExhibit",
+    "HummblFormalization.CircuitBreakerExhibit",
+    "HummblFormalization.RateLimiterExhibit",
+    "HummblFormalization.RetryBackoffExhibit",
+    "HummblFormalization.EscalationPolicyExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

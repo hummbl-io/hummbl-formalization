@@ -129,6 +129,54 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/IdempotencyExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "QuorumConsensusExhibit.lean",
+        "admitted": ROOT / "research" / "quorum-consensus-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/QuorumConsensusExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CausalClockExhibit.lean",
+        "admitted": ROOT / "research" / "causal-clock-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CausalClockExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "FencingLeaseExhibit.lean",
+        "admitted": ROOT / "research" / "fencing-lease-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/FencingLeaseExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "TaskDagExhibit.lean",
+        "admitted": ROOT / "research" / "task-dag-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TaskDagExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CircuitBreakerExhibit.lean",
+        "admitted": ROOT / "research" / "circuit-breaker-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CircuitBreakerExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "RateLimiterExhibit.lean",
+        "admitted": ROOT / "research" / "rate-limiter-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RateLimiterExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "RetryBackoffExhibit.lean",
+        "admitted": ROOT / "research" / "retry-backoff-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RetryBackoffExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "EscalationPolicyExhibit.lean",
+        "admitted": ROOT / "research" / "escalation-policy-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/EscalationPolicyExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

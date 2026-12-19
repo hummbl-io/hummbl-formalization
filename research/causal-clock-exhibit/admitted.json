@@ -1,0 +1,231 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CausalClockExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "clk.lamport-tick-strict",
+      "kind": "theorem",
+      "name": "lamportTick_strict",
+      "text": "theorem lamportTick_strict (c : Nat) : c < lamportTick c",
+      "sha256": "0c894d36e6b1152c18bb50d2e0d131186a52fd0238fbd7febeda46a42ae92067",
+      "bibliography_claim_id": "clk.lamport-tick-strict",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.lamport-receive-gt-local",
+      "kind": "theorem",
+      "name": "lamportReceive_gt_local",
+      "text": "theorem lamportReceive_gt_local (localClock remoteClock : Nat) :\n    localClock < lamportReceive localClock remoteClock",
+      "sha256": "588ea31972b124009b01c5133c4411ff2fb76c293bbac69628ac086f73fa5bc2",
+      "bibliography_claim_id": "clk.lamport-receive-gt-local",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.lamport-receive-gt-remote",
+      "kind": "theorem",
+      "name": "lamportReceive_gt_remote",
+      "text": "theorem lamportReceive_gt_remote (localClock remoteClock : Nat) :\n    remoteClock < lamportReceive localClock remoteClock",
+      "sha256": "f0a221f41958a38ec8e8b85d85ebe32756d56f701118b6ca0ad36d4a41f80917",
+      "bibliography_claim_id": "clk.lamport-receive-gt-remote",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.lamport-clock-condition",
+      "kind": "theorem",
+      "name": "lamport_clock_condition",
+      "text": "theorem lamport_clock_condition (g : CausalGraph) {a b : Nat} (h : HappensBefore g a b) :\n    g.ts a < g.ts b",
+      "sha256": "105391c99e8bca11c76b6653d19674eb0a2e079deac0c5f27388a1f86739524c",
+      "bibliography_claim_id": "clk.lamport-clock-condition",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.happens-before-irrefl",
+      "kind": "theorem",
+      "name": "happensBefore_irrefl",
+      "text": "theorem happensBefore_irrefl (g : CausalGraph) (a : Nat) : ¬ HappensBefore g a a",
+      "sha256": "706f891ba760f09d0f53413e38d6950ad6ee8821bee65084567da72d911e68ed",
+      "bibliography_claim_id": "clk.happens-before-irrefl",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.happens-before-asymm",
+      "kind": "theorem",
+      "name": "happensBefore_asymm",
+      "text": "theorem happensBefore_asymm (g : CausalGraph) {a b : Nat}\n    (hab : HappensBefore g a b) (hba : HappensBefore g b a) : False",
+      "sha256": "b1fa0e3dc9d10834102032b084cda18216bbdf2f0ddab29c63135c46f0bb7975",
+      "bibliography_claim_id": "clk.happens-before-asymm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-le-trans",
+      "kind": "theorem",
+      "name": "vcLe_trans",
+      "text": "theorem vcLe_trans {n : Nat} {u v w : VClock n} (huv : vcLe u v) (hvw : vcLe v w) :\n    vcLe u w",
+      "sha256": "c60edb700b6ffaee8704fb316d3921b1baa50cee48e2ff4c7b045dbfbc75a966",
+      "bibliography_claim_id": "clk.vc-le-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-le-antisymm",
+      "kind": "theorem",
+      "name": "vcLe_antisymm_pt",
+      "text": "theorem vcLe_antisymm_pt {n : Nat} {u v : VClock n} (huv : vcLe u v) (hvu : vcLe v u) :\n    vcEq u v",
+      "sha256": "c63e8bca0d978060503d2b5ea3063a9ec530b00744cef5226c89611dc79e2f12",
+      "bibliography_claim_id": "clk.vc-le-antisymm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-join-lub",
+      "kind": "theorem",
+      "name": "vcJoin_lub",
+      "text": "theorem vcJoin_lub {n : Nat} {u v w : VClock n} (hu : vcLe u w) (hv : vcLe v w) :\n    vcLe (vcJoin u v) w",
+      "sha256": "cb25145f6749c441fa18c73dd2f786b1e17b688f91d3de24459cef2a1fd459ce",
+      "bibliography_claim_id": "clk.vc-join-lub",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-join-comm",
+      "kind": "theorem",
+      "name": "vcJoin_comm_pt",
+      "text": "theorem vcJoin_comm_pt {n : Nat} (u v : VClock n) : vcEq (vcJoin u v) (vcJoin v u)",
+      "sha256": "acd883c44e863c5ca91f19f4e3053f10a63d710cdbf7d8baf38d2c4d4b7131fb",
+      "bibliography_claim_id": "clk.vc-join-comm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-join-assoc",
+      "kind": "theorem",
+      "name": "vcJoin_assoc_pt",
+      "text": "theorem vcJoin_assoc_pt {n : Nat} (u v w : VClock n) :\n    vcEq (vcJoin (vcJoin u v) w) (vcJoin u (vcJoin v w))",
+      "sha256": "48feec0787808e823ebf76918f8e29e00560d75d1b96a488bd45711b8f71d4ad",
+      "bibliography_claim_id": "clk.vc-join-assoc",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-join-idem",
+      "kind": "theorem",
+      "name": "vcJoin_idem_pt",
+      "text": "theorem vcJoin_idem_pt {n : Nat} (v : VClock n) : vcEq (vcJoin v v) v",
+      "sha256": "1dc82e14a9b77305b2c809cd90fa0401e3b3c1943cc371e67bdd895f846b592b",
+      "bibliography_claim_id": "clk.vc-join-idem",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-lt-trans",
+      "kind": "theorem",
+      "name": "vcLt_trans",
+      "text": "theorem vcLt_trans {n : Nat} {u v w : VClock n} (huv : vcLt u v) (hvw : vcLt v w) :\n    vcLt u w",
+      "sha256": "e8203de09d949c718f3e59395365d191bdc628e415a0addeeb2047b0dffee80c",
+      "bibliography_claim_id": "clk.vc-lt-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-lt-asymm",
+      "kind": "theorem",
+      "name": "vcLt_asymm",
+      "text": "theorem vcLt_asymm {n : Nat} {u v : VClock n} (huv : vcLt u v) (hvu : vcLt v u) : False",
+      "sha256": "146c3a6bc253f328d35cabccb00bc0e133570230b6eb544adafd072364360191",
+      "bibliography_claim_id": "clk.vc-lt-asymm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-tick-strict",
+      "kind": "theorem",
+      "name": "vcTick_strict",
+      "text": "theorem vcTick_strict {n : Nat} (self : Fin n) (v : VClock n) :\n    vcLt v (vcTick self v)",
+      "sha256": "65f1bca1060b121c61754319b5db66543ae84aa19af9b3a2ba57ea96da347614",
+      "bibliography_claim_id": "clk.vc-tick-strict",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-receive-strict-local",
+      "kind": "theorem",
+      "name": "vcReceive_strict_local",
+      "text": "theorem vcReceive_strict_local {n : Nat} (self : Fin n) (localV remoteV : VClock n) :\n    vcLt localV (vcReceive self localV remoteV)",
+      "sha256": "b9a76088b42eccb1c8830fd177e08ad3f3f05d865cfc84917a4db543bdae0726",
+      "bibliography_claim_id": "clk.vc-receive-strict-local",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.vc-receive-strict-remote",
+      "kind": "theorem",
+      "name": "vcReceive_strict_remote",
+      "text": "theorem vcReceive_strict_remote {n : Nat} (self : Fin n) (localV remoteV : VClock n) :\n    vcLt remoteV (vcReceive self localV remoteV)",
+      "sha256": "86c13e9120af3e46e73a10c8f6ee318c83a1bea5d19ca2759fd70884cf2ab0b3",
+      "bibliography_claim_id": "clk.vc-receive-strict-remote",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clk.concurrent-two-node-witness",
+      "kind": "theorem",
+      "name": "concurrent_two_node_witness",
+      "text": "theorem concurrent_two_node_witness :\n    vcConcurrent\n      (vcTick (⟨0, Nat.zero_lt_succ 1⟩ : Fin 2) vcZero)\n      (vcTick (⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩ : Fin 2) vcZero)",
+      "sha256": "d005d75e854c071f4e3beccc256f75bda83e4b8ea3ef3090a08382d812ab84d1",
+      "bibliography_claim_id": "clk.concurrent-two-node-witness",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
