@@ -2,7 +2,7 @@
   "schema": "seed-lab.admitted.v0.2",
   "module": "HummblFormalization/AshbyFiniteVariety.lean",
   "toolchain": "leanprover/lean4:v4.34.1",
-  "statement_identity": "statement-identity.v0.1",
+  "statement_identity": "statement-identity.v0.2",
   "imports": [],
   "allowlist": [
     "Init"
@@ -14,7 +14,7 @@
       "kind": "theorem",
       "name": "fin_pigeonhole",
       "text": "theorem fin_pigeonhole :\n    ∀ {d k : Nat}, k < d → ∀ f : Fin d → Fin k,\n      ∃ i j : Fin d, i ≠ j ∧ f i = f j",
-      "sha256": "b32541a839de3ad41a66717d5bdf3c4f389b1459ef38b1cf30a80cdfcb4afb64",
+      "sha256": "e420c760dec6a8b6ba9cfb41158ca7987a5afada83183e9d4f4edc3b5fc79210",
       "bibliography_claim_id": "ashby-finite.fin-pigeonhole",
       "axioms": [
         "Quot.sound",
@@ -29,7 +29,7 @@
       "kind": "theorem",
       "name": "requisite_variety_lower_bound",
       "text": "theorem requisite_variety_lower_bound\n    {d k : Nat} (r : Fin d → Fin k)\n    (h_inj : ∀ i j : Fin d, r i = r j → i = j) :\n    d ≤ k",
-      "sha256": "7ca0b232206bc6a6cd0c8ef615207f6e773d875a29a82954145367d640ad2c74",
+      "sha256": "dccdd0c1d81dd48e6d4f0b3a1b15f63e7bd0379d91fd0b90ef03c9ddfa862956",
       "bibliography_claim_id": "ashby-finite.requisite-variety-lower-bound",
       "axioms": [
         "Quot.sound",
