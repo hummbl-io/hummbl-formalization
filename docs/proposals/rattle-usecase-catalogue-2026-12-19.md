@@ -138,6 +138,36 @@ Do the **D probes first** (16, 17, 18). They are read-only, cheap, and answer
 whether any of the larger items (1–6) is real before anyone spends a week on it.
 If all three come back negative, the catalogue is closed as a reference only.
 
+## Pairing with other languages
+
+Rattle is an executable/refinement arm, not a replacement for the medium and not
+a library ecosystem. Pair it only where the seam is stated in the repo, and name
+the unproved boundary every time.
+
+| Pair | Seam | Status in the repo | Use |
+| --- | --- | --- | --- |
+| **C** | `unsafe extern "C"` imports, `extern "C" fn` exports with `#[unsafe(no_mangle)]`, callbacks, `#[repr(C)]` structs | Documented in `rattle/compiler/backend/abi/ffi/README.md`; an import's contract is an axiom and "no theorem covers the resulting executable" (README open question) | Verified kernels called from unverified code |
+| **Rust** | The FFI README covers "Calling C and Rust"; the bootstrap runs through the Rust toolchain | Documented as an FFI target; the Rust toolchain is part of the trusted base | Unverified prototype in Rust, verified core in Rattle |
+| **Lean 4** | Shared model: `x86-model/` is written in Lean as well as AnTT; AnTT ingests Mathlib | Documented | Model-level proofs and specs in Lean, executable refinements in Rattle — matches `MISSION.md` (Lean 4 is the medium) |
+| **AnTT** | Contracts and proofs are written in AnTT (Cartesian cubical type theory) | Native | Second, independent checker in a different type theory |
+| **Bazel / Starlark** | Build workspace; the compiler links AnTT libraries | `bazel/` rules present | Building a Rattle lane inside an existing Bazel workspace |
+| **LLVM** | None — comparison only | README claims an O3 backend "competitive with LLVM O3" (Anthropic's benchmark, unverified here) | Performance baseline, not an interface |
+
+**Consumers with a C ABI** — Python (`ctypes`/`cffi`), Node (N-API), Go (`cgo`),
+OCaml or Haskell FFI — can call verified code, but they are orchestration, not
+verified surface.
+
+**Not stated pairings.** WebAssembly is not a Rattle target in the repo; a WASM
+backend would be new work. Swift, Zig and LLVM appear as design influences in
+the README (generics, compiler design, optimizations), not as interop paths.
+
+**Recommended shape for HUMMBL.** Keep Lean 4 as the medium. Use the C ABI as
+the practical seam between verified kernels and the Python/TypeScript fleet
+tooling, and treat every FFI contract as an axiom: state that the executable is
+not covered by a theorem. For Rust-shaped code the lower-risk near-term pair is
+Rust with an SMT-backed verifier (e.g. Verus); Rattle is the research bet for
+"proofs down to bytes".
+
 ## Explicit non-goals
 
 - No switch of medium (Lean 4 remains the medium, per `MISSION.md`).
@@ -168,6 +198,9 @@ changes the premise, or when the D probes return.
   `rattle/docs/GUIDE.md`, `antt/README.md`, `x86-model/README.md`,
   `x86-model/x86/docs/CLAIM.md`, `skills/rattle/SKILL.md`, `skills/antt/SKILL.md`
   (read 2026-12-19).
+- `rattle/compiler/backend/abi/ffi/README.md` (extern "C" imports/exports, callbacks,
+  unproved contracts), `rattle/docs/GUIDE.md` "Verified FFI", and the README open
+  question "Proving FFI" — read 2026-12-19.
 - `research/rattle-anthropic/README.md` and the eval-lane proposal (PR #96).
 - `review-packets/2026-12-19-rattle-antt-skills-admission.md` (hummbl-io/agents).
 - Signed bus brainstorm, 2026-12-19T01:35:35Z.

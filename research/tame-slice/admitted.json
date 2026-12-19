@@ -1,0 +1,81 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/TameSlice.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "tame-v0.1-corrected-unbiased",
+      "kind": "theorem",
+      "name": "corrected_unbiased",
+      "formal_result": "proved",
+      "text": "theorem corrected_unbiased\n    (s a b p q : Rat) (hpq : p = q) (hq : q ≠ 0) :\n    corrected s a b p q = (s - a) / (1 - a - b)",
+      "sha256": "d07c3da3a4ca81bd8f9efef1af81e4026734bdde8e4ea0bddff8f55fb6b036d8",
+      "bibliography_claim_id": "tame.corrected-unbiased",
+      "domain": "tame-slice",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "id": "tame-v0.1-figure2-value",
+      "kind": "theorem",
+      "name": "figure2_value",
+      "formal_result": "proved",
+      "text": "theorem figure2_value :\n    corrected (1 / 5) (1 / 20) (3 / 20) (4 / 5) (3 / 50) = 9 / 529 ∧\n      0 < (1 / 5 : Rat) - 1 / 20 ∧\n      (1 / 5 : Rat) - 1 / 20 < 1 - 1 / 20 - 3 / 20",
+      "sha256": "90bce118a0fd68b965fcb8b857d4e23e5c8e02bde43603af604ad47bb773a93a",
+      "bibliography_claim_id": "tame.figure2-value",
+      "domain": "tame-slice",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "id": "tame-v0.1-unbiased-value",
+      "kind": "theorem",
+      "name": "unbiased_value",
+      "formal_result": "proved",
+      "text": "theorem unbiased_value :\n    ((1 / 5 : Rat) - 1 / 20) / (1 - 1 / 20 - 3 / 20) = 3 / 16",
+      "sha256": "5cc966d1df451e2f4e64c3d3c884b1f133b37708aa6b37fac59156840295e04e",
+      "bibliography_claim_id": "tame.unbiased-value",
+      "domain": "tame-slice",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "id": "tame-v0.1-reynolds-value",
+      "kind": "theorem",
+      "name": "reynolds_value",
+      "formal_result": "proved",
+      "text": "theorem reynolds_value :\n    ((1226 : Rat) / 1000) * 10 * 1000 / ((1796 : Rat) / (10 ^ 8))\n      = 306500000000 / 449",
+      "sha256": "ddb901339ed2d6432eb31e6fffc60f6e2e415c5a8b0b9c34e8da8f5e05577eb7",
+      "bibliography_claim_id": "tame.reynolds-value",
+      "domain": "tame-slice",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/IdempotencyExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "idem.step-prefix",
+      "kind": "theorem",
+      "name": "stepId_prefix",
+      "text": "theorem stepId_prefix (st : DedupState) (reqId : Nat) :\n    IsPrefix st.seen (stepId st reqId).seen",
+      "sha256": "85ebac86058d8e38a5275e3105967a7558bf830e1357175a5e3bb160f143f6da",
+      "bibliography_claim_id": "idem.step-prefix",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.run-prefix",
+      "kind": "theorem",
+      "name": "runIds_prefix",
+      "text": "theorem runIds_prefix (ids : List Nat) (st : DedupState) :\n    IsPrefix st.seen (runIds ids st).seen",
+      "sha256": "50b7f930cb486ce9149d1f8b38ec6417faa58edd79035eee91722c90a4f4a73e",
+      "bibliography_claim_id": "idem.run-prefix",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.run-preserves-mem",
+      "kind": "theorem",
+      "name": "runIds_preserves_mem",
+      "text": "theorem runIds_preserves_mem (ids : List Nat) (st : DedupState) (x : Nat) (hx : x ∈ st.seen) :\n    x ∈ (runIds ids st).seen",
+      "sha256": "064b43b7c8a8d15b3695c970ab10676a87ad953afe530b17f139e04c15c43582",
+      "bibliography_claim_id": "idem.run-preserves-mem",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.seen-contains-all-inputs",
+      "kind": "theorem",
+      "name": "seen_contains_all_inputs",
+      "text": "theorem seen_contains_all_inputs (ids : List Nat) (st : DedupState) (x : Nat) (hx : x ∈ ids) :\n    x ∈ (runIds ids st).seen",
+      "sha256": "4d142ad77ded5eb72259d7026469358293d7efe7e685e221299aae5eb9bf0e4c",
+      "bibliography_claim_id": "idem.seen-contains-all-inputs",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.duplicate-flagged",
+      "kind": "theorem",
+      "name": "duplicate_flagged",
+      "text": "theorem duplicate_flagged (st : DedupState) (reqId : Nat) (hmem : reqId ∈ st.seen) :\n    (applyId st reqId).wasDuplicate = true",
+      "sha256": "fc278238862d1dafbedce417d0b13a0f35a0edb40ff55d1000c277dfb71a397e",
+      "bibliography_claim_id": "idem.duplicate-flagged",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.fresh-accepted",
+      "kind": "theorem",
+      "name": "fresh_accepted",
+      "text": "theorem fresh_accepted (st : DedupState) (reqId : Nat) (hnmem : reqId ∉ st.seen) :\n    (applyId st reqId).wasDuplicate = false",
+      "sha256": "380a417bad55fdce20c45c327cc25baf59f869625e83d776fe70542631985c02",
+      "bibliography_claim_id": "idem.fresh-accepted",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.duplicate-no-effect",
+      "kind": "theorem",
+      "name": "duplicate_no_effect",
+      "text": "theorem duplicate_no_effect (st : DedupState) (reqId : Nat) (hmem : reqId ∈ st.seen) :\n    (stepId st reqId).appliedCount = st.appliedCount ∧\n      (stepId st reqId).seen = st.seen",
+      "sha256": "e6823308abea4e4fdb90ee8d612e490a4fd9d41c114060a65bbd8b04ef0a30ab",
+      "bibliography_claim_id": "idem.duplicate-no-effect",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.fresh-records-and-increments",
+      "kind": "theorem",
+      "name": "fresh_records_and_increments",
+      "text": "theorem fresh_records_and_increments (st : DedupState) (reqId : Nat) (hnmem : reqId ∉ st.seen) :\n    reqId ∈ (stepId st reqId).seen ∧\n      (stepId st reqId).appliedCount = st.appliedCount + 1",
+      "sha256": "1bace78ea2b808f0c0a919d00b9e258727cd94e3c15dca2b5e11e442b3d0e28a",
+      "bibliography_claim_id": "idem.fresh-records-and-increments",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.second-delivery-duplicate",
+      "kind": "theorem",
+      "name": "second_delivery_is_duplicate",
+      "text": "theorem second_delivery_is_duplicate (st : DedupState) (reqId : Nat) :\n    (applyId (stepId st reqId) reqId).wasDuplicate = true",
+      "sha256": "ba25ab1a0d5dc100ee9ef8528eeaaaa609afadd0fcd6508394c44d1e2ecca3fd",
+      "bibliography_claim_id": "idem.second-delivery-duplicate",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.replay-k-same-effects",
+      "kind": "theorem",
+      "name": "replay_k_times_same_effects",
+      "text": "theorem replay_k_times_same_effects (k : Nat) (st : DedupState) (reqId : Nat) :\n    (runIds (replicateId (k + 1) reqId) st).appliedCount = (stepId st reqId).appliedCount ∧\n      (runIds (replicateId (k + 1) reqId) st).seen = (stepId st reqId).seen",
+      "sha256": "58bf01fd5cd3037c14df4c6ed8732fd223abee9c84385a5d48322d0eac6551c5",
+      "bibliography_claim_id": "idem.replay-k-same-effects",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.init-well-formed",
+      "kind": "theorem",
+      "name": "initState_wellFormed",
+      "text": "theorem initState_wellFormed : WellFormed initState",
+      "sha256": "e8964fc969c30efcf078f6b912d4123f35d5b6c284ad955416c5075178dd3e17",
+      "bibliography_claim_id": "idem.init-well-formed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.well-formed-preserved",
+      "kind": "theorem",
+      "name": "wellFormed_preserved",
+      "text": "theorem wellFormed_preserved (st : DedupState) (reqId : Nat) (hwf : WellFormed st) :\n    WellFormed (stepId st reqId)",
+      "sha256": "14181bf66689f238dd19ba860e1bbe0d1d77bdf3018b8ebc64c4597543672bf7",
+      "bibliography_claim_id": "idem.well-formed-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.well-formed-trace-preserved",
+      "kind": "theorem",
+      "name": "wellFormed_trace_preserved",
+      "text": "theorem wellFormed_trace_preserved (ids : List Nat) (st : DedupState) (hwf : WellFormed st) :\n    WellFormed (runIds ids st)",
+      "sha256": "16e54caf8169f4b80753a654045d65d8c703af53f64413db7de6c73ee25c11a2",
+      "bibliography_claim_id": "idem.well-formed-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.total-processed-trace",
+      "kind": "theorem",
+      "name": "total_processed_trace",
+      "text": "theorem total_processed_trace (ids : List Nat) (st : DedupState) :\n    (runIds ids st).appliedCount + (runIds ids st).duplicateCount =\n    st.appliedCount + st.duplicateCount + ids.length",
+      "sha256": "9e8644a380459e204d854b7c5780deb3c67d8752be973969214db1a809e6d980",
+      "bibliography_claim_id": "idem.total-processed-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.applied-monotone",
+      "kind": "theorem",
+      "name": "appliedCount_monotone",
+      "text": "theorem appliedCount_monotone (st : DedupState) (reqId : Nat) :\n    st.appliedCount ≤ (stepId st reqId).appliedCount",
+      "sha256": "18d70b590de3361be0828fcc365aeb1ed1a025942c5fe25422ce33223084518f",
+      "bibliography_claim_id": "idem.applied-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "idem.applied-bounded-by-inputs",
+      "kind": "theorem",
+      "name": "appliedCount_bounded_by_inputs",
+      "text": "theorem appliedCount_bounded_by_inputs (ids : List Nat) (st : DedupState) :\n    (runIds ids st).appliedCount ≤ st.appliedCount + ids.length",
+      "sha256": "376e8a1f8bccc6385ae2f6a77847d2687c029a9d697b6ed31b326bbdb87e4b90",
+      "bibliography_claim_id": "idem.applied-bounded-by-inputs",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

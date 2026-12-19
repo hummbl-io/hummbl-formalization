@@ -46,6 +46,11 @@ MODULES = [
     "HummblFormalization.TenableTheory",
     "HummblFormalization.AshbyFiniteVariety",
     "HummblFormalization.AshbyWissnerGross",
+    "HummblFormalization.EpistemicTierExhibit",
+    "HummblFormalization.ProvenanceLedger",
+    "HummblFormalization.AuditTrailExhibit",
+    "HummblFormalization.MonotonePipelineExhibit",
+    "HummblFormalization.IdempotencyExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""
