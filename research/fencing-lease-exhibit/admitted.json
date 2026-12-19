@@ -96,6 +96,42 @@
       "claim_nature": "theory"
     },
     {
+      "id": "fence.zombie-release-rejected",
+      "kind": "theorem",
+      "name": "zombie_release_rejected",
+      "text": "theorem zombie_release_rejected (ls : LockState) (lease : Lease) (holder token : Nat)\n    (hact : ls.active = some lease) (htok : lease.token ≠ token) :\n    releaseLease ls holder token = ls",
+      "sha256": "33b89f99ee8a7227616c1614c79ad5919535e0eb0647a9eb58becaef39f9bea4",
+      "bibliography_claim_id": "fence.zombie-release-rejected",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "fence.matching-release-clears",
+      "kind": "theorem",
+      "name": "matching_release_clears",
+      "text": "theorem matching_release_clears (ls : LockState) (lease : Lease) (token : Nat)\n    (hact : ls.active = some lease) (htok : lease.token = token) :\n    (releaseLease ls lease.holder token).active = none",
+      "sha256": "3dfc2ada4c6b42245a0ea50acb23f5079c06ab41c9fbd069b805bedc9afd67d0",
+      "bibliography_claim_id": "fence.matching-release-clears",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "fence.delayed-release-cannot-clear-newer-lease",
+      "kind": "theorem",
+      "name": "delayed_release_cannot_clear_newer_lease",
+      "text": "theorem delayed_release_cannot_clear_newer_lease (ls : LockState) (oldLease : Lease)\n    (holder ttl : Nat) (hwf : LockWellFormed ls)\n    (hact : ls.active = some oldLease) (hexp : oldLease.expiry ≤ ls.now) :\n    releaseLease (acquireLease ls holder ttl) holder oldLease.token =\n      acquireLease ls holder ttl",
+      "sha256": "65ba0b113f7e4dcb4e4c1e8e6b4eacbd2bd56449c34a032e18d418db9fb453d1",
+      "bibliography_claim_id": "fence.delayed-release-cannot-clear-newer-lease",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
       "id": "fence.successor-token-strictly-greater",
       "kind": "theorem",
       "name": "successor_token_strictly_greater",
@@ -159,8 +195,8 @@
       "id": "fence.zombie-permanently-fenced",
       "kind": "theorem",
       "name": "zombie_permanently_fenced",
-      "text": "theorem zombie_permanently_fenced (ss : StorageState) (t_old t_new val_new val_zombie : Nat)\n    (hfresh : ss.highestToken ≤ t_new) (hgt : t_old < t_new) (ws : List WriteReq) :\n    let ssAfter",
-      "sha256": "e3d6d665ba61aa8662c42e6dbd4013a85362b2089154121f12a4ff23a00b7df5",
+      "text": "theorem zombie_permanently_fenced (ss : StorageState) (t_old t_new val_new val_zombie : Nat)\n    (hfresh : ss.highestToken ≤ t_new) (hgt : t_old < t_new) (ws : List WriteReq) :\n    let ssAfter := runWrites ws (fencedWrite ss { token := t_new, newValue := val_new })\n    (fencedWrite ssAfter { token := t_old, newValue := val_zombie }).value = ssAfter.value",
+      "sha256": "ae5c612b0e75d44b4200e93677f662a5d8b9a8e1a9be2cfcc6e141892bb60b2a",
       "bibliography_claim_id": "fence.zombie-permanently-fenced",
       "axioms": [],
       "formal_result": "proved",

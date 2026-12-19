@@ -20,7 +20,12 @@ writes only when `highestToken ≤ token`.
    nextToken`) is preserved across acquisition, clock advance, and release
    (`lockWellFormed_acquire`, `lockWellFormed_advance`, `lockWellFormed_release`,
    `lockWellFormed_trace`), guaranteeing every successor lease token strictly
-   exceeds all prior tokens (`successor_token_strictly_greater`).
+   exceeds all prior tokens (`successor_token_strictly_greater`). Release is
+   fencing-token-checked: a release carrying a mismatched token is ignored
+   (`zombie_release_rejected`), a matching release clears the lease
+   (`matching_release_clears`), and a delayed release from an expired lease
+   cannot clear a newer lease for the same holder
+   (`delayed_release_cannot_clear_newer_lease`).
 2. **Fenced storage monotonicity & stale-write rejection**: `highestToken` is
    monotonically non-decreasing across every single write and every finite
    write trace (`fencedWrite_highestToken_monotone`,
@@ -86,6 +91,22 @@ private theorem natLeBool_false_iff (a b : Nat) : natLeBool a b = false ↔ b < 
       exact ⟨fun h => Nat.succ_lt_succ ((ih b').mp h),
              fun h => (ih b').mpr (Nat.lt_of_succ_lt_succ h)⟩
 
+private theorem natEq_true_iff (a b : Nat) : natEq a b = true ↔ a = b := by
+  induction a generalizing b with
+  | zero =>
+    cases b with
+    | zero => exact ⟨fun _ => rfl, fun _ => rfl⟩
+    | succ b' => exact ⟨fun h => Bool.noConfusion h, fun h => Nat.noConfusion h⟩
+  | succ a' ih =>
+    cases b with
+    | zero => exact ⟨fun h => Bool.noConfusion h, fun h => Nat.noConfusion h⟩
+    | succ b' =>
+      exact ⟨fun h => congrArg Nat.succ ((ih b').mp h),
+             fun h => (ih b').mpr (Nat.succ.inj h)⟩
+
+private theorem natEq_refl (a : Nat) : natEq a a = true :=
+  (natEq_true_iff a a).mpr rfl
+
 -------------------------------------------------------------------------------
 -- 1. Lease coordinator model & strict fencing-token monotonicity
 -------------------------------------------------------------------------------
@@ -102,11 +123,13 @@ structure LockState where
   nextToken : Nat
   now : Nat
 
-/-- Operations on the lease coordinator. -/
+/-- Operations on the lease coordinator. Release carries the fencing token the
+    holder believes it holds, so a delayed release from an expired lease cannot
+    clear a newer lease for the same holder. -/
 inductive LockOp where
   | acquire (holder : Nat) (ttl : Nat)
   | advance (delta : Nat)
-  | release (holder : Nat)
+  | release (holder : Nat) (token : Nat)
 
 /-- Fresh coordinator with no active lease, `nextToken = 1`, and `now = 0`. -/
 def initLock : LockState :=
@@ -131,20 +154,25 @@ def acquireLease (ls : LockState) (holder ttl : Nat) : LockState :=
 def advanceClock (ls : LockState) (delta : Nat) : LockState :=
   { ls with now := ls.now + delta }
 
-/-- Release active lease iff currently held by `holder`. -/
-def releaseLease (ls : LockState) (holder : Nat) : LockState :=
+/-- Release active lease iff both holder and fencing token match the active
+    lease. A delayed release carrying a stale token is ignored, so it cannot
+    clear a newer lease for the same holder. -/
+def releaseLease (ls : LockState) (holder token : Nat) : LockState :=
   match ls.active with
   | none => ls
   | some lease =>
     match natEq lease.holder holder with
-    | true => { ls with active := none }
+    | true =>
+      match natEq lease.token token with
+      | true => { ls with active := none }
+      | false => ls
     | false => ls
 
 /-- Single-step coordinator transition. -/
 def stepLock (ls : LockState) : LockOp → LockState
   | LockOp.acquire h ttl => acquireLease ls h ttl
   | LockOp.advance d => advanceClock ls d
-  | LockOp.release h => releaseLease ls h
+  | LockOp.release h tok => releaseLease ls h tok
 
 /-- Execute a finite sequence of coordinator operations. -/
 def runLock : List LockOp → LockState → LockState
@@ -231,9 +259,9 @@ theorem lockWellFormed_advance (ls : LockState) (delta : Nat)
     LockWellFormed (advanceClock ls delta) :=
   hwf
 
-theorem lockWellFormed_release (ls : LockState) (holder : Nat)
+theorem lockWellFormed_release (ls : LockState) (holder token : Nat)
     (hwf : LockWellFormed ls) :
-    LockWellFormed (releaseLease ls holder) := by
+    LockWellFormed (releaseLease ls holder token) := by
   unfold LockWellFormed releaseLease
   cases hact : ls.active with
   | none => exact hwf
@@ -241,8 +269,11 @@ theorem lockWellFormed_release (ls : LockState) (holder : Nat)
     dsimp only
     cases natEq lease.holder holder with
     | true =>
-      intro l hl
-      cases hl
+      cases natEq lease.token token with
+      | true =>
+        intro l hl
+        cases hl
+      | false => exact hwf
     | false => exact hwf
 
 theorem lockWellFormed_trace (ops : List LockOp) (ls : LockState)
@@ -254,7 +285,54 @@ theorem lockWellFormed_trace (ops : List LockOp) (ls : LockState)
     cases op with
     | acquire h ttl => exact ih _ (lockWellFormed_acquire ls h ttl hwf)
     | advance d => exact ih _ (lockWellFormed_advance ls d hwf)
-    | release h => exact ih _ (lockWellFormed_release ls h hwf)
+    | release h tok => exact ih _ (lockWellFormed_release ls h tok hwf)
+
+/-- A release carrying a mismatched fencing token is ignored entirely: the
+    coordinator state is unchanged, so a delayed release from an expired lease
+    cannot clear a newer lease. -/
+theorem zombie_release_rejected (ls : LockState) (lease : Lease) (holder token : Nat)
+    (hact : ls.active = some lease) (htok : lease.token ≠ token) :
+    releaseLease ls holder token = ls := by
+  unfold releaseLease
+  rw [hact]
+  dsimp only
+  have hf : natEq lease.token token = false := by
+    cases ht : natEq lease.token token with
+    | true => exact absurd ((natEq_true_iff lease.token token).mp ht) htok
+    | false => rfl
+  rw [hf]
+  cases natEq lease.holder holder with
+  | true => rfl
+  | false => rfl
+
+/-- A release carrying the matching holder and fencing token clears the active
+    lease. -/
+theorem matching_release_clears (ls : LockState) (lease : Lease) (token : Nat)
+    (hact : ls.active = some lease) (htok : lease.token = token) :
+    (releaseLease ls lease.holder token).active = none := by
+  unfold releaseLease
+  rw [hact]
+  dsimp only
+  subst htok
+  rw [natEq_refl lease.holder, natEq_refl lease.token]
+
+/-- The delayed-release replay attack fails end-to-end: after an expired lease is
+    re-acquired by the same holder (strictly greater token), delivering the old
+    lease's release is ignored — the newer lease survives intact. -/
+theorem delayed_release_cannot_clear_newer_lease (ls : LockState) (oldLease : Lease)
+    (holder ttl : Nat) (hwf : LockWellFormed ls)
+    (hact : ls.active = some oldLease) (hexp : oldLease.expiry ≤ ls.now) :
+    releaseLease (acquireLease ls holder ttl) holder oldLease.token =
+      acquireLease ls holder ttl := by
+  have hlt : oldLease.token < ls.nextToken := hwf oldLease hact
+  have hiss := acquire_expired_issues_token ls oldLease holder ttl hact hexp
+  have hne : ls.nextToken ≠ oldLease.token := by
+    intro h
+    rw [h] at hlt
+    exact Nat.lt_irrefl _ hlt
+  exact zombie_release_rejected (acquireLease ls holder ttl)
+    { holder := holder, token := ls.nextToken, expiry := ls.now + ttl }
+    holder oldLease.token hiss.1 hne
 
 /-- Strict fencing monotonicity across lease handoff: when an expired lease is
     replaced, the successor lease's token is strictly greater than the old token. -/

@@ -426,6 +426,18 @@
       "text": "Every finite sequence of acquire, advance, and release operations preserves LockWellFormed.",
       "source": "HummblFormalization/FencingLeaseExhibit.lean (lockWellFormed_trace)"
     },
+    "fence.zombie-release-rejected": {
+      "text": "A release carrying a fencing token that does not match the active lease is ignored entirely, leaving the coordinator state unchanged.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (zombie_release_rejected)"
+    },
+    "fence.matching-release-clears": {
+      "text": "A release carrying the matching holder and fencing token clears the active lease.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (matching_release_clears)"
+    },
+    "fence.delayed-release-cannot-clear-newer-lease": {
+      "text": "After an expired lease is re-acquired by the same holder with a strictly greater token, a delayed release carrying the old token is ignored and the newer lease survives intact.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (delayed_release_cannot_clear_newer_lease)"
+    },
     "fence.successor-token-strictly-greater": {
       "text": "Replacing an expired lease under LockWellFormed yields a successor lease whose fencing token strictly exceeds the prior lease token.",
       "source": "HummblFormalization/FencingLeaseExhibit.lean (successor_token_strictly_greater)"
