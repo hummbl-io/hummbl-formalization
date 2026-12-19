@@ -507,11 +507,11 @@
       "source": "HummblFormalization/MonotonePipelineExhibit.lean (failedAt_earlier_gates_pass)"
     },
     "idem.step-prefix": {
-      "text": "Processing any single request ID extends the seen log strictly by appending at the tail.",
+      "text": "Processing any single request ID preserves the existing seen log as a prefix; a previously unseen ID is appended at the tail, a duplicate leaves the log unchanged.",
       "source": "HummblFormalization/IdempotencyExhibit.lean (stepId_prefix)"
     },
     "idem.run-prefix": {
-      "text": "Processing any finite sequence of request IDs extends the seen log strictly by appending at the tail.",
+      "text": "Processing any finite sequence of request IDs preserves the existing seen log as a prefix; only newly seen IDs are appended, never removing or reordering prior entries.",
       "source": "HummblFormalization/IdempotencyExhibit.lean (runIds_prefix)"
     },
     "idem.run-preserves-mem": {

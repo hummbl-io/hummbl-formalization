@@ -25,7 +25,8 @@ stage index (`failedAt k`) of the first failing gate.
 3. **Monotone hardening**: adding gates by prepending (`prepend_gate_monotone_fail`)
    or concatenation (`append_pipeline_monotone_fail_left`,
    `append_pipeline_monotone_fail_right`) can never turn a failing pipeline into
-   a passing one, and strengthening every gate pointwise preserves passage
+   a passing one, and passage transfers pointwise between artifacts: if every gate
+   accepting `x` also accepts `y`, a pipeline passing on `x` passes on `y`
    (`pipeline_pointwise_mono`).
 4. **Exact first-failure localization**: whenever `runPipeline gates x = failedAt k`,
    `k` is strictly within bounds (`failedAt_lt_length`), gate `k` exists and
