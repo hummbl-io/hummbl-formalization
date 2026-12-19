@@ -45,6 +45,11 @@ MODULES = [
     "HummblFormalization.CriticalLineExhibit",
     "HummblFormalization.TenableTheory",
     "HummblFormalization.AshbyWissnerGross",
+    "HummblFormalization.PerspectiveExhibit",
+    "HummblFormalization.CompositionExhibit",
+    "HummblFormalization.DecompositionExhibit",
+    "HummblFormalization.SystemsExhibit",
+    "HummblFormalization.TransformationAlgebra",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

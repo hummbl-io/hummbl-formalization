@@ -93,6 +93,36 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/TenableTheory.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "PerspectiveExhibit.lean",
+        "admitted": ROOT / "research" / "perspective-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/PerspectiveExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CompositionExhibit.lean",
+        "admitted": ROOT / "research" / "composition-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CompositionExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "DecompositionExhibit.lean",
+        "admitted": ROOT / "research" / "decomposition-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/DecompositionExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "SystemsExhibit.lean",
+        "admitted": ROOT / "research" / "systems-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/SystemsExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "TransformationAlgebra.lean",
+        "admitted": ROOT / "research" / "transformation-algebra" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TransformationAlgebra.lean",
+    },
 ]
 
 SORRY_ONLY = [

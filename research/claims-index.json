@@ -262,6 +262,322 @@
       "text": "The 10-lens specialist decagon singletonLenses is a MinimalBullseye of length 10, witnessing tightness of the upper bound.",
       "source": "HummblFormalization/TenableTheory.lean (decagon_singleton_minimalBullseye)"
     },
+    "p.blindspot-free-of-injective": {
+      "text": "Every injective observation frame over arbitrary state and observable types has no blindspots.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspotFree_of_injective)"
+    },
+    "p.injective-of-blindspot-free": {
+      "text": "Over a state type with decidable equality, a blindspot-free observation frame is injective.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (injective_of_blindspotFree)"
+    },
+    "p.refines-trans": {
+      "text": "Frame refinement is transitive: if f refines g and g refines k, then f refines k.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_trans)"
+    },
+    "p.refines-of-factors-through": {
+      "text": "If observation frame g factors through f via deterministic post-processing, then f refines g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_of_factorsThrough)"
+    },
+    "p.blindspot-propagates": {
+      "text": "Coarsening along frame refinement preserves blindspots: any blindspot of a finer frame remains a blindspot of every coarser frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspot_propagates)"
+    },
+    "p.no-left-inverse-of-blindspot": {
+      "text": "Any observation frame possessing a blindspot admits no total left inverse recovering every state from its observable.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (no_left_inverse_of_blindspot)"
+    },
+    "p.refines-prod-iff": {
+      "text": "Universal meet property of product frames: a frame k refines prodFrame f g iff k refines both f and g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_prod_iff)"
+    },
+    "p.blindspot-prod-iff": {
+      "text": "A pair of states is a blindspot of prodFrame f g iff it is simultaneously a blindspot of f and a blindspot of g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspot_prod_iff)"
+    },
+    "p.respects-frame-of-refines": {
+      "text": "Any state predicate that respects a coarser frame also respects every finer frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (respectsFrame_of_refines)"
+    },
+    "p.not-respects-frame-of-blindspot-split": {
+      "text": "If two f-indistinguishable states disagree on a predicate P, then P does not respect frame f.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (not_respectsFrame_of_blindspot_split)"
+    },
+    "p.boundary-object-agrees-on-both": {
+      "text": "A boundary object assigns the same shared value to any pair of states that are indistinguishable under either constituent frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (boundaryObject_agrees_on_both)"
+    },
+    "p.boundary-object-shared-invariant": {
+      "text": "Any predicate on the shared carrier of a boundary object induces a state invariant respected simultaneously by both constituent frames.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (boundaryObject_shared_invariant)"
+    },
+    "p.pigeonhole-blindspot": {
+      "text": "Constructive finite pigeonhole obstruction: every frame mapping Fin (n + 1) into Fin n possesses a blindspot.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (pigeonhole_blindspot)"
+    },
+    "p.no-injective-compressing-frame": {
+      "text": "No observation frame from Fin (n + 1) to Fin n is injective.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (no_injective_compressing_frame)"
+    },
+    "p.multi-perspective-disambiguation": {
+      "text": "On Bool x Bool, fstFrame and sndFrame each have blindspots while their combined product frame is blindspot-free.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (multi_perspective_disambiguation)"
+    },
+    "p.fst-prop-not-respects-right-view": {
+      "text": "On Nat x Nat x Nat, the left-only predicate (s.1 = 0) does not respect rightView, separating shared middle-coordinate invariants from view-local properties.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (fstProp_not_respects_rightView)"
+    },
+    "co.seq-comp-assoc": {
+      "text": "Sequential composition of total maps is pointwise associative: seqComp (seqComp f g) h a = seqComp f (seqComp g h) a.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqComp_assoc)"
+    },
+    "co.interchange-law": {
+      "text": "Sequential and parallel product composition obey the middle-four interchange law pointwise on pairs.",
+      "source": "HummblFormalization/CompositionExhibit.lean (parComp_seqComp_interchange)"
+    },
+    "co.satisfies-id": {
+      "text": "The identity function satisfies the identity interface contract on every type A.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_id)"
+    },
+    "co.satisfies-seq": {
+      "text": "Modular sequential compositionality: if c1 and c2 are interface-compatible and f, g satisfy c1, c2 respectively, then seqComp f g satisfies seqContract c1 c2.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_seq)"
+    },
+    "co.satisfies-par": {
+      "text": "Modular parallel compositionality: implementations satisfying c1 and c2 independently compose via parComp to satisfy parContract c1 c2.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_par)"
+    },
+    "co.seq-contract-assoc-post": {
+      "text": "Sequential contract postconditions are logically associative across three contract stages.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqContract_assoc_post_iff)"
+    },
+    "co.compatible-seq-right": {
+      "text": "Interface compatibility propagates across multi-stage pipelines: Compatible c1 c2 and Compatible c2 c3 imply Compatible (seqContract c1 c2) c3.",
+      "source": "HummblFormalization/CompositionExhibit.lean (compatible_seq_right)"
+    },
+    "co.compatible-par": {
+      "text": "Parallel contract composition preserves interface compatibility coordinate-wise.",
+      "source": "HummblFormalization/CompositionExhibit.lean (compatible_par)"
+    },
+    "co.refines-contract-trans": {
+      "text": "Liskov-style contract refinement (contravariant precondition, covariant postcondition) is transitive.",
+      "source": "HummblFormalization/CompositionExhibit.lean (refinesContract_trans)"
+    },
+    "co.satisfies-of-refines": {
+      "text": "Substitutability: any implementation satisfying a stronger contract satisfies every weaker contract it refines.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_of_refines)"
+    },
+    "co.seq-contract-mono": {
+      "text": "Sequential contract composition is monotone under refinement when the weaker interface pair is compatible.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqContract_mono)"
+    },
+    "co.par-contract-mono": {
+      "text": "Parallel contract composition is unconditionally monotone under component contract refinement.",
+      "source": "HummblFormalization/CompositionExhibit.lean (parContract_mono)"
+    },
+    "co.modular-substitution-sound": {
+      "text": "End-to-end modular substitution: refined implementations satisfying compatible strong contracts compose to satisfy the weakened composite contract.",
+      "source": "HummblFormalization/CompositionExhibit.lean (modular_substitution_sound)"
+    },
+    "co.emergence-separation": {
+      "text": "On Bool x Bool, setFstTrue and setSndTrue each fail bothTrueContract individually, yet their sequential composition satisfies bothTrueContract for all inputs.",
+      "source": "HummblFormalization/CompositionExhibit.lean (emergence_separation)"
+    },
+    "co.seq-comp-not-comm": {
+      "text": "Sequential composition is not commutative in general: addOne followed by doubleNat differs from doubleNat followed by addOne at input 1.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqComp_not_comm_witness)"
+    },
+    "co.incompatible-composition-fails": {
+      "text": "Interface compatibility is load-bearing: constZero satisfies produceZero and posOrFallback satisfies requirePos, yet Compatible fails and their composition fails seqContract produceZero requirePos.",
+      "source": "HummblFormalization/CompositionExhibit.lean (incompatible_composition_fails)"
+    },
+    "de.split-length-add": {
+      "text": "Partitioning a list with splitBy p conserves exact total item count: (splitBy p xs).1.length + (splitBy p xs).2.length = xs.length.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_length_add)"
+    },
+    "de.split-mem-fst-iff": {
+      "text": "An element belongs to the first half of splitBy p xs iff it belongs to xs and satisfies p y = true.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_mem_fst_iff)"
+    },
+    "de.split-mem-snd-iff": {
+      "text": "An element belongs to the second half of splitBy p xs iff it belongs to xs and satisfies p y = false.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_mem_snd_iff)"
+    },
+    "de.split-disjoint": {
+      "text": "The two halves produced by splitBy p xs are disjoint: no element appears in both halves.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_disjoint)"
+    },
+    "de.split-complete": {
+      "text": "The two halves produced by splitBy p xs cover xs completely: every element of xs belongs to the first or second half.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_complete)"
+    },
+    "de.split-append": {
+      "text": "List partitioning distributes homomorphically over list concatenation: splitBy p (xs ++ ys) concatenates the corresponding halves.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_append)"
+    },
+    "de.sum-split-add": {
+      "text": "Divide-and-conquer sum conservation: summing the two halves of splitBy p xs recovers listSum xs exactly.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (listSum_splitBy_add)"
+    },
+    "de.factorizable-comp": {
+      "text": "Orthogonal product factorability is closed under composition of product maps.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_comp)"
+    },
+    "de.map-fst-snd-comm": {
+      "text": "Independent coordinate-local updates mapFst f and mapSnd g commute on every product state.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (mapFst_mapSnd_comm)"
+    },
+    "de.factorizable-eq-seq-local": {
+      "text": "Every factorizable product map decomposes into sequential independent coordinate-local updates.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_eq_seq_local)"
+    },
+    "de.factorizable-fst-indep": {
+      "text": "For any factorizable product map F, the first output coordinate is independent of changes to the second input coordinate.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_fst_indep)"
+    },
+    "de.constraint-isolated-snd": {
+      "text": "Any predicate depending solely on the first coordinate is invariant under arbitrary second-coordinate updates mapSnd g.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (constraint_isolated_under_mapSnd)"
+    },
+    "de.factorizable-preserves-isolated-fst": {
+      "text": "If F is factorizable and P depends solely on coordinate 1, verifying coordinate-1 preservation locally lifts to global preservation P (F p).",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_preserves_isolated_fst)"
+    },
+    "de.coupled-swap-not-factorizable": {
+      "text": "The coordinate-swap map on Bool x Bool is not orthogonally factorizable.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_not_factorizable)"
+    },
+    "de.xor-coupled-not-factorizable": {
+      "text": "The half-coupled XOR map (a, b) -> (a, xor a b) on Bool x Bool is not orthogonally factorizable despite preserving coordinate 1.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (xorCoupled_not_factorizable)"
+    },
+    "de.coupled-swap-breaks-isolation": {
+      "text": "Coupled coordinate swap breaks first-coordinate constraint isolation on a concrete Bool x Bool witness.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_breaks_isolation)"
+    },
+    "sy.total-stock-add": {
+      "text": "Adding amt to any in-bounds compartment i increases totalStock by exactly amt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_addStock)"
+    },
+    "sy.total-stock-sub": {
+      "text": "Subtracting amt <= getStock xs i from any in-bounds compartment i reduces totalStock by exactly amt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_subStock)"
+    },
+    "sy.total-stock-transfer": {
+      "text": "Any valid internal transfer between in-bounds compartments conserves totalStock identically.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_transfer_eq)"
+    },
+    "sy.total-stock-trace": {
+      "text": "Total stock is strictly conserved across any finite sequence of valid internal compartment transfers.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_trace_conserved)"
+    },
+    "sy.open-flow-balance": {
+      "text": "An open-system boundary step with outflow not exceeding available stock after inflow obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (openFlow_balance)"
+    },
+    "sy.steady-state-balanced": {
+      "text": "When boundary inflow equals outflow on a valid open-system step, totalStock remains in dynamic equilibrium.",
+      "source": "HummblFormalization/SystemsExhibit.lean (steady_state_of_balanced_flux)"
+    },
+    "sy.boundary-leak-breaks": {
+      "text": "Withdrawing 1 unit from [5] without matching inflow strictly reduces totalStock, exhibiting boundary-leak non-conservation.",
+      "source": "HummblFormalization/SystemsExhibit.lean (boundary_leak_breaks_conservation)"
+    },
+    "sy.homeostat-fixed": {
+      "text": "The discrete negative-feedback homeostat leaves its target setpoint fixed.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_fixed_at_target)"
+    },
+    "sy.homeostat-reduces-dist": {
+      "text": "For every state x distinct from target, one step of homeostat target decreases dist target x by exactly 1.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_strictly_reduces_dist)"
+    },
+    "sy.homeostat-converges": {
+      "text": "Starting from any state x, iterating homeostat target for dist target x steps reaches target exactly.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_converges)"
+    },
+    "sy.homeostat-persists": {
+      "text": "Once homeostat target reaches target at step dist target x, it remains at target for every subsequent step k.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_persists_after_convergence)"
+    },
+    "sy.amplify-no-fixed": {
+      "text": "The runaway positive-feedback amplifier x -> x + x + 1 has no fixed point on Nat.",
+      "source": "HummblFormalization/SystemsExhibit.lean (amplify_no_fixed_point)"
+    },
+    "sy.amplify-escapes-bound": {
+      "text": "Starting from any x, iterating the positive-feedback amplifier B + 1 times strictly exceeds every finite ceiling B.",
+      "source": "HummblFormalization/SystemsExhibit.lean (amplify_escapes_bound)"
+    },
+    "sy.ashby-requisite-variety": {
+      "text": "Constructive finite Ashby's Law of Requisite Variety: when disturbance-injective dynamics faces m + 1 disturbances under an m-state regulator, no control law holds all disturbances to a single target outcome.",
+      "source": "HummblFormalization/SystemsExhibit.lean (ashby_requisite_variety_obstruction)"
+    },
+    "sy.matched-outcome-inj": {
+      "text": "The concrete matching-variety dynamics matchedOutcome m is disturbance-injective for every fixed regulator action r.",
+      "source": "HummblFormalization/SystemsExhibit.lean (matchedOutcome_disturbance_injective)"
+    },
+    "sy.ashby-sufficient-variety": {
+      "text": "When regulator variety equals disturbance variety (Fin (m + 1)), the identity control law holds every disturbance to target outcome 0 under the concrete matching-variety dynamics matchedOutcome m.",
+      "source": "HummblFormalization/SystemsExhibit.lean (ashby_sufficient_variety_witness)"
+    },
+    "xa.eval-append": {
+      "text": "Hexad program evaluation is a monoid homomorphism over concatenation: evalProgram I (p ++ q) s = evalProgram I q (evalProgram I p s).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_append)"
+    },
+    "xa.eval-assoc": {
+      "text": "Hexad program evaluation is associative over list concatenation.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_assoc)"
+    },
+    "xa.eval-preserves-invariant": {
+      "text": "Any state invariant preserved by every individual Hexad operator step is preserved across every finite program.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_preserves_invariant)"
+    },
+    "xa.eval-repeat-add": {
+      "text": "Repeated execution repeatProgram (m + n) p equals running repeatProgram m p followed by repeatProgram n p.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_repeat_add)"
+    },
+    "xa.context-congruence": {
+      "text": "Observational program equivalence is a congruence under arbitrary left and right program contexts pre ++ p ++ post.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_context_congruence)"
+    },
+    "xa.push-norm-sound": {
+      "text": "Under any interpreter obeying AlgebraicLaws, a single stack-assisted reduction step pushNorm preserves exact evaluation semantics.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (pushNorm_sound)"
+    },
+    "xa.normalize-sound": {
+      "text": "Under any interpreter obeying AlgebraicLaws, normalize p evaluates identically to p on every state s.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_sound)"
+    },
+    "xa.push-norm-length-le": {
+      "text": "Pushing one operator through pushNorm increases accumulated program length by at most 1.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (pushNorm_length_le)"
+    },
+    "xa.normalize-length-le": {
+      "text": "Strict non-expansion: normalization never increases program length ((normalize p).length <= p.length).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_length_le)"
+    },
+    "xa.normalize-cascading": {
+      "text": "Cascading reduction witness: normalize collapses [CO, IN, IN, DE] to [] in a single structural pass.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_cascading_example)"
+    },
+    "xa.normalize-idempotent-persp": {
+      "text": "Idempotent projection witness: normalize collapses [P, P, P] to [P].",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_idempotent_persp_example)"
+    },
+    "xa.hexad-cycle-covers-all": {
+      "text": "The canonical 6-operator hexadCycle covers every constructor of HexadOp (P, IN, CO, DE, RE, SY).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (hexadCycle_covers_all)"
+    },
+    "xa.demo-lawful": {
+      "text": "Consistency witness: demoInterpreter on Bool x Nat satisfies all three AlgebraicLaws simultaneously.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_lawful)"
+    },
+    "xa.demo-p-in-noncomm": {
+      "text": "Non-commutativity witness under demoInterpreter: [P, IN] and [IN, P] produce distinct outputs from (false, 0).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_P_IN_noncomm)"
+    },
+    "xa.demo-co-de-retraction": {
+      "text": "One-sided section-retraction witness under demoInterpreter: although DE after CO is identity, [DE, CO] on (false, 0) differs from (false, 0).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_CO_DE_not_two_sided_inverse)"
+    },
     "BASE120-CO1": {
       "text": "The base and transformed constructors of CO1Concept are distinct.",
       "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_CO1.lean (CO1_is_defined)"
