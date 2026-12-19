@@ -29,16 +29,18 @@ FAMILIES = {
 
 # Clauses describing a past license state must not pose as the current
 # claim; sentences containing these markers are dropped before
-# classification. Sentence splits require trailing whitespace so the
-# decimal in "2.0" does not fragment a clause.
+# classification. Text is flattened to one line first so wrapped license
+# wording still matches, and sentence splits require trailing whitespace so
+# the decimal in "2.0" and parens like ") was" do not fragment a clause.
 _HISTORICAL = ("previously", "formerly", "prior to", "historically",
                "no longer", "superseded", "was licensed", "were licensed",
                "originally", "used to be")
-_SENTENCE_SPLIT = re.compile(r"(?<=[!?)\n])|(?<=\.)\s+")
-# Dual requires MIT and Apache named near each other, neither glued to a
-# hyphenated prefix (so LICENSE-MIT / LICENSE-APACHE filenames do not count).
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+# Dual requires MIT and Apache named near each other; BOTH keywords carry
+# the (?<![-\w]) guard so LICENSE-MIT / LICENSE-APACHE filenames do not count.
 _DUAL_RE = re.compile(
-    r"(?<![-\w])mit\b[^\n]{0,60}?\bapache\b|(?<![-\w])apache\b[^\n]{0,60}?\bmit\b")
+    r"(?<![-\w])mit\b.{0,60}?(?<![-\w])apache\b"
+    r"|(?<![-\w])apache\b.{0,60}?(?<![-\w])mit\b")
 
 
 def fail(msg: str) -> int:
@@ -47,8 +49,9 @@ def fail(msg: str) -> int:
 
 
 def _current_text(text: str) -> str:
+    flat = re.sub(r"\s+", " ", text.lower())
     kept = [
-        s for s in _SENTENCE_SPLIT.split(text.lower())
+        s for s in _SENTENCE_SPLIT.split(flat)
         if not any(h in s for h in _HISTORICAL)
     ]
     return " ".join(kept)
@@ -111,6 +114,9 @@ def self_test() -> list[str]:
         "Apache License\nVersion 2.0, January 2004\nwithout limitation of rights": "apache-2.0",
         "The MIT OR Apache-2.0 license was previously used.": None,
         "Proprietary - all rights reserved. See LICENSE-MIT and LICENSE-APACHE.": "proprietary",
+        "MIT OR LICENSE-APACHE": "apache-2.0",
+        "Apache License, Version 2.0\n\nLicensed under the MIT\nLicense terms": "dual",
+        "MIT OR Apache-2.0 (see LICENSE) was previously proprietary.": None,
     }
     for text, want in cases.items():
         got = family_of(text)
