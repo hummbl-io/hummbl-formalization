@@ -32,7 +32,9 @@ env:
 jobs:
   seedlab:
     name: Seed Lab (Init-only)
-    runs-on: [self-hosted, Linux]
+    # GitHub-hosted: public repos must not schedule on fleet self-hosted
+    # runners (hummbl-io/agents#2695), and hosted Linux runners are free.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -100,9 +102,44 @@ jobs:
 
   external-check:
     name: External kernel check (leanchecker)
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      # Keep the Rust checker builds. They only add time (4m55s to 5m37s on
+      # run 49444717715 attempt 2); they are not what killed the job.
+      -
+        name: Free ~30 GB of hosted-runner disk before building checkers
+        run: |
+          set -euo pipefail
+          df -h / | tail -1
+          # Lean toolchain + lake build + three Rust checkers + the arena
+          # suite + 10 MB exports. The stock runner image carries ~14 GB of
+          # preinstalled tool caches this job never uses.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+          df -h / | tail -1
+
+      - name: Add swap for the kernel-check suite
+        # The soundness suite feeds multi-MB NDJSON exports (largest: 10.4 MB)
+        # through three kernels. On the fleet runner this takes 27-35 min and
+        # passes; on a 16 GB hosted runner the step is SIGTERMed at ~2m23s with
+        # no output. Add swap so the kernels can page instead of the cgroup
+        # being killed. Diagnostic free -h lines bracket the change.
+        run: |
+          set -euo pipefail
+          free -h || true
+          if ! sudo swapon --show | grep -q '/swapfile-extra'; then
+            if [ ! -f /swapfile-extra ]; then
+              sudo fallocate -l 12G /swapfile-extra \
+                || sudo dd if=/dev/zero of=/swapfile-extra bs=1M count=12288 status=none
+              sudo chmod 600 /swapfile-extra
+              sudo mkswap /swapfile-extra
+            fi
+            sudo swapon /swapfile-extra
+          fi
+          free -h || true
+
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
@@ -220,6 +257,12 @@ jobs:
           echo "bad=$(find "$arena_dir/bad" -name '*.ndjson' | wc -l) good=$(find "$arena_dir/good" -name '*.ndjson' | wc -l)"
 
       - name: External check (leanchecker verdicts)
+        # 75-minute step budget under the job's 90-minute ceiling. If the suite
+        # ever exceeds it, GitHub fails this step explicitly with a timeout
+        # message, instead of the bare exit 143 a runner-level kill produces
+        # (run 49444717715 died that way before the swap fix). The script has
+        # no aggregate deadline of its own, so the budget lives here.
+        timeout-minutes: 75
         run: >-
           python3 scripts/seed_lab/external_check.py --soundness
           --require-module HummblFormalization.SeedLab
@@ -229,9 +272,12 @@ jobs:
           --require-module HummblFormalization.TenableTheory
 
   build:
+    # Deliberately still self-hosted: this job builds Mathlib from source and
+    # relies on the runner's persistent .lake (clean: false). Moving it to a
+    # hosted runner needs a cache strategy (lake cache get or actions/cache)
+    # first, or every run risks the 6h limit. Tracked with the public-runner
+    # exposure in hummbl-io/agents#2695.
     runs-on: [self-hosted, Linux]
-    # Mathlib builds are long; the self-hosted runner keeps .lake between
-    # runs (clean: false below), so warm runs are much shorter.
     timeout-minutes: 360
 
     steps:
