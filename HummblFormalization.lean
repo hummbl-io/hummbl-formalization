@@ -22,3 +22,10 @@ import HummblFormalization.Physics.KinematicsWithDim
 import HummblFormalization.Base120.BondingRules
 import HummblFormalization.Logic.IntuitionisticTheorems
 import HummblFormalization.Linguistics.DeterminerGrammar
+import HummblFormalization.GovernanceGateExhibit
+import HummblFormalization.DelegationExhibit
+import HummblFormalization.CapabilityLatticeExhibit
+import HummblFormalization.KillSwitchExhibit
+import HummblFormalization.CostGovernorExhibit
+import HummblFormalization.ContractCompatExhibit
+import HummblFormalization.GovernanceComposeExhibit
