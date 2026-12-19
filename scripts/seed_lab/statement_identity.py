@@ -102,7 +102,11 @@ def declarations(src: str, module: str) -> dict[str, str]:
                     else:
                         depth += 1 if tok in "([{⦃⟨" else -1
                 else:
-                    continue
+                    raise ValueError(
+                        f"no proof-boundary := for {expected_namespace}.{name}"
+                        " — statement may use a depth-0 let/have form the"
+                        " scanner cannot account for"
+                    )
             elif not name.startswith("Frontier."):
                 continue
             if name in result:

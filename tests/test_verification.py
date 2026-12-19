@@ -98,6 +98,23 @@ end HummblFormalization.Example
         actual = identity.declarations(src, self.module)["Frontier.test"]
         self.assertEqual(actual, "def Frontier.test : Prop :=\n  True")
 
+    def test_unaccountable_binding_fails_loud(self):
+        # A depth-0 let/have without a depth-0 := (e.g. an unassigned tactic
+        # have inside a type-level by block) leaves the binding counter open,
+        # so the proof boundary is consumed as the binding's := and extraction
+        # never terminates. Must raise rather than silently drop the statement.
+        header = ("theorem exotic (x : Nat) :\n"
+                  "    let a := x\n"
+                  "    a = a")
+        # Truncated source: declaration text ends before the proof boundary,
+        # simulating an unaccountable binding swallowing the real boundary.
+        source = f"""namespace HummblFormalization.Example
+{header}
+end HummblFormalization.Example
+"""
+        with self.assertRaises(ValueError):
+            identity.declarations(source, self.module)
+
 
 class AdmissionTests(unittest.TestCase):
     def run_admission(self, *args):
