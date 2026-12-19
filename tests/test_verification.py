@@ -46,10 +46,74 @@ end HummblFormalization.Example
         truncated = dict(record, text=prefix, sha256=identity.digest(self.module, "sample", prefix))
         self.assertTrue(admit.check_statements(self.module, known, [truncated]))
 
+    def test_let_binding_signature_includes_conclusion(self):
+        # Issue #102: a depth-0 let binding in the statement must not truncate
+        # extraction; otherwise the conclusion sits outside the frozen text.
+        header = ("theorem zombie (s t : Nat) (ws : List Nat) :\n"
+                  "    let after := ws.length + s\n"
+                  "    after + t >= s")
+        source = f"""namespace HummblFormalization.Example
+{header} := by
+  intro after
+  simp
+end HummblFormalization.Example
+"""
+        known = identity.declarations(source, self.module)
+        self.assertEqual(known, {"zombie": header})
+        record = {"id": "zombie", "name": "zombie", "text": header,
+                  "sha256": identity.digest(self.module, "zombie", header)}
+        self.assertEqual(admit.check_statements(self.module, known, [record]), [])
+        # The review-demonstrated attack: mutate only the conclusion, keep the
+        # let-binding prefix intact. Must be rejected.
+        attacked = header.replace("after + t >= s", "after = after")
+        evil = dict(record, text=attacked,
+                    sha256=identity.digest(self.module, "zombie", attacked))
+        self.assertTrue(admit.check_statements(self.module, known, [evil]))
+
+    def test_chained_let_bindings_extract_full_signature(self):
+        header = ("theorem chained (x : Nat) :\n"
+                  "    let a := x\n"
+                  "    let b := a + 1\n"
+                  "    b > x")
+        source = f"""namespace HummblFormalization.Example
+{header} := by
+  intro a b
+  omega
+end HummblFormalization.Example
+"""
+        self.assertEqual(identity.declarations(source, self.module), {"chained": header})
+
+    def test_let_inside_brackets_is_not_depth_zero(self):
+        # Bracketed binders and structure instances sit at depth > 0; the let
+        # scan must not miscount them, and default arguments must still work.
+        header = "theorem sample2 (n : Nat := 0) :\n    n = n"
+        source = f"""namespace HummblFormalization.Example
+{header} := rfl
+end HummblFormalization.Example
+"""
+        self.assertEqual(identity.declarations(source, self.module), {"sample2": header})
+
     def test_frontier_identity_includes_body(self):
         src = "namespace HummblFormalization.Example\ndef Frontier.test : Prop :=\n  True\nend\n"
         actual = identity.declarations(src, self.module)["Frontier.test"]
         self.assertEqual(actual, "def Frontier.test : Prop :=\n  True")
+
+    def test_unaccountable_binding_fails_loud(self):
+        # A depth-0 let/have without a depth-0 := (e.g. an unassigned tactic
+        # have inside a type-level by block) leaves the binding counter open,
+        # so the proof boundary is consumed as the binding's := and extraction
+        # never terminates. Must raise rather than silently drop the statement.
+        header = ("theorem exotic (x : Nat) :\n"
+                  "    let a := x\n"
+                  "    a = a")
+        # Truncated source: declaration text ends before the proof boundary,
+        # simulating an unaccountable binding swallowing the real boundary.
+        source = f"""namespace HummblFormalization.Example
+{header}
+end HummblFormalization.Example
+"""
+        with self.assertRaises(ValueError):
+            identity.declarations(source, self.module)
 
 
 class AdmissionTests(unittest.TestCase):
