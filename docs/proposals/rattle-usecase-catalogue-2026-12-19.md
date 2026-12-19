@@ -43,6 +43,13 @@ Each candidate names a group, why HUMMBL might care, a **read-only first step**
 (no build, no dependency), and a rough size band: **S** ≤ one afternoon,
 **M** days, **L** weeks or more.
 
+Paths in a candidate are relative to the **Rattle repository**
+(`github.com/anthropics/rattle`) unless they carry a `owner/repo:` prefix.
+Candidates 4, 6, 7, 8 and 18 read code that lives outside this repository —
+in `hummbl-io/agents` (review gate, rules, runner autoscaler, bus preflight,
+standing-facts validator) and `hummbl-io/anvil-bin` (`bus-global.py`) — and
+those prefixes are stated in the table below.
+
 ## The catalogue
 
 | ID | Group | Candidate | Size | First read-only step |
@@ -50,11 +57,11 @@ Each candidate names a group, why HUMMBL might care, a **read-only first step**
 | 1 | A formalization | AnTT as an independent second checker | M | read `antt/README.md` + test whether one `HummblFormalization` term is expressible |
 | 2 | A formalization | Lean x86+Linux process model as reference semantics | M | read `x86-model/README.md` + `x86-model/x86/docs/CLAIM.md` |
 | 3 | A formalization | Proof-carrying receipts for KRINEIA | L | read `rattle/docs/THREAT_MODEL.md` + the `requires`/`ensures` contract model |
-| 4 | A formalization | Mechanize the review-gate state machine | M | write a state list from `scripts/check_bus_review_gate.py` |
+| 4 | A formalization | Mechanize the review-gate state machine | M | write a state list from `hummbl-io/agents:scripts/check_bus_review_gate.py` |
 | 5 | A formalization | Prove KRINEIA hash-chain append-only/tamper-evidence properties | M | extract the exact algorithm from the chain code |
-| 6 | A formalization | Prove authority/lane-order lattice no-escalation invariants | L | enumerate authority rules from `rules/` |
-| 7 | B infra | Prove runner-autoscaler admission never exceeds mem/disk floors | S | read `infra/runners/runner_autoscaler.py` admission predicate |
-| 8 | B infra | Prove bus message preflight/parser fail-closed | S | enumerate grammar from `bus_message_preflight.py` + `bus-global.py` |
+| 6 | A formalization | Prove authority/lane-order lattice no-escalation invariants | L | enumerate authority rules from `hummbl-io/agents:rules/` |
+| 7 | B infra | Prove runner-autoscaler admission never exceeds mem/disk floors | S | read the `hummbl-io/agents:infra/runners/runner_autoscaler.py` admission predicate |
+| 8 | B infra | Prove bus message preflight/parser fail-closed | S | enumerate grammar from `hummbl-io/agents:scripts/bus_message_preflight.py` + `hummbl-io/anvil-bin:bus-global.py` |
 | 9 | B infra | Verified secret/redaction pattern scanner | L | scope the pattern set from existing scanners |
 | 10 | B infra | Proof-bearing firmware for edge nodes | XL | far horizon; no first step now |
 | 11 | C agent/product | LLM-writes-code proof-check loop as an acceptance gate | M | read `rattle/docs/GUIDE.md` + the two shipped skills |
@@ -64,7 +71,7 @@ Each candidate names a group, why HUMMBL might care, a **read-only first step**
 | 15 | C agent/product | THREAT_MODEL trusted-base field as template for our evidence tiers | S | map the field list to our evidence grades |
 | 16 | D probe | Spot-check the 230k Mathlib translation on one `HummblFormalization` term | S | one term, one translation attempt |
 | 17 | D probe | Check whether `x86-model` Lean files build standalone | S | read its build instructions and deps |
-| 18 | D probe | Port one small validator (standing_facts or review gate) to size the proof burden | M | pick the validator, count states/rules |
+| 18 | D probe | Port one small validator (standing_facts or review gate) to size the proof burden | M | pick `hummbl-io/agents:scripts/standing_facts.py` or `hummbl-io/agents:scripts/check_bus_review_gate.py`, count states/rules |
 
 ### Group A — Formalization (1–6)
 
