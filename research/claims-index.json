@@ -267,7 +267,7 @@
       "source": "HummblFormalization/AshbyFiniteVariety.lean (fin_pigeonhole)"
     },
     "ashby-finite.requisite-variety-lower-bound": {
-      "text": "For natural numbers d and k, an injective assignment of d disturbances to k responses requires d â‰¤ k.",
+      "text": "For natural numbers d and k, an injective assignment of d disturbances to k responses requires d ≤ k.",
       "source": "HummblFormalization/AshbyFiniteVariety.lean (requisite_variety_lower_bound)"
     },
     "BASE120-CO1": {

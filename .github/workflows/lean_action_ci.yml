@@ -79,6 +79,7 @@ jobs:
           --require-module HummblFormalization.FieldCarrier
           --require-module HummblFormalization.CriticalLineExhibit
           --require-module HummblFormalization.TenableTheory
+          --require-module HummblFormalization.AshbyFiniteVariety
 
       - name: Replay reviewed Seed Lab tree-codec fixtures
         run: |
@@ -270,6 +271,7 @@ jobs:
           --require-module HummblFormalization.FieldCarrier
           --require-module HummblFormalization.CriticalLineExhibit
           --require-module HummblFormalization.TenableTheory
+          --require-module HummblFormalization.AshbyFiniteVariety
 
   build:
     # Deliberately still self-hosted: this job builds Mathlib from source and
