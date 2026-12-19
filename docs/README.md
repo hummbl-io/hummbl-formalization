@@ -7,6 +7,6 @@ regenerate rather than hand-edit.
 | Directory | Purpose | Files |
 | --- | --- | ---: |
 | `architecture/` | specs, templates, option spaces, reference maps | 4 |
-| `proposals/` |  | 2 |
+| `proposals/` |  | 3 |
 | `protocols/` | reviewer acceptance criteria for formalization waves | 1 |
 | `research/` | research notes and digests | 1 |
