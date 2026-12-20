@@ -2,6 +2,7 @@
 -- Import modules here that should be built as part of the library.
 import HummblFormalization.Basic
 import HummblFormalization.AshbyWissnerGross
+import HummblFormalization.AshbyFiniteVariety
 import HummblFormalization.SeedLab
 import HummblFormalization.Transformations
 import HummblFormalization.FieldCarrier
@@ -22,6 +23,12 @@ import HummblFormalization.Physics.KinematicsWithDim
 import HummblFormalization.Base120.BondingRules
 import HummblFormalization.Logic.IntuitionisticTheorems
 import HummblFormalization.Linguistics.DeterminerGrammar
+import HummblFormalization.TameSlice
+import HummblFormalization.EpistemicTierExhibit
+import HummblFormalization.ProvenanceLedger
+import HummblFormalization.AuditTrailExhibit
+import HummblFormalization.MonotonePipelineExhibit
+import HummblFormalization.IdempotencyExhibit
 import HummblFormalization.GovernanceGateExhibit
 import HummblFormalization.DelegationExhibit
 import HummblFormalization.CapabilityLatticeExhibit
