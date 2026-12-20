@@ -44,8 +44,14 @@ MODULES = [
     "HummblFormalization.FieldCarrier",
     "HummblFormalization.CriticalLineExhibit",
     "HummblFormalization.TenableTheory",
-    "HummblFormalization.RecursionExhibit",
+    "HummblFormalization.AshbyFiniteVariety",
     "HummblFormalization.AshbyWissnerGross",
+    "HummblFormalization.EpistemicTierExhibit",
+    "HummblFormalization.ProvenanceLedger",
+    "HummblFormalization.AuditTrailExhibit",
+    "HummblFormalization.MonotonePipelineExhibit",
+    "HummblFormalization.IdempotencyExhibit",
+    "HummblFormalization.RecursionExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""

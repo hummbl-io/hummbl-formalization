@@ -78,16 +78,35 @@ def declarations(src: str, module: str) -> dict[str, str]:
             kind, name = match.groups()
             if kind == "theorem":
                 # Default arguments can contain assignments inside binders.
+                # Depth-0 let/have bindings consume exactly the next depth-0
+                # ":=" — without this, a statement like "let ssAfter := f x"
+                # truncates extraction mid-signature and leaves the conclusion
+                # outside the frozen text (issue #102).
                 depth = 0
-                for marker in re.finditer(r":=|[([{⦃⟨)\]}⦄⟩]", command):
-                    if marker[0] == ":=":
+                binding = 0
+                scan = re.compile(
+                    r":=|(?<![\w.'])let(?![\w.'])|(?<![\w.'])have(?![\w.'])|[([{⦃⟨)\]}⦄⟩]"
+                )
+                for marker in scan.finditer(command):
+                    tok = marker[0]
+                    if tok in ("let", "have"):
                         if depth == 0:
-                            command = command[:marker.start()].rstrip()
-                            break
+                            binding += 1
+                    elif tok == ":=":
+                        if depth == 0:
+                            if binding:
+                                binding -= 1
+                            else:
+                                command = command[:marker.start()].rstrip()
+                                break
                     else:
-                        depth += 1 if marker[0] in "([{⦃⟨" else -1
+                        depth += 1 if tok in "([{⦃⟨" else -1
                 else:
-                    continue
+                    raise ValueError(
+                        f"no proof-boundary := for {expected_namespace}.{name}"
+                        " — statement may use a depth-0 let/have form the"
+                        " scanner cannot account for"
+                    )
             elif not name.startswith("Frontier."):
                 continue
             if name in result:
