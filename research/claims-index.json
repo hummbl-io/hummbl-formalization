@@ -1066,6 +1066,14 @@
       "text": "The base and transformed constructors of SY9Concept are distinct.",
       "source": "research/base120/REPORT.md (Object); HummblFormalization/Base120_SY9.lean (SY9_is_defined)"
     },
+    "ashby-finite.fin-pigeonhole": {
+      "text": "For natural numbers k < d, every map from Fin d to Fin k sends two distinct inputs to the same output.",
+      "source": "HummblFormalization/AshbyFiniteVariety.lean (fin_pigeonhole)"
+    },
+    "ashby-finite.requisite-variety-lower-bound": {
+      "text": "For natural numbers d and k, an injective assignment of d disturbances to k responses requires d ≤ k.",
+      "source": "HummblFormalization/AshbyFiniteVariety.lean (requisite_variety_lower_bound)"
+    },
     "qc.count-const-false": {
       "text": "The constantly-false predicate counts zero voters over any finite electorate.",
       "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_false)"
