@@ -1071,8 +1071,68 @@
       "source": "HummblFormalization/AshbyFiniteVariety.lean (fin_pigeonhole)"
     },
     "ashby-finite.requisite-variety-lower-bound": {
-      "text": "For natural numbers d and k, an injective assignment of d disturbances to k responses requires d \u2264 k.",
+      "text": "For natural numbers d and k, an injective assignment of d disturbances to k responses requires d ≤ k.",
       "source": "HummblFormalization/AshbyFiniteVariety.lean (requisite_variety_lower_bound)"
+    },
+    "re.iter-add": {
+      "text": "For every operator f, step counts m and n, and seed x, iter f (m + n) x equals iter f m (iter f n x).",
+      "source": "HummblFormalization/RecursionExhibit.lean (iter_add)"
+    },
+    "re.iter-preserves-invariant": {
+      "text": "Any predicate P preserved by a single application of f is preserved by iter f n for every natural number n.",
+      "source": "HummblFormalization/RecursionExhibit.lean (iter_preserves_invariant)"
+    },
+    "re.converges-persists": {
+      "text": "If iter f k x = y and f y = y, then iter f m x = y for every m >= k.",
+      "source": "HummblFormalization/RecursionExhibit.lean (converges_persists)"
+    },
+    "re.converges-unique": {
+      "text": "If f converges from the same seed x to y1 at step m and to y2 at step n, then y1 = y2.",
+      "source": "HummblFormalization/RecursionExhibit.lean (converges_unique)"
+    },
+    "re.measure-converges": {
+      "text": "Over any type alpha with decidable equality, if a ranking measure mu : alpha -> Nat strictly decreases on every non-fixed step of f, then from any seed x there exists k <= mu x such that iter f k x is a fixed point of f.",
+      "source": "HummblFormalization/RecursionExhibit.lean (measure_converges)"
+    },
+    "re.measure-stabilizes-at-bound": {
+      "text": "Over any type alpha with decidable equality, under a strictly decreasing ranking measure mu on non-fixed steps of f, iter f (mu x) x is a fixed point of f for every seed x.",
+      "source": "HummblFormalization/RecursionExhibit.lean (measure_stabilizes_at_bound)"
+    },
+    "re.findfix-sound": {
+      "text": "Over any type alpha with decidable equality, whenever findFix f fuel x = some (k, y), k <= fuel, iter f k x = y, f y = y, and no earlier step j < k is a fixed point of f.",
+      "source": "HummblFormalization/RecursionExhibit.lean (findFix_sound)"
+    },
+    "re.findfix-complete": {
+      "text": "Over any type alpha with decidable equality, if iter f m x is a fixed point of f with m <= fuel, then there exists k <= m such that findFix f fuel x = some (k, iter f m x).",
+      "source": "HummblFormalization/RecursionExhibit.lean (findFix_complete)"
+    },
+    "re.findfix-none-iff": {
+      "text": "Over any type alpha with decidable equality, findFix f fuel x = none if and only if no step k <= fuel yields a fixed point of f.",
+      "source": "HummblFormalization/RecursionExhibit.lean (findFix_none_iff)"
+    },
+    "re.findfix-mono": {
+      "text": "Over any type alpha with decidable equality, if findFix f fuel1 x = some r and fuel1 <= fuel2, then findFix f fuel2 x = some r.",
+      "source": "HummblFormalization/RecursionExhibit.lean (findFix_mono)"
+    },
+    "re.bounded-monotone-converges": {
+      "text": "If f : Nat -> Nat satisfies n <= f n <= B for every n <= B, then from any x <= B there exists k <= B - x such that iter f k x is a fixed point of f.",
+      "source": "HummblFormalization/RecursionExhibit.lean (bounded_monotone_converges)"
+    },
+    "re.halve-converges-to-zero": {
+      "text": "For every natural number n, iterating structural floor-division-by-2 halve n times from n reaches 0.",
+      "source": "HummblFormalization/RecursionExhibit.lean (halve_converges_to_zero)"
+    },
+    "re.toggle-period-two": {
+      "text": "The two-state Bool toggle operator satisfies iter toggle (n + 2) b = iter toggle n b for every n and b.",
+      "source": "HummblFormalization/RecursionExhibit.lean (toggle_period_two)"
+    },
+    "re.toggle-findfix-none": {
+      "text": "For every fuel budget and Boolean seed b, findFix toggle fuel b returns none.",
+      "source": "HummblFormalization/RecursionExhibit.lean (toggle_findFix_none)"
+    },
+    "re.toggle-no-decreasing-measure": {
+      "text": "No ranking measure mu : Bool -> Nat strictly decreases on every non-fixed step of toggle.",
+      "source": "HummblFormalization/RecursionExhibit.lean (toggle_no_decreasing_measure)"
     }
   }
 }

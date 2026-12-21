@@ -51,6 +51,7 @@ MODULES = [
     "HummblFormalization.AuditTrailExhibit",
     "HummblFormalization.MonotonePipelineExhibit",
     "HummblFormalization.IdempotencyExhibit",
+    "HummblFormalization.RecursionExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""
