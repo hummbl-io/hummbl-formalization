@@ -1206,6 +1206,758 @@
       "text": "Marking any cell (x, y) of a SoundForLang CompositionMatrix as deprecated preserves SoundForLang and disables the (x, y) transition.",
       "source": "HummblFormalization/Base120/PipelineAlgebra.lean (deprecate_preserves_soundness)"
     },
+    "p.blindspot-free-of-injective": {
+      "text": "Every injective observation frame over arbitrary state and observable types has no blindspots.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspotFree_of_injective)"
+    },
+    "p.injective-of-blindspot-free": {
+      "text": "Over a state type with decidable equality, a blindspot-free observation frame is injective.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (injective_of_blindspotFree)"
+    },
+    "p.refines-trans": {
+      "text": "Frame refinement is transitive: if f refines g and g refines k, then f refines k.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_trans)"
+    },
+    "p.refines-of-factors-through": {
+      "text": "If observation frame g factors through f via deterministic post-processing, then f refines g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_of_factorsThrough)"
+    },
+    "p.blindspot-propagates": {
+      "text": "Coarsening along frame refinement preserves blindspots: any blindspot of a finer frame remains a blindspot of every coarser frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspot_propagates)"
+    },
+    "p.no-left-inverse-of-blindspot": {
+      "text": "Any observation frame possessing a blindspot admits no total left inverse recovering every state from its observable.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (no_left_inverse_of_blindspot)"
+    },
+    "p.refines-prod-iff": {
+      "text": "Universal meet property of product frames: a frame k refines prodFrame f g iff k refines both f and g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (refines_prod_iff)"
+    },
+    "p.blindspot-prod-iff": {
+      "text": "A pair of states is a blindspot of prodFrame f g iff it is simultaneously a blindspot of f and a blindspot of g.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (blindspot_prod_iff)"
+    },
+    "p.respects-frame-of-refines": {
+      "text": "Any state predicate that respects a coarser frame also respects every finer frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (respectsFrame_of_refines)"
+    },
+    "p.not-respects-frame-of-blindspot-split": {
+      "text": "If two f-indistinguishable states disagree on a predicate P, then P does not respect frame f.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (not_respectsFrame_of_blindspot_split)"
+    },
+    "p.boundary-object-agrees-on-both": {
+      "text": "A boundary object assigns the same shared value to any pair of states that are indistinguishable under either constituent frame.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (boundaryObject_agrees_on_both)"
+    },
+    "p.boundary-object-shared-invariant": {
+      "text": "Any predicate on the shared carrier of a boundary object induces a state invariant respected simultaneously by both constituent frames.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (boundaryObject_shared_invariant)"
+    },
+    "p.pigeonhole-blindspot": {
+      "text": "Constructive finite pigeonhole obstruction: every frame mapping Fin (n + 1) into Fin n possesses a blindspot.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (pigeonhole_blindspot)"
+    },
+    "p.no-injective-compressing-frame": {
+      "text": "No observation frame from Fin (n + 1) to Fin n is injective.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (no_injective_compressing_frame)"
+    },
+    "p.multi-perspective-disambiguation": {
+      "text": "On Bool x Bool, fstFrame and sndFrame each have blindspots while their combined product frame is blindspot-free.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (multi_perspective_disambiguation)"
+    },
+    "p.fst-prop-not-respects-right-view": {
+      "text": "On Nat x Nat x Nat, the left-only predicate (s.1 = 0) does not respect rightView, separating shared middle-coordinate invariants from view-local properties.",
+      "source": "HummblFormalization/PerspectiveExhibit.lean (fstProp_not_respects_rightView)"
+    },
+    "co.seq-comp-assoc": {
+      "text": "Sequential composition of total maps is pointwise associative: seqComp (seqComp f g) h a = seqComp f (seqComp g h) a.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqComp_assoc)"
+    },
+    "co.interchange-law": {
+      "text": "Sequential and parallel product composition obey the middle-four interchange law pointwise on pairs.",
+      "source": "HummblFormalization/CompositionExhibit.lean (parComp_seqComp_interchange)"
+    },
+    "co.satisfies-id": {
+      "text": "The identity function satisfies the identity interface contract on every type A.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_id)"
+    },
+    "co.satisfies-seq": {
+      "text": "Modular sequential compositionality: if c1 and c2 are interface-compatible and f, g satisfy c1, c2 respectively, then seqComp f g satisfies seqContract c1 c2.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_seq)"
+    },
+    "co.satisfies-par": {
+      "text": "Modular parallel compositionality: implementations satisfying c1 and c2 independently compose via parComp to satisfy parContract c1 c2.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_par)"
+    },
+    "co.seq-contract-assoc-post": {
+      "text": "Sequential contract postconditions are logically associative across three contract stages.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqContract_assoc_post_iff)"
+    },
+    "co.compatible-seq-right": {
+      "text": "Interface compatibility propagates across multi-stage pipelines: Compatible c1 c2 and Compatible c2 c3 imply Compatible (seqContract c1 c2) c3.",
+      "source": "HummblFormalization/CompositionExhibit.lean (compatible_seq_right)"
+    },
+    "co.compatible-par": {
+      "text": "Parallel contract composition preserves interface compatibility coordinate-wise.",
+      "source": "HummblFormalization/CompositionExhibit.lean (compatible_par)"
+    },
+    "co.refines-contract-trans": {
+      "text": "Liskov-style contract refinement (contravariant precondition, covariant postcondition) is transitive.",
+      "source": "HummblFormalization/CompositionExhibit.lean (refinesContract_trans)"
+    },
+    "co.satisfies-of-refines": {
+      "text": "Substitutability: any implementation satisfying a stronger contract satisfies every weaker contract it refines.",
+      "source": "HummblFormalization/CompositionExhibit.lean (satisfies_of_refines)"
+    },
+    "co.seq-contract-mono": {
+      "text": "Sequential contract composition is monotone under refinement when the weaker interface pair is compatible.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqContract_mono)"
+    },
+    "co.par-contract-mono": {
+      "text": "Parallel contract composition is unconditionally monotone under component contract refinement.",
+      "source": "HummblFormalization/CompositionExhibit.lean (parContract_mono)"
+    },
+    "co.modular-substitution-sound": {
+      "text": "End-to-end modular substitution: refined implementations satisfying compatible strong contracts compose to satisfy the weakened composite contract when both the strong and weak contract pairs are compatible.",
+      "source": "HummblFormalization/CompositionExhibit.lean (modular_substitution_sound)"
+    },
+    "co.emergence-separation": {
+      "text": "On Bool x Bool, setFstTrue and setSndTrue each fail bothTrueContract individually, yet their sequential composition satisfies bothTrueContract for all inputs.",
+      "source": "HummblFormalization/CompositionExhibit.lean (emergence_separation)"
+    },
+    "co.seq-comp-not-comm": {
+      "text": "Sequential composition is not commutative in general: addOne followed by doubleNat differs from doubleNat followed by addOne at input 1.",
+      "source": "HummblFormalization/CompositionExhibit.lean (seqComp_not_comm_witness)"
+    },
+    "co.incompatible-composition-fails": {
+      "text": "Interface compatibility is load-bearing: constZero satisfies produceZero and posOrFallback satisfies requirePos, yet Compatible fails and their composition fails seqContract produceZero requirePos.",
+      "source": "HummblFormalization/CompositionExhibit.lean (incompatible_composition_fails)"
+    },
+    "de.split-length-add": {
+      "text": "Partitioning a list with splitBy p conserves exact total item count: (splitBy p xs).1.length + (splitBy p xs).2.length = xs.length.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_length_add)"
+    },
+    "de.split-mem-fst-iff": {
+      "text": "An element belongs to the first half of splitBy p xs iff it belongs to xs and satisfies p y = true.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_mem_fst_iff)"
+    },
+    "de.split-mem-snd-iff": {
+      "text": "An element belongs to the second half of splitBy p xs iff it belongs to xs and satisfies p y = false.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_mem_snd_iff)"
+    },
+    "de.split-disjoint": {
+      "text": "The two halves produced by splitBy p xs are disjoint: no element appears in both halves.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_disjoint)"
+    },
+    "de.split-complete": {
+      "text": "The two halves produced by splitBy p xs cover xs completely: every element of xs belongs to the first or second half.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_complete)"
+    },
+    "de.split-append": {
+      "text": "List partitioning distributes homomorphically over list concatenation: splitBy p (xs ++ ys) concatenates the corresponding halves.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (splitBy_append)"
+    },
+    "de.sum-split-add": {
+      "text": "Divide-and-conquer sum conservation: summing the two halves of splitBy p xs recovers listSum xs exactly.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (listSum_splitBy_add)"
+    },
+    "de.factorizable-comp": {
+      "text": "Orthogonal product factorability is closed under composition of product maps.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_comp)"
+    },
+    "de.map-fst-snd-comm": {
+      "text": "Independent coordinate-local updates mapFst f and mapSnd g commute on every product state.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (mapFst_mapSnd_comm)"
+    },
+    "de.factorizable-eq-seq-local": {
+      "text": "Every factorizable product map decomposes into sequential independent coordinate-local updates.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_eq_seq_local)"
+    },
+    "de.factorizable-fst-indep": {
+      "text": "For any factorizable product map F, the first output coordinate is independent of changes to the second input coordinate.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_fst_indep)"
+    },
+    "de.constraint-isolated-snd": {
+      "text": "Any predicate depending solely on the first coordinate is invariant under arbitrary second-coordinate updates mapSnd g.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (constraint_isolated_under_mapSnd)"
+    },
+    "de.factorizable-preserves-isolated-fst": {
+      "text": "If F is factorizable and P depends solely on coordinate 1, verifying coordinate-1 preservation locally lifts to global preservation P (F p).",
+      "source": "HummblFormalization/DecompositionExhibit.lean (factorizable_preserves_isolated_fst)"
+    },
+    "de.coupled-swap-not-factorizable": {
+      "text": "The coordinate-swap map on Bool x Bool is not orthogonally factorizable.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_not_factorizable)"
+    },
+    "de.xor-coupled-not-factorizable": {
+      "text": "The half-coupled XOR map (a, b) -> (a, xor a b) on Bool x Bool is not orthogonally factorizable despite preserving coordinate 1.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (xorCoupled_not_factorizable)"
+    },
+    "de.coupled-swap-breaks-isolation": {
+      "text": "Coupled coordinate swap breaks first-coordinate constraint isolation on a concrete Bool x Bool witness.",
+      "source": "HummblFormalization/DecompositionExhibit.lean (coupledSwap_breaks_isolation)"
+    },
+    "sy.total-stock-add": {
+      "text": "Adding amt to any in-bounds compartment i increases totalStock by exactly amt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_addStock)"
+    },
+    "sy.total-stock-sub": {
+      "text": "Subtracting amt <= getStock xs i from any in-bounds compartment i reduces totalStock by exactly amt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_subStock)"
+    },
+    "sy.total-stock-transfer": {
+      "text": "Any valid internal transfer between in-bounds compartments conserves totalStock identically.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_transfer_eq)"
+    },
+    "sy.total-stock-trace": {
+      "text": "Total stock is strictly conserved across any finite sequence of valid internal compartment transfers.",
+      "source": "HummblFormalization/SystemsExhibit.lean (totalStock_trace_conserved)"
+    },
+    "sy.open-flow-balance": {
+      "text": "An open-system boundary step whose inflow and outflow indices lie inside the stock list, with outflow not exceeding available stock after inflow, obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
+      "source": "HummblFormalization/SystemsExhibit.lean (openFlow_balance)"
+    },
+    "sy.steady-state-balanced": {
+      "text": "When boundary inflow equals outflow on a valid open-system step, totalStock remains in dynamic equilibrium.",
+      "source": "HummblFormalization/SystemsExhibit.lean (steady_state_of_balanced_flux)"
+    },
+    "sy.boundary-leak-breaks": {
+      "text": "Withdrawing 1 unit from [5] without matching inflow strictly reduces totalStock, exhibiting boundary-leak non-conservation.",
+      "source": "HummblFormalization/SystemsExhibit.lean (boundary_leak_breaks_conservation)"
+    },
+    "sy.homeostat-fixed": {
+      "text": "The discrete negative-feedback homeostat leaves its target setpoint fixed.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_fixed_at_target)"
+    },
+    "sy.homeostat-reduces-dist": {
+      "text": "For every state x distinct from target, one step of homeostat target decreases dist target x by exactly 1.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_strictly_reduces_dist)"
+    },
+    "sy.homeostat-converges": {
+      "text": "Starting from any state x, iterating homeostat target for dist target x steps reaches target exactly.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_converges)"
+    },
+    "sy.homeostat-persists": {
+      "text": "Once homeostat target reaches target at step dist target x, it remains at target for every subsequent step k.",
+      "source": "HummblFormalization/SystemsExhibit.lean (homeostat_persists_after_convergence)"
+    },
+    "sy.amplify-no-fixed": {
+      "text": "The runaway positive-feedback amplifier x -> x + x + 1 has no fixed point on Nat.",
+      "source": "HummblFormalization/SystemsExhibit.lean (amplify_no_fixed_point)"
+    },
+    "sy.amplify-escapes-bound": {
+      "text": "Starting from any x, iterating the positive-feedback amplifier B + 1 times strictly exceeds every finite ceiling B.",
+      "source": "HummblFormalization/SystemsExhibit.lean (amplify_escapes_bound)"
+    },
+    "sy.ashby-requisite-variety": {
+      "text": "Constructive finite Ashby's Law of Requisite Variety: when disturbance-injective dynamics faces m + 1 disturbances under an m-state regulator, no control law holds all disturbances to a single target outcome.",
+      "source": "HummblFormalization/SystemsExhibit.lean (ashby_requisite_variety_obstruction)"
+    },
+    "sy.matched-outcome-inj": {
+      "text": "The concrete matching-variety dynamics matchedOutcome m is disturbance-injective for every fixed regulator action r.",
+      "source": "HummblFormalization/SystemsExhibit.lean (matchedOutcome_disturbance_injective)"
+    },
+    "sy.ashby-sufficient-variety": {
+      "text": "When regulator variety equals disturbance variety (Fin (m + 1)), the identity control law holds every disturbance to target outcome 0 under the concrete matching-variety dynamics matchedOutcome m.",
+      "source": "HummblFormalization/SystemsExhibit.lean (ashby_sufficient_variety_witness)"
+    },
+    "xa.eval-append": {
+      "text": "Hexad program evaluation is a monoid homomorphism over concatenation: evalProgram I (p ++ q) s = evalProgram I q (evalProgram I p s).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_append)"
+    },
+    "xa.eval-assoc": {
+      "text": "Hexad program evaluation is associative over list concatenation.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_assoc)"
+    },
+    "xa.eval-preserves-invariant": {
+      "text": "Any state invariant preserved by every individual Hexad operator step is preserved across every finite program.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_preserves_invariant)"
+    },
+    "xa.eval-repeat-add": {
+      "text": "Repeated execution repeatProgram (m + n) p equals running repeatProgram m p followed by repeatProgram n p.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_repeat_add)"
+    },
+    "xa.context-congruence": {
+      "text": "Observational program equivalence is a congruence under arbitrary left and right program contexts pre ++ p ++ post.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (evalProgram_context_congruence)"
+    },
+    "xa.push-norm-sound": {
+      "text": "Under any interpreter obeying AlgebraicLaws, a single stack-assisted reduction step pushNorm preserves exact evaluation semantics.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (pushNorm_sound)"
+    },
+    "xa.normalize-sound": {
+      "text": "Under any interpreter obeying AlgebraicLaws, normalize p evaluates identically to p on every state s.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_sound)"
+    },
+    "xa.push-norm-length-le": {
+      "text": "Pushing one operator through pushNorm increases accumulated program length by at most 1.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (pushNorm_length_le)"
+    },
+    "xa.normalize-length-le": {
+      "text": "Strict non-expansion: normalization never increases program length ((normalize p).length <= p.length).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_length_le)"
+    },
+    "xa.normalize-cascading": {
+      "text": "Cascading reduction witness: normalize collapses [CO, IN, IN, DE] to [] in a single structural pass.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_cascading_example)"
+    },
+    "xa.normalize-idempotent-persp": {
+      "text": "Idempotent projection witness: normalize collapses [P, P, P] to [P].",
+      "source": "HummblFormalization/TransformationAlgebra.lean (normalize_idempotent_persp_example)"
+    },
+    "xa.hexad-cycle-covers-all": {
+      "text": "The canonical 6-operator hexadCycle covers every constructor of HexadOp (P, IN, CO, DE, RE, SY).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (hexadCycle_covers_all)"
+    },
+    "xa.demo-lawful": {
+      "text": "Consistency witness: demoInterpreter on Bool x Nat satisfies all three AlgebraicLaws simultaneously.",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_lawful)"
+    },
+    "xa.demo-p-in-noncomm": {
+      "text": "Non-commutativity witness under demoInterpreter: [P, IN] and [IN, P] produce distinct outputs from (false, 0).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_P_IN_noncomm)"
+    },
+    "xa.demo-co-de-retraction": {
+      "text": "One-sided section-retraction witness under demoInterpreter: although DE after CO is identity, [DE, CO] on (false, 0) differs from (false, 0).",
+      "source": "HummblFormalization/TransformationAlgebra.lean (demoInterpreter_CO_DE_not_two_sided_inverse)"
+    },
+    "gov.prefix-length-le": {
+      "text": "Append-only log extension is length-monotone: if log1 is a prefix of log2, then log1.length <= log2.length.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_length_le)"
+    },
+    "gov.prefix-preserves-mem": {
+      "text": "Receipt permanence: any entry present in an append-only log remains present in every prefix extension.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_preserves_mem)"
+    },
+    "gov.prefix-preserves-get": {
+      "text": "Historical immutability: every entry at index i < log1.length keeps its exact value in every append-only extension log2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isPrefix_preserves_get)"
+    },
+    "gov.valid-accept-bool-iff": {
+      "text": "The executable receipt filter isValidAcceptBool head r agrees identically with the logical specification ValidAccept head r.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (isValidAcceptBool_true_iff)"
+    },
+    "gov.self-review-not-valid": {
+      "text": "A review receipt whose reviewerSeat equals authorSeat is never a valid accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (self_review_not_valid)"
+    },
+    "gov.same-lineage-not-valid": {
+      "text": "A review receipt whose reviewerLineage equals authorLineage is never a valid accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (same_lineage_not_valid)"
+    },
+    "gov.stale-head-not-valid": {
+      "text": "A review receipt bound to a commit head distinct from the current head is never a valid accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (stale_head_not_valid)"
+    },
+    "gov.accept-seats-nodup": {
+      "text": "The deduplicated reviewer-seat list acceptSeats head log contains no duplicate seats.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (acceptSeats_noDup)"
+    },
+    "gov.ballot-stuffing-bounded": {
+      "text": "Ballot-stuffing obstruction: any log whose receipts all originate from a single reviewer seat yields at most 1 deduplicated accept.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (ballot_stuffing_bounded)"
+    },
+    "gov.head-movement-voids-accepts": {
+      "text": "Head-movement invalidation: a log containing only receipts for head1 produces zero valid accepts for any distinct head2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (head_movement_voids_accepts)"
+    },
+    "gov.empty-log-blocks": {
+      "text": "Fail-closed default: an empty receipt log never authorizes merge for any minQuorum >= 1.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (empty_log_blocks_merge)"
+    },
+    "gov.veto-blocks-merge": {
+      "text": "Fail-closed veto dominance: any veto receipt on the current head blocks MergeAuthorized regardless of accept count.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (veto_blocks_merge)"
+    },
+    "gov.single-seat-blocks-quorum-two": {
+      "text": "No single reviewer seat can satisfy a consensus merge gate requiring minQuorum >= 2, regardless of repeated receipts.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (single_seat_cannot_meet_two_quorum)"
+    },
+    "gov.head-movement-blocks-merge": {
+      "text": "Moving to a new commit head2 != head1 blocks MergeAuthorized for any minQuorum >= 1 on a head1-only receipt log.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (head_movement_blocks_merge)"
+    },
+    "gov.blocking-permanent-append": {
+      "text": "Under append-only log extension, any blocking signal recorded on head persists in every extended log.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (blocking_signal_permanent_under_append)"
+    },
+    "gov.two-seat-authorized": {
+      "text": "Concrete witness: two independent cross-lineage accepts on head 42 authorize MergeAuthorized 42 2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (twoSeatLog_authorized)"
+    },
+    "gov.two-seat-veto-revokes": {
+      "text": "Appending a veto receipt on head 42 to twoSeatLog revokes MergeAuthorized 42 2.",
+      "source": "HummblFormalization/GovernanceGateExhibit.lean (twoSeatLog_veto_revokes)"
+    },
+    "del.attenuate-sub-left": {
+      "text": "Scope attenuation never widens capability: attenuate s1 s2 is a subscope of s1.",
+      "source": "HummblFormalization/DelegationExhibit.lean (attenuate_sub_left)"
+    },
+    "del.attenuate-greatest": {
+      "text": "Scope attenuation is the exact greatest lower bound in the SubScope preorder.",
+      "source": "HummblFormalization/DelegationExhibit.lean (attenuate_greatest)"
+    },
+    "del.attenuate-mono": {
+      "text": "Scope attenuation is monotone in both arguments under SubScope.",
+      "source": "HummblFormalization/DelegationExhibit.lean (attenuate_mono)"
+    },
+    "del.effective-scope-mono": {
+      "text": "Chain evaluation effectiveScope is monotone in the root capability scope.",
+      "source": "HummblFormalization/DelegationExhibit.lean (effectiveScope_mono)"
+    },
+    "del.chain-non-escalation": {
+      "text": "Fundamental non-escalation: across any finite delegation chain, effectiveScope root chain is contained in root.",
+      "source": "HummblFormalization/DelegationExhibit.lean (chain_non_escalation)"
+    },
+    "del.effective-scope-empty-root": {
+      "text": "Any delegation chain rooted in emptyScope authorizes no actions.",
+      "source": "HummblFormalization/DelegationExhibit.lean (effectiveScope_empty_root)"
+    },
+    "del.chain-bounded-by-link": {
+      "text": "Effective scope across a delegation chain is simultaneously contained in every link's requested scope.",
+      "source": "HummblFormalization/DelegationExhibit.lean (chain_bounded_by_every_link)"
+    },
+    "del.revoked-link-zeros-chain": {
+      "text": "Transitive revocation soundness: revoking any single link anywhere in a chain collapses effectiveScope to false for every action.",
+      "source": "HummblFormalization/DelegationExhibit.lean (revoked_link_zeros_chain)"
+    },
+    "del.append-chain-attenuates": {
+      "text": "Appending additional delegation links can only attenuate effective authority, never widen it.",
+      "source": "HummblFormalization/DelegationExhibit.lean (append_chain_attenuates)"
+    },
+    "del.kill-switch-halts-all": {
+      "text": "Fail-closed kill-switch dominance: when killSwitch = true, authorized returns false for every action regardless of root scope or chain.",
+      "source": "HummblFormalization/DelegationExhibit.lean (killSwitch_halts_all)"
+    },
+    "del.authorized-implies-root": {
+      "text": "If authorized returns true, then the kill switch is disengaged and the root scope permits the action.",
+      "source": "HummblFormalization/DelegationExhibit.lean (authorized_implies_root)"
+    },
+    "del.valid-depth-length-le": {
+      "text": "Every strictly depth-decreasing delegation chain starting from root depth d has length at most d.",
+      "source": "HummblFormalization/DelegationExhibit.lean (validDepthChain_length_le)"
+    },
+    "del.zero-depth-forbids": {
+      "text": "No nonempty delegation chain satisfies ValidDepthChain 0.",
+      "source": "HummblFormalization/DelegationExhibit.lean (zero_depth_forbids_subdelegation)"
+    },
+    "del.no-chain-exceeding-depth": {
+      "text": "No delegation chain longer than its root depth budget d can satisfy ValidDepthChain d.",
+      "source": "HummblFormalization/DelegationExhibit.lean (no_chain_exceeding_depth)"
+    },
+    "del.two-hop-blocks-merge": {
+      "text": "Concrete escalation refutation: a second delegate requesting fullScope under a readAndEdit root cannot obtain merge permission.",
+      "source": "HummblFormalization/DelegationExhibit.lean (twoHop_blocks_escalation_merge)"
+    },
+    "del.two-hop-revoked-blocks-read": {
+      "text": "Concrete revocation witness: revoking the first link in twoHopChain blocks even root-permitted read.",
+      "source": "HummblFormalization/DelegationExhibit.lean (twoHop_revoked_blocks_read)"
+    },
+    "cap.empty-denies-all": {
+      "text": "The default-deny empty capability set grants zero capabilities.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (emptyCap_denies_all)"
+    },
+    "cap.subset-trans": {
+      "text": "Extensional capability inclusion CapSubset is transitive.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capSubset_trans)"
+    },
+    "cap.inter-mem-iff": {
+      "text": "A capability belongs to capInter a b if and only if it belongs to both a and b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_mem_iff)"
+    },
+    "cap.inter-subset-left": {
+      "text": "Policy intersection capInter a b is contained in a (attenuation never grants new capabilities).",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_subset_left)"
+    },
+    "cap.inter-subset-right": {
+      "text": "Policy intersection capInter a b is contained in policy mask b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_subset_right)"
+    },
+    "cap.inter-glb": {
+      "text": "Policy intersection capInter a b is the greatest lower bound of a and b under CapSubset.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_glb)"
+    },
+    "cap.union-mem-iff": {
+      "text": "A capability belongs to capUnion a b if and only if it belongs to a or b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capUnion_mem_iff)"
+    },
+    "cap.union-lub": {
+      "text": "Capability union capUnion a b is the least upper bound of a and b under CapSubset.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capUnion_lub)"
+    },
+    "cap.revoke-removes": {
+      "text": "Revoking target removes all occurrences so hasCap target (capRevoke target s) = false.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_removes)"
+    },
+    "cap.revoke-preserves-other": {
+      "text": "Revoking target leaves membership of every distinct capability x != target unchanged.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_preserves_other)"
+    },
+    "cap.revoke-subset": {
+      "text": "Revoking any capability produces a subset of the original capability set.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_subset)"
+    },
+    "cap.sod-antitone": {
+      "text": "Separation of duties is downward-closed under CapSubset: narrowing capabilities preserves SoD.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (sod_antitone)"
+    },
+    "cap.inter-preserves-sod": {
+      "text": "Policy intersection always preserves separation of duties.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capInter_preserves_sod)"
+    },
+    "cap.revoke-preserves-sod": {
+      "text": "Revoking any capability always preserves separation of duties.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (capRevoke_preserves_sod)"
+    },
+    "cap.safe-grant-preserves-sod": {
+      "text": "Fail-closed safeGrant always preserves SeparationOfDuties a b across any grant attempt.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (safeGrant_preserves_sod)"
+    },
+    "cap.safe-grant-blocks-conflict": {
+      "text": "When a principal already holds capability a under SeparationOfDuties a b, safeGrant refuses to grant conflicting capability b.",
+      "source": "HummblFormalization/CapabilityLatticeExhibit.lean (safeGrant_blocks_conflict)"
+    },
+    "ks.mode-antisymm": {
+      "text": "The four-level kill-switch restriction order is antisymmetric: mutual modeLe implies equality.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (modeLe_antisymm)"
+    },
+    "ks.mode-total": {
+      "text": "Every pair of kill-switch modes is comparable under modeLe.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (modeLe_total)"
+    },
+    "ks.mode-le-emergency": {
+      "text": "Emergency is the top restriction mode: every mode satisfies modeLe m emergency.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (modeLe_emergency)"
+    },
+    "ks.action-antitone-mode": {
+      "text": "Any action tier permitted in a stricter restriction mode is already permitted in every weaker mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (actionAllowed_antitone_mode)"
+    },
+    "ks.action-denied-monotone": {
+      "text": "Escalating from a weaker mode to any stricter mode preserves every denial and can never unlock a previously denied action.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (actionDenied_monotone_mode)"
+    },
+    "ks.normal-allows-all": {
+      "text": "In normal mode, all action tiers are permitted.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (normal_allows_all)"
+    },
+    "ks.halt-noncritical-denies-mutating": {
+      "text": "In haltNoncritical mode, mutating actions are denied.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (haltNoncritical_denies_mutating)"
+    },
+    "ks.halt-all-denies-readonly": {
+      "text": "In haltAll mode, read-only actions are denied.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (haltAll_denies_readOnly)"
+    },
+    "ks.emergency-denies-all": {
+      "text": "In emergency mode, every action tier including safetyCritical is denied.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_denies_all)"
+    },
+    "ks.engage-monotone": {
+      "text": "Engaging any target mode never lowers the active kill-switch restriction mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (engage_monotone)"
+    },
+    "ks.engage-reaches-target": {
+      "text": "Engaging a target mode always leaves the kill switch at least as strict as the target mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (engage_reaches_target)"
+    },
+    "ks.engage-emergency-absorbs": {
+      "text": "Engaging emergency mode from any state deterministically transitions into emergency mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (engage_emergency_absorbs)"
+    },
+    "ks.unauth-disengage-noop": {
+      "text": "A disengage command without authorized = true leaves the kill-switch mode strictly unchanged.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (unauth_disengage_noop)"
+    },
+    "ks.missing-dualack-noop": {
+      "text": "A disengage command without dualAck = true leaves the kill-switch mode strictly unchanged.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (missing_dualAck_disengage_noop)"
+    },
+    "ks.dual-auth-disengage-sets": {
+      "text": "A disengage command with both authorized = true and dualAck = true transitions cleanly to the requested target mode.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (authorized_dualAck_disengage_sets)"
+    },
+    "ks.no-unauth-downgrade-trace": {
+      "text": "Across any finite command trace lacking a dual-authorized disengage, the kill-switch mode can only remain equal or escalate.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (no_unauth_downgrade_trace)"
+    },
+    "ks.emergency-locked-without-dual-auth": {
+      "text": "Once in emergency mode, any finite command trace lacking a dual-authorized disengage keeps the kill switch locked in emergency.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_locked_without_dual_auth)"
+    },
+    "ks.emergency-denies-all-without-dual-auth": {
+      "text": "Once in emergency mode, every action tier stays denied across any finite command trace lacking a dual-authorized disengage.",
+      "source": "HummblFormalization/KillSwitchExhibit.lean (emergency_denies_all_without_dual_auth)"
+    },
+    "cost.init-within-budget": {
+      "text": "An initialized budget state satisfies the hard ceiling invariant spent <= budget.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (initState_withinBudget)"
+    },
+    "cost.budget-trace-preserved": {
+      "text": "The configured budget ceiling is immutable across every finite sequence of spend requests.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (budget_trace_preserved)"
+    },
+    "cost.spent-monotone": {
+      "text": "Evaluating any spend request never decreases cumulative spend.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (spent_monotone)"
+    },
+    "cost.spent-trace-monotone": {
+      "text": "Evaluating any finite trace of spend requests never decreases cumulative spend.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (spent_trace_monotone)"
+    },
+    "cost.within-budget-preserved": {
+      "text": "Every single governor evaluation preserves the hard budget ceiling spent <= budget.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (withinBudget_preserved)"
+    },
+    "cost.within-budget-trace-preserved": {
+      "text": "Every finite sequence of spend requests preserves the hard budget ceiling spent <= budget.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (withinBudget_trace_preserved)"
+    },
+    "cost.remaining-add-spent": {
+      "text": "Whenever spent <= budget, remaining headroom plus cumulative spend equals the exact budget cap.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (remaining_add_spent)"
+    },
+    "cost.remaining-trace-antitone": {
+      "text": "Remaining headroom is monotonically non-increasing across every finite sequence of spend requests.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (remaining_trace_antitone)"
+    },
+    "cost.affordable-accepted": {
+      "text": "Any request satisfying st.spent + req.cost <= st.budget is accepted by the cost governor.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (affordable_request_accepted)"
+    },
+    "cost.exceeding-rejected": {
+      "text": "Any request whose cost pushes cumulative spend strictly above the budget cap is rejected.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (exceeding_request_rejected)"
+    },
+    "cost.rejected-preserves-spent": {
+      "text": "A rejected request leaves cumulative spend unchanged.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (rejected_preserves_spent)"
+    },
+    "cost.exhausted-denies-positive": {
+      "text": "Once the budget is exhausted (spent = budget), every strictly positive-cost request is rejected.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (exhausted_denies_positive)"
+    },
+    "cost.exhausted-allows-zero": {
+      "text": "A zero-cost request is accepted whenever spent <= budget, even when the budget is otherwise exhausted.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (exhausted_allows_zero_cost)"
+    },
+    "cost.total-decisions-trace": {
+      "text": "Across any finite trace of requests, acceptedCount + rejectedCount increases by exactly the number of requests evaluated.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (total_decisions_trace)"
+    },
+    "cost.spent-reconciles-accepted": {
+      "text": "Final cumulative spend after any finite request trace equals initial spend plus the sum of costs of all accepted requests.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (spent_reconciles_acceptedCost)"
+    },
+    "cost.accepted-cost-bounded": {
+      "text": "Whenever initial spend is within budget, the total cost of all accepted requests over any finite trace never exceeds initial remaining headroom.",
+      "source": "HummblFormalization/CostGovernorExhibit.lean (acceptedCost_bounded_by_remaining)"
+    },
+    "cc.backward-compat-refl": {
+      "text": "Every contract schema is backward-compatible with itself.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (backwardCompatible_refl)"
+    },
+    "cc.backward-compat-trans": {
+      "text": "Backward compatibility is transitive across multi-step schema evolution chains.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (backwardCompatible_trans)"
+    },
+    "cc.preserves-existing-field": {
+      "text": "Under BackwardCompatible old new, every field present in old remains present in new with identical FieldType.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (compatible_preserves_existing_field)"
+    },
+    "cc.new-required-was-old-required": {
+      "text": "Under BackwardCompatible old new, every required field in new was already required in old with the same FieldType.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (compatible_new_required_was_old_required)"
+    },
+    "cc.add-optional-compatible": {
+      "text": "Appending an optional field to the end of a contract schema is always backward-compatible.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (addOptionalField_compatible)"
+    },
+    "cc.relax-field-compatible": {
+      "text": "Relaxing any existing field from required to optional while preserving its type is always backward-compatible.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (relaxField_compatible)"
+    },
+    "cc.add-required-breaking": {
+      "text": "Appending a fresh required field strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (addRequiredField_breaking)"
+    },
+    "cc.remove-field-breaking": {
+      "text": "Removing any field present in old strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (removeField_breaking)"
+    },
+    "cc.change-type-breaking": {
+      "text": "Changing an existing field's FieldType strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (changeFieldType_breaking)"
+    },
+    "cc.tighten-required-breaking": {
+      "text": "Tightening an existing optional field to required strictly breaks backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (tightenOptionalToRequired_breaking)"
+    },
+    "cc.patch-compatible": {
+      "text": "A valid patch evolution guarantees backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (validEvolution_patch_compatible)"
+    },
+    "cc.minor-compatible": {
+      "text": "A valid minor evolution guarantees backward compatibility.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (validEvolution_minor_compatible)"
+    },
+    "cc.non-major-trans": {
+      "text": "Composing two valid non-major evolutions preserves backward compatibility across the combined transition.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (validEvolution_nonMajor_trans)"
+    },
+    "cc.breaking-requires-major": {
+      "text": "Any breaking contract change admitted under ValidEvolution strictly forces a major SemVer bump.",
+      "source": "HummblFormalization/ContractCompatExhibit.lean (breakingChange_requires_major)"
+    },
+    "gcomp.run-sys-append": {
+      "text": "Executing concatenated event traces on any transition system equals running the second trace from the state reached by the first.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (runSys_append)"
+    },
+    "gcomp.trace-preserved": {
+      "text": "Every GuardSystem preserves its inductive safety invariant across every finite event trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (guardSystem_trace_preserved)"
+    },
+    "gcomp.conjunction-preserved": {
+      "text": "Strengthening a GuardSystem with a second inductive invariant preserves both invariants jointly across every finite event trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (conjunction_trace_preserved)"
+    },
+    "gcomp.interleave-preserved": {
+      "text": "Interleaving events across two independent GuardSystems preserves both subsystems' invariants jointly across every trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (interleave_trace_preserved)"
+    },
+    "gcomp.interleave-proj-left": {
+      "text": "In an interleaved parallel product, subsystem 1's final state equals running only its own filtered event stream (exact non-interference).",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (interleave_proj_left)"
+    },
+    "gcomp.interleave-proj-right": {
+      "text": "In an interleaved parallel product, subsystem 2's final state equals running only its own filtered event stream (exact non-interference).",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (interleave_proj_right)"
+    },
+    "gcomp.sync-run-eq": {
+      "text": "Running a synchronous lockstep product over a shared event trace decomposes componentwise into independent runs of both subsystems.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sync_run_eq)"
+    },
+    "gcomp.sync-preserved": {
+      "text": "A synchronous lockstep product of two GuardSystems preserves both subsystems' invariants jointly across every finite trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sync_trace_preserved)"
+    },
+    "gcomp.shield-preserved": {
+      "text": "Starting from any safe state (safe s = true), wrapping any transition function with a fail-closed boolean safety shield preserves safe s = true across every finite trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (shield_trace_preserved)"
+    },
+    "gcomp.shield-transparent": {
+      "text": "Starting from a safe state (safe s = true), whenever the underlying transition function already preserves safe, the runtime shield produces the identical state on every finite trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (shield_transparent_when_safe)"
+    },
+    "gcomp.sim-trace-commutes": {
+      "text": "Any state homomorphism commuting with single-step transitions commutes with every finite event trace.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_trace_commutes)"
+    },
+    "gcomp.sim-pulls-back-inv": {
+      "text": "A simulation homomorphism into an abstract GuardSystem pulls back its invariant as a trace invariant on the concrete system.",
+      "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_pulls_back_trace_inv)"
+    },
     "qc.count-const-false": {
       "text": "The constantly-false predicate counts zero voters over any finite electorate.",
       "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_false)"

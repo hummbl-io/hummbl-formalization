@@ -1,0 +1,219 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/GovernanceGateExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "gov.prefix-length-le",
+      "kind": "theorem",
+      "name": "isPrefix_length_le",
+      "text": "theorem isPrefix_length_le {α : Type} {log₁ log₂ : List α}\n    (h : IsPrefix log₁ log₂) : log₁.length ≤ log₂.length",
+      "sha256": "10954b3e1914bdb4f2c8e087560b858493bbd07e827f7f5c83e1df5177a41826",
+      "bibliography_claim_id": "gov.prefix-length-le",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.prefix-preserves-mem",
+      "kind": "theorem",
+      "name": "isPrefix_preserves_mem",
+      "text": "theorem isPrefix_preserves_mem {α : Type} {log₁ log₂ : List α}\n    (h : IsPrefix log₁ log₂) {x : α} (hx : x ∈ log₁) : x ∈ log₂",
+      "sha256": "eaaeb273242680c9e46534e1d5daefa2d8aca1ee00d8a6480cbf58739ea90609",
+      "bibliography_claim_id": "gov.prefix-preserves-mem",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.prefix-preserves-get",
+      "kind": "theorem",
+      "name": "isPrefix_preserves_get",
+      "text": "theorem isPrefix_preserves_get {α : Type} {log₁ log₂ : List α}\n    (h : IsPrefix log₁ log₂) (i : Nat) (hi : i < log₁.length) :\n    getEntry log₂ i = getEntry log₁ i",
+      "sha256": "1f8a157e46842fc18161f6e90d36326882027435d1953fadcba2259023a50221",
+      "bibliography_claim_id": "gov.prefix-preserves-get",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.valid-accept-bool-iff",
+      "kind": "theorem",
+      "name": "isValidAcceptBool_true_iff",
+      "text": "theorem isValidAcceptBool_true_iff (head : Nat) (r : ReviewReceipt) :\n    isValidAcceptBool head r = true ↔ ValidAccept head r",
+      "sha256": "88a20d60fb5e535e65028dd6abd39221840c85f7123601bd8d6fb0ca68011d9e",
+      "bibliography_claim_id": "gov.valid-accept-bool-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.self-review-not-valid",
+      "kind": "theorem",
+      "name": "self_review_not_valid",
+      "text": "theorem self_review_not_valid (head : Nat) (r : ReviewReceipt)\n    (hself : r.reviewerSeat = r.authorSeat) :\n    ¬ ValidAccept head r",
+      "sha256": "887ffffab62418725f1f1384d0a28c44bcda9329d327bfb8e0f2d3e05e68b0f2",
+      "bibliography_claim_id": "gov.self-review-not-valid",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.same-lineage-not-valid",
+      "kind": "theorem",
+      "name": "same_lineage_not_valid",
+      "text": "theorem same_lineage_not_valid (head : Nat) (r : ReviewReceipt)\n    (hsame : r.reviewerLineage = r.authorLineage) :\n    ¬ ValidAccept head r",
+      "sha256": "916600dbfe62a62cfb5396950abde874aede0e60401918859bed094a2864b261",
+      "bibliography_claim_id": "gov.same-lineage-not-valid",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.stale-head-not-valid",
+      "kind": "theorem",
+      "name": "stale_head_not_valid",
+      "text": "theorem stale_head_not_valid (head : Nat) (r : ReviewReceipt)\n    (hstale : r.head ≠ head) :\n    ¬ ValidAccept head r",
+      "sha256": "58c2253453c3d97da9dd610f5a4c9566bae06d972f0f78d932e4b14d84fd04da",
+      "bibliography_claim_id": "gov.stale-head-not-valid",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.accept-seats-nodup",
+      "kind": "theorem",
+      "name": "acceptSeats_noDup",
+      "text": "theorem acceptSeats_noDup (head : Nat) (log : List ReviewReceipt) :\n    NoDupNat (acceptSeats head log)",
+      "sha256": "71aae56d9b7e1ffa6550fe217a6181c40f0cc0fe373f102b2bf18ce7b5816c2f",
+      "bibliography_claim_id": "gov.accept-seats-nodup",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.ballot-stuffing-bounded",
+      "kind": "theorem",
+      "name": "ballot_stuffing_bounded",
+      "text": "theorem ballot_stuffing_bounded (head s : Nat) (log : List ReviewReceipt)\n    (hall : ∀ r, r ∈ log → r.reviewerSeat = s) :\n    (acceptSeats head log).length ≤ 1",
+      "sha256": "f47788ba2896185c56d0ddd41d71d9468ed95202a7751221b54b7db6a0873619",
+      "bibliography_claim_id": "gov.ballot-stuffing-bounded",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.head-movement-voids-accepts",
+      "kind": "theorem",
+      "name": "head_movement_voids_accepts",
+      "text": "theorem head_movement_voids_accepts (head₁ head₂ : Nat) (hne : head₁ ≠ head₂)\n    (log : List ReviewReceipt) (hall : ∀ r, r ∈ log → r.head = head₁) :\n    acceptSeats head₂ log = []",
+      "sha256": "d8d1c6243582bb61fc5a3d6dcbcd199ca20379686e4e0efd7cb799d6a0dbd91f",
+      "bibliography_claim_id": "gov.head-movement-voids-accepts",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.empty-log-blocks",
+      "kind": "theorem",
+      "name": "empty_log_blocks_merge",
+      "text": "theorem empty_log_blocks_merge (head minQuorum : Nat) (hq : 1 ≤ minQuorum) :\n    ¬ MergeAuthorized head minQuorum []",
+      "sha256": "85461e94be44fe432b9965e00f60579b20bf53d5733a77cc411108b5946c9d0f",
+      "bibliography_claim_id": "gov.empty-log-blocks",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.veto-blocks-merge",
+      "kind": "theorem",
+      "name": "veto_blocks_merge",
+      "text": "theorem veto_blocks_merge (head minQuorum : Nat) (log : List ReviewReceipt)\n    (r : ReviewReceipt) (hmem : r ∈ log) (hhead : r.head = head)\n    (hveto : r.verdict = Verdict.veto) :\n    ¬ MergeAuthorized head minQuorum log",
+      "sha256": "6df0e0ac3ae98b1ffdb26c6032ad89ce7cbd16d8c1834ebb94d983aaf9b7564a",
+      "bibliography_claim_id": "gov.veto-blocks-merge",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.single-seat-blocks-quorum-two",
+      "kind": "theorem",
+      "name": "single_seat_cannot_meet_two_quorum",
+      "text": "theorem single_seat_cannot_meet_two_quorum (head minQuorum s : Nat)\n    (hq : 2 ≤ minQuorum) (log : List ReviewReceipt)\n    (hall : ∀ r, r ∈ log → r.reviewerSeat = s) :\n    ¬ MergeAuthorized head minQuorum log",
+      "sha256": "807544a66bef9a492b07f4dd0067c9846e2ddf346059e46c93174b8fb82b5ac2",
+      "bibliography_claim_id": "gov.single-seat-blocks-quorum-two",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.head-movement-blocks-merge",
+      "kind": "theorem",
+      "name": "head_movement_blocks_merge",
+      "text": "theorem head_movement_blocks_merge (head₁ head₂ minQuorum : Nat)\n    (hne : head₁ ≠ head₂) (hq : 1 ≤ minQuorum)\n    (log : List ReviewReceipt) (hall : ∀ r, r ∈ log → r.head = head₁) :\n    ¬ MergeAuthorized head₂ minQuorum log",
+      "sha256": "2e401784b656bfa8c14f2f4f63fe1a356f1691a2e0ae99e7ad6ddc1dd20bd57e",
+      "bibliography_claim_id": "gov.head-movement-blocks-merge",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.blocking-permanent-append",
+      "kind": "theorem",
+      "name": "blocking_signal_permanent_under_append",
+      "text": "theorem blocking_signal_permanent_under_append (head : Nat)\n    {log₁ log₂ : List ReviewReceipt} (hpre : IsPrefix log₁ log₂)\n    (hblk : HasBlockingSignal head log₁) :\n    HasBlockingSignal head log₂",
+      "sha256": "9e5a8528a5d062c28df91ee383f8fb27ecf107226975dd20a603471daeeb1164",
+      "bibliography_claim_id": "gov.blocking-permanent-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.two-seat-authorized",
+      "kind": "theorem",
+      "name": "twoSeatLog_authorized",
+      "text": "theorem twoSeatLog_authorized : MergeAuthorized 42 2 twoSeatLog",
+      "sha256": "693751b0f0e3cc66b834b54f11b53476a172740b84c0254f06c8bb89d59b02b1",
+      "bibliography_claim_id": "gov.two-seat-authorized",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "gov.two-seat-veto-revokes",
+      "kind": "theorem",
+      "name": "twoSeatLog_veto_revokes",
+      "text": "theorem twoSeatLog_veto_revokes :\n    ¬ MergeAuthorized 42 2 (twoSeatLog ++ [vetoReceipt42])",
+      "sha256": "89d0b852c9f3c8bd6bac0f1fe4b19ed48e54976de8fb0038b5f23a789ae87807",
+      "bibliography_claim_id": "gov.two-seat-veto-revokes",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
