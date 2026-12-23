@@ -53,6 +53,11 @@ MODULES = [
     "HummblFormalization.IdempotencyExhibit",
     "HummblFormalization.RecursionExhibit",
     "HummblFormalization.Base120.PipelineAlgebra",
+    "HummblFormalization.PerspectiveExhibit",
+    "HummblFormalization.CompositionExhibit",
+    "HummblFormalization.DecompositionExhibit",
+    "HummblFormalization.SystemsExhibit",
+    "HummblFormalization.TransformationAlgebra",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""
