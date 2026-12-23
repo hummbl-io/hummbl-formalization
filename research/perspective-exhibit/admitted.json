@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/PerspectiveExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "p.blindspot-free-of-injective",
+      "kind": "theorem",
+      "name": "blindspotFree_of_injective",
+      "text": "theorem blindspotFree_of_injective {S O : Type} {f : Frame S O}\n    (hinj : Injective f) : BlindspotFree f",
+      "sha256": "c9343681c23c9dbb771b34f075f705bc654909265971ec50eee3bdee92f092a6",
+      "bibliography_claim_id": "p.blindspot-free-of-injective",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.injective-of-blindspot-free",
+      "kind": "theorem",
+      "name": "injective_of_blindspotFree",
+      "text": "theorem injective_of_blindspotFree {S O : Type} [DecidableEq S] {f : Frame S O}\n    (hbf : BlindspotFree f) : Injective f",
+      "sha256": "68e5456f181468d71d991f1f9b1105620f20f9c0c2390ca2c1b2c516c137626f",
+      "bibliography_claim_id": "p.injective-of-blindspot-free",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.refines-trans",
+      "kind": "theorem",
+      "name": "refines_trans",
+      "text": "theorem refines_trans {S O₁ O₂ O₃ : Type}\n    {f : Frame S O₁} {g : Frame S O₂} {k : Frame S O₃}\n    (h₁ : Refines f g) (h₂ : Refines g k) : Refines f k",
+      "sha256": "ed11185dfabff126dd85ef7cb641a921ec207da6d002faa9b5a5361032f458d0",
+      "bibliography_claim_id": "p.refines-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.refines-of-factors-through",
+      "kind": "theorem",
+      "name": "refines_of_factorsThrough",
+      "text": "theorem refines_of_factorsThrough {S O₁ O₂ : Type}\n    {f : Frame S O₁} {g : Frame S O₂}\n    (hfac : FactorsThrough g f) : Refines f g",
+      "sha256": "3edbce3c804a85bee29813ec143e4768412a973af0887229a99730a5ef74cf1d",
+      "bibliography_claim_id": "p.refines-of-factors-through",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.blindspot-propagates",
+      "kind": "theorem",
+      "name": "blindspot_propagates",
+      "text": "theorem blindspot_propagates {S O₁ O₂ : Type}\n    {f : Frame S O₁} {g : Frame S O₂}\n    (href : Refines f g) {x y : S} (hb : Blindspot f x y) :\n    Blindspot g x y",
+      "sha256": "a999e395bbf409c5ca7b75671f3537d16b9497cc3d3fe260769e312f5c085d73",
+      "bibliography_claim_id": "p.blindspot-propagates",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.no-left-inverse-of-blindspot",
+      "kind": "theorem",
+      "name": "no_left_inverse_of_blindspot",
+      "text": "theorem no_left_inverse_of_blindspot {S O : Type} {f : Frame S O} {x y : S}\n    (hb : Blindspot f x y) :\n    ¬ ∃ r : O → S, ∀ s, r (f s) = s",
+      "sha256": "44b4a97c2e877929954823f31987b6272a37d69c2516650d54b2bb9ecede9b78",
+      "bibliography_claim_id": "p.no-left-inverse-of-blindspot",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.refines-prod-iff",
+      "kind": "theorem",
+      "name": "refines_prod_iff",
+      "text": "theorem refines_prod_iff {S O₁ O₂ O₃ : Type}\n    (k : Frame S O₃) (f : Frame S O₁) (g : Frame S O₂) :\n    Refines k (prodFrame f g) ↔ Refines k f ∧ Refines k g",
+      "sha256": "ddde2d5afc4cefa9a6fcf4522c71f7bea0a0315bf4fcc0a50c3e788b647ba53d",
+      "bibliography_claim_id": "p.refines-prod-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.blindspot-prod-iff",
+      "kind": "theorem",
+      "name": "blindspot_prod_iff",
+      "text": "theorem blindspot_prod_iff {S O₁ O₂ : Type}\n    (f : Frame S O₁) (g : Frame S O₂) (x y : S) :\n    Blindspot (prodFrame f g) x y ↔ Blindspot f x y ∧ Blindspot g x y",
+      "sha256": "eff9a6e78486d1dbd26c5e1cb0309d8aedf26e8c00f9fc03190bcba0a7a61efe",
+      "bibliography_claim_id": "p.blindspot-prod-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.respects-frame-of-refines",
+      "kind": "theorem",
+      "name": "respectsFrame_of_refines",
+      "text": "theorem respectsFrame_of_refines {S O₁ O₂ : Type}\n    {f : Frame S O₁} {g : Frame S O₂} {P : S → Prop}\n    (href : Refines f g) (hP : RespectsFrame g P) :\n    RespectsFrame f P",
+      "sha256": "c0dd18ce4c3f4acf1135981b5b1f810bf2d01011fcf1e71e259fdcd66eeace06",
+      "bibliography_claim_id": "p.respects-frame-of-refines",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.not-respects-frame-of-blindspot-split",
+      "kind": "theorem",
+      "name": "not_respectsFrame_of_blindspot_split",
+      "text": "theorem not_respectsFrame_of_blindspot_split {S O : Type}\n    {f : Frame S O} {P : S → Prop} {x y : S}\n    (heq : f x = f y) (hx : P x) (hny : ¬ P y) :\n    ¬ RespectsFrame f P",
+      "sha256": "2e9b3e056b35a3517ca3b39664834eedcdab66a662d1e7b293615df948d55af7",
+      "bibliography_claim_id": "p.not-respects-frame-of-blindspot-split",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.boundary-object-agrees-on-both",
+      "kind": "theorem",
+      "name": "boundaryObject_agrees_on_both",
+      "text": "theorem boundaryObject_agrees_on_both {S O₁ O₂ B : Type}\n    {f₁ : Frame S O₁} {f₂ : Frame S O₂}\n    (bo : BoundaryObject S O₁ O₂ B f₁ f₂) {x y : S}\n    (h : f₁ x = f₁ y ∨ f₂ x = f₂ y) :\n    bo.proj₁ (f₁ x) = bo.proj₁ (f₁ y)",
+      "sha256": "c774adea9c7369aad7c0b8eca7f4e4c61c9a04353e1e32f2b047ac3218e4c456",
+      "bibliography_claim_id": "p.boundary-object-agrees-on-both",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.boundary-object-shared-invariant",
+      "kind": "theorem",
+      "name": "boundaryObject_shared_invariant",
+      "text": "theorem boundaryObject_shared_invariant {S O₁ O₂ B : Type}\n    {f₁ : Frame S O₁} {f₂ : Frame S O₂}\n    (bo : BoundaryObject S O₁ O₂ B f₁ f₂) (Q : B → Prop) :\n    RespectsFrame f₁ (fun s => Q (bo.proj₁ (f₁ s))) ∧\n    RespectsFrame f₂ (fun s => Q (bo.proj₁ (f₁ s)))",
+      "sha256": "9ea404797a4a5f1d858b47d659fb64363ac7d6c1a27bf32b3b38fcc1d9474d74",
+      "bibliography_claim_id": "p.boundary-object-shared-invariant",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.pigeonhole-blindspot",
+      "kind": "theorem",
+      "name": "pigeonhole_blindspot",
+      "text": "theorem pigeonhole_blindspot :\n    ∀ (n : Nat) (f : Frame (Fin (n + 1)) (Fin n)),\n      ∃ x y : Fin (n + 1), Blindspot f x y",
+      "sha256": "c5cbd92ee805e8fae6ca2c26f6ca89e7b87ff2f862a7588a4a4741a3347d142c",
+      "bibliography_claim_id": "p.pigeonhole-blindspot",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.no-injective-compressing-frame",
+      "kind": "theorem",
+      "name": "no_injective_compressing_frame",
+      "text": "theorem no_injective_compressing_frame (n : Nat) (f : Frame (Fin (n + 1)) (Fin n)) :\n    ¬ Injective f",
+      "sha256": "1d9442a3bf32a35f9b30f2c775e657c00508ac1751a2bace4b1847e2b0881653",
+      "bibliography_claim_id": "p.no-injective-compressing-frame",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.multi-perspective-disambiguation",
+      "kind": "theorem",
+      "name": "multi_perspective_disambiguation",
+      "text": "theorem multi_perspective_disambiguation :\n    (∃ x y, Blindspot fstFrame x y) ∧\n    (∃ x y, Blindspot sndFrame x y) ∧\n    BlindspotFree (prodFrame fstFrame sndFrame)",
+      "sha256": "1ce3a6e19c259f98bd513ca964debf7da1279e9ba74babb257f9c35f059e20a7",
+      "bibliography_claim_id": "p.multi-perspective-disambiguation",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p.fst-prop-not-respects-right-view",
+      "kind": "theorem",
+      "name": "fstProp_not_respects_rightView",
+      "text": "theorem fstProp_not_respects_rightView :\n    ¬ RespectsFrame rightView (fun s : Nat × Nat × Nat => s.1 = 0)",
+      "sha256": "31dc486c8e439b549b0cd8405d0eb408604864ec8ae8c7dcc72cff2be80dad01",
+      "bibliography_claim_id": "p.fst-prop-not-respects-right-view",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
