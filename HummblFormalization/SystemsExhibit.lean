@@ -17,8 +17,9 @@ Ashby's Law of Requisite Variety.
    any valid internal `transfer` between compartments conserves `totalStock`
    exactly (`totalStock_transfer_eq`), and conservation lifts across arbitrary
    multi-step internal transfer traces (`totalStock_trace_conserved`).
-2. **System boundaries & open flux balance (`SY2`)**: `applyOpenFlow` satisfies
-   the exact stock-balance equation
+2. **System boundaries & open flux balance (`SY2`)**: when both `inIdx` and
+   `outIdx` are in bounds and `outAmt` does not exceed the stock at `outIdx`
+   after inflow, `applyOpenFlow` satisfies the exact stock-balance equation
    `totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt`
    (`openFlow_balance`), yields steady state whenever inflow equals outflow
    (`steady_state_of_balanced_flux`), and exhibits a concrete boundary-leak
@@ -279,7 +280,9 @@ structure OpenFlow where
 def applyOpenFlow (xs : List Nat) (fl : OpenFlow) : List Nat :=
   subStock (addStock xs fl.inIdx fl.inAmt) fl.outIdx fl.outAmt
 
-/-- Exact open-system stock-balance equation: `Stock' + Outflow = Stock + Inflow`. -/
+/-- Exact open-system stock-balance equation (`Stock' + Outflow = Stock + Inflow`)
+    when both flow indices are in bounds and outflow does not exceed the
+    withdrawal compartment's stock after inflow. -/
 theorem openFlow_balance (xs : List Nat) (fl : OpenFlow)
     (hin : fl.inIdx < xs.length) (hout : fl.outIdx < xs.length)
     (hle : fl.outAmt ≤ getStock (addStock xs fl.inIdx fl.inAmt) fl.outIdx) :
@@ -291,8 +294,9 @@ theorem openFlow_balance (xs : List Nat) (fl : OpenFlow)
   rw [totalStock_subStock (addStock xs fl.inIdx fl.inAmt) fl.outIdx fl.outAmt hout' hle]
   exact totalStock_addStock xs fl.inIdx fl.inAmt hin
 
-/-- Dynamic equilibrium (steady state): when boundary inflow equals outflow,
-    total stock is preserved. -/
+/-- Dynamic equilibrium (steady state): when both flow indices are in bounds,
+    outflow does not exceed the withdrawal compartment's stock after inflow,
+    and boundary inflow equals outflow, total stock is preserved. -/
 theorem steady_state_of_balanced_flux (xs : List Nat) (fl : OpenFlow)
     (hin : fl.inIdx < xs.length) (hout : fl.outIdx < xs.length)
     (hle : fl.outAmt ≤ getStock (addStock xs fl.inIdx fl.inAmt) fl.outIdx)

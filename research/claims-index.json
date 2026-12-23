@@ -1319,7 +1319,7 @@
       "source": "HummblFormalization/CompositionExhibit.lean (parContract_mono)"
     },
     "co.modular-substitution-sound": {
-      "text": "End-to-end modular substitution: refined implementations satisfying compatible strong contracts compose to satisfy the weakened composite contract.",
+      "text": "End-to-end modular substitution: refined implementations satisfying compatible strong contracts compose to satisfy the weakened composite contract when both the strong and weak contract pairs are compatible.",
       "source": "HummblFormalization/CompositionExhibit.lean (modular_substitution_sound)"
     },
     "co.emergence-separation": {
@@ -1415,7 +1415,7 @@
       "source": "HummblFormalization/SystemsExhibit.lean (totalStock_trace_conserved)"
     },
     "sy.open-flow-balance": {
-      "text": "An open-system boundary step with outflow not exceeding available stock after inflow obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
+      "text": "An open-system boundary step whose inflow and outflow indices lie inside the stock list, with outflow not exceeding available stock after inflow, obeys the exact stock-balance law: totalStock (applyOpenFlow xs fl) + fl.outAmt = totalStock xs + fl.inAmt.",
       "source": "HummblFormalization/SystemsExhibit.lean (openFlow_balance)"
     },
     "sy.steady-state-balanced": {
