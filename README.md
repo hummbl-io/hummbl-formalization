@@ -10,6 +10,8 @@ This repository exists so HUMMBL ideas can be written as typed objects and then 
 
 Canonical statement: [MISSION.md](MISSION.md).
 
+Research preprints: follow verifiable agentic governance preprints and papers at [alphaXiv (`@reuben-bowlby`)](https://www.alphaxiv.org/@reuben-bowlby).
+
 Nothing here is a public claim that a HUMMBL thesis is fully formalized or that sibling runtime packages are formally verified.
 
 ## Current Library
