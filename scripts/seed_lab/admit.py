@@ -141,6 +141,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/RecursionExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "PipelineAlgebra.lean",
+        "admitted": ROOT / "research" / "pipeline-algebra" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/PipelineAlgebra.lean",
+    },
 ]
 
 SORRY_ONLY = [
