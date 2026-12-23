@@ -265,13 +265,26 @@ jobs:
         # no aggregate deadline of its own, so the budget lives here.
         timeout-minutes: 75
         run: >-
-          python3 scripts/seed_lab/external_check.py --soundness
+          python3 -u scripts/seed_lab/external_check.py --soundness
+          --timing-json .cache/external/timing.json
+          --summary-md "$GITHUB_STEP_SUMMARY"
+          --warn-seconds 3600
+          --step-budget-seconds 4500
           --require-module HummblFormalization.SeedLab
           --require-module HummblFormalization.Transformations
           --require-module HummblFormalization.FieldCarrier
           --require-module HummblFormalization.CriticalLineExhibit
           --require-module HummblFormalization.TenableTheory
           --require-module HummblFormalization.AshbyFiniteVariety
+
+      - name: Upload external-check timing report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: external-check-timing
+          path: .cache/external/timing.json
+          retention-days: 90
+          if-no-files-found: warn
 
   build:
     # Deliberately still self-hosted: this job builds Mathlib from source and
