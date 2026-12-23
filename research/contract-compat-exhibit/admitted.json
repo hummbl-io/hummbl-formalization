@@ -1,0 +1,183 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/ContractCompatExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "cc.backward-compat-refl",
+      "kind": "theorem",
+      "name": "backwardCompatible_refl",
+      "text": "theorem backwardCompatible_refl (s : Schema) : BackwardCompatible s s",
+      "sha256": "4d39c1c14de826fd6b7e7045b7abf24524e0883bc85c742ee0e4e1ac07999f11",
+      "bibliography_claim_id": "cc.backward-compat-refl",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.backward-compat-trans",
+      "kind": "theorem",
+      "name": "backwardCompatible_trans",
+      "text": "theorem backwardCompatible_trans {s₁ s₂ s₃ : Schema}\n    (h12 : BackwardCompatible s₁ s₂) (h23 : BackwardCompatible s₂ s₃) :\n    BackwardCompatible s₁ s₃",
+      "sha256": "97b1c13459d3a7af8f56f2a76e18fc6691ff06758a9ce99082810330cdb64d32",
+      "bibliography_claim_id": "cc.backward-compat-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.preserves-existing-field",
+      "kind": "theorem",
+      "name": "compatible_preserves_existing_field",
+      "text": "theorem compatible_preserves_existing_field {old new : Schema}\n    (hcompat : BackwardCompatible old new) {id : Nat} {fo : FieldSpec}\n    (h : lookupField id old = some fo) :\n    ∃ fn, lookupField id new = some fn ∧ fn.ftype = fo.ftype",
+      "sha256": "6716e7155a589d0a2990743bef3c78defd0b9f5c957e7a1a7e6a4b4c990196bf",
+      "bibliography_claim_id": "cc.preserves-existing-field",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.new-required-was-old-required",
+      "kind": "theorem",
+      "name": "compatible_new_required_was_old_required",
+      "text": "theorem compatible_new_required_was_old_required {old new : Schema}\n    (hcompat : BackwardCompatible old new) {id : Nat} {fn : FieldSpec}\n    (hnew : lookupField id new = some fn) (hreq : fn.required = true) :\n    ∃ fo, lookupField id old = some fo ∧ fo.required = true ∧ fo.ftype = fn.ftype",
+      "sha256": "218f98105f2ed6d6f88355097fbada414c37249af0b14df885096e0df943373b",
+      "bibliography_claim_id": "cc.new-required-was-old-required",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.add-optional-compatible",
+      "kind": "theorem",
+      "name": "addOptionalField_compatible",
+      "text": "theorem addOptionalField_compatible (s : Schema) (f : FieldSpec)\n    (hopt : f.required = false) :\n    BackwardCompatible s (s ++ [f])",
+      "sha256": "ccba6f88a8e7bd9712241a276ae147bf3c7254b5693fe0b82c8891bea3de45a6",
+      "bibliography_claim_id": "cc.add-optional-compatible",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.relax-field-compatible",
+      "kind": "theorem",
+      "name": "relaxField_compatible",
+      "text": "theorem relaxField_compatible (targetId : Nat) (s : Schema) :\n    BackwardCompatible s (relaxField targetId s)",
+      "sha256": "9ab37dda90ccbb53c0db76e64bb91c3a6f6c7450fc7e03c0c7bc9ed0b62c3a30",
+      "bibliography_claim_id": "cc.relax-field-compatible",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.add-required-breaking",
+      "kind": "theorem",
+      "name": "addRequiredField_breaking",
+      "text": "theorem addRequiredField_breaking (s : Schema) (f : FieldSpec)\n    (hfresh : lookupField f.fieldId s = none) (hreq : f.required = true) :\n    ¬ BackwardCompatible s (s ++ [f])",
+      "sha256": "77514a08b3676afe8b1cdecb11ded7656a159024909f61d4448570bdf199dfc5",
+      "bibliography_claim_id": "cc.add-required-breaking",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.remove-field-breaking",
+      "kind": "theorem",
+      "name": "removeField_breaking",
+      "text": "theorem removeField_breaking {old new : Schema} {id : Nat} {fo : FieldSpec}\n    (hold : lookupField id old = some fo) (hnew : lookupField id new = none) :\n    ¬ BackwardCompatible old new",
+      "sha256": "7d250aea7ade18336593ae8266694f195015293b3ee4b20d422eadcaed619eab",
+      "bibliography_claim_id": "cc.remove-field-breaking",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.change-type-breaking",
+      "kind": "theorem",
+      "name": "changeFieldType_breaking",
+      "text": "theorem changeFieldType_breaking {old new : Schema} {id : Nat} {fo fn : FieldSpec}\n    (hold : lookupField id old = some fo) (hnew : lookupField id new = some fn)\n    (htype : fo.ftype ≠ fn.ftype) :\n    ¬ BackwardCompatible old new",
+      "sha256": "5a834f679f5bb5478e0be1eac9dd92f103998f4771abfe1b8a3382c171389b47",
+      "bibliography_claim_id": "cc.change-type-breaking",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.tighten-required-breaking",
+      "kind": "theorem",
+      "name": "tightenOptionalToRequired_breaking",
+      "text": "theorem tightenOptionalToRequired_breaking {old new : Schema} {id : Nat} {fo fn : FieldSpec}\n    (hold : lookupField id old = some fo) (hnew : lookupField id new = some fn)\n    (hopt : fo.required = false) (hreq : fn.required = true) :\n    ¬ BackwardCompatible old new",
+      "sha256": "2358091dd5a94f24feae02133d5148a5943e8c7f9684b48b45a5cbeb3db42645",
+      "bibliography_claim_id": "cc.tighten-required-breaking",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.patch-compatible",
+      "kind": "theorem",
+      "name": "validEvolution_patch_compatible",
+      "text": "theorem validEvolution_patch_compatible {old new : Schema}\n    (h : ValidEvolution BumpKind.patch old new) : BackwardCompatible old new",
+      "sha256": "af7a58fe7f7eb65c815496b6273c867b8cbabd4606c37ef61a8ad40feb4794e2",
+      "bibliography_claim_id": "cc.patch-compatible",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.minor-compatible",
+      "kind": "theorem",
+      "name": "validEvolution_minor_compatible",
+      "text": "theorem validEvolution_minor_compatible {old new : Schema}\n    (h : ValidEvolution BumpKind.minor old new) : BackwardCompatible old new",
+      "sha256": "93d076f7ad1d103cb8cc1d0480f819e66b062c27d432e2692bda84e9ae4d9bcc",
+      "bibliography_claim_id": "cc.minor-compatible",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.non-major-trans",
+      "kind": "theorem",
+      "name": "validEvolution_nonMajor_trans",
+      "text": "theorem validEvolution_nonMajor_trans {b₁ b₂ : BumpKind} {s₁ s₂ s₃ : Schema}\n    (hb₁ : b₁ ≠ BumpKind.major) (hb₂ : b₂ ≠ BumpKind.major)\n    (h12 : ValidEvolution b₁ s₁ s₂) (h23 : ValidEvolution b₂ s₂ s₃) :\n    BackwardCompatible s₁ s₃",
+      "sha256": "62cd415efcfd8785bffe8503c95e0e7b17b11fca6009775a1087e6b2ec1fe6c1",
+      "bibliography_claim_id": "cc.non-major-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cc.breaking-requires-major",
+      "kind": "theorem",
+      "name": "breakingChange_requires_major",
+      "text": "theorem breakingChange_requires_major {bump : BumpKind} {old new : Schema}\n    (hbreak : ¬ BackwardCompatible old new)\n    (hvalid : ValidEvolution bump old new) :\n    bump = BumpKind.major",
+      "sha256": "7bb5d72691535568f885ec62b61061929c1f455173c7e95a5cfb9496b6b80a1f",
+      "bibliography_claim_id": "cc.breaking-requires-major",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

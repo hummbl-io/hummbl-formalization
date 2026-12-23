@@ -1,0 +1,231 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/KillSwitchExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "ks.mode-antisymm",
+      "kind": "theorem",
+      "name": "modeLe_antisymm",
+      "text": "theorem modeLe_antisymm {a b : Mode} (hab : modeLe a b) (hba : modeLe b a) : a = b",
+      "sha256": "cf127fb66637fe086ef521a60b07e2b0a4c19216993ac274c6816b21a5c5247e",
+      "bibliography_claim_id": "ks.mode-antisymm",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.mode-total",
+      "kind": "theorem",
+      "name": "modeLe_total",
+      "text": "theorem modeLe_total (a b : Mode) : modeLe a b ∨ modeLe b a",
+      "sha256": "bbe99ee00f86ca113f0b67ef980e6a618aacee678ea1c0829b1965640c3a9df9",
+      "bibliography_claim_id": "ks.mode-total",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.mode-le-emergency",
+      "kind": "theorem",
+      "name": "modeLe_emergency",
+      "text": "theorem modeLe_emergency (m : Mode) : modeLe m Mode.emergency",
+      "sha256": "539b5402c817c809724598c3bef7de9359c6496226859a51c8813e04cb7dc50e",
+      "bibliography_claim_id": "ks.mode-le-emergency",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.action-antitone-mode",
+      "kind": "theorem",
+      "name": "actionAllowed_antitone_mode",
+      "text": "theorem actionAllowed_antitone_mode {m₁ m₂ : Mode} (hle : modeLe m₁ m₂)\n    (tier : ActionTier) (hallow : actionAllowed m₂ tier = true) :\n    actionAllowed m₁ tier = true",
+      "sha256": "d1ecf7f3db26cd0d7d4cfca3e27982774026e8af5e44d4d7cf78833f9aad1da2",
+      "bibliography_claim_id": "ks.action-antitone-mode",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.action-denied-monotone",
+      "kind": "theorem",
+      "name": "actionDenied_monotone_mode",
+      "text": "theorem actionDenied_monotone_mode {m₁ m₂ : Mode} (hle : modeLe m₁ m₂)\n    (tier : ActionTier) (hdeny : actionAllowed m₁ tier = false) :\n    actionAllowed m₂ tier = false",
+      "sha256": "debe1b133d861d4147116d9c29a02f6777394d7503410589d4a0cad7a636cbc0",
+      "bibliography_claim_id": "ks.action-denied-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.normal-allows-all",
+      "kind": "theorem",
+      "name": "normal_allows_all",
+      "text": "theorem normal_allows_all (tier : ActionTier) :\n    actionAllowed Mode.normal tier = true",
+      "sha256": "4fe786e62f4b015cd557f1af3ebe29591dc24f0528d81412fde44cd4894d3cb0",
+      "bibliography_claim_id": "ks.normal-allows-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.halt-noncritical-denies-mutating",
+      "kind": "theorem",
+      "name": "haltNoncritical_denies_mutating",
+      "text": "theorem haltNoncritical_denies_mutating :\n    actionAllowed Mode.haltNoncritical ActionTier.mutating = false",
+      "sha256": "106d0a914918395c529394d280017fe8d0d8d53dbec6f24a243dfa3af5655873",
+      "bibliography_claim_id": "ks.halt-noncritical-denies-mutating",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.halt-all-denies-readonly",
+      "kind": "theorem",
+      "name": "haltAll_denies_readOnly",
+      "text": "theorem haltAll_denies_readOnly :\n    actionAllowed Mode.haltAll ActionTier.readOnly = false",
+      "sha256": "65d68909cc55336a421b8a17e7523f4906dbf956c921741166016ef3d1794be4",
+      "bibliography_claim_id": "ks.halt-all-denies-readonly",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.emergency-denies-all",
+      "kind": "theorem",
+      "name": "emergency_denies_all",
+      "text": "theorem emergency_denies_all (tier : ActionTier) :\n    actionAllowed Mode.emergency tier = false",
+      "sha256": "7b8c8aa05773d4d21472a09f502a4ce38085b297d9cbe01afb043a090a35cbe7",
+      "bibliography_claim_id": "ks.emergency-denies-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.engage-monotone",
+      "kind": "theorem",
+      "name": "engage_monotone",
+      "text": "theorem engage_monotone (m target : Mode) :\n    modeLe m (stepSwitch m (SwitchCommand.engage target))",
+      "sha256": "2c7ae1dac91db7c7ba7a401d2c3fb14e3450883398519bdda3ad76c281dc877f",
+      "bibliography_claim_id": "ks.engage-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.engage-reaches-target",
+      "kind": "theorem",
+      "name": "engage_reaches_target",
+      "text": "theorem engage_reaches_target (m target : Mode) :\n    modeLe target (stepSwitch m (SwitchCommand.engage target))",
+      "sha256": "c6d32d7f195f7b771286b28e3218f4a826f49af4bd92afad6dad14c00f975094",
+      "bibliography_claim_id": "ks.engage-reaches-target",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.engage-emergency-absorbs",
+      "kind": "theorem",
+      "name": "engage_emergency_absorbs",
+      "text": "theorem engage_emergency_absorbs (m : Mode) :\n    stepSwitch m (SwitchCommand.engage Mode.emergency) = Mode.emergency",
+      "sha256": "93d66a3f537637da4053a2fca57cf520651439c55f437f0b976af62990d0d59c",
+      "bibliography_claim_id": "ks.engage-emergency-absorbs",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.unauth-disengage-noop",
+      "kind": "theorem",
+      "name": "unauth_disengage_noop",
+      "text": "theorem unauth_disengage_noop (m target : Mode) (dualAck : Bool) :\n    stepSwitch m (SwitchCommand.disengage target false dualAck) = m",
+      "sha256": "91b389d2faddb3f38485dff59d46ba85c8c9ec7f3901f02f5a467a4e2647650e",
+      "bibliography_claim_id": "ks.unauth-disengage-noop",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.missing-dualack-noop",
+      "kind": "theorem",
+      "name": "missing_dualAck_disengage_noop",
+      "text": "theorem missing_dualAck_disengage_noop (m target : Mode) (authorized : Bool) :\n    stepSwitch m (SwitchCommand.disengage target authorized false) = m",
+      "sha256": "49b4d353679c7cefe41d9992fcb83758584cc14d7f3b497b8cc0826459efdc48",
+      "bibliography_claim_id": "ks.missing-dualack-noop",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.dual-auth-disengage-sets",
+      "kind": "theorem",
+      "name": "authorized_dualAck_disengage_sets",
+      "text": "theorem authorized_dualAck_disengage_sets (m target : Mode) :\n    stepSwitch m (SwitchCommand.disengage target true true) = target",
+      "sha256": "244e158d8b03b4e2c1536a77cb0a9475fce170f72db1358f2232d56796c55f85",
+      "bibliography_claim_id": "ks.dual-auth-disengage-sets",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.no-unauth-downgrade-trace",
+      "kind": "theorem",
+      "name": "no_unauth_downgrade_trace",
+      "text": "theorem no_unauth_downgrade_trace (cmds : List SwitchCommand) (m : Mode)\n    (hno : hasDualAuthDisengage cmds = false) :\n    modeLe m (runSwitch cmds m)",
+      "sha256": "199b979acb2acbf23714009a8b9ddb547abc86155ce4bb4a1fd713ede75919db",
+      "bibliography_claim_id": "ks.no-unauth-downgrade-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.emergency-locked-without-dual-auth",
+      "kind": "theorem",
+      "name": "emergency_locked_without_dual_auth",
+      "text": "theorem emergency_locked_without_dual_auth (cmds : List SwitchCommand)\n    (hno : hasDualAuthDisengage cmds = false) :\n    runSwitch cmds Mode.emergency = Mode.emergency",
+      "sha256": "935c498f62c4786f598b3ff558e0185cbd42870b9666dd7b033520eea16af640",
+      "bibliography_claim_id": "ks.emergency-locked-without-dual-auth",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "ks.emergency-denies-all-without-dual-auth",
+      "kind": "theorem",
+      "name": "emergency_denies_all_without_dual_auth",
+      "text": "theorem emergency_denies_all_without_dual_auth (cmds : List SwitchCommand)\n    (hno : hasDualAuthDisengage cmds = false) (tier : ActionTier) :\n    actionAllowed (runSwitch cmds Mode.emergency) tier = false",
+      "sha256": "ee2b686328005549808efeac5eb14a0ae0b87920068f0edb307674be6e506d3e",
+      "bibliography_claim_id": "ks.emergency-denies-all-without-dual-auth",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

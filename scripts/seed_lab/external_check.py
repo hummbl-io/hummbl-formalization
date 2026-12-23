@@ -58,6 +58,13 @@ MODULES = [
     "HummblFormalization.DecompositionExhibit",
     "HummblFormalization.SystemsExhibit",
     "HummblFormalization.TransformationAlgebra",
+    "HummblFormalization.GovernanceGateExhibit",
+    "HummblFormalization.DelegationExhibit",
+    "HummblFormalization.CapabilityLatticeExhibit",
+    "HummblFormalization.KillSwitchExhibit",
+    "HummblFormalization.CostGovernorExhibit",
+    "HummblFormalization.ContractCompatExhibit",
+    "HummblFormalization.GovernanceComposeExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""
