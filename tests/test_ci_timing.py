@@ -81,9 +81,14 @@ class ExternalCheckTimingTests(unittest.TestCase):
 
         data = json.loads(timing_json.read_text(encoding="utf-8"))
         self.assertEqual(data["schema"], external.TIMING_SCHEMA)
+        self.assertTrue(data["complete"])
+        self.assertEqual(data["phase"], "done")
         self.assertEqual(data["exit_code"], 0)
         self.assertEqual(data["step_budget_seconds"], 4500.0)
-        self.assertEqual(data["summary"], {"passed": 1, "skipped": 1, "failed": 0})
+        self.assertEqual(
+            data["summary"],
+            {"passed": 1, "skipped": 1, "failed": 0, "failure_messages": 0},
+        )
         self.assertEqual(data["soundness"]["total_cases"], 2)
         self.assertIn("kernel", data["soundness"]["checkers"])
         self.assertEqual(data["soundness"]["checkers"]["kernel"]["cases"], 2)
@@ -192,10 +197,14 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertEqual(len(kernel_calls), 1)
 
         data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertTrue(data["complete"])
         self.assertEqual(data["aggregate"]["status"], "pass")
         self.assertEqual(data["aggregate"]["covered_modules"], ["BuiltA", "BuiltB"])
         self.assertEqual(data["aggregate"]["export_bytes"], len(b"agg-export-payload"))
-        self.assertEqual(data["summary"], {"passed": 2, "skipped": 1, "failed": 0})
+        self.assertEqual(
+            data["summary"],
+            {"passed": 2, "skipped": 1, "failed": 0, "failure_messages": 0},
+        )
         self.assertIn("### Aggregated Closure Check", summary_md.read_text(encoding="utf-8"))
 
     def test_aggregate_falls_back_to_per_module_to_isolate_rejection(self):
@@ -216,7 +225,10 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertIn("BuiltB: kernel verdict=reject", stderr)
         data = json.loads(timing_json.read_text(encoding="utf-8"))
         self.assertEqual(data["aggregate"]["status"], "fallback")
-        self.assertEqual(data["summary"], {"passed": 1, "skipped": 1, "failed": 1})
+        self.assertEqual(
+            data["summary"],
+            {"passed": 1, "skipped": 1, "failed": 1, "failure_messages": 1},
+        )
 
     def test_aggregate_falls_back_cleanly_on_compile_failure(self):
         def runner(cmd, **kwargs):
@@ -256,6 +268,159 @@ class AggregateExternalCheckTests(unittest.TestCase):
         kept = self.root / f"{external.AGGREGATE_MODULE}.export"
         self.assertTrue(kept.is_file())
         self.assertEqual(kept.read_bytes(), b"agg-bytes")
+
+    def test_failed_module_count_deduplicates_multiple_diagnostics(self):
+        def runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"export")
+            if cmd[0] == "kernel":
+                p = Path(cmd[1]).name
+                if p in (f"{external.AGGREGATE_MODULE}.export", "BuiltB.export"):
+                    return subprocess.CompletedProcess(cmd, 1, b"", b"")
+            if cmd[0] == "soko":
+                stdin_fh = kwargs.get("stdin")
+                p = Path(stdin_fh.name).name if stdin_fh is not None else ""
+                if p in (f"{external.AGGREGATE_MODULE}.export", "BuiltB.export"):
+                    return subprocess.CompletedProcess(cmd, 1, b"", b"")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "dedup-fail.json"
+        with patch.object(external, "find_sokonanoda", lambda _: "soko"):
+            rc, stdout, stderr = self._run_agg(
+                "--require-module", "BuiltB",
+                "--timing-json", str(timing_json),
+                runner=runner,
+            )
+        self.assertEqual(rc, 1)
+        self.assertIn("1 failed, 3 diagnostics", stdout)
+        self.assertIn("BuiltB: kernel verdict=reject", stderr)
+        self.assertIn("BuiltB: sokonanoda verdict=reject", stderr)
+        self.assertIn("BuiltB: missing required external pass", stderr)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(
+            data["summary"],
+            {"passed": 1, "skipped": 1, "failed": 1, "failure_messages": 3},
+        )
+
+    def test_fallback_module_total_includes_prechecked_probe_and_leanchecker(self):
+        now = [100.0]
+
+        def fake_monotonic():
+            return now[0]
+
+        def fake_importable(_mod):
+            now[0] += 1.5
+            return True
+
+        def runner(cmd, **kwargs):
+            if len(cmd) >= 3 and cmd[2] == "leanchecker":
+                now[0] += 4.0
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+            if len(cmd) >= 3 and cmd[2] == "lean":
+                now[0] += 0.5
+                return subprocess.CompletedProcess(cmd, 1, b"", b"compile fail")
+            if "stdout" in kwargs:
+                now[0] += 2.0
+                kwargs["stdout"].write(b"export")
+                if cmd[-1] == "BuiltB":
+                    return subprocess.CompletedProcess(cmd, 1, b"", b"export fail")
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+            if cmd[0] == "kernel":
+                now[0] += 1.0
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "totals.json"
+        with patch.object(external.time, "monotonic", side_effect=fake_monotonic), \
+             patch.object(external, "module_importable", side_effect=fake_importable):
+            rc, _, _ = self._run_agg("--timing-json", str(timing_json), runner=runner)
+        self.assertEqual(rc, 1)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        by_mod = {m["module"]: m for m in data["modules"]}
+        # BuiltA passed in fallback: probe(1.5) + lc(4.0) + export(2.0) + kernel(1.0) = 8.5s
+        self.assertAlmostEqual(by_mod["BuiltA"]["import_probe_s"], 1.5, places=2)
+        self.assertAlmostEqual(by_mod["BuiltA"]["leanchecker_s"], 4.0, places=2)
+        self.assertAlmostEqual(by_mod["BuiltA"]["total_s"], 8.5, places=2)
+        self.assertGreaterEqual(by_mod["BuiltA"]["total_s"], by_mod["BuiltA"]["leanchecker_s"])
+        # BuiltB hit early return on export fail: probe(1.5) + lc(4.0) + export(2.0) = 7.5s
+        self.assertEqual(by_mod["BuiltB"]["status"], "fail")
+        self.assertAlmostEqual(by_mod["BuiltB"]["total_s"], 7.5, places=2)
+        self.assertGreaterEqual(by_mod["BuiltB"]["total_s"], by_mod["BuiltB"]["leanchecker_s"])
+
+    def test_aggregate_and_fallback_respect_remaining_step_budget(self):
+        now = [0.0]
+        seen_timeouts = []
+
+        def fake_monotonic():
+            return now[0]
+
+        def runner(cmd, **kwargs):
+            seen_timeouts.append((cmd[0], cmd[-1], kwargs.get("timeout")))
+            if len(cmd) >= 3 and cmd[2] == "leanchecker":
+                now[0] += 5.0
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"export")
+                now[0] += 10.0
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+            if cmd[0] == "kernel":
+                # Simulate aggregate checker consuming almost all remaining budget and timing out.
+                now[0] = 250.0
+                raise subprocess.TimeoutExpired(cmd, kwargs.get("timeout", 3600))
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "budget.json"
+        with patch.object(external.time, "monotonic", side_effect=fake_monotonic):
+            rc, stdout, stderr = self._run_agg(
+                "--step-budget-seconds", "300",
+                "--timing-json", str(timing_json),
+                runner=runner,
+            )
+        self.assertEqual(rc, 1)
+        # Aggregate calls should have received timeouts bounded by 300 - 60 - elapsed (< 240s)
+        kernel_timeouts = [t for c0, _, t in seen_timeouts if c0 == "kernel"]
+        self.assertEqual(len(kernel_timeouts), 1)
+        self.assertIsNotNone(kernel_timeouts[0])
+        self.assertLessEqual(kernel_timeouts[0], 240)
+        # Fallback should halt immediately without re-exporting BuiltA or BuiltB
+        export_targets = [target for c0, target, _ in seen_timeouts if target in ("BuiltA", "BuiltB") and c0 != "kernel"]
+        # Only leanchecker ran on BuiltA/BuiltB; no per-module export started after budget exhaustion
+        export_cmds = [cmd_end for c0, cmd_end, _ in seen_timeouts if cmd_end in ("BuiltA", "BuiltB")]
+        self.assertEqual(len(export_cmds), 2)  # exactly the two leanchecker calls
+        self.assertIn("BUDGET STOP:", stdout)
+        self.assertIn("incomplete verification", stderr)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(data["summary"]["failed"], 2)
+        self.assertEqual(data["summary"]["passed"], 0)
+
+    def test_timing_json_checkpointed_before_long_phases_and_marked_complete_at_end(self):
+        timing_json = self.root / "reports" / "checkpoint.json"
+        summary_md = self.root / "reports" / "checkpoint.md"
+        observed_checkpoints = []
+
+        def runner(cmd, **kwargs):
+            if cmd[0] == "kernel":
+                self.assertTrue(timing_json.is_file(), "timing.json must exist before checker finishes")
+                snap = json.loads(timing_json.read_text(encoding="utf-8"))
+                observed_checkpoints.append((snap.get("complete"), snap.get("phase"), snap.get("exit_code")))
+                self.assertFalse(summary_md.exists(), "summary_md must not be appended during checkpoints")
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"agg-export")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc, _, _ = self._run_agg(
+            "--timing-json", str(timing_json),
+            "--summary-md", str(summary_md),
+            runner=runner,
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(observed_checkpoints, [(False, "aggregate", None)])
+        final = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertTrue(final["complete"])
+        self.assertEqual(final["phase"], "done")
+        self.assertEqual(final["exit_code"], 0)
+        md = summary_md.read_text(encoding="utf-8")
+        self.assertEqual(md.count("## External Kernel Check Timing"), 1)
 
 
 class CiTimingReportTests(unittest.TestCase):
@@ -381,6 +546,33 @@ class CiTimingReportTests(unittest.TestCase):
             self.assertEqual(len(jsonl.read_text(encoding="utf-8").splitlines()), 4)
             parsed = json.loads(out_json.getvalue())
             self.assertEqual(parsed["schema"], timing_report.SCHEMA)
+
+    def test_render_markdown_escapes_pipe_in_branch_and_preserves_fallback(self):
+        records = [
+            {
+                "run_id": 2001,
+                "branch": "feat/a|b",
+                "event": "pull_request",
+                "job_conclusion": "success",
+                "created_at": "2026-12-23T16:00:00Z",
+                "job_minutes": 12.0,
+                "step_minutes": 9.0,
+            },
+            {
+                "run_id": 2002,
+                "branch": None,
+                "event": "push",
+                "job_conclusion": "success",
+                "created_at": "2026-12-23T17:00:00Z",
+                "job_minutes": 13.0,
+                "step_minutes": 10.0,
+            },
+        ]
+        summary = timing_report.summarize_records(records)
+        md = timing_report.render_markdown(summary)
+        self.assertIn(r"`feat/a\|b`", md)
+        self.assertIn("| `2001` | success | 12.0m | 9.0m | pull_request | `feat/a\\|b` | 2026-12-23T16:00:00Z |", md)
+        self.assertIn("| `2002` | success | 13.0m | 10.0m | push | `-` | 2026-12-23T17:00:00Z |", md)
 
 
 if __name__ == "__main__":

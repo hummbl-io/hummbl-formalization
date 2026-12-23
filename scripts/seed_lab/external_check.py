@@ -41,6 +41,8 @@ DEFAULT_EXPORTER = (
 OUT_DIR = EXT_DIR / "out"
 TIMING_SCHEMA = "seed-lab.external-check-timing.v0.1"
 AGGREGATE_MODULE = "HummblExternalAggregate"
+BUDGET_RESERVE_SECONDS = 60.0
+MIN_SUBPROCESS_TIMEOUT_SECONDS = 5
 
 MODULES = [
     "HummblFormalization.SeedLab",
@@ -239,6 +241,9 @@ def render_timing_markdown(report: dict) -> str:
     summary = report.get("summary") or {}
 
     overview_parts = [f"Total wall time: **{format_duration(total_s)}** ({total_s:.1f}s)"]
+    if report.get("complete") is False:
+        phase = report.get("phase") or "unknown"
+        overview_parts.append(f"Status: **incomplete** (phase `{phase}`)")
     if isinstance(budget_s, (int, float)) and budget_s > 0:
         headroom_s = budget_s - total_s
         pct = (total_s / budget_s) * 100.0
@@ -577,36 +582,74 @@ def main() -> int:
     soundness_timings: dict | None = None
     aggregate_timings: dict | None = None
     module_timings: list[dict] = []
+    modules_t0: float | None = None
     modules_wall_s = 0.0
     failures: list[str] = []
+    failed_modules: set[str] = set()
     passed: set[str] = set()
     skipped = 0
 
-    def _emit_timings(exit_code: int) -> None:
+    def _remaining_budget_s() -> float | None:
+        if args.step_budget_seconds is None:
+            return None
+        return (
+            args.step_budget_seconds
+            - max(0.0, time.monotonic() - run_t0)
+            - BUDGET_RESERVE_SECONDS
+        )
+
+    def _subprocess_timeout(default: int = 3600) -> int | None:
+        """Bound subprocess timeout by remaining step budget (reserving teardown time)."""
+        remaining = _remaining_budget_s()
+        if remaining is None:
+            return default
+        if remaining < MIN_SUBPROCESS_TIMEOUT_SECONDS:
+            return None
+        return max(MIN_SUBPROCESS_TIMEOUT_SECONDS, min(default, int(remaining)))
+
+    def _build_report(*, complete: bool, phase: str, exit_code: int | None) -> dict:
         total_wall_s = max(0.0, time.monotonic() - run_t0)
-        if args.warn_seconds is not None and total_wall_s >= args.warn_seconds:
-            print(
-                f"TIMING WARN: total wall time {format_duration(total_wall_s)} "
-                f"met or exceeded --warn-seconds {format_duration(args.warn_seconds)}",
-                flush=True,
-            )
-        report = {
+        cur_modules_wall = (
+            modules_wall_s
+            if complete or modules_t0 is None
+            else max(0.0, time.monotonic() - modules_t0)
+        )
+        return {
             "schema": TIMING_SCHEMA,
             "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "complete": complete,
+            "phase": phase,
             "exit_code": exit_code,
             "total_wall_s": round(total_wall_s, 3),
             "warn_seconds": args.warn_seconds,
             "step_budget_seconds": args.step_budget_seconds,
             "soundness": soundness_timings,
             "aggregate": aggregate_timings,
-            "modules_wall_s": round(modules_wall_s, 3),
-            "modules": module_timings,
+            "modules_wall_s": round(cur_modules_wall, 3),
+            "modules": list(module_timings),
             "summary": {
                 "passed": len(passed),
                 "skipped": skipped,
-                "failed": len(failures),
+                "failed": len(failed_modules),
+                "failure_messages": len(failures),
             },
         }
+
+    def _checkpoint_timings(phase: str) -> None:
+        if not (args.timing_json and args.timing_json.strip()):
+            return
+        report = _build_report(complete=False, phase=phase, exit_code=None)
+        write_timing_outputs(report, timing_json=args.timing_json, summary_md=None)
+
+    def _emit_timings(exit_code: int) -> None:
+        report = _build_report(complete=True, phase="done", exit_code=exit_code)
+        total_wall_s = float(report["total_wall_s"])
+        if args.warn_seconds is not None and total_wall_s >= args.warn_seconds:
+            print(
+                f"TIMING WARN: total wall time {format_duration(total_wall_s)} "
+                f"met or exceeded --warn-seconds {format_duration(args.warn_seconds)}",
+                flush=True,
+            )
         write_timing_outputs(
             report,
             timing_json=args.timing_json,
@@ -705,12 +748,14 @@ def main() -> int:
                 return 2
             print(f"soundness checkers: {', '.join(soundness_checkers)}", flush=True)
             soundness_timings = {}
+            _checkpoint_timings("soundness")
             soundness_rc = run_soundness(
                 soundness_checkers,
                 ARENA_DIR,
                 min_correct=args.soundness_min_correct,
                 timings=soundness_timings,
             )
+            _checkpoint_timings("soundness_done")
         if args.soundness_only:
             _emit_timings(soundness_rc)
             return soundness_rc
@@ -752,6 +797,7 @@ def main() -> int:
 
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         modules_t0 = time.monotonic()
+        _checkpoint_timings("modules")
         lake_bin = os.environ.get("LAKE", "lake")
 
         def _check_single_module(
@@ -759,9 +805,17 @@ def main() -> int:
             *,
             prechecked_probe_s: float | None = None,
             prechecked_lc_s: float | None = None,
-        ) -> None:
+            enforce_budget: bool = False,
+            checkpoint_phase: str = "modules",
+        ) -> bool:
+            """Verify one module individually. Returns False if step budget was exhausted."""
             nonlocal skipped
             mod_t0 = time.monotonic()
+            prior_s = (prechecked_probe_s or 0.0) + (prechecked_lc_s or 0.0)
+
+            def _finish_total() -> float:
+                return round(prior_s + max(0.0, time.monotonic() - mod_t0), 3)
+
             mod_rec: dict = {
                 "module": module,
                 "status": "unknown",
@@ -781,9 +835,10 @@ def main() -> int:
                     )
                     skipped += 1
                     mod_rec["status"] = "skip"
-                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    mod_rec["total_s"] = _finish_total()
                     module_timings.append(mod_rec)
-                    return
+                    _checkpoint_timings(checkpoint_phase)
+                    return True
                 probe_t0 = time.monotonic()
                 importable = module_importable(module)
                 mod_rec["import_probe_s"] = round(max(0.0, time.monotonic() - probe_t0), 3)
@@ -794,19 +849,44 @@ def main() -> int:
                     )
                     skipped += 1
                     mod_rec["status"] = "skip"
-                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    mod_rec["total_s"] = _finish_total()
                     module_timings.append(mod_rec)
-                    return
+                    _checkpoint_timings(checkpoint_phase)
+                    return True
             with ExitStack() as outputs:
                 directory = outputs.enter_context(TemporaryDirectory(prefix=f"{tag}-", dir=OUT_DIR))
                 export = Path(directory) / f"{tag}.export"
+                exp_timeout = _subprocess_timeout() if enforce_budget else 3600
+                if exp_timeout is None:
+                    failed_modules.add(module)
+                    failures.append(f"{module}: aborted before export (insufficient remaining step budget)")
+                    mod_rec["status"] = "fail"
+                    mod_rec["total_s"] = _finish_total()
+                    module_timings.append(mod_rec)
+                    _checkpoint_timings(checkpoint_phase)
+                    return False
                 exp_t0 = time.monotonic()
+                exp_kw = {"timeout": exp_timeout} if enforce_budget else {}
                 with open(export, "wb") as fh:
-                    p = run_module_command([lake_bin, "env", str(exporter), module], stdout=fh)
+                    p = run_module_command(
+                        [lake_bin, "env", str(exporter), module],
+                        stdout=fh,
+                        **exp_kw,
+                    )
                 mod_rec["export_s"] = round(max(0.0, time.monotonic() - exp_t0), 3)
                 if export.is_file():
                     mod_rec["export_bytes"] = export.stat().st_size
                 if p.returncode != 0:
+                    if enforce_budget and p.returncode == 124 and _subprocess_timeout() is None:
+                        failed_modules.add(module)
+                        failures.append(
+                            f"{module}: lean4export aborted at remaining step budget ({exp_timeout}s)"
+                        )
+                        mod_rec["status"] = "fail"
+                        mod_rec["total_s"] = _finish_total()
+                        module_timings.append(mod_rec)
+                        _checkpoint_timings(checkpoint_phase)
+                        return False
                     if p.returncode in (-15, -9, 124, 137, 143):
                         # Timeout/SIGKILL/SIGTERM — the environment killed the
                         # export (e.g. OOM on the Mathlib closure). No verdict was
@@ -819,21 +899,49 @@ def main() -> int:
                         skipped += 1
                         mod_rec["status"] = "skip"
                     else:
+                        failed_modules.add(module)
                         failures.append(f"{module}: lean4export exited {p.returncode}")
                         mod_rec["status"] = "fail"
-                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    mod_rec["total_s"] = _finish_total()
                     module_timings.append(mod_rec)
-                    return
+                    _checkpoint_timings(checkpoint_phase)
+                    return True
                 if args.keep_exports:
                     # Publish only completed exports, after readers have closed the file.
                     outputs.callback(export.replace, OUT_DIR / export.name)
                 if prechecked_lc_s is None:
+                    lc_timeout = _subprocess_timeout() if enforce_budget else 3600
+                    if lc_timeout is None:
+                        failed_modules.add(module)
+                        failures.append(
+                            f"{module}: aborted before leanchecker (insufficient remaining step budget)"
+                        )
+                        mod_rec["status"] = "fail"
+                        mod_rec["total_s"] = _finish_total()
+                        module_timings.append(mod_rec)
+                        _checkpoint_timings(checkpoint_phase)
+                        return False
                     lc_t0 = time.monotonic()
+                    lc_kw = {"timeout": lc_timeout} if enforce_budget else {}
                     with open(export, "rb") as fh:
-                        p = run_module_command([lake_bin, "env", "leanchecker", module], stdin=fh,
-                                capture_output=True)
+                        p = run_module_command(
+                            [lake_bin, "env", "leanchecker", module],
+                            stdin=fh,
+                            capture_output=True,
+                            **lc_kw,
+                        )
                     mod_rec["leanchecker_s"] = round(max(0.0, time.monotonic() - lc_t0), 3)
                     if p.returncode != 0:
+                        if enforce_budget and p.returncode == 124 and _subprocess_timeout() is None:
+                            failed_modules.add(module)
+                            failures.append(
+                                f"{module}: leanchecker aborted at remaining step budget ({lc_timeout}s)"
+                            )
+                            mod_rec["status"] = "fail"
+                            mod_rec["total_s"] = _finish_total()
+                            module_timings.append(mod_rec)
+                            _checkpoint_timings(checkpoint_phase)
+                            return False
                         if p.returncode in (-15, -9, 124, 137, 143):
                             print(
                                 f"SKIP {module}: leanchecker terminated by environment "
@@ -843,25 +951,40 @@ def main() -> int:
                             skipped += 1
                             mod_rec["status"] = "skip"
                         else:
+                            failed_modules.add(module)
                             failures.append(
                                 f"{module}: leanchecker rejected ({p.returncode}) "
                                 f"{p.stderr.decode(errors='replace')[:300]}"
                             )
                             mod_rec["status"] = "fail"
-                        mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                        mod_rec["total_s"] = _finish_total()
                         module_timings.append(mod_rec)
-                        return
+                        _checkpoint_timings(checkpoint_phase)
+                        return True
                 verdicts = ["leanchecker:pass"]
                 previous_failures = len(failures)
+                budget_exhausted = False
                 for name, fn in module_checkers.items():
+                    chk_timeout = _subprocess_timeout() if enforce_budget else 3600
+                    if chk_timeout is None:
+                        failed_modules.add(module)
+                        failures.append(
+                            f"{module}: aborted before {name} (insufficient remaining step budget)"
+                        )
+                        budget_exhausted = True
+                        break
                     chk_t0 = time.monotonic()
                     try:
-                        rc = fn(export)
+                        rc = fn(export, chk_timeout) if enforce_budget else fn(export)
                     except subprocess.TimeoutExpired as exc:
                         mod_rec["checkers_s"][name] = round(
                             max(0.0, time.monotonic() - chk_t0), 3
                         )
+                        failed_modules.add(module)
                         failures.append(f"{module}: {name} timed out after {exc.timeout}s")
+                        if enforce_budget and _subprocess_timeout() is None:
+                            budget_exhausted = True
+                            break
                         continue
                     mod_rec["checkers_s"][name] = round(
                         max(0.0, time.monotonic() - chk_t0), 3
@@ -869,10 +992,11 @@ def main() -> int:
                     v = arena_verdict(rc)
                     verdicts.append(f"{name}:{v}")
                     if v != "accept":
+                        failed_modules.add(module)
                         failures.append(
                             f"{module}: {name} verdict={v} (rc={rc})"
                         )
-                mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                mod_rec["total_s"] = _finish_total()
                 if len(failures) == previous_failures:
                     passed.add(module)
                     mod_rec["status"] = "pass"
@@ -889,6 +1013,8 @@ def main() -> int:
                 else:
                     mod_rec["status"] = "fail"
                 module_timings.append(mod_rec)
+                _checkpoint_timings(checkpoint_phase)
+                return not budget_exhausted
 
         if not args.aggregate:
             for module in MODULES:
@@ -936,6 +1062,7 @@ def main() -> int:
                     })
                     continue
                 eligible.append((module, probe_s))
+            _checkpoint_timings("aggregate_leanchecker")
 
             if len(eligible) <= 1:
                 for module, probe_s in eligible:
@@ -961,6 +1088,7 @@ def main() -> int:
                             skipped += 1
                             st = "skip"
                         else:
+                            failed_modules.add(module)
                             failures.append(
                                 f"{module}: leanchecker rejected ({p.returncode}) "
                                 f"{p.stderr.decode(errors='replace')[:300]}"
@@ -976,6 +1104,7 @@ def main() -> int:
                             "checkers_s": {},
                             "total_s": round(probe_s + lc_s, 3),
                         })
+                        _checkpoint_timings("aggregate_leanchecker")
                         continue
                     leanchecked.append((module, probe_s, lc_s))
 
@@ -989,7 +1118,7 @@ def main() -> int:
                     covered = [m for m, _, _ in leanchecked]
                     aggregate_timings = {
                         "module": AGGREGATE_MODULE,
-                        "status": "unknown",
+                        "status": "running",
                         "covered_modules": covered,
                         "compile_s": None,
                         "export_s": None,
@@ -998,6 +1127,7 @@ def main() -> int:
                         "total_s": 0.0,
                         "reason": None,
                     }
+                    _checkpoint_timings("aggregate")
                     agg_ok = False
                     agg_verdicts: list[str] = []
                     with ExitStack() as outputs:
@@ -1014,42 +1144,64 @@ def main() -> int:
                             encoding="utf-8",
                             newline="\n",
                         )
-                        comp_t0 = time.monotonic()
-                        p_comp = run_module_command(
-                            [lake_bin, "env", "lean", "-R", str(agg_dir), "-o", str(agg_olean), str(agg_src)],
-                            capture_output=True,
-                        )
-                        aggregate_timings["compile_s"] = round(
-                            max(0.0, time.monotonic() - comp_t0), 3
-                        )
-                        if p_comp.returncode != 0:
-                            aggregate_timings["reason"] = f"lean -o exited {p_comp.returncode}"
+                        comp_timeout = _subprocess_timeout()
+                        if comp_timeout is None:
+                            aggregate_timings["reason"] = (
+                                "insufficient remaining step budget before aggregate compile"
+                            )
+                            p_comp = None
                         else:
+                            comp_t0 = time.monotonic()
+                            p_comp = run_module_command(
+                                [lake_bin, "env", "lean", "-R", str(agg_dir), "-o", str(agg_olean), str(agg_src)],
+                                capture_output=True,
+                                timeout=comp_timeout,
+                            )
+                            aggregate_timings["compile_s"] = round(
+                                max(0.0, time.monotonic() - comp_t0), 3
+                            )
+                        if p_comp is not None and p_comp.returncode != 0:
+                            aggregate_timings["reason"] = f"lean -o exited {p_comp.returncode}"
+                        elif p_comp is not None:
                             agg_env = dict(os.environ)
                             agg_env["LEAN_PATH"] = (
                                 str(agg_dir)
                                 + (os.pathsep + agg_env["LEAN_PATH"] if agg_env.get("LEAN_PATH") else "")
                             )
-                            exp_t0 = time.monotonic()
-                            with open(agg_export, "wb") as fh:
-                                p_exp = run_module_command(
-                                    [lake_bin, "env", str(exporter), AGGREGATE_MODULE],
-                                    stdout=fh,
-                                    env=agg_env,
+                            exp_timeout = _subprocess_timeout()
+                            if exp_timeout is None:
+                                aggregate_timings["reason"] = (
+                                    "insufficient remaining step budget before aggregate export"
                                 )
-                            aggregate_timings["export_s"] = round(
-                                max(0.0, time.monotonic() - exp_t0), 3
-                            )
+                                p_exp = None
+                            else:
+                                exp_t0 = time.monotonic()
+                                with open(agg_export, "wb") as fh:
+                                    p_exp = run_module_command(
+                                        [lake_bin, "env", str(exporter), AGGREGATE_MODULE],
+                                        stdout=fh,
+                                        env=agg_env,
+                                        timeout=exp_timeout,
+                                    )
+                                aggregate_timings["export_s"] = round(
+                                    max(0.0, time.monotonic() - exp_t0), 3
+                                )
                             if agg_export.is_file():
                                 aggregate_timings["export_bytes"] = agg_export.stat().st_size
-                            if p_exp.returncode != 0:
+                            if p_exp is not None and p_exp.returncode != 0:
                                 aggregate_timings["reason"] = f"lean4export exited {p_exp.returncode}"
-                            else:
+                            elif p_exp is not None:
                                 checker_errs: list[str] = []
                                 for name, fn in module_checkers.items():
+                                    chk_timeout = _subprocess_timeout()
+                                    if chk_timeout is None:
+                                        checker_errs.append(
+                                            f"insufficient remaining step budget before {name}"
+                                        )
+                                        break
                                     chk_t0 = time.monotonic()
                                     try:
-                                        rc = fn(agg_export)
+                                        rc = fn(agg_export, chk_timeout)
                                     except subprocess.TimeoutExpired as exc:
                                         aggregate_timings["checkers_s"][name] = round(
                                             max(0.0, time.monotonic() - chk_t0), 3
@@ -1107,25 +1259,89 @@ def main() -> int:
                                 f"(via {AGGREGATE_MODULE}; leanchecker={lc_s:.1f}s)",
                                 flush=True,
                             )
+                        _checkpoint_timings("aggregate_done")
                     else:
                         aggregate_timings["status"] = "fallback"
+                        _checkpoint_timings("aggregate_fallback")
                         print(
                             f"AGGREGATE FALLBACK: {AGGREGATE_MODULE} failed "
                             f"({aggregate_timings['reason']}); re-running {len(leanchecked)} "
                             f"modules individually to isolate failure",
                             flush=True,
                         )
-                        for m, p_s, lc_s in leanchecked:
-                            _check_single_module(m, prechecked_probe_s=p_s, prechecked_lc_s=lc_s)
+                        for idx, (m, p_s, lc_s) in enumerate(leanchecked):
+                            if _subprocess_timeout() is None:
+                                unverified = [um for um, _, _ in leanchecked[idx:]]
+                                for um, up_s, ulc_s in leanchecked[idx:]:
+                                    failed_modules.add(um)
+                                    module_timings.append({
+                                        "module": um,
+                                        "status": "fail",
+                                        "import_probe_s": up_s,
+                                        "export_s": None,
+                                        "export_bytes": None,
+                                        "leanchecker_s": ulc_s,
+                                        "checkers_s": {},
+                                        "total_s": round(up_s + ulc_s, 3),
+                                    })
+                                rem_s = max(0.0, (_remaining_budget_s() or 0.0))
+                                msg = (
+                                    f"aggregate fallback halted due to insufficient remaining "
+                                    f"step budget ({rem_s:.1f}s usable left of "
+                                    f"{args.step_budget_seconds:.0f}s with "
+                                    f"{BUDGET_RESERVE_SECONDS:.0f}s reserve); "
+                                    f"incomplete verification for {len(unverified)} module(s): "
+                                    f"{', '.join(unverified)}"
+                                )
+                                print(f"BUDGET STOP: {msg}", flush=True)
+                                failures.append(msg)
+                                _checkpoint_timings("aggregate_fallback")
+                                break
+                            ok_budget = _check_single_module(
+                                m,
+                                prechecked_probe_s=p_s,
+                                prechecked_lc_s=lc_s,
+                                enforce_budget=True,
+                                checkpoint_phase="aggregate_fallback",
+                            )
+                            if not ok_budget and idx + 1 < len(leanchecked):
+                                unverified = [um for um, _, _ in leanchecked[idx + 1:]]
+                                for um, up_s, ulc_s in leanchecked[idx + 1:]:
+                                    failed_modules.add(um)
+                                    module_timings.append({
+                                        "module": um,
+                                        "status": "fail",
+                                        "import_probe_s": up_s,
+                                        "export_s": None,
+                                        "export_bytes": None,
+                                        "leanchecker_s": ulc_s,
+                                        "checkers_s": {},
+                                        "total_s": round(up_s + ulc_s, 3),
+                                    })
+                                msg = (
+                                    f"aggregate fallback halted after step budget exhaustion; "
+                                    f"incomplete verification for {len(unverified)} remaining "
+                                    f"module(s): {', '.join(unverified)}"
+                                )
+                                print(f"BUDGET STOP: {msg}", flush=True)
+                                failures.append(msg)
+                                _checkpoint_timings("aggregate_fallback")
+                                break
 
         modules_wall_s = max(0.0, time.monotonic() - modules_t0)
         for module in sorted(set(args.require_module) - passed):
+            failed_modules.add(module)
             failures.append(f"{module}: missing required external pass")
         if not passed and not failures:
             failures.append("no module received an external pass")
+        diag_note = (
+            f", {len(failures)} diagnostics"
+            if len(failures) != len(failed_modules)
+            else ""
+        )
         print(
             f"external check: {len(passed)} passed, {skipped} skipped, "
-            f"{len(failures)} failed (modules {format_duration(modules_wall_s)}, "
+            f"{len(failed_modules)} failed{diag_note} (modules {format_duration(modules_wall_s)}, "
             f"total {format_duration(max(0.0, time.monotonic() - run_t0))})",
             flush=True,
         )

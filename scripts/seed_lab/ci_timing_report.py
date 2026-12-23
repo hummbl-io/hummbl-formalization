@@ -322,6 +322,13 @@ def render_text(summary: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _escape_md_cell(value: object) -> str:
+    """Escape GFM table delimiters and line breaks while preserving '-' fallback."""
+    if value is None or value == "":
+        return "-"
+    return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
 def render_markdown(summary: dict) -> str:
     """Render a Markdown table suitable for PR comments, docs, or step summaries."""
     js = summary["job_minutes"]
@@ -354,11 +361,14 @@ def render_markdown(summary: dict) -> str:
     lines.append("| Run | Conclusion | Job | Step | Event | Branch | Created |")
     lines.append("|---|---|---:|---:|---|---|---|")
     for rec in summary["records"]:
+        conclusion = _escape_md_cell(rec.get("job_conclusion"))
+        event = _escape_md_cell(rec.get("event"))
+        branch = _escape_md_cell(rec.get("branch"))
+        created_at = _escape_md_cell(rec.get("created_at"))
         lines.append(
-            f"| `{rec['run_id']}` | {rec.get('job_conclusion') or '-'} | "
+            f"| `{rec['run_id']}` | {conclusion} | "
             f"{_fmt_min(rec.get('job_minutes'))} | {_fmt_min(rec.get('step_minutes'))} | "
-            f"{rec.get('event') or '-'} | `{rec.get('branch') or '-'}` | "
-            f"{rec.get('created_at') or '-'} |"
+            f"{event} | `{branch}` | {created_at} |"
         )
     return "\n".join(lines) + "\n"
 
