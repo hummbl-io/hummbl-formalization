@@ -1,5 +1,8 @@
 import io
 import json
+import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -161,6 +164,272 @@ class ExternalCheckTimingTests(unittest.TestCase):
     def test_empty_summary_path_is_noop(self):
         rc, _, _ = self._run_check("--soundness-only", "--summary-md", "", "--timing-json", "")
         self.assertEqual(rc, 0)
+
+    def test_require_checker_succeeds_when_present_and_records_telemetry(self):
+        timing_json = self.root / "reports" / "req-ok.json"
+        summary_md = self.root / "reports" / "req-ok.md"
+        rc, _, stderr = self._run_check(
+            "--soundness",
+            "--require-checker",
+            "kernel",
+            "--timing-json",
+            str(timing_json),
+            "--summary-md",
+            str(summary_md),
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(stderr, "")
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(
+            data["checkers"],
+            {"active": ["kernel"], "required": ["kernel"], "missing_required": []},
+        )
+        md = summary_md.read_text(encoding="utf-8")
+        self.assertIn("Checkers: leanchecker + kernel", md)
+        self.assertNotIn("Coverage Failure", md)
+
+    def test_require_checker_fails_visibly_when_missing(self):
+        for mode_args in (
+            ("--require-module", "Built"),
+            ("--soundness-only",),
+        ):
+            with self.subTest(mode_args=mode_args):
+                timing_json = self.root / "reports" / f"req-miss-{len(mode_args)}.json"
+                summary_md = self.root / "reports" / f"req-miss-{len(mode_args)}.md"
+                rc, _, stderr = self._run_check(
+                    *mode_args,
+                    "--require-checker",
+                    "nanoda",
+                    "--require-checker",
+                    "sokonanoda",
+                    "--require-checker",
+                    "kernel",
+                    "--timing-json",
+                    str(timing_json),
+                    "--summary-md",
+                    str(summary_md),
+                )
+                self.assertEqual(rc, 2)
+                self.assertIn("EXTERNAL CHECK FAIL: required external checker(s) unavailable", stderr)
+                self.assertIn("nanoda, sokonanoda", stderr)
+                data = json.loads(timing_json.read_text(encoding="utf-8"))
+                self.assertEqual(data["exit_code"], 2)
+                self.assertEqual(
+                    data["checkers"],
+                    {
+                        "active": ["kernel"],
+                        "required": ["nanoda", "sokonanoda", "kernel"],
+                        "missing_required": ["nanoda", "sokonanoda"],
+                    },
+                )
+                md = summary_md.read_text(encoding="utf-8")
+                self.assertIn("Coverage Failure", md)
+                self.assertIn("`nanoda`", md)
+                self.assertIn("`sokonanoda`", md)
+
+
+class ExternalCheckerPinContractTests(unittest.TestCase):
+    def setUp(self):
+        self.repo_root = Path(__file__).resolve().parents[1]
+        self.workflow = (self.repo_root / ".github" / "workflows" / "lean_action_ci.yml").read_text(
+            encoding="utf-8"
+        )
+        self.pins_md = (self.repo_root / "research" / "PINS.md").read_text(encoding="utf-8")
+        self.builder = self.repo_root / "scripts" / "seed_lab" / "build_external_checker.sh"
+
+    def test_workflow_pins_all_external_checkers_without_silent_fallbacks(self):
+        self.assertTrue(self.builder.is_file())
+        self.assertNotIn("|| exit 0", self.workflow)
+        for env_var in ("NANODA_COMMIT", "SOKONANODA_COMMIT", "ARENA_OFFICIAL_COMMIT"):
+            match = re.search(rf'^\s*{env_var}:\s*"([0-9a-f]{{40}})"\s*$', self.workflow, re.MULTILINE)
+            self.assertIsNotNone(match, f"{env_var} must be pinned to a 40-char lowercase hex SHA")
+            self.assertIn(
+                match.group(1),
+                self.pins_md,
+                f"research/PINS.md must document {env_var}={match.group(1)}",
+            )
+        for checker in ("nanoda", "sokonanoda", "kernel"):
+            self.assertIn(f"--require-checker {checker}", self.workflow)
+
+    def test_build_external_checker_fails_visibly_on_bad_pin_and_missing_tool(self):
+        bash_bin = shutil.which("bash")
+        if os.name != "posix" or bash_bin is None:
+            self.skipTest("POSIX bash required to execute build_external_checker.sh")
+        with tempfile.TemporaryDirectory() as tmp:
+            summary = Path(tmp) / "step-summary.md"
+            env = dict(os.environ, GITHUB_STEP_SUMMARY=str(summary))
+            # 1. Floating ref (not 40-hex SHA) must be rejected visibly.
+            proc = subprocess.run(
+                [
+                    bash_bin,
+                    str(self.builder),
+                    "--name", "nanoda",
+                    "--repo", "https://example.invalid/nanoda_lib",
+                    "--commit", "main",
+                    "--dir", str(Path(tmp) / "nanoda"),
+                    "--binary", "target/release/nanoda_bin",
+                    "--kind", "cargo",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("EXTERNAL CHECKER BUILD FAIL: nanoda", proc.stderr)
+            self.assertIn("40-character lowercase hex SHA", proc.stderr)
+            md = summary.read_text(encoding="utf-8")
+            self.assertIn("### External Checker Build Failure", md)
+            self.assertIn("Coverage Failure", md)
+
+            # 2. Missing cargo on PATH must fail visibly (never silently exit 0).
+            summary2 = Path(tmp) / "step-summary-2.md"
+            fake_bin = Path(tmp) / "bin"
+            fake_bin.mkdir()
+            for tool in ("git", "rm", "mkdir", "cat", "tr", "dirname"):
+                resolved = shutil.which(tool)
+                if resolved:
+                    os.symlink(resolved, fake_bin / tool)
+            env2 = dict(os.environ, PATH=str(fake_bin), GITHUB_STEP_SUMMARY=str(summary2))
+            proc2 = subprocess.run(
+                [
+                    bash_bin,
+                    str(self.builder),
+                    "--name", "nanoda",
+                    "--repo", "https://example.invalid/nanoda_lib",
+                    "--commit", "a" * 40,
+                    "--dir", str(Path(tmp) / "nanoda2"),
+                    "--binary", "target/release/nanoda_bin",
+                    "--kind", "cargo",
+                ],
+                env=env2,
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc2.returncode, 0)
+            self.assertIn("cargo unavailable", proc2.stderr)
+            self.assertIn("cargo unavailable", summary2.read_text(encoding="utf-8"))
+
+            # 3. Real local git repo + fake cargo verifies pinned checkout, cache hit,
+            #    dirty-tree invalidation, commit-bump invalidation, and build-failure summary.
+            fake_repo = Path(tmp) / "upstream"
+            fake_repo.mkdir()
+            git_env = dict(
+                os.environ,
+                GIT_AUTHOR_NAME="test",
+                GIT_AUTHOR_EMAIL="test@example.invalid",
+                GIT_COMMITTER_NAME="test",
+                GIT_COMMITTER_EMAIL="test@example.invalid",
+            )
+            subprocess.run(["git", "init", "-q"], cwd=fake_repo, check=True)
+            subprocess.run(
+                ["git", "config", "uploadpack.allowAnySHA1InWant", "true"],
+                cwd=fake_repo,
+                check=True,
+            )
+            (fake_repo / "Cargo.toml").write_text('[package]\nname = "dummy"\n', encoding="utf-8")
+            (fake_repo / "Cargo.lock").write_text("# lock\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=fake_repo, check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-c", "core.hooksPath=/dev/null",
+                    "-c", "commit.gpgsign=false",
+                    "commit", "-q", "-m", "chore(test): v1",
+                ],
+                cwd=fake_repo,
+                env=git_env,
+                check=True,
+            )
+            sha1 = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=fake_repo, text=True).strip()
+
+            (fake_repo / "Cargo.toml").write_text('[package]\nname = "dummy2"\n', encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=fake_repo, check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-c", "core.hooksPath=/dev/null",
+                    "-c", "commit.gpgsign=false",
+                    "commit", "-q", "-m", "chore(test): v2",
+                ],
+                cwd=fake_repo,
+                env=git_env,
+                check=True,
+            )
+            sha2 = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=fake_repo, text=True).strip()
+
+            fake_cargo_bin = Path(tmp) / "cargo-bin"
+            fake_cargo_bin.mkdir()
+            build_log = Path(tmp) / "cargo-calls.log"
+            fake_cargo = fake_cargo_bin / "cargo"
+            fake_cargo.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                'if [[ "${1:-}" == "--version" ]]; then echo "cargo 1.80.0-test"; exit 0; fi\n'
+                'if [[ "${FAKE_CARGO_FAIL:-0}" == "1" ]]; then echo "boom" >&2; exit 1; fi\n'
+                f'echo "$*" >> "{build_log}"\n'
+                "mkdir -p target/release\n"
+                'printf "#!/usr/bin/env bash\\nexit 0\\n" > target/release/dummy_bin\n'
+                "chmod +x target/release/dummy_bin\n",
+                encoding="utf-8",
+                newline="\n",
+            )
+            fake_cargo.chmod(0o755)
+            summary3 = Path(tmp) / "step-summary-3.md"
+            env3 = dict(
+                os.environ,
+                PATH=f"{fake_cargo_bin}:{os.environ.get('PATH', '')}",
+                GITHUB_STEP_SUMMARY=str(summary3),
+            )
+            checkout_dir = Path(tmp) / "checkout"
+            base_cmd = [
+                bash_bin,
+                str(self.builder),
+                "--name", "dummy",
+                "--repo", f"file://{fake_repo}",
+                "--dir", str(checkout_dir),
+                "--binary", "target/release/dummy_bin",
+                "--kind", "cargo",
+            ]
+            # Build at sha1 (not HEAD sha2!)
+            r1 = subprocess.run([*base_cmd, "--commit", sha1], env=env3, capture_output=True, text=True)
+            self.assertEqual(r1.returncode, 0, r1.stderr)
+            self.assertIn("(built)", r1.stdout)
+            self.assertEqual(
+                subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout_dir, text=True).strip(),
+                sha1,
+            )
+            self.assertIn("--locked", build_log.read_text(encoding="utf-8"))
+
+            # Second call at sha1 hits cache without invoking cargo build again.
+            r2 = subprocess.run([*base_cmd, "--commit", sha1], env=env3, capture_output=True, text=True)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            self.assertIn("(cached)", r2.stdout)
+            self.assertEqual(len(build_log.read_text(encoding="utf-8").splitlines()), 1)
+
+            # Untracked file in checkout invalidates cache and triggers clean rebuild.
+            (checkout_dir / "injected.rs").write_text("// dirty\n", encoding="utf-8")
+            r2b = subprocess.run([*base_cmd, "--commit", sha1], env=env3, capture_output=True, text=True)
+            self.assertEqual(r2b.returncode, 0, r2b.stderr)
+            self.assertIn("(built)", r2b.stdout)
+            self.assertFalse((checkout_dir / "injected.rs").exists())
+            self.assertEqual(len(build_log.read_text(encoding="utf-8").splitlines()), 2)
+
+            # Bumping pin to sha2 invalidates cache and rebuilds at sha2.
+            r3 = subprocess.run([*base_cmd, "--commit", sha2], env=env3, capture_output=True, text=True)
+            self.assertEqual(r3.returncode, 0, r3.stderr)
+            self.assertIn("(built)", r3.stdout)
+            self.assertEqual(
+                subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout_dir, text=True).strip(),
+                sha2,
+            )
+            self.assertEqual(len(build_log.read_text(encoding="utf-8").splitlines()), 3)
+
+            # Build failure exits non-zero and writes a visible step summary.
+            env_fail = dict(env3, FAKE_CARGO_FAIL="1")
+            r4 = subprocess.run([*base_cmd, "--commit", sha1], env=env_fail, capture_output=True, text=True)
+            self.assertNotEqual(r4.returncode, 0)
+            self.assertIn("cargo build --release --locked failed", r4.stderr)
+            self.assertIn("cargo build --release --locked failed", summary3.read_text(encoding="utf-8"))
 
 
 class AggregateExternalCheckTests(unittest.TestCase):

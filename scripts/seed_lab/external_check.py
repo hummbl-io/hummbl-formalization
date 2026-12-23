@@ -145,6 +145,8 @@ MODULES = [
     "HummblFormalization.TransformationAlgebra",
 ]
 
+EXTERNAL_CHECKER_NAMES = ("nanoda", "kernel", "sokonanoda")
+
 EXE = ".exe" if os.name == "nt" else ""
 
 ARENA_DIR = EXT_DIR / "arena-tests"
@@ -484,8 +486,27 @@ def render_timing_markdown(report: dict) -> str:
             f"Modules: {summary.get('passed', 0)} passed, "
             f"{summary.get('skipped', 0)} skipped, {summary.get('failed', 0)} failed"
         )
+    checkers_info = report.get("checkers")
+    if isinstance(checkers_info, dict):
+        active = checkers_info.get("active") or []
+        chk_desc = (
+            "leanchecker + " + " + ".join(active)
+            if active
+            else "leanchecker only"
+        )
+        overview_parts.append(f"Checkers: {chk_desc}")
     lines.append(" | ".join(overview_parts))
     lines.append("")
+
+    if isinstance(checkers_info, dict) and checkers_info.get("missing_required"):
+        missing_str = ", ".join(f"`{c}`" for c in checkers_info["missing_required"])
+        active_list = checkers_info.get("active") or []
+        active_str = ", ".join(f"`{c}`" for c in active_list) if active_list else "none"
+        lines.append(
+            f"> **Coverage Failure:** required external checker(s) unavailable: "
+            f"{missing_str} (active file-based checkers: {active_str})."
+        )
+        lines.append("")
 
     if isinstance(warn_s, (int, float)) and warn_s > 0 and total_s >= warn_s:
         lines.append(
@@ -771,6 +792,14 @@ def main() -> int:
     ap.add_argument("--require-module", action="append", choices=MODULES, default=[],
                     help="require an external verdict for this module (repeatable)")
     ap.add_argument(
+        "--require-checker",
+        action="append",
+        choices=EXTERNAL_CHECKER_NAMES,
+        default=[],
+        help="require an external file-based checker to be available (repeatable); "
+        "fails visibly if unavailable instead of silently reducing coverage",
+    )
+    ap.add_argument(
         "--timing-json",
         help="write structured per-phase and per-module timing telemetry to PATH",
     )
@@ -831,6 +860,22 @@ def main() -> int:
             return None
         return max(MIN_SUBPROCESS_TIMEOUT_SECONDS, min(default, int(remaining)))
 
+    # File-based checkers: take an export path, no module/LEAN_PATH context.
+    # Usable on our module exports AND on raw arena test files.
+    nanoda = find_nanoda(args.nanoda)
+    kernel_bin = find_kernel(args.kernel)
+    soko = find_sokonanoda(args.sokonanoda)
+    available_checkers = {
+        "nanoda": nanoda,
+        "kernel": kernel_bin,
+        "sokonanoda": soko,
+    }
+    active_checkers = [name for name in EXTERNAL_CHECKER_NAMES if available_checkers[name]]
+    required_checkers = list(dict.fromkeys(args.require_checker))
+    missing_required_checkers = [
+        name for name in required_checkers if not available_checkers.get(name)
+    ]
+
     def _build_report(*, complete: bool, phase: str, exit_code: int | None) -> dict:
         total_wall_s = max(0.0, time.monotonic() - run_t0)
         cur_modules_wall = (
@@ -847,6 +892,11 @@ def main() -> int:
             "total_wall_s": round(total_wall_s, 3),
             "warn_seconds": args.warn_seconds,
             "step_budget_seconds": args.step_budget_seconds,
+            "checkers": {
+                "active": active_checkers,
+                "required": required_checkers,
+                "missing_required": missing_required_checkers,
+            },
             "soundness": soundness_timings,
             "aggregate": aggregate_timings,
             "modules_wall_s": round(cur_modules_wall, 3),
@@ -880,11 +930,16 @@ def main() -> int:
             summary_md=args.summary_md,
         )
 
-    # File-based checkers: take an export path, no module/LEAN_PATH context.
-    # Usable on our module exports AND on raw arena test files.
-    nanoda = find_nanoda(args.nanoda)
-    kernel_bin = find_kernel(args.kernel)
-    soko = find_sokonanoda(args.sokonanoda)
+    if missing_required_checkers:
+        active_desc = ", ".join(active_checkers) if active_checkers else "none"
+        print(
+            f"EXTERNAL CHECK FAIL: required external checker(s) unavailable: "
+            f"{', '.join(missing_required_checkers)} "
+            f"(active file-based checkers: {active_desc}; refusing reduced coverage)",
+            file=sys.stderr,
+        )
+        _emit_timings(2)
+        return 2
 
     def _stdin_checker(binary: str, cfg: Path, **kw):
         def fn(p: Path, t: int = 3600) -> int:
