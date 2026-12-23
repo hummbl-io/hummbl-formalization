@@ -60,6 +60,29 @@ Every statement's `bibliography_claim_id` must resolve to a claim in
 `research/claims-index.json` — the informal prose the statement is
 asserted to formalize. `TBD` is rejected by `admit.py`.
 
+## Statement metadata fields
+
+Each frozen statement record carries these fields in addition to the
+validated ones above:
+
+- `kind` — `theorem`, or `frontier` for open-frontier proposition records.
+- `name` — the declaration name; `admit.py` resolves it for the axiom
+  manifest.
+- `formal_result` — `proved` | `refuted` | `unresolved` (see Status
+  dimensions).
+- `domain` — a subject-domain taxonomy token. Every manifest records
+  `"ARC"`; no in-repo or fleet definition of this token has been located,
+  and no script validates it. Treat it as metadata-not-yet-anchored until
+  a canonical definition is supplied.
+- `evidence_tier` — uniformly `mechanically_verified` (machine-checked by
+  the Lean kernel; not a novelty or model claim).
+- `claim_nature` — uniformly `theory` (a formal/theoretical claim, not an
+  empirical measurement).
+
+`kind`, `name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms`
+are validated by `admit.py`. `domain`, `evidence_tier`, and `claim_nature`
+are recorded but not validated by any script.
+
 ## Claim freeze
 
 If the statement, definitions, domain, assumptions, or equivalence
