@@ -136,6 +136,18 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/AshbyFiniteVariety.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "RecursionExhibit.lean",
+        "admitted": ROOT / "research" / "recursion-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RecursionExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "PipelineAlgebra.lean",
+        "admitted": ROOT / "research" / "pipeline-algebra" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/PipelineAlgebra.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "QuorumConsensusExhibit.lean",
         "admitted": ROOT / "research" / "quorum-consensus-exhibit" / "admitted.json",
         "schema": SCHEMA,
