@@ -1,7 +1,7 @@
 import Init
 
 /-!
-# Task DAG exhibit — deadlock freedom, topological schedules, and prefix-closed execution
+# Task DAG exhibit — acyclic dependencies, topological ordering, and prefix-closed schedules
 
 Formalization exhibit for HUMMBL multi-agent workflow orchestration and DAG
 scheduling (`MISSION.md`: "governance *when stated as theorems*"). Models a
@@ -13,29 +13,39 @@ schedules (`LevelNonDecreasing`).
 
 ## Main results
 
-1. **Strict prerequisite acyclicity & deadlock freedom**: every transitive
-   prerequisite chain `Prereq g u v` strictly increases topological level
-   (`prereq_level_lt`), ruling out self-dependencies (`no_circular_dependency`),
-   mutual deadlocks (`no_mutual_deadlock`), and general three-task cycles
+1. **Strict prerequisite acyclicity**: every transitive prerequisite chain
+   `Prereq g u v` strictly increases topological level (`prereq_level_lt`),
+   ruling out self-dependencies (`no_circular_dependency`), mutual dependency
+   cycles (`no_mutual_deadlock`), and general three-task cycles
    (`no_three_cycle`).
-2. **Topological schedule validity**: in a `ValidSchedule g sched`, whenever
-   task `v` appears at index `j` and `u` appears at index `i` with `Prereq g u v`,
-   `u` executes strictly earlier (`i < j`); empty and singleton schedules are
-   valid (`validSchedule_nil`, `validSchedule_singleton`); every prefix of a
-   valid schedule is valid (`validSchedule_take_prefix`, `validSchedule_cons_tail`).
+2. **Topological schedule ordering**: in a `ValidSchedule g sched`, whenever
+   both a prerequisite `u` and dependent `v` appear in `sched` (`u` at index `i`,
+   `v` at index `j`), `u` executes strictly earlier (`i < j`). Note that
+   `ValidSchedule` constrains ordering only among tasks included in `sched` and
+   does not require omitted prerequisites to appear or have completed. Empty and
+   singleton schedules are valid (`validSchedule_nil`, `validSchedule_singleton`);
+   every prefix and tail of a valid schedule is valid (`validSchedule_prefix`,
+   `validSchedule_cons_tail`).
 3. **Level-ordered scheduling soundness**: any schedule sorted in non-decreasing
-   topological level order (`LevelNonDecreasing g sched`) is guaranteed to be a
-   `ValidSchedule` (`levelNonDecreasing_is_validSchedule`), providing a direct
-   constructive criterion for deadlock-free multi-agent dispatch ordering!
+   topological level order (`LevelNonDecreasing g sched`) satisfies
+   `ValidSchedule` (`levelNonDecreasing_is_validSchedule`), guaranteeing that no
+   included task precedes any included prerequisite. Safe dispatch additionally
+   requires all prerequisites outside the schedule to have completed.
 4. **Parallel batch (antichain) independence**: any two tasks at the same
    topological level (`g.level u = g.level v`) have neither `Prereq g u v` nor
-   `Prereq g v u` (`same_level_independent`), so tasks within any level wave
-   can be safely dispatched in parallel without violating dependencies!
+   `Prereq g v u` (`same_level_independent`), and any all-same-level batch
+   satisfies `ValidSchedule` in any order (`same_level_batch_valid`). These
+   results prove internal dependency independence within a level wave, not
+   dispatch readiness: safe parallel dispatch also requires all prerequisites
+   outside the batch to have completed.
 
 ## What this is NOT
 
 * Not a dynamic Kahn/DFS cycle-finding implementation over adjacency matrices
   or a distributed worker queue.
+* Not a completeness or readiness proof for partial schedules: `ValidSchedule`
+  checks ordering only among included tasks and does not require omitted
+  prerequisites to appear or have completed.
 * Not a claim that any sibling workflow runner compiles from this Lean model.
 * Init-only (no Mathlib). No `sorry`, `axiom`, `partial`, `unsafe`, or
   `native_decide`.
@@ -102,8 +112,10 @@ def taskAt : Schedule → Nat → Option Nat
   | t :: _, 0 => some t
   | _ :: rest, i + 1 => taskAt rest i
 
-/-- A schedule is topologically valid if no task is scheduled before any of
-    its prerequisites (`i ≤ j` with `u` at `i` and `v` at `j` implies `¬ Prereq g v u`). -/
+/-- A schedule is topologically valid if no included task is scheduled before any
+    of its included prerequisites (`i ≤ j` with `u` at `i` and `v` at `j` implies
+    `¬ Prereq g v u`). This constrains ordering only among tasks included in
+    `sched` and does not require omitted prerequisites to appear or complete. -/
 def ValidSchedule (g : TaskDag) (sched : Schedule) : Prop :=
   ∀ i j u v, i ≤ j → taskAt sched i = some u → taskAt sched j = some v → ¬ Prereq g v u
 
@@ -190,7 +202,9 @@ theorem levelNonDecreasing_cons (g : TaskDag) (hd : Nat) (tl : Schedule)
     | succ j' => exact htl i' j' u v (Nat.le_of_succ_le_succ hle) hi hj
 
 /-- All-same-level wave batch: any schedule whose tasks all share the same
-    level `k` is level-sorted and hence valid in ANY execution order. -/
+    level `k` is level-sorted and hence satisfies `ValidSchedule` in any
+    execution order (internal dependency independence only; safe dispatch
+    additionally requires all prerequisites outside the batch to have completed). -/
 theorem same_level_batch_valid (g : TaskDag) (sched : Schedule) (k : Nat)
     (hsame : ∀ i u, taskAt sched i = some u → g.level u = k) :
     ValidSchedule g sched := by
