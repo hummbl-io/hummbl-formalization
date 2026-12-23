@@ -13,6 +13,37 @@ import ci_timing_report as timing_report
 import external_check as external
 
 
+def _make_ndjson(*const_names: str) -> bytes:
+    """Build minimal valid lean4export v3.1.0 NDJSON declaring each dotted name."""
+    lines = ['{"meta":{"exporter":{"name":"lean4export","version":"3.1.0"},"format":{"version":"3.1.0"}}}']
+    name_ids: dict[tuple[str, ...], int] = {(): 0}
+    next_id = 1
+
+    def intern(parts: tuple[str, ...]) -> int:
+        nonlocal next_id
+        if parts in name_ids:
+            return name_ids[parts]
+        pre = intern(parts[:-1])
+        nid = next_id
+        next_id += 1
+        name_ids[parts] = nid
+        seg = parts[-1]
+        if seg.isdigit():
+            lines.append(json.dumps({"in": nid, "num": {"pre": pre, "i": int(seg)}}))
+        else:
+            lines.append(json.dumps({"in": nid, "str": {"pre": pre, "str": seg}}))
+        return nid
+
+    for cname in const_names:
+        nid = intern(tuple(cname.split(".")))
+        lines.append(json.dumps({"thm": {"all": [nid], "levelParams": [], "name": nid, "type": 0, "value": 0}}))
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+BUILT_NDJSON = _make_ndjson("Built.thm1")
+AGG_AB_NDJSON = _make_ndjson("BuiltA.thm1", "BuiltB.thm1")
+
+
 class ExternalCheckTimingTests(unittest.TestCase):
     def setUp(self):
         self.stack = ExitStack()
@@ -41,7 +72,7 @@ class ExternalCheckTimingTests(unittest.TestCase):
     def _run_check(self, *args, reject_bad=True, runner=None):
         def default_run(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"export-bytes")
+                kwargs["stdout"].write(BUILT_NDJSON)
             rejected = cmd[0] == "kernel" and Path(cmd[1]).parent.name == "bad" and reject_bad
             return subprocess.CompletedProcess(cmd, int(rejected), b"", b"")
 
@@ -95,7 +126,7 @@ class ExternalCheckTimingTests(unittest.TestCase):
 
         by_mod = {m["module"]: m for m in data["modules"]}
         self.assertEqual(by_mod["Built"]["status"], "pass")
-        self.assertEqual(by_mod["Built"]["export_bytes"], len(b"export-bytes"))
+        self.assertEqual(by_mod["Built"]["export_bytes"], len(BUILT_NDJSON))
         self.assertIn("kernel", by_mod["Built"]["checkers_s"])
         self.assertEqual(by_mod["Optional"]["status"], "skip")
 
@@ -154,10 +185,22 @@ class AggregateExternalCheckTests(unittest.TestCase):
             self.stack.enter_context(patch.object(external, name, value))
         self.stack.enter_context(patch.object(external.shutil, "which", return_value="lake"))
 
-    def _run_agg(self, *args, runner):
+    def _run_agg(self, *args, runner, inspect_result="default"):
         stdout = io.StringIO()
         stderr = io.StringIO()
+        if inspect_result == "default":
+            def fake_inspect(mods, *, timeout=3600):
+                return {
+                    "expected_theorems": {m: {f"{m}.thm1"} for m in mods},
+                    "colliding_modules": set(),
+                    "collisions": {},
+                }
+        elif callable(inspect_result):
+            fake_inspect = inspect_result
+        else:
+            fake_inspect = lambda mods, *, timeout=3600: inspect_result
         with patch.object(external, "run", runner), \
+             patch.object(external, "inspect_module_constants", side_effect=fake_inspect), \
              patch.object(sys, "argv", ["external_check.py", "--exporter", str(self.binary), "--aggregate", *args]), \
              redirect_stdout(stdout), redirect_stderr(stderr):
             rc = external.main()
@@ -169,7 +212,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
         def runner(cmd, **kwargs):
             calls.append((cmd, kwargs.get("env")))
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"agg-export-payload")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         timing_json = self.root / "reports" / "timing.json"
@@ -200,7 +243,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertTrue(data["complete"])
         self.assertEqual(data["aggregate"]["status"], "pass")
         self.assertEqual(data["aggregate"]["covered_modules"], ["BuiltA", "BuiltB"])
-        self.assertEqual(data["aggregate"]["export_bytes"], len(b"agg-export-payload"))
+        self.assertEqual(data["aggregate"]["export_bytes"], len(AGG_AB_NDJSON))
         self.assertEqual(
             data["summary"],
             {"passed": 2, "skipped": 1, "failed": 0, "failure_messages": 0},
@@ -210,7 +253,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
     def test_aggregate_falls_back_to_per_module_to_isolate_rejection(self):
         def runner(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             if cmd[0] == "kernel":
                 p = Path(cmd[1]).name
                 if p == f"{external.AGGREGATE_MODULE}.export" or p == "BuiltB.export":
@@ -235,7 +278,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
             if len(cmd) >= 3 and cmd[2] == "lean":
                 return subprocess.CompletedProcess(cmd, 1, b"", b"compile failed")
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"per-mod-export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         rc, stdout, _ = self._run_agg("--require-module", "BuiltA", "--require-module", "BuiltB", runner=runner)
@@ -249,7 +292,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
             if len(cmd) >= 4 and cmd[2] == "leanchecker" and cmd[3] == "BuiltB":
                 return subprocess.CompletedProcess(cmd, 1, b"", b"bad olean")
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         rc, stdout, stderr = self._run_agg(runner=runner)
@@ -260,19 +303,19 @@ class AggregateExternalCheckTests(unittest.TestCase):
     def test_aggregate_keep_exports_publishes_only_on_success(self):
         def runner(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"agg-bytes")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         rc, _, _ = self._run_agg("--keep-exports", runner=runner)
         self.assertEqual(rc, 0)
         kept = self.root / f"{external.AGGREGATE_MODULE}.export"
         self.assertTrue(kept.is_file())
-        self.assertEqual(kept.read_bytes(), b"agg-bytes")
+        self.assertEqual(kept.read_bytes(), AGG_AB_NDJSON)
 
     def test_failed_module_count_deduplicates_multiple_diagnostics(self):
         def runner(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             if cmd[0] == "kernel":
                 p = Path(cmd[1]).name
                 if p in (f"{external.AGGREGATE_MODULE}.export", "BuiltB.export"):
@@ -321,7 +364,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
                 return subprocess.CompletedProcess(cmd, 1, b"", b"compile fail")
             if "stdout" in kwargs:
                 now[0] += 2.0
-                kwargs["stdout"].write(b"export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
                 if cmd[-1] == "BuiltB":
                     return subprocess.CompletedProcess(cmd, 1, b"", b"export fail")
                 return subprocess.CompletedProcess(cmd, 0, b"", b"")
@@ -360,7 +403,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
                 now[0] += 5.0
                 return subprocess.CompletedProcess(cmd, 0, b"", b"")
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
                 now[0] += 10.0
                 return subprocess.CompletedProcess(cmd, 0, b"", b"")
             if cmd[0] == "kernel":
@@ -382,11 +425,9 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertEqual(len(kernel_timeouts), 1)
         self.assertIsNotNone(kernel_timeouts[0])
         self.assertLessEqual(kernel_timeouts[0], 240)
-        # Fallback should halt immediately without re-exporting BuiltA or BuiltB
-        export_targets = [target for c0, target, _ in seen_timeouts if target in ("BuiltA", "BuiltB") and c0 != "kernel"]
         # Only leanchecker ran on BuiltA/BuiltB; no per-module export started after budget exhaustion
         export_cmds = [cmd_end for c0, cmd_end, _ in seen_timeouts if cmd_end in ("BuiltA", "BuiltB")]
-        self.assertEqual(len(export_cmds), 2)  # exactly the two leanchecker calls
+        self.assertEqual(len(export_cmds), 2)
         self.assertIn("BUDGET STOP:", stdout)
         self.assertIn("incomplete verification", stderr)
         data = json.loads(timing_json.read_text(encoding="utf-8"))
@@ -405,7 +446,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
                 observed_checkpoints.append((snap.get("complete"), snap.get("phase"), snap.get("exit_code")))
                 self.assertFalse(summary_md.exists(), "summary_md must not be appended during checkpoints")
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"agg-export")
+                kwargs["stdout"].write(AGG_AB_NDJSON)
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         rc, _, _ = self._run_agg(
@@ -421,6 +462,125 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertEqual(final["exit_code"], 0)
         md = summary_md.read_text(encoding="utf-8")
         self.assertEqual(md.count("## External Kernel Check Timing"), 1)
+
+    def test_aggregate_isolates_shared_constant_collision_in_both_import_orders(self):
+        """Regression test for P1 (Lean Environment.subsumesInfo collision masking):
+        BadMod and GoodMod both declare Shared.foo. Regardless of import order,
+        both must be isolated to per-module checks so BadMod is rejected."""
+        for order in (["BadMod", "GoodMod", "Clean1", "Clean2"], ["GoodMod", "BadMod", "Clean1", "Clean2"]):
+            with self.subTest(order=order):
+                paths = {m: self.binary for m in order}
+                exported_targets = []
+
+                def runner(cmd, **kwargs):
+                    if "stdout" in kwargs:
+                        target = cmd[-1]
+                        exported_targets.append(target)
+                        if target == external.AGGREGATE_MODULE:
+                            kwargs["stdout"].write(_make_ndjson("Clean1.thm1", "Clean2.thm1"))
+                        elif target == "BadMod":
+                            kwargs["stdout"].write(_make_ndjson("Shared.foo", "BadOnly.uses"))
+                        elif target == "GoodMod":
+                            kwargs["stdout"].write(_make_ndjson("Shared.foo"))
+                        else:
+                            kwargs["stdout"].write(_make_ndjson(f"{target}.thm1"))
+                        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+                    if cmd[0] == "kernel":
+                        # Per-module BadMod is rejected; aggregate (Clean1+Clean2) and GoodMod pass.
+                        if Path(cmd[1]).name == "BadMod.export":
+                            return subprocess.CompletedProcess(cmd, 1, b"", b"")
+                        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+                    return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+                def fake_inspect(mods, *, timeout=3600):
+                    return {
+                        "expected_theorems": {
+                            "BadMod": {"Shared.foo", "BadOnly.uses"},
+                            "GoodMod": {"Shared.foo"},
+                            "Clean1": {"Clean1.thm1"},
+                            "Clean2": {"Clean2.thm1"},
+                        },
+                        "colliding_modules": {"BadMod", "GoodMod"},
+                        "collisions": {"Shared.foo": ["BadMod", "GoodMod"]},
+                    }
+
+                with patch.object(external, "MODULES", order), \
+                     patch.object(external, "olean_path", paths.get):
+                    rc, stdout, stderr = self._run_agg(runner=runner, inspect_result=fake_inspect)
+
+                self.assertEqual(rc, 1)
+                self.assertIn("AGGREGATE COLLISION:", stdout)
+                self.assertIn("BadMod: kernel verdict=reject", stderr)
+                self.assertIn("PASS GoodMod", stdout)
+                self.assertIn(f"PASS {external.AGGREGATE_MODULE} (covers 2 modules)", stdout)
+                # Colliding modules ran individually; clean pair ran via aggregate.
+                self.assertIn("BadMod", exported_targets)
+                self.assertIn("GoodMod", exported_targets)
+                self.assertIn(external.AGGREGATE_MODULE, exported_targets)
+
+    def test_aggregate_fails_closed_when_constant_inspection_fails(self):
+        exported = []
+
+        def runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                exported.append(cmd[-1])
+                kwargs["stdout"].write(_make_ndjson(f"{cmd[-1]}.thm1"))
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc, stdout, _ = self._run_agg(runner=runner, inspect_result=None)
+        self.assertEqual(rc, 0)
+        self.assertIn("AGGREGATE FALLBACK:", stdout)
+        self.assertNotIn(external.AGGREGATE_MODULE, exported)
+        self.assertEqual(exported, ["BuiltA", "BuiltB"])
+
+    def test_empty_and_incomplete_exports_rejected_even_when_checkers_return_zero(self):
+        """Regression test for P2: nanoda/kernel return rc=0 on 0-byte exports;
+        both empty and theorem-missing exports must fail."""
+        def empty_runner(cmd, **kwargs):
+            # Writes 0 bytes to export; kernel returns rc=0 (simulating real nanoda/kernel).
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        # 1. Aggregate mode rejects 0-byte export (both aggregate and per-module fallback fail).
+        rc_agg, _, stderr_agg = self._run_agg(runner=empty_runner)
+        self.assertEqual(rc_agg, 1)
+        self.assertIn("export file is empty (0 bytes)", stderr_agg)
+
+        # 2. Per-module mode rejects 0-byte export.
+        stdout_pm = io.StringIO()
+        stderr_pm = io.StringIO()
+        with patch.object(external, "run", empty_runner), \
+             patch.object(sys, "argv", ["external_check.py", "--exporter", str(self.binary)]), \
+             redirect_stdout(stdout_pm), redirect_stderr(stderr_pm):
+            rc_pm = external.main()
+        self.assertEqual(rc_pm, 1)
+        self.assertIn("export file is empty (0 bytes)", stderr_pm.getvalue())
+
+        # 3. Non-empty export missing BuiltB's expected theorem must be rejected.
+        def missing_thm_runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(_make_ndjson("BuiltA.thm1"))  # missing BuiltB.thm1
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc_miss, _, stderr_miss = self._run_agg(runner=missing_thm_runner)
+        self.assertEqual(rc_miss, 1)
+        self.assertIn("BuiltB: export missing 1 expected theorem/axiom(s): BuiltB.thm1", stderr_miss)
+
+    def test_verify_export_contents_handles_inductive_and_numeric_names(self):
+        exp = self.root / "rich.export"
+        lines = [
+            json.dumps({"in": 1, "str": {"pre": 0, "str": "Foo"}}),
+            json.dumps({"in": 2, "num": {"pre": 1, "i": 0}}),
+            json.dumps({"in": 3, "str": {"pre": 2, "str": "bar"}}),
+            json.dumps({"in": 4, "str": {"pre": 1, "str": "MyInd"}}),
+            json.dumps({"in": 5, "str": {"pre": 4, "str": "mk"}}),
+            json.dumps({"axiom": {"name": 3, "levelParams": [], "type": 0, "isUnsafe": False}}),
+            json.dumps({"inductive": {"types": [{"name": 4}], "ctors": [{"name": 5}], "recs": []}}),
+        ]
+        exp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.assertIsNone(external.verify_export_contents(exp, {"Foo.0.bar", "Foo.MyInd", "Foo.MyInd.mk"}))
+        err = external.verify_export_contents(exp, {"Foo.0.bar", "Foo.Missing"})
+        self.assertIsNotNone(err)
+        self.assertIn("Foo.Missing", err)
 
 
 class CiTimingReportTests(unittest.TestCase):

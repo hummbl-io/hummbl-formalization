@@ -43,6 +43,85 @@ TIMING_SCHEMA = "seed-lab.external-check-timing.v0.1"
 AGGREGATE_MODULE = "HummblExternalAggregate"
 BUDGET_RESERVE_SECONDS = 60.0
 MIN_SUBPROCESS_TIMEOUT_SECONDS = 5
+_NDJSON_FAST_THRESHOLD_BYTES = 1024 * 1024
+_NDJSON_RELEVANT_PREFIXES = (
+    b'{"in":',
+    b'{"thm":',
+    b'{"def":',
+    b'{"axiom":',
+    b'{"opaque":',
+    b'{"quot":',
+    b'{"inductive":',
+)
+
+_INSPECT_CONSTANTS_LEAN = """import Lean.Environment
+open Lean
+
+def isStdlibMod (m : Name) : Bool :=
+  match m.getRoot with
+  | .str .anonymous s => s == "Init" || s == "Std" || s == "Lean"
+  | _ => false
+
+partial def collectReachableNonStd (start : Name) (edges : Std.HashMap Name (Array Name)) :
+    Std.HashSet Name :=
+  let rec go (queue : List Name) (seen : Std.HashSet Name) : Std.HashSet Name :=
+    match queue with
+    | [] => seen
+    | m :: rest =>
+      if seen.contains m then go rest seen
+      else
+        let seen' := if isStdlibMod m then seen else seen.insert m
+        let next := (edges.getD m #[]).toList.filter fun dep => !isStdlibMod dep && !seen'.contains dep
+        go (next ++ rest) seen'
+  go [start] {}
+
+partial def main (args : List String) : IO Unit := do
+  Lean.initSearchPath (<- Lean.findSysroot)
+  let targets := args.map fun s => (s.splitOn ".").foldl Name.mkStr Name.anonymous
+  let mut visited : Std.HashSet Name := {}
+  let mut queue : List Name := targets
+  let mut edges : Std.HashMap Name (Array Name) := {}
+  let mut declOwners : Std.HashMap Name (List Name) := {}
+  while !queue.isEmpty do
+    match queue with
+    | [] => break
+    | m :: rest =>
+      queue := rest
+      if visited.contains m then continue
+      visited := visited.insert m
+      let olean <- Lean.findOLean m
+      let (modData, _) <- Lean.readModuleData olean
+      let impMods := modData.imports.map (·.module)
+      edges := edges.insert m impMods
+      let isTarget := targets.contains m
+      for i in [:modData.constNames.size] do
+        let c := modData.constNames[i]!
+        declOwners := declOwners.insert c (m :: declOwners.getD c [])
+        if isTarget && !c.isInternal then
+          let ci := modData.constants[i]!
+          match ci with
+          | .thmInfo _ => IO.println s!"EXPORTED\\t{m}\\t{c}"
+          | .axiomInfo val =>
+            if !val.isUnsafe then
+              IO.println s!"EXPORTED\\t{m}\\t{c}"
+          | _ => pure ()
+      if isTarget then
+        IO.println s!"TARGET_OK\\t{m}\\t{modData.constNames.size}"
+      for imp in impMods do
+        if !visited.contains imp then
+          queue := imp :: queue
+  let targetClosures := targets.map fun t => (t, collectReachableNonStd t edges)
+  for (c, owners) in declOwners.toList do
+    if owners.length > 1 && owners.any (fun o => !isStdlibMod o) then
+      let nonStdOwners := owners.filter fun o => !isStdlibMod o
+      let hitTargets := targetClosures.filterMap fun (t, cl) =>
+        if nonStdOwners.any cl.contains then some (toString t) else none
+      if !hitTargets.isEmpty then
+        let ts := String.intercalate "," hitTargets
+        let os := String.intercalate "," (owners.map toString)
+        IO.println s!"COLLISION\\t{c}\\t{ts}\\t{os}"
+  IO.println "INSPECT_OK"
+"""
 
 MODULES = [
     "HummblFormalization.SeedLab",
@@ -116,6 +195,151 @@ def module_importable(module: str) -> bool:
         input=f"import {module}\n", capture_output=True, encoding="utf-8",
     )
     return proc.returncode == 0
+
+
+def inspect_module_constants(
+    modules: list[str],
+    *,
+    timeout: int = 3600,
+) -> dict | None:
+    """Inspect compiled .olean files directly via Lean.readModuleData.
+
+    Returns a dict with:
+      - expected_theorems: dict[module, set[const_name]] of non-internal,
+        non-unsafe theorems/axioms declared directly by each module.
+      - colliding_modules: set[module] of target modules whose non-stdlib
+        closure shares any constant name with another module (guarding against
+        Lean's Environment.subsumesInfo silently merging duplicate declarations
+        across aggregated imports).
+      - collisions: dict[const_name, list[owner_module]].
+
+    Returns None on any inspection failure so callers fail closed.
+    """
+    if not modules:
+        return {
+            "expected_theorems": {},
+            "colliding_modules": set(),
+            "collisions": {},
+        }
+    lake_bin = os.environ.get("LAKE", "lake")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="inspect-constants-", dir=OUT_DIR) as tmp_dir:
+        script_path = Path(tmp_dir) / "inspect_constants.lean"
+        script_path.write_text(_INSPECT_CONSTANTS_LEAN, encoding="utf-8", newline="\n")
+        proc = run_module_command(
+            [lake_bin, "env", "lean", "--run", str(script_path), *modules],
+            capture_output=True,
+            timeout=timeout,
+        )
+    if proc.returncode != 0:
+        return None
+    stdout = proc.stdout.decode("utf-8", errors="replace") if isinstance(proc.stdout, bytes) else str(proc.stdout)
+    expected_theorems: dict[str, set[str]] = {m: set() for m in modules}
+    colliding_modules: set[str] = set()
+    collisions: dict[str, list[str]] = {}
+    targets_ok: set[str] = set()
+    inspect_ok = False
+    for line in stdout.splitlines():
+        if line == "INSPECT_OK":
+            inspect_ok = True
+            continue
+        parts = line.split("\t")
+        if not parts:
+            continue
+        tag = parts[0]
+        if tag == "TARGET_OK" and len(parts) >= 3:
+            targets_ok.add(parts[1])
+        elif tag == "EXPORTED" and len(parts) >= 3:
+            mod, cname = parts[1], parts[2]
+            if mod in expected_theorems:
+                expected_theorems[mod].add(cname)
+        elif tag == "COLLISION" and len(parts) >= 4:
+            cname = parts[1]
+            hit_targets = [t for t in parts[2].split(",") if t]
+            owners = [o for o in parts[3].split(",") if o]
+            colliding_modules.update(t for t in hit_targets if t in expected_theorems)
+            collisions[cname] = owners
+    if not inspect_ok or not set(modules).issubset(targets_ok):
+        return None
+    return {
+        "expected_theorems": expected_theorems,
+        "colliding_modules": colliding_modules,
+        "collisions": collisions,
+    }
+
+
+def _resolve_ndjson_name(names: dict[int, str], idx: object) -> str | None:
+    if isinstance(idx, int) and idx in names:
+        return names[idx]
+    return None
+
+
+def verify_export_contents(
+    export_path: Path,
+    expected_constants: set[str] | None = None,
+) -> str | None:
+    """Verify an NDJSON export is non-empty, declares constants, and contains
+    every required module theorem/axiom.
+
+    External checkers (nanoda, kernel) return rc=0 on a zero-byte file; this
+    check prevents an empty or truncated export from approving any module.
+    Returns None when valid, or an error description string on failure.
+    """
+    if not export_path.is_file():
+        return "export file is missing"
+    size = export_path.stat().st_size
+    if size == 0:
+        return "export file is empty (0 bytes)"
+    use_prefix_filter = size >= _NDJSON_FAST_THRESHOLD_BYTES
+    names: dict[int, str] = {0: ""}
+    declared: set[str] = set()
+    try:
+        with open(export_path, "rb") as fh:
+            for raw_line in fh:
+                if use_prefix_filter and not raw_line.startswith(_NDJSON_RELEVANT_PREFIXES):
+                    continue
+                stripped = raw_line.strip()
+                if not stripped:
+                    continue
+                obj = json.loads(stripped.decode("utf-8"))
+                if not isinstance(obj, dict):
+                    return "export contains non-object NDJSON line"
+                if "in" in obj:
+                    nid = obj["in"]
+                    if isinstance(nid, int):
+                        if "str" in obj and isinstance(obj["str"], dict):
+                            pre = names.get(obj["str"].get("pre", 0), "")
+                            seg = obj["str"].get("str", "")
+                            names[nid] = f"{pre}.{seg}" if pre else str(seg)
+                        elif "num" in obj and isinstance(obj["num"], dict):
+                            pre = names.get(obj["num"].get("pre", 0), "")
+                            num = obj["num"].get("i", obj["num"].get("num", ""))
+                            names[nid] = f"{pre}.{num}" if pre else str(num)
+                    continue
+                for decl_key in ("thm", "def", "axiom", "opaque", "quot"):
+                    if decl_key in obj and isinstance(obj[decl_key], dict):
+                        cname = _resolve_ndjson_name(names, obj[decl_key].get("name"))
+                        if cname:
+                            declared.add(cname)
+                if "inductive" in obj and isinstance(obj["inductive"], dict):
+                    ind = obj["inductive"]
+                    for group_key in ("types", "ctors", "recs"):
+                        for entry in ind.get(group_key) or ():
+                            if isinstance(entry, dict):
+                                cname = _resolve_ndjson_name(names, entry.get("name"))
+                                if cname:
+                                    declared.add(cname)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return f"invalid lean4export NDJSON ({exc})"
+    if not declared:
+        return "export contains no constant declarations"
+    if expected_constants:
+        missing = sorted(expected_constants - declared)
+        if missing:
+            preview = ", ".join(missing[:5])
+            extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
+            return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
+    return None
 
 
 def find_nanoda(override: str | None) -> str | None:
@@ -805,6 +1029,7 @@ def main() -> int:
             *,
             prechecked_probe_s: float | None = None,
             prechecked_lc_s: float | None = None,
+            expected_constants: set[str] | None = None,
             enforce_budget: bool = False,
             checkpoint_phase: str = "modules",
         ) -> bool:
@@ -902,6 +1127,15 @@ def main() -> int:
                         failed_modules.add(module)
                         failures.append(f"{module}: lean4export exited {p.returncode}")
                         mod_rec["status"] = "fail"
+                    mod_rec["total_s"] = _finish_total()
+                    module_timings.append(mod_rec)
+                    _checkpoint_timings(checkpoint_phase)
+                    return True
+                export_err = verify_export_contents(export, expected_constants=expected_constants)
+                if export_err is not None:
+                    failed_modules.add(module)
+                    failures.append(f"{module}: {export_err}")
+                    mod_rec["status"] = "fail"
                     mod_rec["total_s"] = _finish_total()
                     module_timings.append(mod_rec)
                     _checkpoint_timings(checkpoint_phase)
@@ -1108,225 +1342,330 @@ def main() -> int:
                         continue
                     leanchecked.append((module, probe_s, lc_s))
 
+                def _run_per_module_list(
+                    items: list[tuple[str, float, float]],
+                    *,
+                    expected_map: dict[str, set[str]],
+                    phase: str,
+                    label: str,
+                ) -> bool:
+                    for idx, (m, p_s, lc_s) in enumerate(items):
+                        if _subprocess_timeout() is None:
+                            unverified = [um for um, _, _ in items[idx:]]
+                            for um, up_s, ulc_s in items[idx:]:
+                                failed_modules.add(um)
+                                module_timings.append({
+                                    "module": um,
+                                    "status": "fail",
+                                    "import_probe_s": up_s,
+                                    "export_s": None,
+                                    "export_bytes": None,
+                                    "leanchecker_s": ulc_s,
+                                    "checkers_s": {},
+                                    "total_s": round(up_s + ulc_s, 3),
+                                })
+                            rem_s = max(0.0, (_remaining_budget_s() or 0.0))
+                            msg = (
+                                f"{label} halted due to insufficient remaining "
+                                f"step budget ({rem_s:.1f}s usable left of "
+                                f"{args.step_budget_seconds:.0f}s with "
+                                f"{BUDGET_RESERVE_SECONDS:.0f}s reserve); "
+                                f"incomplete verification for {len(unverified)} module(s): "
+                                f"{', '.join(unverified)}"
+                            )
+                            print(f"BUDGET STOP: {msg}", flush=True)
+                            failures.append(msg)
+                            _checkpoint_timings(phase)
+                            return False
+                        ok_budget = _check_single_module(
+                            m,
+                            prechecked_probe_s=p_s,
+                            prechecked_lc_s=lc_s,
+                            expected_constants=expected_map.get(m),
+                            enforce_budget=True,
+                            checkpoint_phase=phase,
+                        )
+                        if not ok_budget and idx + 1 < len(items):
+                            unverified = [um for um, _, _ in items[idx + 1:]]
+                            for um, up_s, ulc_s in items[idx + 1:]:
+                                failed_modules.add(um)
+                                module_timings.append({
+                                    "module": um,
+                                    "status": "fail",
+                                    "import_probe_s": up_s,
+                                    "export_s": None,
+                                    "export_bytes": None,
+                                    "leanchecker_s": ulc_s,
+                                    "checkers_s": {},
+                                    "total_s": round(up_s + ulc_s, 3),
+                                })
+                            msg = (
+                                f"{label} halted after step budget exhaustion; "
+                                f"incomplete verification for {len(unverified)} remaining "
+                                f"module(s): {', '.join(unverified)}"
+                            )
+                            print(f"BUDGET STOP: {msg}", flush=True)
+                            failures.append(msg)
+                            _checkpoint_timings(phase)
+                            return False
+                    return True
+
                 if len(leanchecked) == 1:
                     m0, p0, lc0 = leanchecked[0]
                     _check_single_module(m0, prechecked_probe_s=p0, prechecked_lc_s=lc0)
                 elif len(leanchecked) >= 2:
-                    # 3. Compile one temporary aggregator .olean and run lean4export +
-                    #    external checkers once over the shared Init + exhibits closure.
-                    agg_t0 = time.monotonic()
-                    covered = [m for m, _, _ in leanchecked]
-                    aggregate_timings = {
-                        "module": AGGREGATE_MODULE,
-                        "status": "running",
-                        "covered_modules": covered,
-                        "compile_s": None,
-                        "export_s": None,
-                        "export_bytes": None,
-                        "checkers_s": {},
-                        "total_s": 0.0,
-                        "reason": None,
-                    }
-                    _checkpoint_timings("aggregate")
-                    agg_ok = False
-                    agg_verdicts: list[str] = []
-                    with ExitStack() as outputs:
-                        agg_dir = Path(
-                            outputs.enter_context(
-                                TemporaryDirectory(prefix=f"{AGGREGATE_MODULE}-", dir=OUT_DIR)
-                            )
+                    # 3. Inspect each module's compiled constants before aggregating
+                    #    so duplicate names (which Lean merges via subsumesInfo) can
+                    #    never mask a bad proof in aggregate mode, and so we know the
+                    #    exact theorems/axioms every export must contain.
+                    insp_t0 = time.monotonic()
+                    insp_timeout = _subprocess_timeout()
+                    insp = (
+                        None
+                        if insp_timeout is None
+                        else inspect_module_constants(
+                            [m for m, _, _ in leanchecked], timeout=insp_timeout
                         )
-                        agg_src = agg_dir / f"{AGGREGATE_MODULE}.lean"
-                        agg_olean = agg_dir / f"{AGGREGATE_MODULE}.olean"
-                        agg_export = agg_dir / f"{AGGREGATE_MODULE}.export"
-                        agg_src.write_text(
-                            "\n".join(f"import {m}" for m in covered) + "\n",
-                            encoding="utf-8",
-                            newline="\n",
-                        )
-                        comp_timeout = _subprocess_timeout()
-                        if comp_timeout is None:
-                            aggregate_timings["reason"] = (
-                                "insufficient remaining step budget before aggregate compile"
-                            )
-                            p_comp = None
-                        else:
-                            comp_t0 = time.monotonic()
-                            p_comp = run_module_command(
-                                [lake_bin, "env", "lean", "-R", str(agg_dir), "-o", str(agg_olean), str(agg_src)],
-                                capture_output=True,
-                                timeout=comp_timeout,
-                            )
-                            aggregate_timings["compile_s"] = round(
-                                max(0.0, time.monotonic() - comp_t0), 3
-                            )
-                        if p_comp is not None and p_comp.returncode != 0:
-                            aggregate_timings["reason"] = f"lean -o exited {p_comp.returncode}"
-                        elif p_comp is not None:
-                            agg_env = dict(os.environ)
-                            agg_env["LEAN_PATH"] = (
-                                str(agg_dir)
-                                + (os.pathsep + agg_env["LEAN_PATH"] if agg_env.get("LEAN_PATH") else "")
-                            )
-                            exp_timeout = _subprocess_timeout()
-                            if exp_timeout is None:
-                                aggregate_timings["reason"] = (
-                                    "insufficient remaining step budget before aggregate export"
-                                )
-                                p_exp = None
-                            else:
-                                exp_t0 = time.monotonic()
-                                with open(agg_export, "wb") as fh:
-                                    p_exp = run_module_command(
-                                        [lake_bin, "env", str(exporter), AGGREGATE_MODULE],
-                                        stdout=fh,
-                                        env=agg_env,
-                                        timeout=exp_timeout,
-                                    )
-                                aggregate_timings["export_s"] = round(
-                                    max(0.0, time.monotonic() - exp_t0), 3
-                                )
-                            if agg_export.is_file():
-                                aggregate_timings["export_bytes"] = agg_export.stat().st_size
-                            if p_exp is not None and p_exp.returncode != 0:
-                                aggregate_timings["reason"] = f"lean4export exited {p_exp.returncode}"
-                            elif p_exp is not None:
-                                checker_errs: list[str] = []
-                                for name, fn in module_checkers.items():
-                                    chk_timeout = _subprocess_timeout()
-                                    if chk_timeout is None:
-                                        checker_errs.append(
-                                            f"insufficient remaining step budget before {name}"
-                                        )
-                                        break
-                                    chk_t0 = time.monotonic()
-                                    try:
-                                        rc = fn(agg_export, chk_timeout)
-                                    except subprocess.TimeoutExpired as exc:
-                                        aggregate_timings["checkers_s"][name] = round(
-                                            max(0.0, time.monotonic() - chk_t0), 3
-                                        )
-                                        checker_errs.append(f"{name} timed out after {exc.timeout}s")
-                                        continue
-                                    aggregate_timings["checkers_s"][name] = round(
-                                        max(0.0, time.monotonic() - chk_t0), 3
-                                    )
-                                    v = arena_verdict(rc)
-                                    agg_verdicts.append(f"{name}:{v}")
-                                    if v != "accept":
-                                        checker_errs.append(f"{name} verdict={v} (rc={rc})")
-                                if checker_errs:
-                                    aggregate_timings["reason"] = "; ".join(checker_errs)
-                                else:
-                                    agg_ok = True
-                                    if args.keep_exports:
-                                        outputs.callback(
-                                            agg_export.replace, OUT_DIR / agg_export.name
-                                        )
-                    aggregate_timings["total_s"] = round(
-                        max(0.0, time.monotonic() - agg_t0), 3
                     )
-                    if agg_ok:
-                        aggregate_timings["status"] = "pass"
-                        timing_bits = [
-                            f"compile={aggregate_timings['compile_s']:.1f}s",
-                            f"export={aggregate_timings['export_s']:.1f}s",
-                            *(f"{k}={v:.1f}s" for k, v in aggregate_timings["checkers_s"].items()),
-                        ]
-                        verdict_str = ", ".join(agg_verdicts) if agg_verdicts else "lean4export:ok"
-                        print(
-                            f"PASS {AGGREGATE_MODULE} (covers {len(covered)} modules) "
-                            f"[{verdict_str}] ({aggregate_timings['total_s']:.1f}s: "
-                            f"{', '.join(timing_bits)})",
-                            flush=True,
-                        )
-                        all_verdicts = ["leanchecker:pass", *agg_verdicts]
-                        for m, p_s, lc_s in leanchecked:
-                            passed.add(m)
-                            module_timings.append({
-                                "module": m,
-                                "status": "pass",
-                                "import_probe_s": p_s,
-                                "export_s": None,
-                                "export_bytes": None,
-                                "leanchecker_s": lc_s,
-                                "checkers_s": {},
-                                "verified_via": AGGREGATE_MODULE,
-                                "total_s": round(p_s + lc_s, 3),
-                            })
-                            print(
-                                f"PASS {m} [{', '.join(all_verdicts)}] "
-                                f"(via {AGGREGATE_MODULE}; leanchecker={lc_s:.1f}s)",
-                                flush=True,
-                            )
-                        _checkpoint_timings("aggregate_done")
-                    else:
-                        aggregate_timings["status"] = "fallback"
+                    insp_s = round(max(0.0, time.monotonic() - insp_t0), 3)
+                    if insp is None:
+                        aggregate_timings = {
+                            "module": AGGREGATE_MODULE,
+                            "status": "fallback",
+                            "covered_modules": [m for m, _, _ in leanchecked],
+                            "isolated_modules": [],
+                            "inspect_s": insp_s,
+                            "compile_s": None,
+                            "export_s": None,
+                            "export_bytes": None,
+                            "checkers_s": {},
+                            "total_s": insp_s,
+                            "reason": (
+                                "insufficient remaining step budget before constant inspection"
+                                if insp_timeout is None
+                                else "module constant inspection failed; refusing unchecked aggregate"
+                            ),
+                        }
                         _checkpoint_timings("aggregate_fallback")
                         print(
-                            f"AGGREGATE FALLBACK: {AGGREGATE_MODULE} failed "
-                            f"({aggregate_timings['reason']}); re-running {len(leanchecked)} "
-                            f"modules individually to isolate failure",
+                            f"AGGREGATE FALLBACK: {aggregate_timings['reason']}; "
+                            f"running {len(leanchecked)} modules individually",
                             flush=True,
                         )
-                        for idx, (m, p_s, lc_s) in enumerate(leanchecked):
-                            if _subprocess_timeout() is None:
-                                unverified = [um for um, _, _ in leanchecked[idx:]]
-                                for um, up_s, ulc_s in leanchecked[idx:]:
-                                    failed_modules.add(um)
-                                    module_timings.append({
-                                        "module": um,
-                                        "status": "fail",
-                                        "import_probe_s": up_s,
-                                        "export_s": None,
-                                        "export_bytes": None,
-                                        "leanchecker_s": ulc_s,
-                                        "checkers_s": {},
-                                        "total_s": round(up_s + ulc_s, 3),
-                                    })
-                                rem_s = max(0.0, (_remaining_budget_s() or 0.0))
-                                msg = (
-                                    f"aggregate fallback halted due to insufficient remaining "
-                                    f"step budget ({rem_s:.1f}s usable left of "
-                                    f"{args.step_budget_seconds:.0f}s with "
-                                    f"{BUDGET_RESERVE_SECONDS:.0f}s reserve); "
-                                    f"incomplete verification for {len(unverified)} module(s): "
-                                    f"{', '.join(unverified)}"
-                                )
-                                print(f"BUDGET STOP: {msg}", flush=True)
-                                failures.append(msg)
-                                _checkpoint_timings("aggregate_fallback")
-                                break
-                            ok_budget = _check_single_module(
-                                m,
-                                prechecked_probe_s=p_s,
-                                prechecked_lc_s=lc_s,
-                                enforce_budget=True,
-                                checkpoint_phase="aggregate_fallback",
+                        _run_per_module_list(
+                            leanchecked,
+                            expected_map={},
+                            phase="aggregate_fallback",
+                            label="aggregate fallback",
+                        )
+                    else:
+                        expected_map: dict[str, set[str]] = insp["expected_theorems"]
+                        colliding: set[str] = insp["colliding_modules"]
+                        collisions: dict[str, list[str]] = insp["collisions"]
+                        isolated = [item for item in leanchecked if item[0] in colliding]
+                        aggregable = [item for item in leanchecked if item[0] not in colliding]
+                        if isolated:
+                            sample = ", ".join(
+                                f"{c} ({'/'.join(owners)})"
+                                for c, owners in sorted(collisions.items())[:5]
                             )
-                            if not ok_budget and idx + 1 < len(leanchecked):
-                                unverified = [um for um, _, _ in leanchecked[idx + 1:]]
-                                for um, up_s, ulc_s in leanchecked[idx + 1:]:
-                                    failed_modules.add(um)
+                            print(
+                                f"AGGREGATE COLLISION: isolating {len(isolated)} module(s) "
+                                f"for per-module checks due to shared constant name(s): {sample}",
+                                flush=True,
+                            )
+                            _run_per_module_list(
+                                isolated,
+                                expected_map=expected_map,
+                                phase="aggregate_collision",
+                                label="collision-isolated check",
+                            )
+                        if len(aggregable) == 1:
+                            m0, p0, lc0 = aggregable[0]
+                            _check_single_module(
+                                m0,
+                                prechecked_probe_s=p0,
+                                prechecked_lc_s=lc0,
+                                expected_constants=expected_map.get(m0),
+                                enforce_budget=True,
+                                checkpoint_phase="modules",
+                            )
+                        elif len(aggregable) >= 2:
+                            # 4. Compile one temporary aggregator .olean over disjoint
+                            #    modules and run lean4export + external checkers once.
+                            agg_t0 = time.monotonic()
+                            covered = [m for m, _, _ in aggregable]
+                            agg_expected: set[str] = set()
+                            for m in covered:
+                                agg_expected.update(expected_map.get(m, set()))
+                            aggregate_timings = {
+                                "module": AGGREGATE_MODULE,
+                                "status": "running",
+                                "covered_modules": covered,
+                                "isolated_modules": [m for m, _, _ in isolated],
+                                "inspect_s": insp_s,
+                                "compile_s": None,
+                                "export_s": None,
+                                "export_bytes": None,
+                                "checkers_s": {},
+                                "total_s": 0.0,
+                                "reason": None,
+                            }
+                            _checkpoint_timings("aggregate")
+                            agg_ok = False
+                            agg_verdicts: list[str] = []
+                            with ExitStack() as outputs:
+                                agg_dir = Path(
+                                    outputs.enter_context(
+                                        TemporaryDirectory(prefix=f"{AGGREGATE_MODULE}-", dir=OUT_DIR)
+                                    )
+                                )
+                                agg_src = agg_dir / f"{AGGREGATE_MODULE}.lean"
+                                agg_olean = agg_dir / f"{AGGREGATE_MODULE}.olean"
+                                agg_export = agg_dir / f"{AGGREGATE_MODULE}.export"
+                                agg_src.write_text(
+                                    "\n".join(f"import {m}" for m in covered) + "\n",
+                                    encoding="utf-8",
+                                    newline="\n",
+                                )
+                                comp_timeout = _subprocess_timeout()
+                                if comp_timeout is None:
+                                    aggregate_timings["reason"] = (
+                                        "insufficient remaining step budget before aggregate compile"
+                                    )
+                                    p_comp = None
+                                else:
+                                    comp_t0 = time.monotonic()
+                                    p_comp = run_module_command(
+                                        [lake_bin, "env", "lean", "-R", str(agg_dir), "-o", str(agg_olean), str(agg_src)],
+                                        capture_output=True,
+                                        timeout=comp_timeout,
+                                    )
+                                    aggregate_timings["compile_s"] = round(
+                                        max(0.0, time.monotonic() - comp_t0), 3
+                                    )
+                                if p_comp is not None and p_comp.returncode != 0:
+                                    aggregate_timings["reason"] = f"lean -o exited {p_comp.returncode}"
+                                elif p_comp is not None:
+                                    agg_env = dict(os.environ)
+                                    agg_env["LEAN_PATH"] = (
+                                        str(agg_dir)
+                                        + (os.pathsep + agg_env["LEAN_PATH"] if agg_env.get("LEAN_PATH") else "")
+                                    )
+                                    exp_timeout = _subprocess_timeout()
+                                    if exp_timeout is None:
+                                        aggregate_timings["reason"] = (
+                                            "insufficient remaining step budget before aggregate export"
+                                        )
+                                        p_exp = None
+                                    else:
+                                        exp_t0 = time.monotonic()
+                                        with open(agg_export, "wb") as fh:
+                                            p_exp = run_module_command(
+                                                [lake_bin, "env", str(exporter), AGGREGATE_MODULE],
+                                                stdout=fh,
+                                                env=agg_env,
+                                                timeout=exp_timeout,
+                                            )
+                                        aggregate_timings["export_s"] = round(
+                                            max(0.0, time.monotonic() - exp_t0), 3
+                                        )
+                                    if agg_export.is_file():
+                                        aggregate_timings["export_bytes"] = agg_export.stat().st_size
+                                    if p_exp is not None and p_exp.returncode != 0:
+                                        aggregate_timings["reason"] = f"lean4export exited {p_exp.returncode}"
+                                    elif p_exp is not None:
+                                        export_err = verify_export_contents(
+                                            agg_export, expected_constants=agg_expected
+                                        )
+                                        if export_err is not None:
+                                            aggregate_timings["reason"] = export_err
+                                        else:
+                                            checker_errs: list[str] = []
+                                            for name, fn in module_checkers.items():
+                                                chk_timeout = _subprocess_timeout()
+                                                if chk_timeout is None:
+                                                    checker_errs.append(
+                                                        f"insufficient remaining step budget before {name}"
+                                                    )
+                                                    break
+                                                chk_t0 = time.monotonic()
+                                                try:
+                                                    rc = fn(agg_export, chk_timeout)
+                                                except subprocess.TimeoutExpired as exc:
+                                                    aggregate_timings["checkers_s"][name] = round(
+                                                        max(0.0, time.monotonic() - chk_t0), 3
+                                                    )
+                                                    checker_errs.append(f"{name} timed out after {exc.timeout}s")
+                                                    continue
+                                                aggregate_timings["checkers_s"][name] = round(
+                                                    max(0.0, time.monotonic() - chk_t0), 3
+                                                )
+                                                v = arena_verdict(rc)
+                                                agg_verdicts.append(f"{name}:{v}")
+                                                if v != "accept":
+                                                    checker_errs.append(f"{name} verdict={v} (rc={rc})")
+                                            if checker_errs:
+                                                aggregate_timings["reason"] = "; ".join(checker_errs)
+                                            else:
+                                                agg_ok = True
+                                                if args.keep_exports:
+                                                    outputs.callback(
+                                                        agg_export.replace, OUT_DIR / agg_export.name
+                                                    )
+                            aggregate_timings["total_s"] = round(
+                                max(0.0, time.monotonic() - agg_t0), 3
+                            )
+                            if agg_ok:
+                                aggregate_timings["status"] = "pass"
+                                timing_bits = [
+                                    f"inspect={insp_s:.1f}s",
+                                    f"compile={aggregate_timings['compile_s']:.1f}s",
+                                    f"export={aggregate_timings['export_s']:.1f}s",
+                                    *(f"{k}={v:.1f}s" for k, v in aggregate_timings["checkers_s"].items()),
+                                ]
+                                verdict_str = ", ".join(agg_verdicts) if agg_verdicts else "lean4export:ok"
+                                print(
+                                    f"PASS {AGGREGATE_MODULE} (covers {len(covered)} modules) "
+                                    f"[{verdict_str}] ({aggregate_timings['total_s']:.1f}s: "
+                                    f"{', '.join(timing_bits)})",
+                                    flush=True,
+                                )
+                                all_verdicts = ["leanchecker:pass", *agg_verdicts]
+                                for m, p_s, lc_s in aggregable:
+                                    passed.add(m)
                                     module_timings.append({
-                                        "module": um,
-                                        "status": "fail",
-                                        "import_probe_s": up_s,
+                                        "module": m,
+                                        "status": "pass",
+                                        "import_probe_s": p_s,
                                         "export_s": None,
                                         "export_bytes": None,
-                                        "leanchecker_s": ulc_s,
+                                        "leanchecker_s": lc_s,
                                         "checkers_s": {},
-                                        "total_s": round(up_s + ulc_s, 3),
+                                        "verified_via": AGGREGATE_MODULE,
+                                        "total_s": round(p_s + lc_s, 3),
                                     })
-                                msg = (
-                                    f"aggregate fallback halted after step budget exhaustion; "
-                                    f"incomplete verification for {len(unverified)} remaining "
-                                    f"module(s): {', '.join(unverified)}"
-                                )
-                                print(f"BUDGET STOP: {msg}", flush=True)
-                                failures.append(msg)
+                                    print(
+                                        f"PASS {m} [{', '.join(all_verdicts)}] "
+                                        f"(via {AGGREGATE_MODULE}; leanchecker={lc_s:.1f}s)",
+                                        flush=True,
+                                    )
+                                _checkpoint_timings("aggregate_done")
+                            else:
+                                aggregate_timings["status"] = "fallback"
                                 _checkpoint_timings("aggregate_fallback")
-                                break
+                                print(
+                                    f"AGGREGATE FALLBACK: {AGGREGATE_MODULE} failed "
+                                    f"({aggregate_timings['reason']}); re-running {len(aggregable)} "
+                                    f"modules individually to isolate failure",
+                                    flush=True,
+                                )
+                                _run_per_module_list(
+                                    aggregable,
+                                    expected_map=expected_map,
+                                    phase="aggregate_fallback",
+                                    label="aggregate fallback",
+                                )
 
         modules_wall_s = max(0.0, time.monotonic() - modules_t0)
         for module in sorted(set(args.require_module) - passed):
