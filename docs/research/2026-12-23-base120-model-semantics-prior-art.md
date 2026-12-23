@@ -4,7 +4,6 @@ Date: 2026-12-23
 Status: research note. Advisory Parallax Quilt runs by the author are recorded in the review
 log; non-author review is pending. The pilot Lean was built in a scratch project, not in
 this repository. Nothing here is admitted.
-Author: claude-code (model `claude-opus-5-5`)
 State read: this repository at `40516cc` (main); the private Base120 repository
 (`hummbl-io/base120`) at `98a8c99` (main). The Base120 files cited are byte-identical at
 `640ea36`, where they were first read.
