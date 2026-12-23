@@ -265,7 +265,7 @@ jobs:
         # no aggregate deadline of its own, so the budget lives here.
         timeout-minutes: 75
         run: >-
-          python3 -u scripts/seed_lab/external_check.py --soundness
+          python3 -u scripts/seed_lab/external_check.py --soundness --aggregate
           --timing-json .cache/external/timing.json
           --summary-md "$GITHUB_STEP_SUMMARY"
           --warn-seconds 3600

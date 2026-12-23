@@ -127,6 +127,137 @@ class ExternalCheckTimingTests(unittest.TestCase):
         self.assertEqual(rc, 0)
 
 
+class AggregateExternalCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
+        self.binary = self.root / "exporter"
+        self.binary.touch()
+        self.absent = self.root / "missing"
+        self.paths = {"BuiltA": self.binary, "BuiltB": self.binary, "Optional": self.absent}
+        for name, value in {
+            "MODULES": list(self.paths),
+            "ARENA_DIR": self.root,
+            "OUT_DIR": self.root,
+            "olean_path": self.paths.get,
+            "module_importable": lambda _: True,
+            "find_kernel": lambda _: "kernel",
+            "find_nanoda": lambda _: None,
+            "find_sokonanoda": lambda _: None,
+        }.items():
+            self.stack.enter_context(patch.object(external, name, value))
+        self.stack.enter_context(patch.object(external.shutil, "which", return_value="lake"))
+
+    def _run_agg(self, *args, runner):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with patch.object(external, "run", runner), \
+             patch.object(sys, "argv", ["external_check.py", "--exporter", str(self.binary), "--aggregate", *args]), \
+             redirect_stdout(stdout), redirect_stderr(stderr):
+            rc = external.main()
+        return rc, stdout.getvalue(), stderr.getvalue()
+
+    def test_aggregate_single_export_covers_all_built_modules(self):
+        calls = []
+
+        def runner(cmd, **kwargs):
+            calls.append((cmd, kwargs.get("env")))
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"agg-export-payload")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "timing.json"
+        summary_md = self.root / "reports" / "summary.md"
+        rc, stdout, _ = self._run_agg(
+            "--require-module", "BuiltA",
+            "--require-module", "BuiltB",
+            "--timing-json", str(timing_json),
+            "--summary-md", str(summary_md),
+            runner=runner,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn(f"PASS {external.AGGREGATE_MODULE} (covers 2 modules)", stdout)
+        self.assertIn("PASS BuiltA", stdout)
+        self.assertIn("PASS BuiltB", stdout)
+
+        lc_calls = [c for c, _ in calls if len(c) >= 3 and c[2] == "leanchecker"]
+        compile_calls = [c for c, _ in calls if len(c) >= 3 and c[2] == "lean"]
+        export_calls = [c for c, _ in calls if str(self.binary) in c]
+        kernel_calls = [c for c, _ in calls if c[0] == "kernel"]
+        self.assertEqual([c[-1] for c in lc_calls], ["BuiltA", "BuiltB"])
+        self.assertEqual(len(compile_calls), 1)
+        self.assertEqual(len(export_calls), 1)
+        self.assertEqual(export_calls[0][-1], external.AGGREGATE_MODULE)
+        self.assertEqual(len(kernel_calls), 1)
+
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(data["aggregate"]["status"], "pass")
+        self.assertEqual(data["aggregate"]["covered_modules"], ["BuiltA", "BuiltB"])
+        self.assertEqual(data["aggregate"]["export_bytes"], len(b"agg-export-payload"))
+        self.assertEqual(data["summary"], {"passed": 2, "skipped": 1, "failed": 0})
+        self.assertIn("### Aggregated Closure Check", summary_md.read_text(encoding="utf-8"))
+
+    def test_aggregate_falls_back_to_per_module_to_isolate_rejection(self):
+        def runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"export")
+            if cmd[0] == "kernel":
+                p = Path(cmd[1]).name
+                if p == f"{external.AGGREGATE_MODULE}.export" or p == "BuiltB.export":
+                    return subprocess.CompletedProcess(cmd, 1, b"", b"")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "fallback.json"
+        rc, stdout, stderr = self._run_agg("--timing-json", str(timing_json), runner=runner)
+        self.assertEqual(rc, 1)
+        self.assertIn("AGGREGATE FALLBACK:", stdout)
+        self.assertIn("PASS BuiltA", stdout)
+        self.assertIn("BuiltB: kernel verdict=reject", stderr)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(data["aggregate"]["status"], "fallback")
+        self.assertEqual(data["summary"], {"passed": 1, "skipped": 1, "failed": 1})
+
+    def test_aggregate_falls_back_cleanly_on_compile_failure(self):
+        def runner(cmd, **kwargs):
+            if len(cmd) >= 3 and cmd[2] == "lean":
+                return subprocess.CompletedProcess(cmd, 1, b"", b"compile failed")
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"per-mod-export")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc, stdout, _ = self._run_agg("--require-module", "BuiltA", "--require-module", "BuiltB", runner=runner)
+        self.assertEqual(rc, 0)
+        self.assertIn("AGGREGATE FALLBACK:", stdout)
+        self.assertIn("PASS BuiltA", stdout)
+        self.assertIn("PASS BuiltB", stdout)
+
+    def test_aggregate_excludes_leanchecker_rejected_module(self):
+        def runner(cmd, **kwargs):
+            if len(cmd) >= 4 and cmd[2] == "leanchecker" and cmd[3] == "BuiltB":
+                return subprocess.CompletedProcess(cmd, 1, b"", b"bad olean")
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"export")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc, stdout, stderr = self._run_agg(runner=runner)
+        self.assertEqual(rc, 1)
+        self.assertIn("PASS BuiltA", stdout)
+        self.assertIn("BuiltB: leanchecker rejected", stderr)
+
+    def test_aggregate_keep_exports_publishes_only_on_success(self):
+        def runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"agg-bytes")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc, _, _ = self._run_agg("--keep-exports", runner=runner)
+        self.assertEqual(rc, 0)
+        kept = self.root / f"{external.AGGREGATE_MODULE}.export"
+        self.assertTrue(kept.is_file())
+        self.assertEqual(kept.read_bytes(), b"agg-bytes")
+
+
 class CiTimingReportTests(unittest.TestCase):
     def setUp(self):
         self.sample_records = [

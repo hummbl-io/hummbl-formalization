@@ -40,6 +40,7 @@ DEFAULT_EXPORTER = (
 )
 OUT_DIR = EXT_DIR / "out"
 TIMING_SCHEMA = "seed-lab.external-check-timing.v0.1"
+AGGREGATE_MODULE = "HummblExternalAggregate"
 
 MODULES = [
     "HummblFormalization.SeedLab",
@@ -288,6 +289,36 @@ def render_timing_markdown(report: dict) -> str:
             )
         lines.append("")
 
+    aggregate = report.get("aggregate")
+    if isinstance(aggregate, dict) and aggregate:
+        covered = aggregate.get("covered_modules") or []
+        extra = aggregate.get("checkers_s") or {}
+        extra_str = (
+            ", ".join(f"{k}={v:.1f}s" for k, v in extra.items()) if extra else "-"
+        )
+        exp_s = "-" if aggregate.get("export_s") is None else f"{float(aggregate['export_s']):.1f}s"
+        comp_s = "-" if aggregate.get("compile_s") is None else f"{float(aggregate['compile_s']):.1f}s"
+        exp_bytes = (
+            "-"
+            if aggregate.get("export_bytes") is None
+            else f"{int(aggregate['export_bytes']):,}"
+        )
+        lines.append(
+            f"### Aggregated Closure Check (`{aggregate.get('module', AGGREGATE_MODULE)}`, "
+            f"status={aggregate.get('status', 'unknown')})"
+        )
+        lines.append("")
+        lines.append("| Modules covered | Compile | Export | External checkers | Total | Export bytes |")
+        lines.append("|---:|---:|---:|---|---:|---:|")
+        lines.append(
+            f"| {len(covered)} | {comp_s} | {exp_s} | {extra_str} "
+            f"| {float(aggregate.get('total_s', 0.0)):.1f}s | {exp_bytes} |"
+        )
+        if aggregate.get("reason"):
+            lines.append("")
+            lines.append(f"Fallback reason: `{aggregate['reason']}`")
+        lines.append("")
+
     modules = report.get("modules") or []
     if modules:
         mod_wall = float(report.get("modules_wall_s", 0.0))
@@ -301,9 +332,12 @@ def render_timing_markdown(report: dict) -> str:
         lines.append("|---|---|---:|---:|---|---:|---:|")
         for m in sorted(modules, key=lambda item: float(item.get("total_s", 0.0)), reverse=True):
             extra = m.get("checkers_s") or {}
-            extra_str = (
-                ", ".join(f"{k}={v:.1f}s" for k, v in extra.items()) if extra else "-"
-            )
+            if extra:
+                extra_str = ", ".join(f"{k}={v:.1f}s" for k, v in extra.items())
+            elif m.get("verified_via"):
+                extra_str = f"via `{m['verified_via']}`"
+            else:
+                extra_str = "-"
             exp_s = "-" if m.get("export_s") is None else f"{float(m['export_s']):.1f}s"
             lc_s = (
                 "-"
@@ -499,6 +533,12 @@ def main() -> int:
     ap.add_argument(
         "--keep-exports", action="store_true", help="keep the NDJSON export files"
     )
+    ap.add_argument(
+        "--aggregate",
+        action="store_true",
+        help="verify built modules via one temporary aggregated lean4export closure "
+        "(with per-module leanchecker replay and automatic per-module fallback on failure)",
+    )
     ap.add_argument("--require-module", action="append", choices=MODULES, default=[],
                     help="require an external verdict for this module (repeatable)")
     ap.add_argument(
@@ -535,6 +575,7 @@ def main() -> int:
 
     run_t0 = time.monotonic()
     soundness_timings: dict | None = None
+    aggregate_timings: dict | None = None
     module_timings: list[dict] = []
     modules_wall_s = 0.0
     failures: list[str] = []
@@ -557,6 +598,7 @@ def main() -> int:
             "warn_seconds": args.warn_seconds,
             "step_budget_seconds": args.step_budget_seconds,
             "soundness": soundness_timings,
+            "aggregate": aggregate_timings,
             "modules_wall_s": round(modules_wall_s, 3),
             "modules": module_timings,
             "summary": {
@@ -710,49 +752,57 @@ def main() -> int:
 
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         modules_t0 = time.monotonic()
+        lake_bin = os.environ.get("LAKE", "lake")
 
-        for module in MODULES:
+        def _check_single_module(
+            module: str,
+            *,
+            prechecked_probe_s: float | None = None,
+            prechecked_lc_s: float | None = None,
+        ) -> None:
+            nonlocal skipped
             mod_t0 = time.monotonic()
             mod_rec: dict = {
                 "module": module,
                 "status": "unknown",
-                "import_probe_s": None,
+                "import_probe_s": prechecked_probe_s,
                 "export_s": None,
                 "export_bytes": None,
-                "leanchecker_s": None,
+                "leanchecker_s": prechecked_lc_s,
                 "checkers_s": {},
                 "total_s": 0.0,
             }
             tag = module.split(".")[-1]
-            if not olean_path(module).is_file():
-                print(
-                    f"SKIP {module}: no olean (module not built; not a verdict)",
-                    flush=True,
-                )
-                skipped += 1
-                mod_rec["status"] = "skip"
-                mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
-                module_timings.append(mod_rec)
-                continue
-            probe_t0 = time.monotonic()
-            importable = module_importable(module)
-            mod_rec["import_probe_s"] = round(max(0.0, time.monotonic() - probe_t0), 3)
-            if not importable:
-                print(
-                    f"SKIP {module}: Lean could not import the compiled module",
-                    flush=True,
-                )
-                skipped += 1
-                mod_rec["status"] = "skip"
-                mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
-                module_timings.append(mod_rec)
-                continue
+            if prechecked_probe_s is None:
+                if not olean_path(module).is_file():
+                    print(
+                        f"SKIP {module}: no olean (module not built; not a verdict)",
+                        flush=True,
+                    )
+                    skipped += 1
+                    mod_rec["status"] = "skip"
+                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    module_timings.append(mod_rec)
+                    return
+                probe_t0 = time.monotonic()
+                importable = module_importable(module)
+                mod_rec["import_probe_s"] = round(max(0.0, time.monotonic() - probe_t0), 3)
+                if not importable:
+                    print(
+                        f"SKIP {module}: Lean could not import the compiled module",
+                        flush=True,
+                    )
+                    skipped += 1
+                    mod_rec["status"] = "skip"
+                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    module_timings.append(mod_rec)
+                    return
             with ExitStack() as outputs:
                 directory = outputs.enter_context(TemporaryDirectory(prefix=f"{tag}-", dir=OUT_DIR))
                 export = Path(directory) / f"{tag}.export"
                 exp_t0 = time.monotonic()
                 with open(export, "wb") as fh:
-                    p = run_module_command([os.environ.get("LAKE", "lake"), "env", str(exporter), module], stdout=fh)
+                    p = run_module_command([lake_bin, "env", str(exporter), module], stdout=fh)
                 mod_rec["export_s"] = round(max(0.0, time.monotonic() - exp_t0), 3)
                 if export.is_file():
                     mod_rec["export_bytes"] = export.stat().st_size
@@ -773,33 +823,34 @@ def main() -> int:
                         mod_rec["status"] = "fail"
                     mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
                     module_timings.append(mod_rec)
-                    continue
+                    return
                 if args.keep_exports:
                     # Publish only completed exports, after readers have closed the file.
                     outputs.callback(export.replace, OUT_DIR / export.name)
-                lc_t0 = time.monotonic()
-                with open(export, "rb") as fh:
-                    p = run_module_command([os.environ.get("LAKE", "lake"), "env", "leanchecker", module], stdin=fh,
-                            capture_output=True)
-                mod_rec["leanchecker_s"] = round(max(0.0, time.monotonic() - lc_t0), 3)
-                if p.returncode != 0:
-                    if p.returncode in (-15, -9, 124, 137, 143):
-                        print(
-                            f"SKIP {module}: leanchecker terminated by environment "
-                            f"(rc={p.returncode}); not checkable here",
-                            flush=True,
-                        )
-                        skipped += 1
-                        mod_rec["status"] = "skip"
-                    else:
-                        failures.append(
-                            f"{module}: leanchecker rejected ({p.returncode}) "
-                            f"{p.stderr.decode(errors='replace')[:300]}"
-                        )
-                        mod_rec["status"] = "fail"
-                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
-                    module_timings.append(mod_rec)
-                    continue
+                if prechecked_lc_s is None:
+                    lc_t0 = time.monotonic()
+                    with open(export, "rb") as fh:
+                        p = run_module_command([lake_bin, "env", "leanchecker", module], stdin=fh,
+                                capture_output=True)
+                    mod_rec["leanchecker_s"] = round(max(0.0, time.monotonic() - lc_t0), 3)
+                    if p.returncode != 0:
+                        if p.returncode in (-15, -9, 124, 137, 143):
+                            print(
+                                f"SKIP {module}: leanchecker terminated by environment "
+                                f"(rc={p.returncode}); not checkable here",
+                                flush=True,
+                            )
+                            skipped += 1
+                            mod_rec["status"] = "skip"
+                        else:
+                            failures.append(
+                                f"{module}: leanchecker rejected ({p.returncode}) "
+                                f"{p.stderr.decode(errors='replace')[:300]}"
+                            )
+                            mod_rec["status"] = "fail"
+                        mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                        module_timings.append(mod_rec)
+                        return
                 verdicts = ["leanchecker:pass"]
                 previous_failures = len(failures)
                 for name, fn in module_checkers.items():
@@ -838,6 +889,234 @@ def main() -> int:
                 else:
                     mod_rec["status"] = "fail"
                 module_timings.append(mod_rec)
+
+        if not args.aggregate:
+            for module in MODULES:
+                _check_single_module(module)
+        else:
+            # 1. Discover built & importable modules.
+            eligible: list[tuple[str, float]] = []
+            for module in MODULES:
+                mod_t0 = time.monotonic()
+                if not olean_path(module).is_file():
+                    print(
+                        f"SKIP {module}: no olean (module not built; not a verdict)",
+                        flush=True,
+                    )
+                    skipped += 1
+                    module_timings.append({
+                        "module": module,
+                        "status": "skip",
+                        "import_probe_s": None,
+                        "export_s": None,
+                        "export_bytes": None,
+                        "leanchecker_s": None,
+                        "checkers_s": {},
+                        "total_s": round(max(0.0, time.monotonic() - mod_t0), 3),
+                    })
+                    continue
+                probe_t0 = time.monotonic()
+                importable = module_importable(module)
+                probe_s = round(max(0.0, time.monotonic() - probe_t0), 3)
+                if not importable:
+                    print(
+                        f"SKIP {module}: Lean could not import the compiled module",
+                        flush=True,
+                    )
+                    skipped += 1
+                    module_timings.append({
+                        "module": module,
+                        "status": "skip",
+                        "import_probe_s": probe_s,
+                        "export_s": None,
+                        "export_bytes": None,
+                        "leanchecker_s": None,
+                        "checkers_s": {},
+                        "total_s": round(max(0.0, time.monotonic() - mod_t0), 3),
+                    })
+                    continue
+                eligible.append((module, probe_s))
+
+            if len(eligible) <= 1:
+                for module, probe_s in eligible:
+                    _check_single_module(module, prechecked_probe_s=probe_s)
+            else:
+                # 2. Replay every eligible module's own .olean with leanchecker directly.
+                leanchecked: list[tuple[str, float, float]] = []
+                for module, probe_s in eligible:
+                    lc_t0 = time.monotonic()
+                    p = run_module_command(
+                        [lake_bin, "env", "leanchecker", module],
+                        stdin=subprocess.DEVNULL,
+                        capture_output=True,
+                    )
+                    lc_s = round(max(0.0, time.monotonic() - lc_t0), 3)
+                    if p.returncode != 0:
+                        if p.returncode in (-15, -9, 124, 137, 143):
+                            print(
+                                f"SKIP {module}: leanchecker terminated by environment "
+                                f"(rc={p.returncode}); not checkable here",
+                                flush=True,
+                            )
+                            skipped += 1
+                            st = "skip"
+                        else:
+                            failures.append(
+                                f"{module}: leanchecker rejected ({p.returncode}) "
+                                f"{p.stderr.decode(errors='replace')[:300]}"
+                            )
+                            st = "fail"
+                        module_timings.append({
+                            "module": module,
+                            "status": st,
+                            "import_probe_s": probe_s,
+                            "export_s": None,
+                            "export_bytes": None,
+                            "leanchecker_s": lc_s,
+                            "checkers_s": {},
+                            "total_s": round(probe_s + lc_s, 3),
+                        })
+                        continue
+                    leanchecked.append((module, probe_s, lc_s))
+
+                if len(leanchecked) == 1:
+                    m0, p0, lc0 = leanchecked[0]
+                    _check_single_module(m0, prechecked_probe_s=p0, prechecked_lc_s=lc0)
+                elif len(leanchecked) >= 2:
+                    # 3. Compile one temporary aggregator .olean and run lean4export +
+                    #    external checkers once over the shared Init + exhibits closure.
+                    agg_t0 = time.monotonic()
+                    covered = [m for m, _, _ in leanchecked]
+                    aggregate_timings = {
+                        "module": AGGREGATE_MODULE,
+                        "status": "unknown",
+                        "covered_modules": covered,
+                        "compile_s": None,
+                        "export_s": None,
+                        "export_bytes": None,
+                        "checkers_s": {},
+                        "total_s": 0.0,
+                        "reason": None,
+                    }
+                    agg_ok = False
+                    agg_verdicts: list[str] = []
+                    with ExitStack() as outputs:
+                        agg_dir = Path(
+                            outputs.enter_context(
+                                TemporaryDirectory(prefix=f"{AGGREGATE_MODULE}-", dir=OUT_DIR)
+                            )
+                        )
+                        agg_src = agg_dir / f"{AGGREGATE_MODULE}.lean"
+                        agg_olean = agg_dir / f"{AGGREGATE_MODULE}.olean"
+                        agg_export = agg_dir / f"{AGGREGATE_MODULE}.export"
+                        agg_src.write_text(
+                            "\n".join(f"import {m}" for m in covered) + "\n",
+                            encoding="utf-8",
+                            newline="\n",
+                        )
+                        comp_t0 = time.monotonic()
+                        p_comp = run_module_command(
+                            [lake_bin, "env", "lean", "-R", str(agg_dir), "-o", str(agg_olean), str(agg_src)],
+                            capture_output=True,
+                        )
+                        aggregate_timings["compile_s"] = round(
+                            max(0.0, time.monotonic() - comp_t0), 3
+                        )
+                        if p_comp.returncode != 0:
+                            aggregate_timings["reason"] = f"lean -o exited {p_comp.returncode}"
+                        else:
+                            agg_env = dict(os.environ)
+                            agg_env["LEAN_PATH"] = (
+                                str(agg_dir)
+                                + (os.pathsep + agg_env["LEAN_PATH"] if agg_env.get("LEAN_PATH") else "")
+                            )
+                            exp_t0 = time.monotonic()
+                            with open(agg_export, "wb") as fh:
+                                p_exp = run_module_command(
+                                    [lake_bin, "env", str(exporter), AGGREGATE_MODULE],
+                                    stdout=fh,
+                                    env=agg_env,
+                                )
+                            aggregate_timings["export_s"] = round(
+                                max(0.0, time.monotonic() - exp_t0), 3
+                            )
+                            if agg_export.is_file():
+                                aggregate_timings["export_bytes"] = agg_export.stat().st_size
+                            if p_exp.returncode != 0:
+                                aggregate_timings["reason"] = f"lean4export exited {p_exp.returncode}"
+                            else:
+                                checker_errs: list[str] = []
+                                for name, fn in module_checkers.items():
+                                    chk_t0 = time.monotonic()
+                                    try:
+                                        rc = fn(agg_export)
+                                    except subprocess.TimeoutExpired as exc:
+                                        aggregate_timings["checkers_s"][name] = round(
+                                            max(0.0, time.monotonic() - chk_t0), 3
+                                        )
+                                        checker_errs.append(f"{name} timed out after {exc.timeout}s")
+                                        continue
+                                    aggregate_timings["checkers_s"][name] = round(
+                                        max(0.0, time.monotonic() - chk_t0), 3
+                                    )
+                                    v = arena_verdict(rc)
+                                    agg_verdicts.append(f"{name}:{v}")
+                                    if v != "accept":
+                                        checker_errs.append(f"{name} verdict={v} (rc={rc})")
+                                if checker_errs:
+                                    aggregate_timings["reason"] = "; ".join(checker_errs)
+                                else:
+                                    agg_ok = True
+                                    if args.keep_exports:
+                                        outputs.callback(
+                                            agg_export.replace, OUT_DIR / agg_export.name
+                                        )
+                    aggregate_timings["total_s"] = round(
+                        max(0.0, time.monotonic() - agg_t0), 3
+                    )
+                    if agg_ok:
+                        aggregate_timings["status"] = "pass"
+                        timing_bits = [
+                            f"compile={aggregate_timings['compile_s']:.1f}s",
+                            f"export={aggregate_timings['export_s']:.1f}s",
+                            *(f"{k}={v:.1f}s" for k, v in aggregate_timings["checkers_s"].items()),
+                        ]
+                        verdict_str = ", ".join(agg_verdicts) if agg_verdicts else "lean4export:ok"
+                        print(
+                            f"PASS {AGGREGATE_MODULE} (covers {len(covered)} modules) "
+                            f"[{verdict_str}] ({aggregate_timings['total_s']:.1f}s: "
+                            f"{', '.join(timing_bits)})",
+                            flush=True,
+                        )
+                        all_verdicts = ["leanchecker:pass", *agg_verdicts]
+                        for m, p_s, lc_s in leanchecked:
+                            passed.add(m)
+                            module_timings.append({
+                                "module": m,
+                                "status": "pass",
+                                "import_probe_s": p_s,
+                                "export_s": None,
+                                "export_bytes": None,
+                                "leanchecker_s": lc_s,
+                                "checkers_s": {},
+                                "verified_via": AGGREGATE_MODULE,
+                                "total_s": round(p_s + lc_s, 3),
+                            })
+                            print(
+                                f"PASS {m} [{', '.join(all_verdicts)}] "
+                                f"(via {AGGREGATE_MODULE}; leanchecker={lc_s:.1f}s)",
+                                flush=True,
+                            )
+                    else:
+                        aggregate_timings["status"] = "fallback"
+                        print(
+                            f"AGGREGATE FALLBACK: {AGGREGATE_MODULE} failed "
+                            f"({aggregate_timings['reason']}); re-running {len(leanchecked)} "
+                            f"modules individually to isolate failure",
+                            flush=True,
+                        )
+                        for m, p_s, lc_s in leanchecked:
+                            _check_single_module(m, prechecked_probe_s=p_s, prechecked_lc_s=lc_s)
 
         modules_wall_s = max(0.0, time.monotonic() - modules_t0)
         for module in sorted(set(args.require_module) - passed):
