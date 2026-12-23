@@ -8,6 +8,7 @@ import HummblFormalization.Transformations
 import HummblFormalization.FieldCarrier
 import HummblFormalization.CriticalLineExhibit
 import HummblFormalization.InversionExhibit
+import HummblFormalization.RecursionExhibit
 import HummblFormalization.Base120
 import HummblFormalization.Tenable
 import HummblFormalization.TenableTheory

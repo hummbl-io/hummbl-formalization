@@ -51,6 +51,7 @@ MODULES = [
     "HummblFormalization.AuditTrailExhibit",
     "HummblFormalization.MonotonePipelineExhibit",
     "HummblFormalization.IdempotencyExhibit",
+    "HummblFormalization.RecursionExhibit",
     "HummblFormalization.Base120.PipelineAlgebra",
 ]
 
