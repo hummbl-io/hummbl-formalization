@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | DRAFT — proposed, not approved |
+| Status | IMPLEMENTED for formalization; arena-fork findings (F6–F9, F11) remain open |
 | Date | 2026-12-08 |
 | Author | `opencode` (session agent) |
 | Scope | `hummbl-io/hummbl-formalization`; `hummbl-dev/lean-kernel-arena` (fork) |
@@ -38,7 +38,7 @@ No P0 findings.
 | F9 | P2 | arena fork | `nat-lit-add-bad` depends on `debug.skipKernelTC` and elaborator internals |
 | F10 | P2 | cross-repo | Three Lean versions in use (v4.29.1, v4.34.0-rc2, v4.34.1) with no policy |
 | F11 | P2 | arena fork | `hummbl.repo.yaml` stub (purpose unresolved, `FAIL:wip`) rides a test branch |
-| F5 | P3 | formalization | Local hygiene: untracked `__pycache__`, orphan `.pyc`, leftover `.gitea/` |
+| F5 | P3 | formalization | Local hygiene: untracked `__pycache__`, orphan `.pyc`, leftover `.gitea/` (`.gitea/` removed 2026-12-23) |
 
 ### F1 (P1) — Admission gate coverage
 
