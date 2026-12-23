@@ -31,8 +31,9 @@ shields, and simulation homomorphisms.
 4. **Universal fail-closed runtime safety shield**: wrapping any arbitrary
    transition function `rawStep` with a boolean invariant check `safe : S → Bool`
    (`shieldStep`) always preserves `safe s = true` across every trace
-   (`shield_trace_preserved`) while remaining completely transparent whenever
-   `rawStep` already respects `safe` (`shield_transparent_when_safe`).
+   (`shield_trace_preserved`) while remaining completely transparent, starting
+   from a safe state (`safe s = true`), whenever `rawStep` already respects
+   `safe` (`shield_transparent_when_safe`).
 5. **Simulation refinement & invariant pullback**: any state homomorphism
    `h : S₁ → S₂` commuting with single steps commutes with arbitrary traces
    (`sim_trace_commutes`) and pulls back every abstract invariant from `G₂` to
@@ -225,8 +226,9 @@ theorem shield_trace_preserved {S E : Type} (rawStep : S → E → S) (safe : S 
     safe (runSys (shieldStep rawStep safe) es s) = true :=
   guardSystem_trace_preserved (shieldSystem rawStep safe) es s hs
 
-/-- Transparency: when `rawStep` already preserves `safe`, the runtime shield
-    behaves identically to `rawStep` on every finite trace. -/
+/-- Transparency: starting from a safe state (`safe s = true`), when `rawStep`
+    already preserves `safe`, the runtime shield behaves identically to `rawStep`
+    on every finite trace. -/
 theorem shield_transparent_when_safe {S E : Type} (rawStep : S → E → S) (safe : S → Bool)
     (hraw : ∀ s e, safe s = true → safe (rawStep s e) = true)
     (es : List E) (s : S) (hs : safe s = true) :

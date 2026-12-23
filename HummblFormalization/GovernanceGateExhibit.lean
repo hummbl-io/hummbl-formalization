@@ -45,6 +45,11 @@ seat deduplication, and absence of blocking verdicts (`veto`, `changes`,
 
 * Not cryptographic signature verification (Ed25519/GPG) or a full model of
   supersession/tombstone re-reviews after a `changes` receipt.
+* Not a per-head author-identity consensus check across receipts: `ValidAccept`
+  and `MergeAuthorized` check `reviewerSeat ≠ authorSeat` and
+  `reviewerLineage ≠ authorLineage` per receipt, assuming as an external
+  precondition that all receipts for a given `head` agree on a single
+  authoritative `(authorSeat, authorLineage)` pair.
 * Not a claim that any external Python/GitHub merge script compiles from this
   Lean model; it formalizes the abstract gate safety invariants only.
 * Init-only (no Mathlib). No `sorry`, `axiom`, `partial`, `unsafe`, or
@@ -452,7 +457,10 @@ theorem head_movement_voids_accepts (head₁ head₂ : Nat) (hne : head₁ ≠ h
 def HasBlockingSignal (head : Nat) (log : List ReviewReceipt) : Prop :=
   ∃ r, r ∈ log ∧ r.head = head ∧ isBlockingVerdict r.verdict = true
 
-/-- Fail-closed consensus merge authorization predicate. -/
+/-- Fail-closed consensus merge authorization predicate.
+    Precondition for log-wide non-author semantics: all receipts in `log`
+    targeting `head` agree on a single `(authorSeat, authorLineage)` pair,
+    since `ValidAccept` checks reviewer/author disjointness per receipt. -/
 def MergeAuthorized (head minQuorum : Nat) (log : List ReviewReceipt) : Prop :=
   ¬ HasBlockingSignal head log ∧ minQuorum ≤ (acceptSeats head log).length
 

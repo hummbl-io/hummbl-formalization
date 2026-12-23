@@ -1639,7 +1639,7 @@
       "source": "HummblFormalization/DelegationExhibit.lean (validDepthChain_length_le)"
     },
     "del.zero-depth-forbids": {
-      "text": "A delegate at depth 0 cannot execute any further sub-delegation.",
+      "text": "No nonempty delegation chain satisfies ValidDepthChain 0.",
       "source": "HummblFormalization/DelegationExhibit.lean (zero_depth_forbids_subdelegation)"
     },
     "del.no-chain-exceeding-depth": {
@@ -1947,7 +1947,7 @@
       "source": "HummblFormalization/GovernanceComposeExhibit.lean (shield_trace_preserved)"
     },
     "gcomp.shield-transparent": {
-      "text": "Whenever the underlying transition function already preserves safe, the runtime shield produces the identical state on every finite trace.",
+      "text": "Starting from a safe state (safe s = true), whenever the underlying transition function already preserves safe, the runtime shield produces the identical state on every finite trace.",
       "source": "HummblFormalization/GovernanceComposeExhibit.lean (shield_transparent_when_safe)"
     },
     "gcomp.sim-trace-commutes": {

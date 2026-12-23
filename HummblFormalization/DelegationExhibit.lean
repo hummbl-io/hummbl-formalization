@@ -29,9 +29,9 @@ termination, transitive link revocation, and fail-closed kill-switch dominance.
      always implies `killSwitch = false` and root permission
      (`authorized_implies_root`).
 3. **Strict depth termination**: any chain obeying `ValidDepthChain d` has
-   length `≤ d` (`validDepthChain_length_le`), depth `0` forbids any further
-   sub-delegation (`zero_depth_forbids_subdelegation`), and no valid chain can
-   exceed its root depth (`no_chain_exceeding_depth`).
+   length `≤ d` (`validDepthChain_length_le`), no nonempty chain satisfies
+   `ValidDepthChain 0` (`zero_depth_forbids_subdelegation`), and no valid chain
+   can exceed its root depth (`no_chain_exceeding_depth`).
 4. **Concrete escalation-refutation witness**: on `Action` (`read`, `edit`,
    `merge`, `forcePush`), a two-hop chain whose second delegate requests
    `fullScope` retains `read` (`twoHop_permits_read`), fails to escalate to
@@ -43,6 +43,11 @@ termination, transitive link revocation, and fail-closed kill-switch dominance.
 
 * Not cryptographic bearer tokens (macaroons/UCANs), wall-clock TTL expiry, or
   runtime permission enforcement inside any sibling Python/TypeScript service.
+* Not a check of delegation provenance (that each link's `grantor` matches the
+  previous link's `grantee` starting from the root holder) or depth validity
+  inside `effectiveScope`/`authorized`: `authorized` reads only `killSwitch`,
+  `revoked`, and `requested` scopes, treating chain provenance and
+  `ValidDepthChain` as separate external preconditions.
 * Not a formalization of multi-agent utility optimization or economic agency.
 * Init-only (no Mathlib). No `sorry`, `axiom`, `partial`, `unsafe`, or
   `native_decide`.
@@ -151,7 +156,10 @@ def effectiveScope {Act : Type} (root : Scope Act) : List (DelegationLink Act) �
     | true => emptyScope
     | false => effectiveScope (attenuate root l.requested) ls
 
-/-- Final fail-closed action authorization combining kill-switch and delegation chain. -/
+/-- Final fail-closed action authorization combining kill-switch and attenuated
+    delegation scopes. Evaluates `killSwitch`, `revoked`, and `requested` only;
+    delegation provenance (`grantor`/`grantee` connectedness) and depth bounds
+    (`ValidDepthChain`) are separate external preconditions. -/
 def authorized {Act : Type} (killSwitch : Bool) (root : Scope Act)
     (chain : List (DelegationLink Act)) (a : Act) : Bool :=
   match killSwitch with
@@ -276,7 +284,7 @@ theorem validDepthChain_length_le {Act : Type} (d : Nat)
     have hlen : ls.length ≤ l.depth := ih l.depth hrest
     exact Nat.le_trans (Nat.succ_le_succ hlen) hlt
 
-/-- Depth `0` forbids any further sub-delegation. -/
+/-- No nonempty delegation chain satisfies `ValidDepthChain 0`. -/
 theorem zero_depth_forbids_subdelegation {Act : Type}
     (l : DelegationLink Act) (ls : List (DelegationLink Act)) :
     ¬ ValidDepthChain 0 (l :: ls) := by
