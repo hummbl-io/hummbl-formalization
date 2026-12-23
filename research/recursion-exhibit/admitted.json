@@ -1,0 +1,195 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/RecursionExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "re.iter-add",
+      "kind": "theorem",
+      "name": "iter_add",
+      "text": "theorem iter_add {α : Type} (f : α → α) (m n : Nat) (x : α) :\n    iter f (m + n) x = iter f m (iter f n x)",
+      "sha256": "c4a9be43bb34bbb6e86c8301eda13f24495d189e8341f23362726ad9ad4774a9",
+      "bibliography_claim_id": "re.iter-add",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.iter-preserves-invariant",
+      "kind": "theorem",
+      "name": "iter_preserves_invariant",
+      "text": "theorem iter_preserves_invariant {α : Type} {P : α → Prop} (f : α → α)\n    (hinv : ∀ y, P y → P (f y)) (n : Nat) {x : α} (hx : P x) :\n    P (iter f n x)",
+      "sha256": "64b265b3256dd9e7db8c0554df36adf38e04f3af016de9e6e00b1421ae08ce49",
+      "bibliography_claim_id": "re.iter-preserves-invariant",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.converges-persists",
+      "kind": "theorem",
+      "name": "converges_persists",
+      "text": "theorem converges_persists {α : Type} {f : α → α} {x y : α} {k : Nat}\n    (hc : ConvergesAt f x k y) (m : Nat) (hge : k ≤ m) :\n    iter f m x = y",
+      "sha256": "040056c5f9e240d8eb44b76d304d17d0d26adb396637bec549672654cac140b3",
+      "bibliography_claim_id": "re.converges-persists",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.converges-unique",
+      "kind": "theorem",
+      "name": "converges_unique",
+      "text": "theorem converges_unique {α : Type} {f : α → α} {x y₁ y₂ : α} {m n : Nat}\n    (h₁ : ConvergesAt f x m y₁) (h₂ : ConvergesAt f x n y₂) : y₁ = y₂",
+      "sha256": "4e5ae1a78cab5fa412cb81d064f71b32e0c52d9bf03a4ec93016be8df649a464",
+      "bibliography_claim_id": "re.converges-unique",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.measure-converges",
+      "kind": "theorem",
+      "name": "measure_converges",
+      "text": "theorem measure_converges {α : Type} [DecidableEq α]\n    (f : α → α) (μ : α → Nat)\n    (hdec : StrictlyDecreasingOnNonFixed f μ) (x : α) :\n    ∃ k : Nat, k ≤ μ x ∧ IsFixedPoint f (iter f k x)",
+      "sha256": "08fc4a65f11e3969eca5e87fb743edf116b5c1853b8dbd37150d2424cb693252",
+      "bibliography_claim_id": "re.measure-converges",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.measure-stabilizes-at-bound",
+      "kind": "theorem",
+      "name": "measure_stabilizes_at_bound",
+      "text": "theorem measure_stabilizes_at_bound {α : Type} [DecidableEq α]\n    (f : α → α) (μ : α → Nat)\n    (hdec : StrictlyDecreasingOnNonFixed f μ) (x : α) :\n    IsFixedPoint f (iter f (μ x) x)",
+      "sha256": "8e1c3f79bee98fd98e79ea316baa16c41dc0965c9e5a09e39e8ae3d928e23191",
+      "bibliography_claim_id": "re.measure-stabilizes-at-bound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.findfix-sound",
+      "kind": "theorem",
+      "name": "findFix_sound",
+      "text": "theorem findFix_sound {α : Type} [DecidableEq α]\n    (f : α → α) (fuel : Nat) (x : α) {k : Nat} {y : α}\n    (h : findFix f fuel x = some (k, y)) :\n    k ≤ fuel ∧ ConvergesAt f x k y ∧\n    ∀ j : Nat, j < k → ¬ IsFixedPoint f (iter f j x)",
+      "sha256": "f3c59a10d59a7ddfe1445fcd38033f46cfba7647236f823564a727f3806df4ad",
+      "bibliography_claim_id": "re.findfix-sound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.findfix-complete",
+      "kind": "theorem",
+      "name": "findFix_complete",
+      "text": "theorem findFix_complete {α : Type} [DecidableEq α]\n    (f : α → α) (fuel : Nat) (x : α) {m : Nat}\n    (hle : m ≤ fuel) (hfix : IsFixedPoint f (iter f m x)) :\n    ∃ k : Nat, k ≤ m ∧ findFix f fuel x = some (k, iter f m x)",
+      "sha256": "9c0758caae5f99b66fc523b718418d3f5032c158beb9b8fca555bd005c0a6800",
+      "bibliography_claim_id": "re.findfix-complete",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.findfix-none-iff",
+      "kind": "theorem",
+      "name": "findFix_none_iff",
+      "text": "theorem findFix_none_iff {α : Type} [DecidableEq α]\n    (f : α → α) (fuel : Nat) (x : α) :\n    findFix f fuel x = none ↔ ∀ k : Nat, k ≤ fuel → ¬ IsFixedPoint f (iter f k x)",
+      "sha256": "03b6d9751b2ae6c4465973f05680d3bc4d117fb1cb1e34d80bf299957a8f53a9",
+      "bibliography_claim_id": "re.findfix-none-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.findfix-mono",
+      "kind": "theorem",
+      "name": "findFix_mono",
+      "text": "theorem findFix_mono {α : Type} [DecidableEq α]\n    (f : α → α) {fuel₁ fuel₂ : Nat} (hle : fuel₁ ≤ fuel₂) (x : α)\n    {r : Nat × α} (h : findFix f fuel₁ x = some r) :\n    findFix f fuel₂ x = some r",
+      "sha256": "004ce2c0a206fee72890bb5aa30c5be3e1f586703b82239a9faf43551914426c",
+      "bibliography_claim_id": "re.findfix-mono",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.bounded-monotone-converges",
+      "kind": "theorem",
+      "name": "bounded_monotone_converges",
+      "text": "theorem bounded_monotone_converges (B : Nat) (f : Nat → Nat)\n    (hm : BoundedMonotone B f) (x : Nat) (hx : x ≤ B) :\n    ∃ k : Nat, k ≤ B - x ∧ IsFixedPoint f (iter f k x)",
+      "sha256": "5b33246107ba941fcd30265757312cd01ed54ce0342ad068fa02abf879b8c827",
+      "bibliography_claim_id": "re.bounded-monotone-converges",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.halve-converges-to-zero",
+      "kind": "theorem",
+      "name": "halve_converges_to_zero",
+      "text": "theorem halve_converges_to_zero (n : Nat) : iter halve n n = 0",
+      "sha256": "d9b322b62e1cfaba8075db78ef96dfff96aec58f9d6f0bf725a419a666db26e1",
+      "bibliography_claim_id": "re.halve-converges-to-zero",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.toggle-period-two",
+      "kind": "theorem",
+      "name": "toggle_period_two",
+      "text": "theorem toggle_period_two (n : Nat) (b : Bool) :\n    iter toggle (n + 2) b = iter toggle n b",
+      "sha256": "9bf4232047cd865a9d19c4769ab2bd0cad0468abd3c0f07192098ab95a22ba1e",
+      "bibliography_claim_id": "re.toggle-period-two",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.toggle-findfix-none",
+      "kind": "theorem",
+      "name": "toggle_findFix_none",
+      "text": "theorem toggle_findFix_none (fuel : Nat) (b : Bool) :\n    findFix toggle fuel b = none",
+      "sha256": "775075cd10095488254524e5942c70e85f16e657dc5b6a1f18ebea06d89602ad",
+      "bibliography_claim_id": "re.toggle-findfix-none",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "re.toggle-no-decreasing-measure",
+      "kind": "theorem",
+      "name": "toggle_no_decreasing_measure",
+      "text": "theorem toggle_no_decreasing_measure :\n    ¬ ∃ μ : Bool → Nat, StrictlyDecreasingOnNonFixed toggle μ",
+      "sha256": "5733aeb4f6d075885b00820b884b321cb920f8438310ab6b145ec5b1c4fb5a64",
+      "bibliography_claim_id": "re.toggle-no-decreasing-measure",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
