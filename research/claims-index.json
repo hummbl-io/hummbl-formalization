@@ -1959,19 +1959,19 @@
       "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_pulls_back_trace_inv)"
     },
     "window.holds-iff-between": {
-      "text": "A window holds a time if and only if its number lies between firstWindow and lastWindow for that time.",
+      "text": "For a positive slide, a window holds a time if and only if its number lies between firstWindow and lastWindow for that time.",
       "source": "HummblFormalization/WindowExhibit.lean (holds_iff_between)"
     },
     "window.first-window-holds": {
-      "text": "When the slide is at most the window size, the window numbered firstWindow holds the time.",
+      "text": "When the slide is positive and at most the window size, the window numbered firstWindow holds the time.",
       "source": "HummblFormalization/WindowExhibit.lean (first_window_holds)"
     },
     "window.before-nearest-holds": {
-      "text": "When a window spans at least two slides, the window just before the nearest slot also holds the time, so a search that starts at the nearest slot misses it.",
+      "text": "When the slide is positive, a window spans at least two slides and the time is at least one slide, the window just before the nearest slot also holds the time, so a search that starts at the nearest slot misses it.",
       "source": "HummblFormalization/WindowExhibit.lean (window_before_nearest_holds)"
     },
     "window.tumbling-unique": {
-      "text": "When the slide equals the size, each time is held by exactly one window, numbered time divided by size.",
+      "text": "When the slide equals the size and both are positive, each time is held by exactly one window, numbered time divided by size.",
       "source": "HummblFormalization/WindowExhibit.lean (tumbling_unique)"
     },
     "window.first-window-mono": {
@@ -1979,7 +1979,7 @@
       "source": "HummblFormalization/WindowExhibit.lean (firstWindow_mono)"
     },
     "window.occupied-iff": {
-      "text": "The search lists a window if and only if that window holds at least one of the event times.",
+      "text": "For a positive slide, the search lists a window if and only if that window holds at least one of the event times.",
       "source": "HummblFormalization/WindowExhibit.lean (mem_occupied_iff)"
     },
     "window.occupied-increasing": {
@@ -1987,7 +1987,7 @@
       "source": "HummblFormalization/WindowExhibit.lean (occupied_increasing)"
     },
     "window.occupied-count-pos": {
-      "text": "Every listed window has a positive event count.",
+      "text": "For a positive slide, every listed window has a positive event count.",
       "source": "HummblFormalization/WindowExhibit.lean (occupied_count_pos)"
     }
   }
