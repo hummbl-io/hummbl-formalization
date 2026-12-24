@@ -32,6 +32,7 @@ import HummblFormalization.AuditTrailExhibit
 import HummblFormalization.MonotonePipelineExhibit
 import HummblFormalization.IdempotencyExhibit
 import HummblFormalization.WindowExhibit
+import HummblFormalization.PositionalNumeralExhibit
 import HummblFormalization.PerspectiveExhibit
 import HummblFormalization.CompositionExhibit
 import HummblFormalization.DecompositionExhibit

@@ -1989,6 +1989,30 @@
     "window.occupied-count-pos": {
       "text": "For a positive slide, every listed window has a positive event count.",
       "source": "HummblFormalization/WindowExhibit.lean (occupied_count_pos)"
+    },
+    "numeral.value-digits": {
+      "text": "Reading back the digits written for a number gives the same number.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_digits)"
+    },
+    "numeral.digits-injective": {
+      "text": "Two numbers with the same digits are equal.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (digits_injective)"
+    },
+    "numeral.digits-canonical": {
+      "text": "The digits written for a number are a non-empty list, all below the base, with no leading zero except in zero itself.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (digits_canonical)"
+    },
+    "numeral.digits-value": {
+      "text": "Writing the value of a canonical digit list gives that same list, so each number has exactly one canonical form.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (digits_value)"
+    },
+    "numeral.value-add": {
+      "text": "The value of the sum of two digit lists is the sum of their values.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_add)"
+    },
+    "numeral.value-mul": {
+      "text": "The value of the product of two digit lists is the product of their values.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     }
   }
 }

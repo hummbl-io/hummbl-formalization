@@ -52,6 +52,7 @@ MODULES = [
     "HummblFormalization.MonotonePipelineExhibit",
     "HummblFormalization.IdempotencyExhibit",
     "HummblFormalization.WindowExhibit",
+    "HummblFormalization.PositionalNumeralExhibit",
     "HummblFormalization.RecursionExhibit",
     "HummblFormalization.Base120.PipelineAlgebra",
     "HummblFormalization.PerspectiveExhibit",
