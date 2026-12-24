@@ -1,0 +1,27 @@
+version: 2
+
+# Dependabot version updates for hummbl-formalization.
+# Issue: hummbl-io/agents#2919
+#
+# Ecosystems present in this repo:
+#   - github-actions (the pinned actions in .github/workflows/lean_action_ci.yml)
+# Lean/Lake dependencies (lake-manifest.json: mathlib, physlib, Foundation)
+# are git- and toolchain-pinned, not a Dependabot ecosystem, so they are not
+# listed here. A lake dependency bump is a toolchain move and needs the
+# matching Lean version, not an automated PR.
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions:
+        patterns:
+          - "*"
