@@ -48,21 +48,21 @@ def render_fixture(payload: dict) -> str:
     return f'{head[:-2]},\n  "traces": [\n{rows}\n  ]\n}}\n'
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Write or check the at-most-once reference traces.")
+def main(argv: list[str] | None = None, build=build_fixture, path=FIXTURE_PATH) -> int:
+    parser = argparse.ArgumentParser(description=f"Write or check {path.name}.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    rendered = render_fixture(build_fixture())
+    rendered = render_fixture(build())
     if args.write:
-        FIXTURE_PATH.write_text(rendered, encoding="utf-8", newline="\n")
-        print(f"WROTE {FIXTURE_PATH.name} ({len(rendered)} bytes)")
+        path.write_text(rendered, encoding="utf-8", newline="\n")
+        print(f"WROTE {path.name} ({len(rendered)} bytes)")
         return 0
-    if not FIXTURE_PATH.is_file() or FIXTURE_PATH.read_text(encoding="utf-8") != rendered:
-        print(f"DRIFT in {FIXTURE_PATH}; rerun with --write", file=sys.stderr)
+    if not path.is_file() or path.read_text(encoding="utf-8") != rendered:
+        print(f"DRIFT in {path}; rerun with --write", file=sys.stderr)
         return 1
-    print(f"OK {FIXTURE_PATH.name}")
+    print(f"OK {path.name}")
     return 0
 
 

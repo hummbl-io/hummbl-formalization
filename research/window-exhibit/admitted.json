@@ -1,0 +1,141 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/WindowExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "window.holds-iff-between",
+      "kind": "theorem",
+      "name": "holds_iff_between",
+      "text": "theorem holds_iff_between (size slide k t : Nat) (hs : 0 < slide) :\n    Holds size slide k t ↔ firstWindow size slide t ≤ k ∧ k ≤ lastWindow slide t",
+      "sha256": "7dc03b3034059769cbdbb45f0e604b9fcb5145bfc41a87f540e727e85e70780d",
+      "bibliography_claim_id": "window.holds-iff-between",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.first-window-holds",
+      "kind": "theorem",
+      "name": "first_window_holds",
+      "text": "theorem first_window_holds (size slide t : Nat) (hs : 0 < slide) (hle : slide ≤ size) :\n    Holds size slide (firstWindow size slide t) t",
+      "sha256": "b6c897b60972d2ef77fd604faaedff00b4f002b50ac7272babe76bc4a1b07bf0",
+      "bibliography_claim_id": "window.first-window-holds",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.before-nearest-holds",
+      "kind": "theorem",
+      "name": "window_before_nearest_holds",
+      "text": "theorem window_before_nearest_holds (size slide t : Nat) (hs : 0 < slide)\n    (hspan : 2 * slide ≤ size) (ht : slide ≤ t) :\n    Holds size slide (lastWindow slide t - 1) t",
+      "sha256": "1266a572c0b4e4866f6c4d991e38519a77b4d4e5b97567d0067b9eafd8e4e1ba",
+      "bibliography_claim_id": "window.before-nearest-holds",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.tumbling-unique",
+      "kind": "theorem",
+      "name": "tumbling_unique",
+      "text": "theorem tumbling_unique (size k t : Nat) (hz : 0 < size) :\n    Holds size size k t ↔ k = t / size",
+      "sha256": "cd877194e0a840ad56e4e9b1a1b94ce1bbf9bf31f20de7c38b610459f2e8413d",
+      "bibliography_claim_id": "window.tumbling-unique",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.first-window-mono",
+      "kind": "theorem",
+      "name": "firstWindow_mono",
+      "text": "theorem firstWindow_mono (size slide a b : Nat) (h : a ≤ b) :\n    firstWindow size slide a ≤ firstWindow size slide b",
+      "sha256": "23988814e226f49ae72696213012365e6c6acde6ce0de4940044375d4cda5e39",
+      "bibliography_claim_id": "window.first-window-mono",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.occupied-iff",
+      "kind": "theorem",
+      "name": "mem_occupied_iff",
+      "text": "theorem mem_occupied_iff (size slide k : Nat) (ts : List Nat) (hs : 0 < slide) :\n    k ∈ occupied size slide ts ↔ ∃ t ∈ ts, Holds size slide k t",
+      "sha256": "04729bfa8dfe3ff66b3b4fb9df1b1f12bcfe0ceeb2d4bfb9c0e06747766d91fb",
+      "bibliography_claim_id": "window.occupied-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.occupied-increasing",
+      "kind": "theorem",
+      "name": "occupied_increasing",
+      "text": "theorem occupied_increasing (size slide : Nat) (ts : List Nat) :\n    (occupied size slide ts).Pairwise (· < ·)",
+      "sha256": "b04c9cfac7a00326afe6de26c800ef641838dbd0689db6dcb7287d365f1e8066",
+      "bibliography_claim_id": "window.occupied-increasing",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "window.occupied-count-pos",
+      "kind": "theorem",
+      "name": "occupied_count_pos",
+      "text": "theorem occupied_count_pos (size slide k : Nat) (ts : List Nat) (hs : 0 < slide)\n    (h : k ∈ occupied size slide ts) : 0 < countIn size slide k ts",
+      "sha256": "991054957c984cf599142c948883ed2cbcc69a6ab0b50e67d0a11385a44f8e26",
+      "bibliography_claim_id": "window.occupied-count-pos",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

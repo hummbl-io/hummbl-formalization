@@ -15,9 +15,11 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +27,7 @@ EMIT_LEAN = ROOT / "tests" / "conformance" / "emit_traces.lean"
 FIXTURE_PATH = (
     ROOT / "tests" / "conformance" / "fixtures" / "kill_switch_cost_governor_traces.json"
 )
+EXHIBIT_IMPORT_RE = re.compile(r"^import HummblFormalization\.(\w+)$", re.M)
 LEAN_BUILD_LIB = ROOT / ".lake" / "build" / "lib" / "lean"
 
 EXHIBIT_PATHS = (
@@ -119,25 +122,31 @@ def file_sha256(path: Path) -> str:
 
 
 def run_lean_emitter(emitter: Path = EMIT_LEAN) -> dict:
+    """Run the emitter against its exhibits, compiled now from their current source.
+
+    An earlier build is not used: Lean loads a compiled module without checking that it
+    matches its source, so an edited exhibit would be recorded with its old traces.
+    """
     lean_bin = os.environ.get("LEAN") or shutil.which("lean")
     if not lean_bin:
         raise FileNotFoundError("lean binary not found on PATH")
-    env = dict(os.environ)
-    existing = env.get("LEAN_PATH", "")
-    env["LEAN_PATH"] = str(LEAN_BUILD_LIB) + (os.pathsep + existing if existing else "")
+    with tempfile.TemporaryDirectory() as folder:
+        env = dict(os.environ, LEAN_PATH=folder)
+        for name in EXHIBIT_IMPORT_RE.findall(emitter.read_text(encoding="utf-8")):
+            compiled = Path(folder, "HummblFormalization", f"{name}.olean")
+            compiled.parent.mkdir(exist_ok=True)
+            source = ROOT / "HummblFormalization" / f"{name}.lean"
+            run_lean([lean_bin, "-o", str(compiled), str(source)], env)
+        return json.loads(run_lean([lean_bin, "--run", str(emitter)], env))
+
+
+def run_lean(command: list[str], env: dict) -> str:
     proc = subprocess.run(
-        [lean_bin, "--run", str(emitter)],
-        cwd=ROOT,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=120,
+        command, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=300
     )
     if proc.returncode != 0:
-        raise RuntimeError(
-            f"lean --run {emitter} exited {proc.returncode}:\n{proc.stdout}\n{proc.stderr}"
-        )
-    return json.loads(proc.stdout)
+        raise RuntimeError(f"{command} exited {proc.returncode}:\n{proc.stdout}\n{proc.stderr}")
+    return proc.stdout
 
 
 def build_fixture() -> dict:

@@ -1957,6 +1957,38 @@
     "gcomp.sim-pulls-back-inv": {
       "text": "A simulation homomorphism into an abstract GuardSystem pulls back its invariant as a trace invariant on the concrete system.",
       "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_pulls_back_trace_inv)"
+    },
+    "window.holds-iff-between": {
+      "text": "For a positive slide, a window holds a time if and only if its number lies between firstWindow and lastWindow for that time.",
+      "source": "HummblFormalization/WindowExhibit.lean (holds_iff_between)"
+    },
+    "window.first-window-holds": {
+      "text": "When the slide is positive and at most the window size, the window numbered firstWindow holds the time.",
+      "source": "HummblFormalization/WindowExhibit.lean (first_window_holds)"
+    },
+    "window.before-nearest-holds": {
+      "text": "When the slide is positive, a window spans at least two slides and the time is at least one slide, the window just before the nearest slot also holds the time, so a search that starts at the nearest slot misses it.",
+      "source": "HummblFormalization/WindowExhibit.lean (window_before_nearest_holds)"
+    },
+    "window.tumbling-unique": {
+      "text": "When the slide equals the size and both are positive, each time is held by exactly one window, numbered time divided by size.",
+      "source": "HummblFormalization/WindowExhibit.lean (tumbling_unique)"
+    },
+    "window.first-window-mono": {
+      "text": "A later time never has an earlier firstWindow.",
+      "source": "HummblFormalization/WindowExhibit.lean (firstWindow_mono)"
+    },
+    "window.occupied-iff": {
+      "text": "For a positive slide, the search lists a window if and only if that window holds at least one of the event times.",
+      "source": "HummblFormalization/WindowExhibit.lean (mem_occupied_iff)"
+    },
+    "window.occupied-increasing": {
+      "text": "The listed windows are in strictly increasing order, so none is repeated.",
+      "source": "HummblFormalization/WindowExhibit.lean (occupied_increasing)"
+    },
+    "window.occupied-count-pos": {
+      "text": "For a positive slide, every listed window has a positive event count.",
+      "source": "HummblFormalization/WindowExhibit.lean (occupied_count_pos)"
     }
   }
 }
