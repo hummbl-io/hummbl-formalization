@@ -105,11 +105,15 @@ def cedar(program: Path, work: Path) -> tuple[Table, str]:
 
 def dafny(program: Path, work: Path) -> tuple[Table, str]:
     binary = tool("DAFNY", "dafny")
-    start = ["dotnet", binary] if binary.endswith(".dll") else [binary]
-    proof = call(*start, "verify", str(program))
+    start = [tool("DOTNET", "dotnet"), binary] if binary.endswith(".dll") else [binary]
+    # Dafny exits 4 when a proof fails.
+    proof = finished(call(*start, "verify", str(program)), 0, 4)
     done = finished(call(*start, "run", "--no-verify", str(program)), 0)
-    proved = proof.returncode == 0 and re.search(r"finished with [1-9]\d* verified, 0 errors", proof.stdout)
-    return rows(done.stdout), "" if proved else "a proof failed"
+    count = re.search(r"finished with (\d+) verified, (\d+) error", proof.stdout)
+    verified, errors = map(int, count.groups()) if count else (0, 0)
+    if (proof.returncode == 0) != (errors == 0) or not verified + errors:
+        raise ValueError(f"the prover gave no clear result: {proof.stdout.strip()[-200:]}")
+    return rows(done.stdout), "a proof failed" if errors else ""
 
 
 def tla(program: Path, work: Path) -> tuple[Table, str]:
@@ -120,8 +124,9 @@ def tla(program: Path, work: Path) -> tuple[Table, str]:
         "SPECIFICATION Spec\nPROPERTY NoUnauthorizedDowngrade\nCHECK_DEADLOCK FALSE\n", encoding="utf-8")
     # TLC exits 12 or 13 when a rule does not hold.
     done = finished(call(java, "-Xmx500m", "-cp", jar, "tlc2.TLC", "-metadir", str(work / "states"), str(module)), 0, 12, 13)
-    held = done.returncode == 0 and "No error has been found" in done.stdout
-    return rows(done.stdout), "" if held else "the two-key rule does not hold"
+    if done.returncode == 0 and "No error has been found" not in done.stdout:
+        raise ValueError(f"TLC gave no clear result: {done.stdout.strip()[-200:]}")
+    return rows(done.stdout), "the two-key rule does not hold" if done.returncode else ""
 
 
 FAULT_CELL = ("haltAll", "readOnly")  # the one answer every "table" fault changes
@@ -171,10 +176,10 @@ def main(argv: list[str]) -> int:
         print(f"unknown language: {', '.join(unknown)}")
         return 2
     with concurrent.futures.ThreadPoolExecutor(len(LANGUAGES)) as pool:
-        results = dict(zip(chosen, pool.map(check, chosen)))
-    for language, (status, detail) in results.items():
+        results = list(zip(chosen, pool.map(check, chosen)))
+    for language, (status, detail) in results:
         print(f"{language:<6} {status:<8} {detail}")
-    return 0 if all(status == "pass" for status, _ in results.values()) else 1
+    return 0 if all(status == "pass" for _, (status, _) in results) else 1
 
 
 if __name__ == "__main__":

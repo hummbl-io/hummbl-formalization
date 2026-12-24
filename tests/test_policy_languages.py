@@ -60,11 +60,46 @@ class PolicyLanguages(unittest.TestCase):
         done = lambda out, code: subprocess.CompletedProcess([], code, out, "")
         proved = done("finished with 5 verified, 0 errors", 0)
         cases = [(run.dafny, [proved, done(table, 134)]), (run.tla, [done(table, 134)]),
+                 (run.dafny, [done("finished with 5 verified, 0 errors", 134)]),
                  (run.cedar, [done("ALLOW", 134)]), (run.cedar, [done("DENY", 0)])]
         for ask, results in cases:
             with tempfile.TemporaryDirectory() as work, mock.patch.object(run, "tool", return_value="x"), \
                     mock.patch.object(run, "call", side_effect=results), self.assertRaisesRegex(ValueError, "exit code"):
                 ask(HERE / "policy_languages" / "KillSwitch.tla", Path(work))
+
+    def test_only_a_real_proof_failure_counts_as_one(self):
+        done = lambda out, code: subprocess.CompletedProcess([], code, out, "")
+        ran = done("", 0)
+        cases = [(run.dafny, [done("finished with 5 verified, 0 errors", 0), ran], ""),
+                 (run.dafny, [done("finished with 4 verified, 1 error", 4), ran], "a proof failed"),
+                 (run.dafny, [done("finished with 0 verified, 0 errors", 0), ran], None),
+                 (run.dafny, [done("finished with 4 verified, 0 errors, 1 time out", 4), ran], None),
+                 (run.dafny, [done("", 4), ran], None),
+                 (run.tla, [done("No error has been found", 0)], ""),
+                 (run.tla, [done("", 13)], "the two-key rule does not hold"),
+                 (run.tla, [done("", 0)], None)]
+        program = HERE / "policy_languages" / "KillSwitch.tla"
+        for ask, results, want in cases:
+            with tempfile.TemporaryDirectory() as work, mock.patch.object(run, "tool", return_value="x"), \
+                    mock.patch.object(run, "call", side_effect=results):
+                if want is None:
+                    with self.assertRaisesRegex(ValueError, "no clear result"):
+                        ask(program, Path(work))
+                else:
+                    self.assertEqual(ask(program, Path(work))[1], want)
+
+    def test_a_repeated_language_cannot_hide_a_failure(self):
+        with mock.patch.object(run, "check", side_effect=[("FAIL", ""), ("pass", "")]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(run.main(["rego", "rego"]), 1)
+
+    def test_a_missing_dotnet_is_reported_as_a_missing_tool(self):
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder, "Dafny.dll")
+            binary.touch()
+            with mock.patch.dict(os.environ, {"DAFNY": str(binary), "DOTNET": "/no/such/dotnet"}), \
+                    self.assertRaisesRegex(run.NotRun, "dotnet"):
+                run.dafny(HERE / "policy_languages" / "kill_switch.dfy", Path(folder))
 
     def test_a_missing_tool_is_not_a_pass(self):
         with mock.patch.dict(os.environ, {"OPA": "/no/such/opa"}), contextlib.redirect_stdout(io.StringIO()) as out:
