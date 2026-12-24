@@ -136,6 +136,12 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/WindowExhibit.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "PositionalNumeralExhibit.lean",
+        "admitted": ROOT / "research" / "positional-numeral-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/PositionalNumeralExhibit.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "AshbyFiniteVariety.lean",
         "admitted": ROOT / "research" / "ashby-finite-variety" / "admitted.json",
         "schema": SCHEMA,

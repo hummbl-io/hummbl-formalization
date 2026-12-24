@@ -48,13 +48,13 @@ def render_fixture(payload: dict) -> str:
     return f'{head[:-2]},\n  "traces": [\n{rows}\n  ]\n}}\n'
 
 
-def main(argv: list[str] | None = None, build=build_fixture, path=FIXTURE_PATH) -> int:
+def main(argv: list[str] | None = None, build=build_fixture, path=FIXTURE_PATH, render=render_fixture) -> int:
     parser = argparse.ArgumentParser(description=f"Write or check {path.name}.")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    rendered = render_fixture(build())
+    rendered = render(build())
     if args.write:
         path.write_text(rendered, encoding="utf-8", newline="\n")
         print(f"WROTE {path.name} ({len(rendered)} bytes)")
