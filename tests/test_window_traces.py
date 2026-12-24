@@ -1,9 +1,11 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "seed_lab"))
@@ -33,6 +35,19 @@ class WindowTraceTests(unittest.TestCase):
             counts = [[s, sum(s <= t < s + size for t in times)] for s in range(0, max(times) + 1, slide)]
             with self.subTest(size=size, slide=slide, times=times):
                 self.assertEqual(trace["windows"], [c for c in counts if c[1]])
+
+    def test_the_exhibit_is_compiled_from_its_current_source(self):
+        """Lean would load an old compiled exhibit without a warning, so none may be reachable."""
+        done = subprocess.CompletedProcess([], 0, '{"traces": []}', "")
+        with mock.patch.dict(os.environ, LEAN="lean", LEAN_PATH=str(common.LEAN_BUILD_LIB)), \
+                mock.patch.object(common.subprocess, "run", return_value=done) as run:
+            common.run_lean_emitter(gen.EMIT_LEAN)
+        compiled, emitted = [call.args[0] for call in run.call_args_list]
+        self.assertEqual(compiled[-1], str(ROOT / gen.EXHIBIT))
+        self.assertEqual(emitted, ["lean", "--run", str(gen.EMIT_LEAN)])
+        for call in run.call_args_list:
+            self.assertTrue(compiled[2].startswith(call.kwargs["env"]["LEAN_PATH"]))
+            self.assertNotIn(".lake", call.kwargs["env"]["LEAN_PATH"])
 
     def test_live_lean_output_matches_the_fixture(self):
         olean = common.LEAN_BUILD_LIB / "HummblFormalization" / "WindowExhibit.olean"
