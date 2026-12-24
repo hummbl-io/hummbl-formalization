@@ -1,0 +1,62 @@
+"""Tests for tests/policy_languages/run.py. No policy tool is needed."""
+import contextlib
+import importlib.util
+import io
+import os
+import unittest
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("policy_run", HERE / "policy_languages" / "run.py")
+run = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(run)
+
+
+class PolicyLanguages(unittest.TestCase):
+    def check(self, *answers):
+        """Result for Dafny when the good copy and its two broken copies answer like this."""
+        name, _, faults = run.LANGUAGES["dafny"]
+        ask = mock.Mock(side_effect=answers)
+        with mock.patch.dict(run.LANGUAGES, {"dafny": (name, ask, faults)}):
+            return run.check("dafny")[0]
+
+    def test_lean_wrote_all_twelve_answers(self):
+        self.assertEqual(len(run.expected()), 12)
+        self.assertEqual(sum(run.expected().values()), 6)
+
+    def test_every_fault_can_be_planted(self):
+        for language, (name, _, faults) in run.LANGUAGES.items():
+            source = (HERE / "policy_languages" / name).read_text(encoding="utf-8")
+            self.assertTrue(faults, language)
+            for label, old, new in faults:
+                self.assertEqual(source.count(old), 1, f"{language} {label}")
+                self.assertNotEqual(old, new)
+
+    def test_reads_each_way_of_printing_a_row(self):
+        got = run.rows('noise\nMode.normal Tier.readOnly true\n"ROW haltAll mutating FALSE"\n')
+        self.assertEqual(got, {("normal", "readOnly"): True, ("haltAll", "mutating"): False})
+        with self.assertRaises(ValueError):
+            run.rows("normal readOnly true\nnormal readOnly true")
+
+    def test_only_a_match_with_both_faults_caught_passes(self):
+        good = run.expected()
+        flipped = {**good, ("haltAll", "readOnly"): True}
+        short = dict(list(good.items())[:11])
+        self.assertEqual(self.check((good, ""), (flipped, ""), (good, "a proof failed")), "pass")
+        for answers in ([(flipped, "")], [(short, "")], [({}, "")], [(good, "a proof failed")],
+                        [({**good, ("x", "y"): True}, "")],
+                        [(good, ""), (good, "")],  # table fault not caught
+                        [(good, ""), ({}, "")],  # broken copy did not run
+                        [(good, ""), (flipped, ""), (good, "")]):  # two-key fault not caught
+            self.assertEqual(self.check(*answers), "FAIL", answers)
+
+    def test_a_missing_tool_is_not_a_pass(self):
+        with mock.patch.dict(os.environ, {"OPA": "/no/such/opa"}), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(run.main(["rego"]), 1)
+            self.assertEqual(run.main(["cobol"]), 2)
+        self.assertIn("not run", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
