@@ -3,6 +3,8 @@ import contextlib
 import importlib.util
 import io
 import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -48,8 +50,21 @@ class PolicyLanguages(unittest.TestCase):
                         [({**good, ("x", "y"): True}, "")],
                         [(good, ""), (good, "")],  # table fault not caught
                         [(good, ""), ({}, "")],  # broken copy did not run
+                        [(good, ""), ({**good, ("normal", "mutating"): False}, "")],  # a different answer changed
+                        [(good, ""), (flipped, ""), (flipped, "a proof failed")],  # the table changed too
                         [(good, ""), (flipped, ""), (good, "")]):  # two-key fault not caught
             self.assertEqual(self.check(*answers), "FAIL", answers)
+
+    def test_answers_printed_before_a_crash_do_not_count(self):
+        table = "\n".join(f"{m} {t} {str(a).lower()}" for (m, t), a in run.expected().items())
+        done = lambda out, code: subprocess.CompletedProcess([], code, out, "")
+        proved = done("finished with 5 verified, 0 errors", 0)
+        cases = [(run.dafny, [proved, done(table, 134)]), (run.tla, [done(table, 134)]),
+                 (run.cedar, [done("ALLOW", 134)]), (run.cedar, [done("DENY", 0)])]
+        for ask, results in cases:
+            with tempfile.TemporaryDirectory() as work, mock.patch.object(run, "tool", return_value="x"), \
+                    mock.patch.object(run, "call", side_effect=results), self.assertRaisesRegex(ValueError, "exit code"):
+                ask(HERE / "policy_languages" / "KillSwitch.tla", Path(work))
 
     def test_a_missing_tool_is_not_a_pass(self):
         with mock.patch.dict(os.environ, {"OPA": "/no/such/opa"}), contextlib.redirect_stdout(io.StringIO()) as out:

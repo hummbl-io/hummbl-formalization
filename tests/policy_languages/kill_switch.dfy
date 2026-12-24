@@ -9,8 +9,9 @@ lemma EmergencyDeniesAll(t: Tier) ensures !Allow(emergency, t) {}
 datatype Cmd = Engage(to: Mode) | Disengage(to2: Mode, auth: bool, dual: bool)
 function Step(m: Mode, c: Cmd): Mode { match c case Engage(t) => if Rank(m) <= Rank(t) then t else m case Disengage(t, a, d) => if a && d then t else m }
 function Run(m: Mode, cs: seq<Cmd>): Mode decreases |cs| { if cs == [] then m else Run(Step(m, cs[0]), cs[1..]) }
+predicate HasDualAuthDisengage(cs: seq<Cmd>) decreases |cs| { cs != [] && ((cs[0].Disengage? && cs[0].auth && cs[0].dual) || HasDualAuthDisengage(cs[1..])) }
 lemma NoUnauthorizedDowngrade(m: Mode, cs: seq<Cmd>)
-  requires forall c :: c in cs && c.Disengage? ==> !(c.auth && c.dual)
+  requires !HasDualAuthDisengage(cs)
   ensures Rank(m) <= Rank(Run(m, cs)) decreases |cs| { if cs != [] { NoUnauthorizedDowngrade(Step(m, cs[0]), cs[1..]); } }
 method Main() {
   var ms := [normal, haltNoncritical, haltAll, emergency]; var ts := [safetyCritical, readOnly, mutating];

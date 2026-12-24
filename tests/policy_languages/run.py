@@ -58,6 +58,13 @@ def call(*argv: str) -> subprocess.CompletedProcess:
                           timeout=TIMEOUT, check=False)
 
 
+def finished(done: subprocess.CompletedProcess, *codes: int) -> subprocess.CompletedProcess:
+    """The run, if it ended normally. Answers printed before a crash do not count."""
+    if done.returncode not in codes:
+        raise ValueError(f"the program stopped with exit code {done.returncode}: {(done.stderr or done.stdout).strip()[-200:]}")
+    return done
+
+
 def rows(output: str) -> Table:
     """Table rows in a program's output. A repeated row is an error."""
     found: Table = {}
@@ -91,6 +98,7 @@ def cedar(program: Path, work: Path) -> tuple[Table, str]:
                     "--action", f'Action::"{tier}"', "--resource", 'System::"s"', "--context", str(context))
         answers = [x for x in done.stdout.split() if x in ("ALLOW", "DENY")]
         if len(answers) == 1:
+            finished(done, 0 if answers[0] == "ALLOW" else 2)  # cedar exits 2 for DENY
             found[mode, tier] = answers[0] == "ALLOW"
     return found, ""
 
@@ -99,7 +107,7 @@ def dafny(program: Path, work: Path) -> tuple[Table, str]:
     binary = tool("DAFNY", "dafny")
     start = ["dotnet", binary] if binary.endswith(".dll") else [binary]
     proof = call(*start, "verify", str(program))
-    done = call(*start, "run", "--no-verify", str(program))
+    done = finished(call(*start, "run", "--no-verify", str(program)), 0)
     proved = proof.returncode == 0 and re.search(r"finished with [1-9]\d* verified, 0 errors", proof.stdout)
     return rows(done.stdout), "" if proved else "a proof failed"
 
@@ -110,11 +118,13 @@ def tla(program: Path, work: Path) -> tuple[Table, str]:
     module.write_text(program.read_text(encoding="utf-8"), encoding="utf-8")
     module.with_suffix(".cfg").write_text(
         "SPECIFICATION Spec\nPROPERTY NoUnauthorizedDowngrade\nCHECK_DEADLOCK FALSE\n", encoding="utf-8")
-    done = call(java, "-Xmx500m", "-cp", jar, "tlc2.TLC", "-metadir", str(work / "states"), str(module))
+    # TLC exits 12 or 13 when a rule does not hold.
+    done = finished(call(java, "-Xmx500m", "-cp", jar, "tlc2.TLC", "-metadir", str(work / "states"), str(module)), 0, 12, 13)
     held = done.returncode == 0 and "No error has been found" in done.stdout
     return rows(done.stdout), "" if held else "the two-key rule does not hold"
 
 
+FAULT_CELL = ("haltAll", "readOnly")  # the one answer every "table" fault changes
 # language: (program, function, faults). Each fault is (what it breaks, old text, new text).
 LANGUAGES = {
     "rego": ("kill_switch.rego", rego, [("table", '"readOnly": 2', '"readOnly": 3')]),
@@ -144,8 +154,9 @@ def check(language: str) -> tuple[str, str]:
                 (bad / "work").mkdir(parents=True)
                 (bad / name).write_text(source.replace(old, new), encoding="utf-8")
                 got, trouble = ask(bad / name, bad / "work")
-                # The fault itself must show. No answers at all would only mean the copy did not run.
-                if got.keys() != want.keys() or (got == want if label == "table" else not trouble):
+                # The fault itself must show, and nothing else may change.
+                changed = {cell for cell in want.keys() | got.keys() if got.get(cell) != want.get(cell)}
+                if changed != ({FAULT_CELL} if label == "table" else set()) or (label != "table" and not trouble):
                     return "FAIL", f"the {label} fault was not caught"
     except NotRun as error:
         return "not run", str(error)
