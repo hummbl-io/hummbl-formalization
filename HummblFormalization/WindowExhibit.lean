@@ -9,11 +9,13 @@ sizes and slides are natural numbers and no window starts before 0.
 
 ## Main results
 
+Results 1 to 4 need a positive slide; the order in result 4 does not.
+
 1. **Exact bounds**: the windows holding a time `t` are exactly those numbered
    from `firstWindow` to `lastWindow` (`holds_iff_between`), and with
    `slide ≤ size` the first of them does hold `t` (`first_window_holds`).
 2. **Starting at the nearest slot is wrong**: when a window spans at least two
-   slides, the window before the nearest slot also holds `t`
+   slides and `slide ≤ t`, the window before the nearest slot also holds `t`
    (`window_before_nearest_holds`).
 3. **Tumbling windows**: with `slide = size` every time is in exactly one window
    (`tumbling_unique`).
