@@ -1967,7 +1967,7 @@
       "source": "HummblFormalization/WindowExhibit.lean (first_window_holds)"
     },
     "window.before-nearest-holds": {
-      "text": "When a window spans at least two slides, the window just before the nearest slot also holds the time, so a search that starts at the nearest slot misses it.",
+      "text": "When a window spans at least two slides and the time is at least one slide, the window just before the nearest slot also holds the time, so a search that starts at the nearest slot misses it.",
       "source": "HummblFormalization/WindowExhibit.lean (window_before_nearest_holds)"
     },
     "window.tumbling-unique": {
