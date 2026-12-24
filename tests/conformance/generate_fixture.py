@@ -118,7 +118,7 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run_lean_emitter() -> dict:
+def run_lean_emitter(emitter: Path = EMIT_LEAN) -> dict:
     lean_bin = os.environ.get("LEAN") or shutil.which("lean")
     if not lean_bin:
         raise FileNotFoundError("lean binary not found on PATH")
@@ -126,7 +126,7 @@ def run_lean_emitter() -> dict:
     existing = env.get("LEAN_PATH", "")
     env["LEAN_PATH"] = str(LEAN_BUILD_LIB) + (os.pathsep + existing if existing else "")
     proc = subprocess.run(
-        [lean_bin, "--run", str(EMIT_LEAN)],
+        [lean_bin, "--run", str(emitter)],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -135,7 +135,7 @@ def run_lean_emitter() -> dict:
     )
     if proc.returncode != 0:
         raise RuntimeError(
-            f"lean --run {EMIT_LEAN} exited {proc.returncode}:\n{proc.stdout}\n{proc.stderr}"
+            f"lean --run {emitter} exited {proc.returncode}:\n{proc.stdout}\n{proc.stderr}"
         )
     return json.loads(proc.stdout)
 
