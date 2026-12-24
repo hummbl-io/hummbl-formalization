@@ -130,6 +130,12 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/IdempotencyExhibit.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "WindowExhibit.lean",
+        "admitted": ROOT / "research" / "window-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/WindowExhibit.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "AshbyFiniteVariety.lean",
         "admitted": ROOT / "research" / "ashby-finite-variety" / "admitted.json",
         "schema": SCHEMA,

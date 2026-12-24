@@ -31,6 +31,7 @@ import HummblFormalization.ProvenanceLedger
 import HummblFormalization.AuditTrailExhibit
 import HummblFormalization.MonotonePipelineExhibit
 import HummblFormalization.IdempotencyExhibit
+import HummblFormalization.WindowExhibit
 import HummblFormalization.PerspectiveExhibit
 import HummblFormalization.CompositionExhibit
 import HummblFormalization.DecompositionExhibit
