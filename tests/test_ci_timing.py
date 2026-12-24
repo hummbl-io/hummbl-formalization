@@ -191,7 +191,7 @@ class AggregateExternalCheckTests(unittest.TestCase):
         if inspect_result == "default":
             def fake_inspect(mods, *, timeout=3600):
                 return {
-                    "expected_theorems": {m: {f"{m}.thm1"} for m in mods},
+                    "expected_theorems": {m: {f"{m}.thm1": "thm"} for m in mods},
                     "colliding_modules": set(),
                     "collisions": {},
                 }
@@ -495,10 +495,10 @@ class AggregateExternalCheckTests(unittest.TestCase):
                 def fake_inspect(mods, *, timeout=3600):
                     return {
                         "expected_theorems": {
-                            "BadMod": {"Shared.foo", "BadOnly.uses"},
-                            "GoodMod": {"Shared.foo"},
-                            "Clean1": {"Clean1.thm1"},
-                            "Clean2": {"Clean2.thm1"},
+                            "BadMod": {"Shared.foo": "thm", "BadOnly.uses": "thm"},
+                            "GoodMod": {"Shared.foo": "thm"},
+                            "Clean1": {"Clean1.thm1": "thm"},
+                            "Clean2": {"Clean2.thm1": "thm"},
                         },
                         "colliding_modules": {"BadMod", "GoodMod"},
                         "collisions": {"Shared.foo": ["BadMod", "GoodMod"]},
@@ -577,10 +577,139 @@ class AggregateExternalCheckTests(unittest.TestCase):
             json.dumps({"inductive": {"types": [{"name": 4}], "ctors": [{"name": 5}], "recs": []}}),
         ]
         exp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.assertIsNone(external.verify_export_contents(exp, {"Foo.0.bar": "axiom"}))
         self.assertIsNone(external.verify_export_contents(exp, {"Foo.0.bar", "Foo.MyInd", "Foo.MyInd.mk"}))
-        err = external.verify_export_contents(exp, {"Foo.0.bar", "Foo.Missing"})
+        err = external.verify_export_contents(exp, {"Foo.0.bar": "axiom", "Foo.Missing": "thm"})
         self.assertIsNotNone(err)
         self.assertIn("Foo.Missing", err)
+
+    def test_verify_export_contents_rejects_axiom_substituting_for_expected_theorem(self):
+        """Regression test for pi R3 P1: a synthetic axiom with the same name as an
+        expected theorem must be rejected by verify_export_contents and aggregate mode."""
+        exp = self.root / "axiom-spoof.export"
+        axiom_only = (
+            json.dumps({"in": 1, "str": {"pre": 0, "str": "BuiltB"}}) + "\n"
+            + json.dumps({"in": 2, "str": {"pre": 1, "str": "thm1"}}) + "\n"
+            + json.dumps({"axiom": {"name": 2, "levelParams": [], "type": 0, "isUnsafe": False}}) + "\n"
+        ).encode("utf-8")
+        exp.write_bytes(axiom_only)
+
+        # Direct validator check: axiom Foo alone fails when thm Foo is expected.
+        err = external.verify_export_contents(exp, {"BuiltB.thm1": "thm"})
+        self.assertIsNotNone(err)
+        self.assertIn("export declaration kind mismatch", err)
+        self.assertIn("BuiltB.thm1 (expected thm, got axiom)", err)
+        # Matching kind succeeds, while inverse kind mismatch (thm vs axiom) also fails.
+        self.assertIsNone(external.verify_export_contents(exp, {"BuiltB.thm1": "axiom"}))
+
+        thm_only = self.root / "thm-only.export"
+        thm_only.write_bytes(_make_ndjson("BuiltB.thm1"))
+        self.assertIsNone(external.verify_export_contents(thm_only, {"BuiltB.thm1": "thm"}))
+        inv_err = external.verify_export_contents(thm_only, {"BuiltB.thm1": "axiom"})
+        self.assertIsNotNone(inv_err)
+        self.assertIn("BuiltB.thm1 (expected axiom, got thm)", inv_err)
+
+        # End-to-end aggregate check: even if checkers exit 0, an export replacing
+        # BuiltB.thm1 (expected thm) with an axiom fails both aggregate and fallback.
+        agg_spoof = _make_ndjson("BuiltA.thm1") + (
+            json.dumps({"in": 90, "str": {"pre": 0, "str": "BuiltB"}}) + "\n"
+            + json.dumps({"in": 91, "str": {"pre": 90, "str": "thm1"}}) + "\n"
+            + json.dumps({"axiom": {"name": 91, "levelParams": [], "type": 0, "isUnsafe": False}}) + "\n"
+        ).encode("utf-8")
+
+        def spoof_runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                target = cmd[-1]
+                if target == external.AGGREGATE_MODULE:
+                    kwargs["stdout"].write(agg_spoof)
+                elif target == "BuiltB":
+                    kwargs["stdout"].write(axiom_only)
+                else:
+                    kwargs["stdout"].write(_make_ndjson(f"{target}.thm1"))
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        rc, stdout, stderr = self._run_agg(runner=spoof_runner)
+        self.assertEqual(rc, 1)
+        self.assertIn("AGGREGATE FALLBACK:", stdout)
+        self.assertIn("PASS BuiltA", stdout)
+        self.assertIn("BuiltB: export declaration kind mismatch", stderr)
+
+    def test_aggregate_total_s_includes_inspect_s_and_summary_lists_skipped(self):
+        now = [10.0]
+
+        def fake_monotonic():
+            return now[0]
+
+        def slow_inspect(mods, *, timeout=3600):
+            now[0] += 5.0
+            return {
+                "expected_theorems": {m: {f"{m}.thm1": "thm"} for m in mods},
+                "colliding_modules": set(),
+                "collisions": {},
+            }
+
+        def runner(cmd, **kwargs):
+            now[0] += 1.0
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(AGG_AB_NDJSON)
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "insp-total.json"
+        summary_md = self.root / "reports" / "insp-total.md"
+        with patch.object(external.time, "monotonic", side_effect=fake_monotonic):
+            rc, _, _ = self._run_agg(
+                "--timing-json", str(timing_json),
+                "--summary-md", str(summary_md),
+                runner=runner,
+                inspect_result=slow_inspect,
+            )
+        self.assertEqual(rc, 0)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertAlmostEqual(data["aggregate"]["inspect_s"], 5.0, places=2)
+        self.assertGreaterEqual(data["aggregate"]["total_s"], 8.0)
+        md = summary_md.read_text(encoding="utf-8")
+        self.assertIn("1 listed module(s) skipped", md)
+        self.assertIn("`Optional`", md)
+
+    def test_aggregate_discovery_and_initial_leanchecker_respect_step_budget(self):
+        now = [0.0]
+        probe_timeouts = []
+        lc_timeouts = []
+
+        def fake_monotonic():
+            return now[0]
+
+        def fake_importable(mod, timeout=3600):
+            probe_timeouts.append((mod, timeout))
+            now[0] += 10.0
+            return True
+
+        def runner(cmd, **kwargs):
+            if len(cmd) >= 3 and cmd[2] == "leanchecker":
+                lc_timeouts.append((cmd[-1], kwargs.get("timeout")))
+                # Consume remaining budget on BuiltA so BuiltB never starts leanchecker.
+                now[0] = 250.0
+                return subprocess.CompletedProcess(cmd, 0, b"", b"")
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "disc-budget.json"
+        with patch.object(external.time, "monotonic", side_effect=fake_monotonic), \
+             patch.object(external, "module_importable", side_effect=fake_importable):
+            rc, stdout, stderr = self._run_agg(
+                "--step-budget-seconds", "300",
+                "--timing-json", str(timing_json),
+                runner=runner,
+            )
+        self.assertEqual(rc, 1)
+        self.assertEqual(len(probe_timeouts), 2)
+        self.assertTrue(all(t <= 240 for _, t in probe_timeouts))
+        self.assertEqual(len(lc_timeouts), 1)
+        self.assertLessEqual(lc_timeouts[0][1], 220)
+        self.assertIn("BUDGET STOP: aggregate leanchecker halted", stdout)
+        self.assertIn("incomplete verification", stderr)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(data["summary"]["failed"], 2)
+        self.assertEqual(data["summary"]["passed"], 0)
 
 
 class CiTimingReportTests(unittest.TestCase):

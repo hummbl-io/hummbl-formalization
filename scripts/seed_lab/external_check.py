@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import os
 import shutil
@@ -100,10 +101,10 @@ partial def main (args : List String) : IO Unit := do
         if isTarget && !c.isInternal then
           let ci := modData.constants[i]!
           match ci with
-          | .thmInfo _ => IO.println s!"EXPORTED\\t{m}\\t{c}"
+          | .thmInfo _ => IO.println s!"EXPORTED\\t{m}\\tthm\\t{c}"
           | .axiomInfo val =>
             if !val.isUnsafe then
-              IO.println s!"EXPORTED\\t{m}\\t{c}"
+              IO.println s!"EXPORTED\\t{m}\\taxiom\\t{c}"
           | _ => pure ()
       if isTarget then
         IO.println s!"TARGET_OK\\t{m}\\t{modData.constNames.size}"
@@ -186,15 +187,35 @@ def olean_path(module: str) -> Path:
     return ROOT / ".lake" / "build" / "lib" / "lean" / rel
 
 
-def module_importable(module: str) -> bool:
+def module_importable(module: str, timeout: int = 3600) -> bool:
     """Deeper than the olean check: a stale olean with missing dependency
     oleans (e.g. Mathlib absent in an Init-only job workspace) still exports
     nothing. Probing `import` through `lake env lean` covers both."""
     proc = run_module_command(
         [os.environ.get("LAKE", "lake"), "env", "lean", "--stdin"],
         input=f"import {module}\n", capture_output=True, encoding="utf-8",
+        timeout=timeout,
     )
     return proc.returncode == 0
+
+
+def _call_module_importable(module: str, timeout: int | None = None) -> bool:
+    """Invoke module_importable with timeout when supported (preserving 1-arg test mocks)."""
+    if timeout is None:
+        return module_importable(module)
+    target = getattr(module_importable, "side_effect", None)
+    sig_target = target if callable(target) else module_importable
+    try:
+        params = inspect.signature(sig_target).parameters
+    except (TypeError, ValueError):
+        return module_importable(module)
+    if (
+        "timeout" in params
+        or len(params) >= 2
+        or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+    ):
+        return module_importable(module, timeout=timeout)
+    return module_importable(module)
 
 
 def inspect_module_constants(
@@ -205,8 +226,9 @@ def inspect_module_constants(
     """Inspect compiled .olean files directly via Lean.readModuleData.
 
     Returns a dict with:
-      - expected_theorems: dict[module, set[const_name]] of non-internal,
-        non-unsafe theorems/axioms declared directly by each module.
+      - expected_theorems: dict[module, dict[const_name, kind]] of non-internal,
+        non-unsafe theorems ("thm") and axioms ("axiom") declared directly by
+        each module.
       - colliding_modules: set[module] of target modules whose non-stdlib
         closure shares any constant name with another module (guarding against
         Lean's Environment.subsumesInfo silently merging duplicate declarations
@@ -234,7 +256,7 @@ def inspect_module_constants(
     if proc.returncode != 0:
         return None
     stdout = proc.stdout.decode("utf-8", errors="replace") if isinstance(proc.stdout, bytes) else str(proc.stdout)
-    expected_theorems: dict[str, set[str]] = {m: set() for m in modules}
+    expected_theorems: dict[str, dict[str, str]] = {m: {} for m in modules}
     colliding_modules: set[str] = set()
     collisions: dict[str, list[str]] = {}
     targets_ok: set[str] = set()
@@ -249,10 +271,10 @@ def inspect_module_constants(
         tag = parts[0]
         if tag == "TARGET_OK" and len(parts) >= 3:
             targets_ok.add(parts[1])
-        elif tag == "EXPORTED" and len(parts) >= 3:
-            mod, cname = parts[1], parts[2]
-            if mod in expected_theorems:
-                expected_theorems[mod].add(cname)
+        elif tag == "EXPORTED" and len(parts) >= 4:
+            mod, kind, cname = parts[1], parts[2], parts[3]
+            if mod in expected_theorems and kind in ("thm", "axiom"):
+                expected_theorems[mod][cname] = kind
         elif tag == "COLLISION" and len(parts) >= 4:
             cname = parts[1]
             hit_targets = [t for t in parts[2].split(",") if t]
@@ -276,13 +298,18 @@ def _resolve_ndjson_name(names: dict[int, str], idx: object) -> str | None:
 
 def verify_export_contents(
     export_path: Path,
-    expected_constants: set[str] | None = None,
+    expected_constants: dict[str, str] | set[str] | None = None,
 ) -> str | None:
     """Verify an NDJSON export is non-empty, declares constants, and contains
-    every required module theorem/axiom.
+    every required module theorem/axiom with its expected declaration kind.
 
     External checkers (nanoda, kernel) return rc=0 on a zero-byte file; this
-    check prevents an empty or truncated export from approving any module.
+    check prevents an empty, truncated, or kind-downgraded (e.g. theorem
+    replaced by same-name axiom) export from approving any module. For exports
+    >= 1 MiB, prefix filtering focuses Python parsing on name-table and
+    declaration records while full expression-line NDJSON parsing is performed
+    by the compiled downstream checkers (nanoda, sokonanoda, kernel).
+
     Returns None when valid, or an error description string on failure.
     """
     if not export_path.is_file():
@@ -292,7 +319,7 @@ def verify_export_contents(
         return "export file is empty (0 bytes)"
     use_prefix_filter = size >= _NDJSON_FAST_THRESHOLD_BYTES
     names: dict[int, str] = {0: ""}
-    declared: set[str] = set()
+    declared_kinds: dict[str, set[str]] = {}
     try:
         with open(export_path, "rb") as fh:
             for raw_line in fh:
@@ -320,7 +347,7 @@ def verify_export_contents(
                     if decl_key in obj and isinstance(obj[decl_key], dict):
                         cname = _resolve_ndjson_name(names, obj[decl_key].get("name"))
                         if cname:
-                            declared.add(cname)
+                            declared_kinds.setdefault(cname, set()).add(decl_key)
                 if "inductive" in obj and isinstance(obj["inductive"], dict):
                     ind = obj["inductive"]
                     for group_key in ("types", "ctors", "recs"):
@@ -328,17 +355,33 @@ def verify_export_contents(
                             if isinstance(entry, dict):
                                 cname = _resolve_ndjson_name(names, entry.get("name"))
                                 if cname:
-                                    declared.add(cname)
+                                    declared_kinds.setdefault(cname, set()).add("inductive")
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         return f"invalid lean4export NDJSON ({exc})"
-    if not declared:
+    if not declared_kinds:
         return "export contains no constant declarations"
     if expected_constants:
-        missing = sorted(expected_constants - declared)
-        if missing:
-            preview = ", ".join(missing[:5])
-            extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
-            return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
+        if isinstance(expected_constants, dict):
+            missing = sorted(c for c in expected_constants if c not in declared_kinds)
+            if missing:
+                preview = ", ".join(missing[:5])
+                extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
+                return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
+            wrong_kind = sorted(
+                f"{c} (expected {exp_kind}, got {'/'.join(sorted(declared_kinds[c]))})"
+                for c, exp_kind in expected_constants.items()
+                if exp_kind not in declared_kinds[c]
+            )
+            if wrong_kind:
+                preview = ", ".join(wrong_kind[:5])
+                extra = f" (+{len(wrong_kind) - 5} more)" if len(wrong_kind) > 5 else ""
+                return f"export declaration kind mismatch for {len(wrong_kind)} symbol(s): {preview}{extra}"
+        else:
+            missing = sorted(expected_constants - set(declared_kinds))
+            if missing:
+                preview = ", ".join(missing[:5])
+                extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
+                return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
     return None
 
 
@@ -487,6 +530,17 @@ def render_timing_markdown(report: dict) -> str:
     lines.append(" | ".join(overview_parts))
     lines.append("")
 
+    skipped_mods = [
+        m["module"] for m in (report.get("modules") or []) if m.get("status") == "skip"
+    ]
+    if skipped_mods:
+        skipped_str = ", ".join(f"`{m}`" for m in skipped_mods)
+        lines.append(
+            f"> **Note:** {len(skipped_mods)} listed module(s) skipped "
+            f"(not built/importable in this job): {skipped_str}."
+        )
+        lines.append("")
+
     if isinstance(warn_s, (int, float)) and warn_s > 0 and total_s >= warn_s:
         lines.append(
             f"> **Warning:** total runtime {format_duration(total_s)} met or exceeded "
@@ -525,6 +579,7 @@ def render_timing_markdown(report: dict) -> str:
         extra_str = (
             ", ".join(f"{k}={v:.1f}s" for k, v in extra.items()) if extra else "-"
         )
+        insp_s = "-" if aggregate.get("inspect_s") is None else f"{float(aggregate['inspect_s']):.1f}s"
         exp_s = "-" if aggregate.get("export_s") is None else f"{float(aggregate['export_s']):.1f}s"
         comp_s = "-" if aggregate.get("compile_s") is None else f"{float(aggregate['compile_s']):.1f}s"
         exp_bytes = (
@@ -537,10 +592,10 @@ def render_timing_markdown(report: dict) -> str:
             f"status={aggregate.get('status', 'unknown')})"
         )
         lines.append("")
-        lines.append("| Modules covered | Compile | Export | External checkers | Total | Export bytes |")
-        lines.append("|---:|---:|---:|---|---:|---:|")
+        lines.append("| Modules covered | Inspect | Compile | Export | External checkers | Total | Export bytes |")
+        lines.append("|---:|---:|---:|---:|---|---:|---:|")
         lines.append(
-            f"| {len(covered)} | {comp_s} | {exp_s} | {extra_str} "
+            f"| {len(covered)} | {insp_s} | {comp_s} | {exp_s} | {extra_str} "
             f"| {float(aggregate.get('total_s', 0.0)):.1f}s | {exp_bytes} |"
         )
         if aggregate.get("reason"):
@@ -1029,7 +1084,7 @@ def main() -> int:
             *,
             prechecked_probe_s: float | None = None,
             prechecked_lc_s: float | None = None,
-            expected_constants: set[str] | None = None,
+            expected_constants: dict[str, str] | set[str] | None = None,
             enforce_budget: bool = False,
             checkpoint_phase: str = "modules",
         ) -> bool:
@@ -1254,9 +1309,10 @@ def main() -> int:
             for module in MODULES:
                 _check_single_module(module)
         else:
-            # 1. Discover built & importable modules.
+            # 1. Discover built & importable modules (bounded by remaining step budget).
             eligible: list[tuple[str, float]] = []
-            for module in MODULES:
+            discovery_budget_exhausted = False
+            for idx, module in enumerate(MODULES):
                 mod_t0 = time.monotonic()
                 if not olean_path(module).is_file():
                     print(
@@ -1275,8 +1331,38 @@ def main() -> int:
                         "total_s": round(max(0.0, time.monotonic() - mod_t0), 3),
                     })
                     continue
+                probe_timeout = _subprocess_timeout()
+                if probe_timeout is None:
+                    unverified = [
+                        um for um in MODULES[idx:] if olean_path(um).is_file()
+                    ]
+                    for um in unverified:
+                        failed_modules.add(um)
+                        module_timings.append({
+                            "module": um,
+                            "status": "fail",
+                            "import_probe_s": None,
+                            "export_s": None,
+                            "export_bytes": None,
+                            "leanchecker_s": None,
+                            "checkers_s": {},
+                            "total_s": 0.0,
+                        })
+                    rem_s = max(0.0, (_remaining_budget_s() or 0.0))
+                    msg = (
+                        f"aggregate discovery halted due to insufficient remaining "
+                        f"step budget ({rem_s:.1f}s usable left of "
+                        f"{args.step_budget_seconds:.0f}s with "
+                        f"{BUDGET_RESERVE_SECONDS:.0f}s reserve); "
+                        f"incomplete verification for {len(unverified)} module(s): "
+                        f"{', '.join(unverified)}"
+                    )
+                    print(f"BUDGET STOP: {msg}", flush=True)
+                    failures.append(msg)
+                    discovery_budget_exhausted = True
+                    break
                 probe_t0 = time.monotonic()
-                importable = module_importable(module)
+                importable = _call_module_importable(module, probe_timeout)
                 probe_s = round(max(0.0, time.monotonic() - probe_t0), 3)
                 if not importable:
                     print(
@@ -1298,21 +1384,109 @@ def main() -> int:
                 eligible.append((module, probe_s))
             _checkpoint_timings("aggregate_leanchecker")
 
-            if len(eligible) <= 1:
+            if discovery_budget_exhausted:
+                for um, up_s in eligible:
+                    failed_modules.add(um)
+                    module_timings.append({
+                        "module": um,
+                        "status": "fail",
+                        "import_probe_s": up_s,
+                        "export_s": None,
+                        "export_bytes": None,
+                        "leanchecker_s": None,
+                        "checkers_s": {},
+                        "total_s": up_s,
+                    })
+            elif len(eligible) <= 1:
                 for module, probe_s in eligible:
-                    _check_single_module(module, prechecked_probe_s=probe_s)
+                    _check_single_module(
+                        module,
+                        prechecked_probe_s=probe_s,
+                        enforce_budget=True,
+                    )
             else:
-                # 2. Replay every eligible module's own .olean with leanchecker directly.
+                # 2. Replay every eligible module's own .olean with leanchecker directly
+                #    (bounded by remaining step budget).
                 leanchecked: list[tuple[str, float, float]] = []
-                for module, probe_s in eligible:
+                lc_budget_exhausted = False
+                for idx, (module, probe_s) in enumerate(eligible):
+                    lc_timeout = _subprocess_timeout()
+                    if lc_timeout is None:
+                        unverified = [um for um, _ in eligible[idx:]]
+                        for um, up_s in eligible[idx:]:
+                            failed_modules.add(um)
+                            module_timings.append({
+                                "module": um,
+                                "status": "fail",
+                                "import_probe_s": up_s,
+                                "export_s": None,
+                                "export_bytes": None,
+                                "leanchecker_s": None,
+                                "checkers_s": {},
+                                "total_s": up_s,
+                            })
+                        rem_s = max(0.0, (_remaining_budget_s() or 0.0))
+                        msg = (
+                            f"aggregate leanchecker halted due to insufficient remaining "
+                            f"step budget ({rem_s:.1f}s usable left of "
+                            f"{args.step_budget_seconds:.0f}s with "
+                            f"{BUDGET_RESERVE_SECONDS:.0f}s reserve); "
+                            f"incomplete verification for {len(unverified)} module(s): "
+                            f"{', '.join(unverified)}"
+                        )
+                        print(f"BUDGET STOP: {msg}", flush=True)
+                        failures.append(msg)
+                        _checkpoint_timings("aggregate_leanchecker")
+                        lc_budget_exhausted = True
+                        break
                     lc_t0 = time.monotonic()
                     p = run_module_command(
                         [lake_bin, "env", "leanchecker", module],
                         stdin=subprocess.DEVNULL,
                         capture_output=True,
+                        timeout=lc_timeout,
                     )
                     lc_s = round(max(0.0, time.monotonic() - lc_t0), 3)
                     if p.returncode != 0:
+                        if p.returncode == 124 and _subprocess_timeout() is None:
+                            failed_modules.add(module)
+                            failures.append(
+                                f"{module}: leanchecker aborted at remaining step budget ({lc_timeout}s)"
+                            )
+                            module_timings.append({
+                                "module": module,
+                                "status": "fail",
+                                "import_probe_s": probe_s,
+                                "export_s": None,
+                                "export_bytes": None,
+                                "leanchecker_s": lc_s,
+                                "checkers_s": {},
+                                "total_s": round(probe_s + lc_s, 3),
+                            })
+                            if idx + 1 < len(eligible):
+                                unverified = [um for um, _ in eligible[idx + 1:]]
+                                for um, up_s in eligible[idx + 1:]:
+                                    failed_modules.add(um)
+                                    module_timings.append({
+                                        "module": um,
+                                        "status": "fail",
+                                        "import_probe_s": up_s,
+                                        "export_s": None,
+                                        "export_bytes": None,
+                                        "leanchecker_s": None,
+                                        "checkers_s": {},
+                                        "total_s": up_s,
+                                    })
+                                msg = (
+                                    f"aggregate leanchecker halted after step budget exhaustion; "
+                                    f"incomplete verification for {len(unverified)} remaining "
+                                    f"module(s): {', '.join(unverified)}"
+                                )
+                                print(f"BUDGET STOP: {msg}", flush=True)
+                                failures.append(msg)
+                            _checkpoint_timings("aggregate_leanchecker")
+                            lc_budget_exhausted = True
+                            break
                         if p.returncode in (-15, -9, 124, 137, 143):
                             print(
                                 f"SKIP {module}: leanchecker terminated by environment "
@@ -1345,9 +1519,10 @@ def main() -> int:
                 def _run_per_module_list(
                     items: list[tuple[str, float, float]],
                     *,
-                    expected_map: dict[str, set[str]],
+                    expected_map: dict[str, dict[str, str]],
                     phase: str,
                     label: str,
+                    retry_inspect: bool = False,
                 ) -> bool:
                     for idx, (m, p_s, lc_s) in enumerate(items):
                         if _subprocess_timeout() is None:
@@ -1377,11 +1552,18 @@ def main() -> int:
                             failures.append(msg)
                             _checkpoint_timings(phase)
                             return False
+                        mod_expected = expected_map.get(m)
+                        if mod_expected is None and retry_inspect:
+                            retry_timeout = _subprocess_timeout()
+                            if retry_timeout is not None:
+                                single_insp = inspect_module_constants([m], timeout=retry_timeout)
+                                if single_insp is not None:
+                                    mod_expected = single_insp["expected_theorems"].get(m)
                         ok_budget = _check_single_module(
                             m,
                             prechecked_probe_s=p_s,
                             prechecked_lc_s=lc_s,
-                            expected_constants=expected_map.get(m),
+                            expected_constants=mod_expected,
                             enforce_budget=True,
                             checkpoint_phase=phase,
                         )
@@ -1410,14 +1592,32 @@ def main() -> int:
                             return False
                     return True
 
-                if len(leanchecked) == 1:
+                if lc_budget_exhausted:
+                    for um, up_s, ulc_s in leanchecked:
+                        failed_modules.add(um)
+                        module_timings.append({
+                            "module": um,
+                            "status": "fail",
+                            "import_probe_s": up_s,
+                            "export_s": None,
+                            "export_bytes": None,
+                            "leanchecker_s": ulc_s,
+                            "checkers_s": {},
+                            "total_s": round(up_s + ulc_s, 3),
+                        })
+                elif len(leanchecked) == 1:
                     m0, p0, lc0 = leanchecked[0]
-                    _check_single_module(m0, prechecked_probe_s=p0, prechecked_lc_s=lc0)
+                    _check_single_module(
+                        m0,
+                        prechecked_probe_s=p0,
+                        prechecked_lc_s=lc0,
+                        enforce_budget=True,
+                    )
                 elif len(leanchecked) >= 2:
                     # 3. Inspect each module's compiled constants before aggregating
                     #    so duplicate names (which Lean merges via subsumesInfo) can
                     #    never mask a bad proof in aggregate mode, and so we know the
-                    #    exact theorems/axioms every export must contain.
+                    #    exact theorems/axioms (and their kinds) every export must contain.
                     insp_t0 = time.monotonic()
                     insp_timeout = _subprocess_timeout()
                     insp = (
@@ -1457,9 +1657,10 @@ def main() -> int:
                             expected_map={},
                             phase="aggregate_fallback",
                             label="aggregate fallback",
+                            retry_inspect=True,
                         )
                     else:
-                        expected_map: dict[str, set[str]] = insp["expected_theorems"]
+                        expected_map: dict[str, dict[str, str]] = insp["expected_theorems"]
                         colliding: set[str] = insp["colliding_modules"]
                         collisions: dict[str, list[str]] = insp["collisions"]
                         isolated = [item for item in leanchecked if item[0] in colliding]
@@ -1495,9 +1696,9 @@ def main() -> int:
                             #    modules and run lean4export + external checkers once.
                             agg_t0 = time.monotonic()
                             covered = [m for m, _, _ in aggregable]
-                            agg_expected: set[str] = set()
+                            agg_expected: dict[str, str] = {}
                             for m in covered:
-                                agg_expected.update(expected_map.get(m, set()))
+                                agg_expected.update(expected_map.get(m, {}))
                             aggregate_timings = {
                                 "module": AGGREGATE_MODULE,
                                 "status": "running",
@@ -1614,7 +1815,7 @@ def main() -> int:
                                                         agg_export.replace, OUT_DIR / agg_export.name
                                                     )
                             aggregate_timings["total_s"] = round(
-                                max(0.0, time.monotonic() - agg_t0), 3
+                                insp_s + max(0.0, time.monotonic() - agg_t0), 3
                             )
                             if agg_ok:
                                 aggregate_timings["status"] = "pass"
