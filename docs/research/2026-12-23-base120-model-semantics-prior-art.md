@@ -1,9 +1,9 @@
 # Base120 model semantics: prior art and a six-model pilot
 
 Date: 2026-12-23
-Status: research note. Advisory Parallax Quilt runs by the author are recorded in the review
-log; non-author review is pending. The pilot Lean was built in a scratch project, not in
-this repository. Nothing here is admitted.
+Status: research note, corrected 2026-12-24 after two non-author reviews (agy and devin, both
+"adopt with edits" on PR #113). The corrections are listed at the end of section 6. The pilot
+Lean was built in a scratch project, not in this repository. Nothing here is admitted.
 State read: this repository at `40516cc` (main); the private Base120 repository
 (`hummbl-io/base120`) at `98a8c99` (main). The Base120 files cited are byte-identical at
 `640ea36`, where they were first read.
@@ -65,6 +65,9 @@ theorem CO1_is_defined : CO1Concept.base ≠ CO1Concept.transformed := by
 
 ### Results on main that bear on a model but are not linked to it
 
+Module paths in this note are relative to `HummblFormalization/` unless they start with
+another top-level folder.
+
 | Model | Result | Module | What it shows |
 |---|---|---|---|
 | IN6 Inverse/Proof by Contradiction | `dne_not_derivable`, `dne_bool_valid` | `Logic/MinimalLogic.lean` | `¬¬p → p` holds classically but is not derivable in minimal logic |
@@ -124,17 +127,25 @@ A deepened Base120 model should have:
 1. **Binding.** The registry definition and the operator steps and pitfalls it uses, cited
    by commit and blob hash.
 2. **Carrier.** A typed structure with an operation on it, not a two-constructor enum.
-3. **Success theorem.** Under stated hypotheses, the procedure achieves its aim.
+3. **Success theorem.** Under stated hypotheses, the procedure achieves its aim. The
+   hypotheses must not restate the conclusion. MISSION.md rules out "unused hypotheses, or
+   tautologies" that "look like results", so a theorem that only unpacks its own hypothesis
+   does not count.
 4. **Limit.** A theorem or a concrete counterexample showing failure outside those
    hypotheses.
 5. **Needed hypotheses.** For each main hypothesis of the success theorem, an instance
    without it where the conclusion fails.
 6. **Scope.** A "What this is not" section that names the simplifications and leaves
    empirical questions open.
-7. **Admission.** New Seed Lab candidates whose `parent_ids` point at the stub statement
-   (`research/seed-lab/CONTRACT.md`, Claim freeze), prose for each in the claims index, and a
-   `semantic_review` by a non-author. Fleet practice adds a reviewer of a different model
-   lineage.
+7. **Admission.** Everything `research/seed-lab/CONTRACT.md` asks of a frozen statement:
+   - a new candidate whose `parent_ids` point at the stub statement (Claim freeze). The stub
+     and its admitted statement stay unchanged;
+   - an identity hash by `statement-identity.v0.2`;
+   - a `bibliography_claim_id` that resolves to prose in `research/claims-index.json`. `TBD`
+     is rejected;
+   - an `axioms` field equal to what a live `#print axioms` reports, with no `sorryAx`;
+   - a `semantic_review` that stays `pending` until a non-author review. Fleet practice adds a
+     reviewer of a different model lineage.
 8. **No benefit claim.** The theorems are about a formal reading, not about whether the
    model improves decisions.
 
@@ -184,7 +195,8 @@ the pitfall of treating load-bearing and cosmetic assumptions alike.
 
 **Not covered.** Whether an assumption is testable, or has been tested. The pitfall of
 missing assumptions you are unaware of: in a formal derivation every premise is explicit,
-so that pitfall is about modelling, not proof.
+so that pitfall is about modelling, not proof. `surfacing_is_not_testing` is one worked case,
+checked by evaluation. It illustrates the point and is not a general theorem.
 
 ### IN8 Contrapositive Reasoning (Inversion), with IN6
 
@@ -202,6 +214,9 @@ Definition: "Use logical equivalence that if A then B equals if not B then not A
 **Finding.** The "logical equivalence" in the definition is classical. In minimal logic only
 one direction holds. The procedure relies only on that direction, so it works as written
 even though the definition says more.
+
+**Not covered.** The pitfall that the two forms are logically equivalent while the evidence
+for them differs. That is a question about evidence, and this calculus has no notion of it.
 
 **IN6** (Inverse/Proof by Contradiction): "Assume a claim is false, derive logical
 impossibility, thus proving the claim true". Concluding a claim from a refuted negation is
@@ -232,6 +247,13 @@ not only pairs. Superadditivity must hold for combined coalitions too, and syner
 single parts does not give it. The superadditivity argument is the standard one from
 cooperative game theory. No source for it was checked here; the Lean proof is the evidence.
 
+**Gaps.** The pilot does not show that `v [] = 0` is needed, which section 3, point 5 asks for.
+It is needed: the constant value −1 is superadditive (−1 + −1 ≤ −1), yet merging no blocks
+gives −1, less than the empty sum 0. This was checked in Lean 4.34.1 on 2026-12-24 with no
+axioms and is not part of the pilot's 60 theorems. `net_has_no_synergy` and
+`split_beats_merge` are single two-part examples, not statements about integration cost or
+overhead in general.
+
 ### DE1 Root Cause Analysis (5 Whys) (Decomposition)
 
 Definition: "Iteratively ask why problems occur until fundamental cause emerges".
@@ -256,7 +278,8 @@ overdetermination to show where it fails: "We certainly wouldn't want to say tha
 no cause, as a naive application of the but-for definition would do." The theorem is a
 two-cause instance. Card (2017) criticizes the method; the AHRQ PSNet summary of that paper
 says its use "tends to simplify complex problems". The operator's other stopping test, where
-the chain changes level, is not modelled.
+the chain changes level, is not modelled. `root_depends_on_question_order` is one example with
+two causes. A deepened DE1 should prove it for any event whose causes lead to distinct roots.
 
 ### RE1 Recursive Improvement (Kaizen) (Recursion)
 
@@ -271,8 +294,13 @@ built into the step.
 |---|---|
 | `kaizen_stops`, `kaizen_stops_via_measure` | Success. With scores bounded by `B`, kaizen stops at a local optimum within `B + 1` steps, and within `B − score x` steps by `measure_converges`. As in DE1, `iter_eq_exhibit_iter` ties the local `iter` to `RecursionExhibit.iter`. |
 | `ascent_never_stops` | The bound is needed. With unbounded scores, kaizen never stops. |
-| `stopped_is_global` | Success. Where every local optimum is global, a stopped run is at a global optimum. |
+| `stopped_is_global` | A corollary, not a success theorem. It assumes that every local optimum is global and applies that to the stopped state. |
 | `kaizen_stalls_at_local_peak` | Limit. On five states in a line with scores 1, 2, 0, 5, 1, kaizen from the first state stops at score 2, below the peak of 5. |
+
+**Gap.** RE1 has a success theorem for stopping, but none for reaching the best state.
+`stopped_is_global` assumes nearly all of its conclusion, so it fails section 3, point 3. A
+deepened RE1 should replace the assumption with a condition on the landscape itself, such as
+scores that rise to a single peak along a line, and prove from it that local optima are global.
 
 **Finding.** The rule against redesign is what makes the stall possible: the only way off
 the lower peak is a change bigger than one step. Papadimitriou and Steiglitz (1977) prove a
@@ -306,6 +334,13 @@ the outcome moves. "Not necessarily efficient" is Arthur's phrase; here majority
 stands in for efficiency. These are formal possibilities. They are not evidence that any
 real market locked in.
 
+**Gap.** This model locks in on the first adopter: one lead is enough, and every later adopter
+follows. In a threshold model, which is how the reviewer reads Arthur's, an adopter's own
+preference still counts until one side's lead is large enough to outweigh it.
+`path_dependence` and `locks_into_minority_preference` show only the one-adopter case. A
+deepened SY7 should give the lead a threshold and prove both that order matters and that
+nothing locks in below the threshold.
+
 ## 5. Findings for Base120
 
 These came from reading the Base120 text formally. They belong to the Base120 repository,
@@ -326,6 +361,11 @@ where registry changes go through its governed version-bump process.
    simplified") and its operator steps, which sort assumptions and discard conventions,
    suggest different formal readings. P15 lists P1 as related. A P1 module would have to
    choose one.
+8. IN8's second worked example makes the mistake its first pitfall warns about. The claim is
+   "if we add tests, bugs decrease". The example tests it with "bugs decreased without tests"
+   and says the contrapositive fails. That observation refutes the converse, "if bugs decrease,
+   we added tests". The contrapositive, "if bugs do not decrease, we did not add tests", is
+   untouched by it. (Found by agy in review; checked against the blob in section 4.)
 
 ## 6. What this note does not claim
 
@@ -341,11 +381,27 @@ where registry changes go through its governed version-bump process.
 - **Not through this repository's gates.** The pilot was built in a scratch project that
   copies five modules from main. It has not been through CI, admission or review.
 
+### Corrections of 2026-12-24
+
+The reviews of PR #113 found these. The Lean in Appendix B and its hashes are unchanged.
+
+- Section 3 left out rules that MISSION.md and the Seed Lab contract already set.
+- `stopped_is_global` was called a success theorem. It is a corollary of its own hypothesis.
+- SY7 did not say that its lock-in happens after a single adopter.
+- CO1 did not show that its hypothesis `v [] = 0` is needed.
+- One-case examples in P15, CO1 and DE1 were not marked as such.
+- Module paths were given without their common folder.
+
+By the rule in section 3, as corrected, none of the six pilots is ready to land as it stands:
+none has been through admission. CO1, RE1 and SY7 also need the changes to their Lean named in
+their sections.
+
 ## 7. Proposed next steps
 
-1. Review this note: a non-author of a different model lineage.
+1. Review this note: a non-author of a different model lineage. Done on 2026-12-23 (agy) and
+   2026-12-24 (devin).
 2. Decide on the acceptance rule in section 3. If it is accepted, add it to `docs/protocols/`.
-3. Land the pilots, one PR per model. Each PR adds a module under
+3. Close the gaps named in section 4, then land the pilots, one PR per model. Each PR adds a module under
    `HummblFormalization/Base120/Semantics/`, the CI build and admission entries for it, new
    candidates with `parent_ids` pointing at the stub, and claims-index prose. The stubs and
    their admitted statements stay as they are.
