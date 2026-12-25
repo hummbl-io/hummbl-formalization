@@ -100,9 +100,12 @@ repository's CI suite:
 - **Stub preservation (Claim Freeze):** Do NOT modify the existing stub file
   (`HummblFormalization/Base120_<CODE>.lean`) or its admitted manifest
   (`research/base120-<code-lower>/admitted.json`).
-- **Frozen manifest:** Add a new `seed-lab.admitted.v0.2` manifest (e.g.,
-  `research/base120-<code-lower>-semantics/admitted.json`) with
-  `"statement_identity": "statement-identity.v0.2"`.
+- **Frozen manifest:** Add a new `seed-lab.admitted.v0.2` manifest outside the
+  `research/base120-*/admitted.json` stub-discovery glob (e.g.,
+  `research/semantics-<code-lower>/admitted.json`) with
+  `"statement_identity": "statement-identity.v0.2"`. (`scripts/seed_lab/admit.py`
+  reserves `research/base120-*/admitted.json` exclusively for top-level
+  `HummblFormalization/Base120_*.lean` breadth-wave stubs.)
 - **Parent lineage:** Every candidate statement record in the deepened manifest
   MUST include `"parent_ids": ["base120-<code-lower>-defined"]` (pointing to
   the exact stub statement `id` in `research/base120-<code-lower>/admitted.json`).
