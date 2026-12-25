@@ -26,8 +26,10 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from collections.abc import Callable
 from contextlib import ExitStack
+from datetime import datetime, timezone
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
@@ -37,6 +39,7 @@ DEFAULT_EXPORTER = (
     EXT_DIR / "lean4export" / ".lake" / "build" / "bin" / "lean4export"
 )
 OUT_DIR = EXT_DIR / "out"
+TIMING_SCHEMA = "seed-lab.external-check-timing.v0.1"
 
 MODULES = [
     "HummblFormalization.SeedLab",
@@ -51,8 +54,22 @@ MODULES = [
     "HummblFormalization.AuditTrailExhibit",
     "HummblFormalization.MonotonePipelineExhibit",
     "HummblFormalization.IdempotencyExhibit",
+    "HummblFormalization.WindowExhibit",
+    "HummblFormalization.PositionalNumeralExhibit",
     "HummblFormalization.RecursionExhibit",
     "HummblFormalization.Base120.PipelineAlgebra",
+    "HummblFormalization.PerspectiveExhibit",
+    "HummblFormalization.CompositionExhibit",
+    "HummblFormalization.DecompositionExhibit",
+    "HummblFormalization.SystemsExhibit",
+    "HummblFormalization.TransformationAlgebra",
+    "HummblFormalization.GovernanceGateExhibit",
+    "HummblFormalization.DelegationExhibit",
+    "HummblFormalization.CapabilityLatticeExhibit",
+    "HummblFormalization.KillSwitchExhibit",
+    "HummblFormalization.CostGovernorExhibit",
+    "HummblFormalization.ContractCompatExhibit",
+    "HummblFormalization.GovernanceComposeExhibit",
 ]
 
 EXE = ".exe" if os.name == "nt" else ""
@@ -208,11 +225,146 @@ def arena_verdict(rc: int) -> str:
     return {0: "accept", 1: "reject", 2: "decline"}.get(rc, "error")
 
 
+def format_duration(seconds: float) -> str:
+    """Render non-negative seconds as a compact human-readable duration."""
+    secs = max(0.0, float(seconds))
+    if secs < 60.0:
+        return f"{secs:.1f}s"
+    if secs < 3600.0:
+        minutes, rem = divmod(secs, 60.0)
+        return f"{int(minutes)}m {rem:.1f}s"
+    hours, rem = divmod(secs, 3600.0)
+    minutes, rem = divmod(rem, 60.0)
+    return f"{int(hours)}h {int(minutes):02d}m {rem:.1f}s"
+
+
+def render_timing_markdown(report: dict) -> str:
+    """Render a compact GitHub Step Summary Markdown report from timing data."""
+    lines = ["## External Kernel Check Timing", ""]
+    total_s = float(report.get("total_wall_s", 0.0))
+    budget_s = report.get("step_budget_seconds")
+    warn_s = report.get("warn_seconds")
+    summary = report.get("summary") or {}
+
+    overview_parts = [f"Total wall time: **{format_duration(total_s)}** ({total_s:.1f}s)"]
+    if isinstance(budget_s, (int, float)) and budget_s > 0:
+        headroom_s = budget_s - total_s
+        pct = (total_s / budget_s) * 100.0
+        headroom_note = (
+            f"headroom {format_duration(headroom_s)}"
+            if headroom_s >= 0
+            else f"over by {format_duration(-headroom_s)}"
+        )
+        overview_parts.append(
+            f"Step budget: **{pct:.1f}%** of {format_duration(budget_s)} ({headroom_note})"
+        )
+    if summary:
+        overview_parts.append(
+            f"Modules: {summary.get('passed', 0)} passed, "
+            f"{summary.get('skipped', 0)} skipped, {summary.get('failed', 0)} failed"
+        )
+    lines.append(" | ".join(overview_parts))
+    lines.append("")
+
+    if isinstance(warn_s, (int, float)) and warn_s > 0 and total_s >= warn_s:
+        lines.append(
+            f"> **Warning:** total runtime {format_duration(total_s)} met or exceeded "
+            f"the {format_duration(warn_s)} soft warning threshold."
+        )
+        lines.append("")
+
+    soundness = report.get("soundness")
+    if isinstance(soundness, dict) and soundness.get("checkers"):
+        lines.append(
+            f"### Arena Soundness Suite ({soundness.get('total_cases', 0)} cases, "
+            f"wall {format_duration(float(soundness.get('wall_s', 0.0)))})"
+        )
+        lines.append("")
+        lines.append(
+            "| Checker | Total | Avg/case | Slowest case | Slowest | Correct | Wrong | Declined | Timeouts | Errors |"
+        )
+        lines.append("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|")
+        for name, c in soundness["checkers"].items():
+            cases = max(1, int(c.get("cases", 0)))
+            c_total = float(c.get("total_s", 0.0))
+            slow_case = c.get("max_case") or "-"
+            slow_s = float(c.get("max_s", 0.0))
+            lines.append(
+                f"| `{name}` | {format_duration(c_total)} | {c_total / cases:.2f}s "
+                f"| `{slow_case}` | {slow_s:.1f}s | {c.get('correct', 0)} "
+                f"| {c.get('wrong', 0)} | {c.get('declined', 0)} "
+                f"| {c.get('timeouts', 0)} | {c.get('errors', 0)} |"
+            )
+        lines.append("")
+
+    modules = report.get("modules") or []
+    if modules:
+        mod_wall = float(report.get("modules_wall_s", 0.0))
+        lines.append(
+            f"### Admitted Modules ({len(modules)} entries, wall {format_duration(mod_wall)})"
+        )
+        lines.append("")
+        lines.append(
+            "| Module | Status | Export | leanchecker | Extra checkers | Total | Export bytes |"
+        )
+        lines.append("|---|---|---:|---:|---|---:|---:|")
+        for m in sorted(modules, key=lambda item: float(item.get("total_s", 0.0)), reverse=True):
+            extra = m.get("checkers_s") or {}
+            extra_str = (
+                ", ".join(f"{k}={v:.1f}s" for k, v in extra.items()) if extra else "-"
+            )
+            exp_s = "-" if m.get("export_s") is None else f"{float(m['export_s']):.1f}s"
+            lc_s = (
+                "-"
+                if m.get("leanchecker_s") is None
+                else f"{float(m['leanchecker_s']):.1f}s"
+            )
+            exp_bytes = "-" if m.get("export_bytes") is None else f"{int(m['export_bytes']):,}"
+            lines.append(
+                f"| `{m['module']}` | {m.get('status', 'unknown')} | {exp_s} | {lc_s} "
+                f"| {extra_str} | {float(m.get('total_s', 0.0)):.1f}s | {exp_bytes} |"
+            )
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def write_timing_outputs(
+    report: dict,
+    timing_json: str | None = None,
+    summary_md: str | None = None,
+) -> None:
+    """Persist structured JSON and/or Markdown summary timing reports when requested."""
+    if timing_json and timing_json.strip():
+        out_path = Path(timing_json)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = out_path.with_name(f".{out_path.name}.{os.getpid()}.tmp")
+        tmp_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        tmp_path.replace(out_path)
+    if summary_md and summary_md.strip():
+        md_path = Path(summary_md)
+        md_path.parent.mkdir(parents=True, exist_ok=True)
+        md_text = render_timing_markdown(report)
+        prefix = ""
+        if md_path.is_file() and md_path.stat().st_size > 0:
+            existing = md_path.read_bytes()
+            if not existing.endswith(b"\n"):
+                prefix = "\n"
+            prefix += "\n"
+        with open(md_path, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(prefix + md_text)
+
+
 def run_soundness(
     checkers: dict[str, Callable[[Path, int], int]],
     tests_dir: Path,
     per_test_timeout: int = 300,
     min_correct: int = 1,
+    timings: dict | None = None,
 ) -> int:
     """Discrimination gate: bad/ must be rejected, good/ must be accepted,
     corner-cases count as either toward the total. Each checker must also
@@ -223,10 +375,12 @@ def run_soundness(
         n: {
             "correct": 0, "ordinary_accepts": 0, "bad_rejects": 0,
             "wrong": [], "declined": 0, "timeouts": [], "errors": [],
+            "total_s": 0.0, "max_s": 0.0, "max_case": None, "cases": 0,
         }
         for n in checkers
     }
     total = 0
+    wall_t0 = time.monotonic()
     for group, expected in (("bad", "reject"), ("good", "accept")):
         gdir = tests_dir / group
         cases = sorted(gdir.rglob("*.ndjson"))
@@ -236,14 +390,27 @@ def run_soundness(
         for test in cases:
             either = group == "good" and test.parent.name == "corner-cases"
             total += 1
-            rel = test.relative_to(tests_dir)
+            rel = test.relative_to(tests_dir).as_posix()
             for name, fn in checkers.items():
                 s = stats[name]
+                case_t0 = time.monotonic()
                 try:
                     rc = fn(test, per_test_timeout)
                 except subprocess.TimeoutExpired as exc:
+                    elapsed = max(0.0, time.monotonic() - case_t0)
+                    s["total_s"] += elapsed
+                    s["cases"] += 1
+                    if elapsed >= s["max_s"]:
+                        s["max_s"] = elapsed
+                        s["max_case"] = rel
                     s["timeouts"].append(f"{rel} ({exc.timeout}s)")
                     continue
+                elapsed = max(0.0, time.monotonic() - case_t0)
+                s["total_s"] += elapsed
+                s["cases"] += 1
+                if elapsed >= s["max_s"]:
+                    s["max_s"] = elapsed
+                    s["max_case"] = rel
                 v = arena_verdict(rc)
                 if v == "error":
                     s["errors"].append(f"{rel} (rc={rc})")
@@ -256,30 +423,58 @@ def run_soundness(
                         s[key] += 1
                 else:
                     s["wrong"].append(f"{rel} -> {v}")
+    wall_s = max(0.0, time.monotonic() - wall_t0)
     ok = True
+    checker_timings: dict[str, dict] = {}
     for name, s in stats.items():
+        slow_note = (
+            f", slowest={s['max_case']} ({s['max_s']:.1f}s)"
+            if s["max_case"] is not None
+            else ""
+        )
         print(
             f"soundness {name}: {s['correct']}/{total} correct, "
             f"{len(s['wrong'])} wrong, {s['declined']} declined, "
-            f"{len(s['timeouts'])} timed out, {len(s['errors'])} errors"
+            f"{len(s['timeouts'])} timed out, {len(s['errors'])} errors, "
+            f"elapsed={format_duration(s['total_s'])}{slow_note}",
+            flush=True,
         )
+        checker_timings[name] = {
+            "total_s": round(s["total_s"], 3),
+            "max_s": round(s["max_s"], 3),
+            "max_case": s["max_case"],
+            "cases": s["cases"],
+            "correct": s["correct"],
+            "wrong": len(s["wrong"]),
+            "declined": s["declined"],
+            "timeouts": len(s["timeouts"]),
+            "errors": len(s["errors"]),
+        }
         for w in s["wrong"]:
-            print(f"  WRONG {name}: {w}")
+            print(f"  WRONG {name}: {w}", flush=True)
             ok = False
         for case in s["timeouts"][:10]:
-            print(f"  TIMEOUT {name}: {case}")
+            print(f"  TIMEOUT {name}: {case}", flush=True)
         for e in s["errors"][:10]:
-            print(f"  ERROR {name}: {e}")
+            print(f"  ERROR {name}: {e}", flush=True)
         if not s["ordinary_accepts"] or not s["bad_rejects"]:
             print(f"  INSUFFICIENT {name}: {s['ordinary_accepts']} ordinary good accepts, "
-                  f"{s['bad_rejects']} bad rejects (need at least one of each)")
+                  f"{s['bad_rejects']} bad rejects (need at least one of each)", flush=True)
             ok = False
         if s["correct"] < min_correct:
             print(
                 f"  INSUFFICIENT {name}: {s['correct']} correct "
-                f"< required {min_correct}"
+                f"< required {min_correct}",
+                flush=True,
             )
             ok = False
+    if timings is not None:
+        timings.clear()
+        timings.update({
+            "wall_s": round(wall_s, 3),
+            "total_cases": total,
+            "checkers": checker_timings,
+        })
     return 0 if ok else 1
 
 
@@ -315,11 +510,75 @@ def main() -> int:
     )
     ap.add_argument("--require-module", action="append", choices=MODULES, default=[],
                     help="require an external verdict for this module (repeatable)")
+    ap.add_argument(
+        "--timing-json",
+        help="write structured per-phase and per-module timing telemetry to PATH",
+    )
+    ap.add_argument(
+        "--summary-md",
+        help="append a Markdown timing summary table to PATH (e.g. $GITHUB_STEP_SUMMARY)",
+    )
+    ap.add_argument(
+        "--warn-seconds",
+        type=float,
+        default=None,
+        metavar="SEC",
+        help="emit a soft timing warning when total wall time reaches SEC seconds",
+    )
+    ap.add_argument(
+        "--step-budget-seconds",
+        type=float,
+        default=None,
+        metavar="SEC",
+        help="optional step timeout budget in seconds for headroom reporting",
+    )
     args = ap.parse_args()
     if args.soundness_min_correct < 1:
         ap.error("--soundness-min-correct must be at least 1")
     if args.soundness_only and args.require_module:
         ap.error("--soundness-only cannot verify required modules")
+    if args.warn_seconds is not None and args.warn_seconds <= 0:
+        ap.error("--warn-seconds must be positive")
+    if args.step_budget_seconds is not None and args.step_budget_seconds <= 0:
+        ap.error("--step-budget-seconds must be positive")
+
+    run_t0 = time.monotonic()
+    soundness_timings: dict | None = None
+    module_timings: list[dict] = []
+    modules_wall_s = 0.0
+    failures: list[str] = []
+    passed: set[str] = set()
+    skipped = 0
+
+    def _emit_timings(exit_code: int) -> None:
+        total_wall_s = max(0.0, time.monotonic() - run_t0)
+        if args.warn_seconds is not None and total_wall_s >= args.warn_seconds:
+            print(
+                f"TIMING WARN: total wall time {format_duration(total_wall_s)} "
+                f"met or exceeded --warn-seconds {format_duration(args.warn_seconds)}",
+                flush=True,
+            )
+        report = {
+            "schema": TIMING_SCHEMA,
+            "recorded_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "exit_code": exit_code,
+            "total_wall_s": round(total_wall_s, 3),
+            "warn_seconds": args.warn_seconds,
+            "step_budget_seconds": args.step_budget_seconds,
+            "soundness": soundness_timings,
+            "modules_wall_s": round(modules_wall_s, 3),
+            "modules": module_timings,
+            "summary": {
+                "passed": len(passed),
+                "skipped": skipped,
+                "failed": len(failures),
+            },
+        }
+        write_timing_outputs(
+            report,
+            timing_json=args.timing_json,
+            summary_md=args.summary_md,
+        )
 
     # File-based checkers: take an export path, no module/LEAN_PATH context.
     # Usable on our module exports AND on raw arena test files.
@@ -396,6 +655,7 @@ def main() -> int:
                 "tar -xzf /tmp/arena-tests.tar.gz -C .cache/external/arena-tests",
                 file=sys.stderr,
             )
+            _emit_timings(2)
             return 2
         with TemporaryDirectory(prefix="lean-arena-") as config_dir:
             if nanoda:
@@ -408,17 +668,20 @@ def main() -> int:
                     "(need kernel, nanoda, or sokonanoda)",
                     file=sys.stderr,
                 )
+                _emit_timings(2)
                 return 2
-            print(f"soundness checkers: {', '.join(soundness_checkers)}")
+            print(f"soundness checkers: {', '.join(soundness_checkers)}", flush=True)
+            soundness_timings = {}
             soundness_rc = run_soundness(
-                soundness_checkers, ARENA_DIR, min_correct=args.soundness_min_correct
+                soundness_checkers,
+                ARENA_DIR,
+                min_correct=args.soundness_min_correct,
+                timings=soundness_timings,
             )
         if args.soundness_only:
+            _emit_timings(soundness_rc)
             return soundness_rc
 
-    failures: list[str] = []
-    passed: set[str] = set()
-    skipped = 0
     if not args.soundness_only:
         exporter = (
             Path(args.exporter)
@@ -435,6 +698,7 @@ def main() -> int:
                 "&& lake build (inside the clone)",
                 file=sys.stderr,
             )
+            _emit_timings(2)
             return 2
         if shutil.which(os.environ.get("LAKE", "lake")) is None:
             print(
@@ -442,34 +706,65 @@ def main() -> int:
                 "cannot export or leancheck modules",
                 file=sys.stderr,
             )
+            _emit_timings(2)
             return 2
 
         print(
             f"checkers: leanchecker (toolchain)"
-            f"{' + ' + ' + '.join(module_checkers) if module_checkers else ''}"
+            f"{' + ' + ' + '.join(module_checkers) if module_checkers else ''}",
+            flush=True,
         )
         if not module_checkers:
-            print("no file-based checkers found; single-checker coverage")
+            print("no file-based checkers found; single-checker coverage", flush=True)
 
         OUT_DIR.mkdir(parents=True, exist_ok=True)
+        modules_t0 = time.monotonic()
 
         for module in MODULES:
+            mod_t0 = time.monotonic()
+            mod_rec: dict = {
+                "module": module,
+                "status": "unknown",
+                "import_probe_s": None,
+                "export_s": None,
+                "export_bytes": None,
+                "leanchecker_s": None,
+                "checkers_s": {},
+                "total_s": 0.0,
+            }
             tag = module.split(".")[-1]
             if not olean_path(module).is_file():
-                print(f"SKIP {module}: no olean (module not built; not a verdict)")
-                skipped += 1
-                continue
-            if not module_importable(module):
                 print(
-                    f"SKIP {module}: Lean could not import the compiled module"
+                    f"SKIP {module}: no olean (module not built; not a verdict)",
+                    flush=True,
                 )
                 skipped += 1
+                mod_rec["status"] = "skip"
+                mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                module_timings.append(mod_rec)
+                continue
+            probe_t0 = time.monotonic()
+            importable = module_importable(module)
+            mod_rec["import_probe_s"] = round(max(0.0, time.monotonic() - probe_t0), 3)
+            if not importable:
+                print(
+                    f"SKIP {module}: Lean could not import the compiled module",
+                    flush=True,
+                )
+                skipped += 1
+                mod_rec["status"] = "skip"
+                mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                module_timings.append(mod_rec)
                 continue
             with ExitStack() as outputs:
                 directory = outputs.enter_context(TemporaryDirectory(prefix=f"{tag}-", dir=OUT_DIR))
                 export = Path(directory) / f"{tag}.export"
+                exp_t0 = time.monotonic()
                 with open(export, "wb") as fh:
                     p = run_module_command([os.environ.get("LAKE", "lake"), "env", str(exporter), module], stdout=fh)
+                mod_rec["export_s"] = round(max(0.0, time.monotonic() - exp_t0), 3)
+                if export.is_file():
+                    mod_rec["export_bytes"] = export.stat().st_size
                 if p.returncode != 0:
                     if p.returncode in (-15, -9, 124, 137, 143):
                         # Timeout/SIGKILL/SIGTERM — the environment killed the
@@ -477,57 +772,98 @@ def main() -> int:
                         # produced; that is a skip, not a rejection.
                         print(
                             f"SKIP {module}: export terminated by environment "
-                            f"(rc={p.returncode}); not checkable here"
+                            f"(rc={p.returncode}); not checkable here",
+                            flush=True,
                         )
                         skipped += 1
+                        mod_rec["status"] = "skip"
                     else:
                         failures.append(f"{module}: lean4export exited {p.returncode}")
+                        mod_rec["status"] = "fail"
+                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    module_timings.append(mod_rec)
                     continue
                 if args.keep_exports:
                     # Publish only completed exports, after readers have closed the file.
                     outputs.callback(export.replace, OUT_DIR / export.name)
+                lc_t0 = time.monotonic()
                 with open(export, "rb") as fh:
                     p = run_module_command([os.environ.get("LAKE", "lake"), "env", "leanchecker", module], stdin=fh,
                             capture_output=True)
+                mod_rec["leanchecker_s"] = round(max(0.0, time.monotonic() - lc_t0), 3)
                 if p.returncode != 0:
                     if p.returncode in (-15, -9, 124, 137, 143):
                         print(
                             f"SKIP {module}: leanchecker terminated by environment "
-                            f"(rc={p.returncode}); not checkable here"
+                            f"(rc={p.returncode}); not checkable here",
+                            flush=True,
                         )
                         skipped += 1
+                        mod_rec["status"] = "skip"
                     else:
                         failures.append(
                             f"{module}: leanchecker rejected ({p.returncode}) "
                             f"{p.stderr.decode(errors='replace')[:300]}"
                         )
+                        mod_rec["status"] = "fail"
+                    mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
+                    module_timings.append(mod_rec)
                     continue
                 verdicts = ["leanchecker:pass"]
                 previous_failures = len(failures)
                 for name, fn in module_checkers.items():
+                    chk_t0 = time.monotonic()
                     try:
                         rc = fn(export)
                     except subprocess.TimeoutExpired as exc:
+                        mod_rec["checkers_s"][name] = round(
+                            max(0.0, time.monotonic() - chk_t0), 3
+                        )
                         failures.append(f"{module}: {name} timed out after {exc.timeout}s")
                         continue
+                    mod_rec["checkers_s"][name] = round(
+                        max(0.0, time.monotonic() - chk_t0), 3
+                    )
                     v = arena_verdict(rc)
                     verdicts.append(f"{name}:{v}")
                     if v != "accept":
                         failures.append(
                             f"{module}: {name} verdict={v} (rc={rc})"
                         )
+                mod_rec["total_s"] = round(max(0.0, time.monotonic() - mod_t0), 3)
                 if len(failures) == previous_failures:
                     passed.add(module)
-                    print(f"PASS {module} [{', '.join(verdicts)}]")
+                    mod_rec["status"] = "pass"
+                    timing_bits = [
+                        f"export={mod_rec['export_s']:.1f}s",
+                        f"leanchecker={mod_rec['leanchecker_s']:.1f}s",
+                        *(f"{k}={v:.1f}s" for k, v in mod_rec["checkers_s"].items()),
+                    ]
+                    print(
+                        f"PASS {module} [{', '.join(verdicts)}] "
+                        f"({mod_rec['total_s']:.1f}s: {', '.join(timing_bits)})",
+                        flush=True,
+                    )
+                else:
+                    mod_rec["status"] = "fail"
+                module_timings.append(mod_rec)
 
+        modules_wall_s = max(0.0, time.monotonic() - modules_t0)
         for module in sorted(set(args.require_module) - passed):
             failures.append(f"{module}: missing required external pass")
         if not passed and not failures:
             failures.append("no module received an external pass")
-        print(f"external check: {len(passed)} passed, {skipped} skipped, {len(failures)} failed")
+        print(
+            f"external check: {len(passed)} passed, {skipped} skipped, "
+            f"{len(failures)} failed (modules {format_duration(modules_wall_s)}, "
+            f"total {format_duration(max(0.0, time.monotonic() - run_t0))})",
+            flush=True,
+        )
     for f in failures:
         print(f"  FAIL {f}", file=sys.stderr)
-    return 1 if failures else soundness_rc
+    rc = 1 if failures else soundness_rc
+    _emit_timings(rc)
+    return rc
 
 
 if __name__ == "__main__":

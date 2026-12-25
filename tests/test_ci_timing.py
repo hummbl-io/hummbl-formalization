@@ -1,0 +1,256 @@
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "seed_lab"))
+import ci_timing_report as timing_report
+import external_check as external
+
+
+class ExternalCheckTimingTests(unittest.TestCase):
+    def setUp(self):
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.root = Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
+        for group in ("good", "bad"):
+            (self.root / group).mkdir()
+            (self.root / group / "case.ndjson").touch()
+        self.binary = self.root / "fixture"
+        self.binary.touch()
+        self.absent = self.root / "missing"
+        self.paths = {"Built": self.binary, "Optional": self.absent}
+        for name, value in {
+            "MODULES": list(self.paths),
+            "ARENA_DIR": self.root,
+            "OUT_DIR": self.root,
+            "olean_path": self.paths.get,
+            "module_importable": lambda _: True,
+            "find_kernel": lambda _: "kernel",
+            "find_nanoda": lambda _: None,
+            "find_sokonanoda": lambda _: None,
+        }.items():
+            self.stack.enter_context(patch.object(external, name, value))
+        self.stack.enter_context(patch.object(external.shutil, "which", return_value="lake"))
+
+    def _run_check(self, *args, reject_bad=True, runner=None):
+        def default_run(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(b"export-bytes")
+            rejected = cmd[0] == "kernel" and Path(cmd[1]).parent.name == "bad" and reject_bad
+            return subprocess.CompletedProcess(cmd, int(rejected), b"", b"")
+
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with patch.object(external, "run", runner or default_run), \
+             patch.object(sys, "argv", ["external_check.py", "--exporter", str(self.binary), *args]), \
+             redirect_stdout(stdout), redirect_stderr(stderr):
+            rc = external.main()
+        return rc, stdout.getvalue(), stderr.getvalue()
+
+    def test_format_duration_scales(self):
+        self.assertEqual(external.format_duration(-1.0), "0.0s")
+        self.assertEqual(external.format_duration(12.34), "12.3s")
+        self.assertEqual(external.format_duration(125.5), "2m 5.5s")
+        self.assertEqual(external.format_duration(3725.2), "1h 02m 5.2s")
+
+    def test_timing_json_and_summary_md_emitted(self):
+        out_dir = self.root / "reports"
+        timing_json = out_dir / "timing.json"
+        summary_md = out_dir / "summary.md"
+        rc, stdout, _ = self._run_check(
+            "--soundness",
+            "--require-module",
+            "Built",
+            "--timing-json",
+            str(timing_json),
+            "--summary-md",
+            str(summary_md),
+            "--step-budget-seconds",
+            "4500",
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("elapsed=", stdout)
+        self.assertIn("PASS Built", stdout)
+        self.assertIn("export=", stdout)
+
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(data["schema"], external.TIMING_SCHEMA)
+        self.assertEqual(data["exit_code"], 0)
+        self.assertEqual(data["step_budget_seconds"], 4500.0)
+        self.assertEqual(data["summary"], {"passed": 1, "skipped": 1, "failed": 0})
+        self.assertEqual(data["soundness"]["total_cases"], 2)
+        self.assertIn("kernel", data["soundness"]["checkers"])
+        self.assertEqual(data["soundness"]["checkers"]["kernel"]["cases"], 2)
+
+        by_mod = {m["module"]: m for m in data["modules"]}
+        self.assertEqual(by_mod["Built"]["status"], "pass")
+        self.assertEqual(by_mod["Built"]["export_bytes"], len(b"export-bytes"))
+        self.assertIn("kernel", by_mod["Built"]["checkers_s"])
+        self.assertEqual(by_mod["Optional"]["status"], "skip")
+
+        md = summary_md.read_text(encoding="utf-8")
+        self.assertIn("## External Kernel Check Timing", md)
+        self.assertIn("### Arena Soundness Suite", md)
+        self.assertIn("### Admitted Modules", md)
+        self.assertIn("`Built`", md)
+
+    def test_timing_emitted_on_failure_and_soft_warn(self):
+        out_dir = self.root / "reports"
+        timing_json = out_dir / "fail-timing.json"
+        summary_md = out_dir / "fail-summary.md"
+        clock = iter([100.0, 100.0, 101.0, 102.0, 103.0, 104.0, 110.0, 120.0])
+        with patch.object(external.time, "monotonic", side_effect=lambda: next(clock, 200.0)):
+            rc, stdout, _ = self._run_check(
+                "--soundness-only",
+                "--timing-json",
+                str(timing_json),
+                "--summary-md",
+                str(summary_md),
+                "--warn-seconds",
+                "1.0",
+                reject_bad=False,
+            )
+        self.assertNotEqual(rc, 0)
+        self.assertIn("TIMING WARN:", stdout)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        self.assertEqual(data["exit_code"], rc)
+        self.assertIn("soft warning threshold", summary_md.read_text(encoding="utf-8"))
+
+    def test_empty_summary_path_is_noop(self):
+        rc, _, _ = self._run_check("--soundness-only", "--summary-md", "", "--timing-json", "")
+        self.assertEqual(rc, 0)
+
+
+class CiTimingReportTests(unittest.TestCase):
+    def setUp(self):
+        self.sample_records = [
+            {
+                "run_id": 1001,
+                "branch": "main",
+                "event": "push",
+                "job_conclusion": "success",
+                "created_at": "2026-12-23T10:00:00Z",
+                "job_minutes": 31.1,
+                "step_minutes": 28.0,
+            },
+            {
+                "run_id": 1002,
+                "branch": "feat/wave1",
+                "event": "pull_request",
+                "job_conclusion": "success",
+                "created_at": "2026-12-23T12:00:00Z",
+                "job_minutes": 40.0,
+                "step_minutes": 36.4,
+            },
+            {
+                "run_id": 1003,
+                "branch": "feat/wave4",
+                "event": "pull_request",
+                "job_conclusion": "success",
+                "created_at": "2026-12-23T14:00:00Z",
+                "job_minutes": 62.5,
+                "step_minutes": 59.0,
+            },
+            {
+                "run_id": 1004,
+                "branch": "feat/cancelled",
+                "event": "pull_request",
+                "job_conclusion": "cancelled",
+                "created_at": "2026-12-23T15:00:00Z",
+                "job_minutes": 8.8,
+                "step_minutes": 4.0,
+            },
+        ]
+
+    def test_extract_run_record(self):
+        run = {
+            "id": 42,
+            "name": "Lean Action CI",
+            "event": "pull_request",
+            "head_branch": "feat/test",
+            "head_sha": "deadbeef",
+            "conclusion": "success",
+            "created_at": "2026-12-23T19:00:00Z",
+            "html_url": "https://example.invalid/run/42",
+        }
+        jobs = [
+            {
+                "id": 99,
+                "name": timing_report.DEFAULT_JOB,
+                "conclusion": "success",
+                "started_at": "2026-12-23T19:00:00Z",
+                "completed_at": "2026-12-23T19:40:00Z",
+                "steps": [
+                    {
+                        "name": timing_report.DEFAULT_STEP,
+                        "started_at": "2026-12-23T19:03:00Z",
+                        "completed_at": "2026-12-23T19:39:00Z",
+                    }
+                ],
+            }
+        ]
+        rec = timing_report.extract_run_record(run, jobs)
+        self.assertIsNotNone(rec)
+        self.assertEqual(rec["job_minutes"], 40.0)
+        self.assertEqual(rec["step_minutes"], 36.0)
+
+    def test_percentile_and_summary(self):
+        self.assertIsNone(timing_report.percentile([], 50))
+        self.assertEqual(timing_report.percentile([10.0], 95), 10.0)
+        summary = timing_report.summarize_records(
+            self.sample_records,
+            warn_min=60.0,
+            step_budget_min=75.0,
+            job_budget_min=90.0,
+        )
+        self.assertEqual(summary["counts"], {"total_records": 4, "successful": 3, "non_success": 1})
+        self.assertEqual(summary["job_minutes"]["min"], 31.1)
+        self.assertEqual(summary["job_minutes"]["p50"], 40.0)
+        self.assertEqual(summary["job_minutes"]["max"], 62.5)
+        self.assertEqual(summary["headroom_minutes"]["job_vs_max"], 27.5)
+        self.assertEqual(summary["headroom_minutes"]["step_vs_max"], 16.0)
+        self.assertEqual(len(summary["warnings"]), 1)
+        self.assertEqual(summary["warnings"][0]["run_id"], 1003)
+
+    def test_cli_offline_modes_and_jsonl_dedup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture = root / "runs.json"
+            fixture.write_text(json.dumps(self.sample_records), encoding="utf-8")
+            jsonl = root / "history.jsonl"
+
+            out_md = io.StringIO()
+            with redirect_stdout(out_md):
+                rc = timing_report.main([
+                    "--input-json", str(fixture),
+                    "--write-jsonl", str(jsonl),
+                    "--format", "markdown",
+                ])
+            self.assertEqual(rc, 0)
+            self.assertIn("## Leanchecker CI Duration Trend", out_md.getvalue())
+            self.assertIn("Threshold alert", out_md.getvalue())
+            self.assertEqual(len(jsonl.read_text(encoding="utf-8").splitlines()), 4)
+
+            # Re-running with overlapping records deduplicates by run_id
+            out_json = io.StringIO()
+            with redirect_stdout(out_json):
+                rc_warn = timing_report.main([
+                    "--input-json", str(fixture),
+                    "--write-jsonl", str(jsonl),
+                    "--format", "json",
+                    "--fail-on-warn",
+                ])
+            self.assertEqual(rc_warn, 2)
+            self.assertEqual(len(jsonl.read_text(encoding="utf-8").splitlines()), 4)
+            parsed = json.loads(out_json.getvalue())
+            self.assertEqual(parsed["schema"], timing_report.SCHEMA)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CapabilityLatticeExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "cap.empty-denies-all",
+      "kind": "theorem",
+      "name": "emptyCap_denies_all",
+      "text": "theorem emptyCap_denies_all (c : Nat) : hasCap c emptyCap = false",
+      "sha256": "325e246affa5a25ef2fcde105fae19fbf791ce762b82301724bf5888263e2b4b",
+      "bibliography_claim_id": "cap.empty-denies-all",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.subset-trans",
+      "kind": "theorem",
+      "name": "capSubset_trans",
+      "text": "theorem capSubset_trans {a b c : CapSet}\n    (hab : CapSubset a b) (hbc : CapSubset b c) : CapSubset a c",
+      "sha256": "ad6adf5105a5dc05a63933314006e602f3be019e21787e439aaf69e973352ba7",
+      "bibliography_claim_id": "cap.subset-trans",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.inter-mem-iff",
+      "kind": "theorem",
+      "name": "capInter_mem_iff",
+      "text": "theorem capInter_mem_iff (c : Nat) (a b : CapSet) :\n    hasCap c (capInter a b) = true ↔ hasCap c a = true ∧ hasCap c b = true",
+      "sha256": "6e77fb1050bca5eeebfe36026f8f37038e4392cc3182f2fa905ecdd5875f7315",
+      "bibliography_claim_id": "cap.inter-mem-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.inter-subset-left",
+      "kind": "theorem",
+      "name": "capInter_subset_left",
+      "text": "theorem capInter_subset_left (a b : CapSet) : CapSubset (capInter a b) a",
+      "sha256": "ba5378d03551fd20efa53960d050cdc40304afcb24b8c8963f89e7cdfa76a629",
+      "bibliography_claim_id": "cap.inter-subset-left",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.inter-subset-right",
+      "kind": "theorem",
+      "name": "capInter_subset_right",
+      "text": "theorem capInter_subset_right (a b : CapSet) : CapSubset (capInter a b) b",
+      "sha256": "cf60246f35af196e466f3dc77954775b711dbfca7455c38c8048c83123c0635a",
+      "bibliography_claim_id": "cap.inter-subset-right",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.inter-glb",
+      "kind": "theorem",
+      "name": "capInter_glb",
+      "text": "theorem capInter_glb {x a b : CapSet}\n    (ha : CapSubset x a) (hb : CapSubset x b) : CapSubset x (capInter a b)",
+      "sha256": "6b944f31cb7b4f9e100cb580b5088c26cf557b3e8fe6c10bb131d9e6b089267a",
+      "bibliography_claim_id": "cap.inter-glb",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.union-mem-iff",
+      "kind": "theorem",
+      "name": "capUnion_mem_iff",
+      "text": "theorem capUnion_mem_iff (c : Nat) (a b : CapSet) :\n    hasCap c (capUnion a b) = true ↔ hasCap c a = true ∨ hasCap c b = true",
+      "sha256": "8a79761d41504e3272719d53f33eefed7b0df8ea33696d38ff8bdf1ed10b1e79",
+      "bibliography_claim_id": "cap.union-mem-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.union-lub",
+      "kind": "theorem",
+      "name": "capUnion_lub",
+      "text": "theorem capUnion_lub {a b x : CapSet}\n    (ha : CapSubset a x) (hb : CapSubset b x) : CapSubset (capUnion a b) x",
+      "sha256": "d8b75d6723649b5e7ad1736fcb9bac19237a25cf49db3869f309b9d7e02f9916",
+      "bibliography_claim_id": "cap.union-lub",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.revoke-removes",
+      "kind": "theorem",
+      "name": "capRevoke_removes",
+      "text": "theorem capRevoke_removes (target : Nat) (s : CapSet) :\n    hasCap target (capRevoke target s) = false",
+      "sha256": "591c5b825b2a1340f900991adec95d997cbe7dfb62e0b2b3fba118bfd1cdb19f",
+      "bibliography_claim_id": "cap.revoke-removes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.revoke-preserves-other",
+      "kind": "theorem",
+      "name": "capRevoke_preserves_other",
+      "text": "theorem capRevoke_preserves_other {x target : Nat} (hne : x ≠ target) (s : CapSet) :\n    hasCap x (capRevoke target s) = hasCap x s",
+      "sha256": "e2605260598675529def0e560750f2dc982a039b5273e10757a7f756b3c76967",
+      "bibliography_claim_id": "cap.revoke-preserves-other",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.revoke-subset",
+      "kind": "theorem",
+      "name": "capRevoke_subset",
+      "text": "theorem capRevoke_subset (target : Nat) (s : CapSet) :\n    CapSubset (capRevoke target s) s",
+      "sha256": "89685c52f44a33769bf2f844dbb5adc994a9c3ff49f8750ded72aa0e0cbb5c5d",
+      "bibliography_claim_id": "cap.revoke-subset",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.sod-antitone",
+      "kind": "theorem",
+      "name": "sod_antitone",
+      "text": "theorem sod_antitone {a b : Nat} {s₁ s₂ : CapSet}\n    (hsub : CapSubset s₁ s₂) (hsod : SeparationOfDuties a b s₂) :\n    SeparationOfDuties a b s₁",
+      "sha256": "a9d34f123075546fc8b62f409399558b2b4670fd1ee30dc3aa7cd3ab1384b973",
+      "bibliography_claim_id": "cap.sod-antitone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.inter-preserves-sod",
+      "kind": "theorem",
+      "name": "capInter_preserves_sod",
+      "text": "theorem capInter_preserves_sod {a b : Nat} (s mask : CapSet)\n    (hsod : SeparationOfDuties a b s) :\n    SeparationOfDuties a b (capInter s mask)",
+      "sha256": "5deaed2438ce945b0c29339d15ba7f012d6a72dce3096dca745fe8c78028d3ab",
+      "bibliography_claim_id": "cap.inter-preserves-sod",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.revoke-preserves-sod",
+      "kind": "theorem",
+      "name": "capRevoke_preserves_sod",
+      "text": "theorem capRevoke_preserves_sod {a b : Nat} (target : Nat) (s : CapSet)\n    (hsod : SeparationOfDuties a b s) :\n    SeparationOfDuties a b (capRevoke target s)",
+      "sha256": "09e0654cffb9ec9368742112b5ccda7b492b8f84d3fcc5ea406e643268dd2800",
+      "bibliography_claim_id": "cap.revoke-preserves-sod",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.safe-grant-preserves-sod",
+      "kind": "theorem",
+      "name": "safeGrant_preserves_sod",
+      "text": "theorem safeGrant_preserves_sod (a b : Nat) (s : CapSet) (c : Nat)\n    (hsod : SeparationOfDuties a b s) :\n    SeparationOfDuties a b (safeGrant a b s c)",
+      "sha256": "a306fdac5668c13e3152cfb2406b951d355d2f2a53b6ca47c50d5188366a426b",
+      "bibliography_claim_id": "cap.safe-grant-preserves-sod",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cap.safe-grant-blocks-conflict",
+      "kind": "theorem",
+      "name": "safeGrant_blocks_conflict",
+      "text": "theorem safeGrant_blocks_conflict (a b : Nat) (s : CapSet)\n    (ha : hasCap a s = true) (hsod : SeparationOfDuties a b s) :\n    hasCap b (safeGrant a b s b) = false",
+      "sha256": "559dead8953831086f1af1dce78750a94b369ef34be411a6672c4d0ebd9a60b1",
+      "bibliography_claim_id": "cap.safe-grant-blocks-conflict",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
