@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           clean: false
@@ -66,7 +66,7 @@ jobs:
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt. Does not run the Wolfram PoC.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit HummblFormalization.EscalationPolicyExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit HummblFormalization.EscalationPolicyExhibit
 
       - name: Test verification gates
         run: python3 -m unittest discover -s tests
@@ -104,7 +104,7 @@ jobs:
   external-check:
     name: External kernel check (leanchecker)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       # Keep the Rust checker builds. They only add time (4m55s to 5m37s on
       # run 49444717715 attempt 2); they are not what killed the job.
@@ -141,7 +141,7 @@ jobs:
           fi
           free -h || true
 
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           clean: false
@@ -166,7 +166,7 @@ jobs:
         run: elan toolchain install "$(cat lean-toolchain)"
 
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit HummblFormalization.EscalationPolicyExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.QuorumConsensusExhibit HummblFormalization.CausalClockExhibit HummblFormalization.FencingLeaseExhibit HummblFormalization.TaskDagExhibit HummblFormalization.CircuitBreakerExhibit HummblFormalization.RateLimiterExhibit HummblFormalization.RetryBackoffExhibit HummblFormalization.EscalationPolicyExhibit
 
       # The exporter reads this repository's oleans, so compile its pinned
       # source with this repository's exact Lean toolchain. The helper
@@ -258,14 +258,18 @@ jobs:
           echo "bad=$(find "$arena_dir/bad" -name '*.ndjson' | wc -l) good=$(find "$arena_dir/good" -name '*.ndjson' | wc -l)"
 
       - name: External check (leanchecker verdicts)
-        # 75-minute step budget under the job's 90-minute ceiling. If the suite
-        # ever exceeds it, GitHub fails this step explicitly with a timeout
-        # message, instead of the bare exit 143 a runner-level kill produces
-        # (run 49444717715 died that way before the swap fix). The script has
-        # no aggregate deadline of its own, so the budget lives here.
-        timeout-minutes: 75
+        # 135-minute step budget under the job's 150-minute ceiling. Sequential
+        # per-module export + 4-kernel verification runs ~2.25m/module across
+        # 35 Init-only modules plus ~8m arena soundness (~87m baseline) until
+        # --aggregate mode lands (#116). If the suite ever exceeds the step
+        # budget, GitHub fails explicitly with a timeout instead of bare exit 143.
+        timeout-minutes: 135
         run: >-
-          python3 scripts/seed_lab/external_check.py --soundness
+          python3 -u scripts/seed_lab/external_check.py --soundness
+          --timing-json .cache/external/timing.json
+          --summary-md "$GITHUB_STEP_SUMMARY"
+          --warn-seconds 3600
+          --step-budget-seconds 8100
           --require-module HummblFormalization.SeedLab
           --require-module HummblFormalization.Transformations
           --require-module HummblFormalization.FieldCarrier
@@ -273,17 +277,26 @@ jobs:
           --require-module HummblFormalization.TenableTheory
           --require-module HummblFormalization.AshbyFiniteVariety
 
+      - name: Upload external-check timing report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: external-check-timing
+          path: .cache/external/timing.json
+          retention-days: 90
+          if-no-files-found: warn
+
   build:
     # Deliberately still self-hosted: this job builds Mathlib from source and
     # relies on the runner's persistent .lake (clean: false). Moving it to a
     # hosted runner needs a cache strategy (lake cache get or actions/cache)
     # first, or every run risks the 6h limit. Tracked with the public-runner
     # exposure in hummbl-io/agents#2695.
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 360
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           clean: false

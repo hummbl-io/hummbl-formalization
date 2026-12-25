@@ -1,0 +1,105 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/PositionalNumeralExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "numeral.value-digits",
+      "kind": "theorem",
+      "name": "value_digits",
+      "text": "theorem value_digits (b n : Nat) : value b (digits b n) = n",
+      "sha256": "09f8c650ef082f058e08e755fb348978699f9dcc1c71e17bb6f933f0072a0f15",
+      "bibliography_claim_id": "numeral.value-digits",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "numeral.digits-injective",
+      "kind": "theorem",
+      "name": "digits_injective",
+      "text": "theorem digits_injective (b m n : Nat) (h : digits b m = digits b n) : m = n",
+      "sha256": "b5aa65e7425ab1167caaf5058214b39ed2cbbe5984e32bb9f4642995af1a4c24",
+      "bibliography_claim_id": "numeral.digits-injective",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "numeral.digits-canonical",
+      "kind": "theorem",
+      "name": "digits_canonical",
+      "text": "theorem digits_canonical (b n : Nat) : Canonical b (digits b n)",
+      "sha256": "4add60362ea4d90633141e4951493392de03908746e7a45f9256ae06f63fd008",
+      "bibliography_claim_id": "numeral.digits-canonical",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "numeral.digits-value",
+      "kind": "theorem",
+      "name": "digits_value",
+      "text": "theorem digits_value (b : Nat) (ds : List Nat) (h : Canonical b ds) : digits b (value b ds) = ds",
+      "sha256": "e9b50c0bd77d95e51b2c9c388f2d91273a0947985c6ac8c5a1cbff37543b4ca7",
+      "bibliography_claim_id": "numeral.digits-value",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "numeral.value-add",
+      "kind": "theorem",
+      "name": "value_add",
+      "text": "theorem value_add (b : Nat) (xs ys : List Nat) :\n    value b (add b xs ys) = value b xs + value b ys",
+      "sha256": "89d12464de89cafa32e7d59eb310220bbb841b66ea62d13ed3338a36f996f9b7",
+      "bibliography_claim_id": "numeral.value-add",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "numeral.value-mul",
+      "kind": "theorem",
+      "name": "value_mul",
+      "text": "theorem value_mul (b : Nat) (xs ys : List Nat) :\n    value b (mul b xs ys) = value b xs * value b ys",
+      "sha256": "11094082c52d43c6acb31a7a5ab7dd66214c6676818b5477b3d36b6fabdc1168",
+      "bibliography_claim_id": "numeral.value-mul",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

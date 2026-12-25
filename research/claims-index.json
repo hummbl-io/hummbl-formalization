@@ -1958,6 +1958,62 @@
       "text": "A simulation homomorphism into an abstract GuardSystem pulls back its invariant as a trace invariant on the concrete system.",
       "source": "HummblFormalization/GovernanceComposeExhibit.lean (sim_pulls_back_trace_inv)"
     },
+    "window.holds-iff-between": {
+      "text": "For a positive slide, a window holds a time if and only if its number lies between firstWindow and lastWindow for that time.",
+      "source": "HummblFormalization/WindowExhibit.lean (holds_iff_between)"
+    },
+    "window.first-window-holds": {
+      "text": "When the slide is positive and at most the window size, the window numbered firstWindow holds the time.",
+      "source": "HummblFormalization/WindowExhibit.lean (first_window_holds)"
+    },
+    "window.before-nearest-holds": {
+      "text": "When the slide is positive, a window spans at least two slides and the time is at least one slide, the window just before the nearest slot also holds the time, so a search that starts at the nearest slot misses it.",
+      "source": "HummblFormalization/WindowExhibit.lean (window_before_nearest_holds)"
+    },
+    "window.tumbling-unique": {
+      "text": "When the slide equals the size and both are positive, each time is held by exactly one window, numbered time divided by size.",
+      "source": "HummblFormalization/WindowExhibit.lean (tumbling_unique)"
+    },
+    "window.first-window-mono": {
+      "text": "A later time never has an earlier firstWindow.",
+      "source": "HummblFormalization/WindowExhibit.lean (firstWindow_mono)"
+    },
+    "window.occupied-iff": {
+      "text": "For a positive slide, the search lists a window if and only if that window holds at least one of the event times.",
+      "source": "HummblFormalization/WindowExhibit.lean (mem_occupied_iff)"
+    },
+    "window.occupied-increasing": {
+      "text": "The listed windows are in strictly increasing order, so none is repeated.",
+      "source": "HummblFormalization/WindowExhibit.lean (occupied_increasing)"
+    },
+    "window.occupied-count-pos": {
+      "text": "For a positive slide, every listed window has a positive event count.",
+      "source": "HummblFormalization/WindowExhibit.lean (occupied_count_pos)"
+    },
+    "numeral.value-digits": {
+      "text": "Reading back the digits written for a number gives the same number.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_digits)"
+    },
+    "numeral.digits-injective": {
+      "text": "Two numbers with the same digits are equal.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (digits_injective)"
+    },
+    "numeral.digits-canonical": {
+      "text": "The digits written for a number are a non-empty list, all below the base, with no leading zero except in zero itself.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (digits_canonical)"
+    },
+    "numeral.digits-value": {
+      "text": "Writing the value of a canonical digit list gives that same list, so each number has exactly one canonical form.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (digits_value)"
+    },
+    "numeral.value-add": {
+      "text": "The value of the sum of two digit lists is the sum of their values.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_add)"
+    },
+    "numeral.value-mul": {
+      "text": "The value of the product of two digit lists is the product of their values.",
+      "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
+    },
     "qc.count-const-false": {
       "text": "The constantly-false predicate counts zero voters over any finite electorate.",
       "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_false)"
