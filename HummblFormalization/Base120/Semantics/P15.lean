@@ -50,13 +50,27 @@ breadth-wave stub `HummblFormalization/Base120_P15.lean`, linked via
   - `boolean_test_incomplete` (concrete worked example in minimal logic): in
     `[a, ¬¬a] ⊢ a`, `a` is load-bearing because minimal logic cannot derive `a`
     from `¬¬a`, yet no Boolean countermodel exists to detect it.
+  - `joint_premises_missed_by_single_removal` (concrete worked example):
+    single-premise removal (`LoadBearing`) misses premises that are needed
+    jointly — in `[a, a ∧ a] ⊢ a`, neither premise is `LoadBearing` on its own
+    even though `a` is not derivable from `[]`.
 
 ## What this is NOT (Points 6 & 8)
 
-* Uses this repository's minimal propositional calculus (`Logic`); does not
-  model empirical testability, probability, or discovering unstated/tacit
-  assumptions (every premise in `Γ` is already syntactically explicit).
+* Removing one premise at a time (`LoadBearing`) only detects individually
+  necessary premises; it misses redundant pairs or sets of premises that are
+  needed jointly (witnessed by `joint_premises_missed_by_single_removal`).
+* Uses this repository's minimal propositional calculus (`Logic`); every
+  premise in `Γ` is already syntactically explicit, so discovering unstated or
+  tacit assumptions (`p15.py` step 1 and pitfall 1 "listing only the
+  assumptions you are already aware of") is not modelled.
+* Unformalized `p15.py` steps and pitfalls: classifying assumptions as tested,
+  untested, or untestable (steps 2–3), designing empirical tests for
+  load-bearing untested assumptions (step 5), pitfall 3 (marking an assumption
+  "tested" without checking test quality), and pitfall 4 (surfacing once and
+  never revisiting as the plan evolves).
 * `surfacing_is_not_testing`, `example_loadBearing`, `boolean_test_incomplete`,
+  `joint_premises_missed_by_single_removal`,
   `cosmetic_assumption_not_loadBearing`, and `underivable_plan_not_loadBearing`
   are concrete worked examples.
 * **No benefit claim:** these theorems characterize one formal reading of P15;
@@ -209,5 +223,27 @@ theorem boolean_test_incomplete :
     cases h0 : v 0
     · simp [nn0, eval, h0] at this
     · simp [eval, h0]
+
+/-- Concrete worked example (Point 6 simplification witness): removing one
+    premise at a time misses jointly necessary premises — in `[a, a ∧ a] ⊢ a`,
+    neither premise is individually `LoadBearing`, yet `a` is not derivable
+    from `[]`. -/
+theorem joint_premises_missed_by_single_removal :
+    Derivation [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) ∧
+      ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) (.atom 0) ∧
+      ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.and (.atom 0) (.atom 0)) (.atom 0) ∧
+      ¬ Derivation [] (.atom 0) := by
+  refine ⟨.assumption (by simp), ?_, ?_, ?_⟩
+  · intro ⟨_, hnot⟩
+    have hw : without [Formula.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) =
+        [.and (.atom 0) (.atom 0)] := by decide
+    rw [hw] at hnot
+    exact hnot (.andLeft (q := .atom 0) (.assumption (by simp)))
+  · intro ⟨_, hnot⟩
+    have hw : without [Formula.atom 0, .and (.atom 0) (.atom 0)] (.and (.atom 0) (.atom 0)) =
+        [.atom 0] := by decide
+    rw [hw] at hnot
+    exact hnot (.assumption (by simp))
+  · exact not_derivable_of_countermodel (v := fun _ => false) (by intro ψ h; cases h) rfl
 
 end HummblFormalization.Base120.Semantics.P15

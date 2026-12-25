@@ -197,6 +197,23 @@
       "formal_result": "proved",
       "evidence_tier": "mechanically_verified",
       "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.joint-premises-missed",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "joint_premises_missed_by_single_removal",
+      "text": "theorem joint_premises_missed_by_single_removal :\n    Derivation [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) ∧\n      ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) (.atom 0) ∧\n      ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.and (.atom 0) (.atom 0)) (.atom 0) ∧\n      ¬ Derivation [] (.atom 0)",
+      "sha256": "c74bc519c91e72dc9a445bf3a5c6a5759e998b88696a128885feac6d75192084",
+      "bibliography_claim_id": "base120.p15.joint-premises-missed",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
     }
   ]
 }

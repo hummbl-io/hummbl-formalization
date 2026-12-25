@@ -2057,6 +2057,10 @@
     "base120.p15.boolean-test-incomplete": {
       "text": "Concrete worked example (limit): atom 0 is load-bearing in [atom 0, ¬¬atom 0] -> atom 0 in minimal logic, yet no Boolean countermodel exists.",
       "source": "HummblFormalization/Base120/Semantics/P15.lean (boolean_test_incomplete)"
+    },
+    "base120.p15.joint-premises-missed": {
+      "text": "Concrete worked example (P15 scope limit): removing one premise at a time misses jointly necessary premises — in [a, a and a] |- a, neither premise is individually LoadBearing though a is not derivable from [].",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (joint_premises_missed_by_single_removal)"
     }
   }
 }
