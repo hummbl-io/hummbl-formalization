@@ -129,6 +129,24 @@
       "claim_nature": "theory"
     },
     {
+      "id": "base120.de1.chain-ranked",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "chain_ranked",
+      "text": "theorem chain_ranked : Ranked chain (fun n => n)",
+      "sha256": "d6b0ace34be8cda06978dfe90f959dbb1e6661ca396cef3f05ccf6e58ae0443b",
+      "bibliography_claim_id": "base120.de1.chain-ranked",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
       "id": "base120.de1.chain-iter",
       "parent_ids": [
         "base120-de1-defined"
@@ -180,16 +198,35 @@
       "claim_nature": "theory"
     },
     {
-      "id": "base120.de1.root-depends-on-order-general",
+      "id": "base120.de1.fork-ranked",
       "parent_ids": [
         "base120-de1-defined"
       ],
       "kind": "theorem",
-      "name": "root_depends_on_question_order_general",
-      "text": "theorem root_depends_on_question_order_general (causes : CauseMap) (e c₁ c₂ r₁ r₂ n : Nat)\n    (hfirst : why causes e = c₁) (hlast : whyLast causes e = c₂)\n    (hr₁ : iter (why causes) n c₁ = r₁) (hr₂ : iter (whyLast causes) n c₂ = r₂)\n    (hroot₁ : IsRoot causes r₁) (hroot₂ : IsRoot causes r₂) (hne : r₁ ≠ r₂) :\n    IsRoot causes (iter (why causes) (n + 1) e) ∧\n    IsRoot causes (iter (whyLast causes) (n + 1) e) ∧\n    iter (why causes) (n + 1) e ≠ iter (whyLast causes) (n + 1) e",
-      "sha256": "036285895b5ff8ae235de35be1b8c343d745d8d546f236b341201a26ea431373",
-      "bibliography_claim_id": "base120.de1.root-depends-on-order-general",
-      "axioms": [],
+      "name": "fork_ranked",
+      "text": "theorem fork_ranked : Ranked fork (fun n => if n = 0 then 1 else 0)",
+      "sha256": "3d791e8c3f4402345bc5ee16ed0878a340671f05048c6460204754765a423227",
+      "bibliography_claim_id": "base120.de1.fork-ranked",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.root-depends-on-order",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "root_depends_on_question_order",
+      "text": "theorem root_depends_on_question_order :\n    Ranked fork (fun n => if n = 0 then 1 else 0) ∧\n      IsRoot fork (iter (why fork) 1 0) ∧\n      IsRoot fork (iter (whyLast fork) 1 0) ∧\n      iter (why fork) 1 0 ≠ iter (whyLast fork) 1 0",
+      "sha256": "58341cbbba1adda45b1cab6ae21f64eb25100eaab070896966e5f8724a612766",
+      "bibliography_claim_id": "base120.de1.root-depends-on-order",
+      "axioms": [
+        "propext"
+      ],
       "formal_result": "proved",
       "evidence_tier": "mechanically_verified",
       "claim_nature": "theory"

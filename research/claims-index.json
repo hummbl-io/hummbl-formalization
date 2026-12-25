@@ -2054,10 +2054,6 @@
       "text": "Concrete cap-5 instance of k_whys_not_enough: 5 whys stop short on a 6-step chain.",
       "source": "HummblFormalization/Base120/Semantics/DE1.lean (five_whys_stop_early)"
     },
-    "base120.de1.root-depends-on-order-general": {
-      "text": "General limit (DE1 pitfall 3): for any cause map where first-listed and last-listed causes of e iterate to distinct roots r1 != r2, question order yields distinct roots.",
-      "source": "HummblFormalization/Base120/Semantics/DE1.lean (root_depends_on_question_order_general)"
-    },
     "base120.de1.overdetermination-defeats-verification": {
       "text": "Concrete two-cause worked example (DE1 step 6): under disjunctive overdetermination, removing either cause alone fails the but-for check while removing both prevents the problem.",
       "source": "HummblFormalization/Base120/Semantics/DE1.lean (overdetermination_defeats_verification)"
@@ -2065,6 +2061,18 @@
     "base120.de1.loop-never-reaches-root": {
       "text": "Needed-hypothesis witness (concrete two-node cycle): dropping Ranked admits a feedback loop that never reaches a root after any k whys.",
       "source": "HummblFormalization/Base120/Semantics/DE1.lean (loop_never_reaches_root)"
+    },
+    "base120.de1.chain-ranked": {
+      "text": "The linear cause map chain satisfies Ranked with identity rank, isolating the dropped depth bound in k_whys_not_enough.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (chain_ranked)"
+    },
+    "base120.de1.fork-ranked": {
+      "text": "Concrete finite two-branch cause map fork (0 -> [1, 2]) satisfies Ranked.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (fork_ranked)"
+    },
+    "base120.de1.root-depends-on-order": {
+      "text": "Concrete finite worked example (DE1 pitfall 3): on the Ranked cause map fork (0 -> [1, 2]), following first vs last listed direct cause reaches distinct roots (1 != 2).",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (root_depends_on_question_order)"
     }
   }
 }

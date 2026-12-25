@@ -7,9 +7,7 @@ import HummblFormalization.RecursionExhibit
 Deepened formal semantics for Base120 **DE1 (Root Cause Analysis / 5 Whys)**
 following `docs/protocols/BASE120_DEEPENING_PROTOCOL.md` (sitting beside the
 untouched breadth-wave stub `HummblFormalization/Base120_DE1.lean`, linked via
-`parent_ids: ["base120-de1-defined"]`). Closes the general-order-dependence gap
-recorded in `docs/research/2026-12-23-base120-model-semantics-prior-art.md`
-Section 4.
+`parent_ids: ["base120-de1-defined"]`).
 
 ## Binding (Point 1)
 
@@ -35,16 +33,15 @@ Section 4.
     (with `iter_eq_exhibit_iter` proving the local `iter` equals
     `RecursionExhibit.iter`).
 * **Needed-hypothesis witnesses:**
-  - `k_whys_not_enough` (general) & `five_whys_stop_early` (concrete cap-5
-    instance): dropping `rank e ≤ n` leaves chains of depth `k + 1` short of
-    a root after `k` whys.
+  - `chain_ranked`, `k_whys_not_enough` (general) & `five_whys_stop_early`
+    (concrete cap-5 instance): `chain` satisfies `Ranked`, yet dropping
+    `rank e ≤ n` leaves chains of depth `k + 1` short of a root after `k` whys.
   - `loop_never_reaches_root` (concrete two-node feedback loop): dropping
     `Ranked` yields a chain that never reaches a root for any `k`.
-* **Limits & pitfalls:**
-  - `root_depends_on_question_order_general` (general theorem, closing Section 4's
-    gap): for **any** cause map where `e`'s first-listed cause `c₁` and
-    last-listed cause `c₂` iterate to distinct roots `r₁ ≠ r₂`, following the
-    first vs last listed cause finds distinct roots.
+* **Limits & pitfalls (concrete finite worked examples):**
+  - `fork_ranked` and `root_depends_on_question_order` (concrete finite
+    worked example, pitfall 3): on the `Ranked` fork `0 → [1, 2]`, following
+    the first vs last listed direct cause reaches distinct roots (`1 ≠ 2`).
   - `overdetermination_defeats_verification` (concrete two-cause worked example,
     Halpern 2016): under disjunctive overdetermination (`a || b`), removing
     either cause alone fails the step-6 but-for check, while removing both
@@ -52,10 +49,19 @@ Section 4.
 
 ## What this is NOT (Points 6 & 8)
 
-* Step 5's level-change stopping criterion is not modelled.
-* `five_whys_stop_early`, `overdetermination_defeats_verification`, and
-  `loop_never_reaches_root` are concrete worked examples; `k_whys_not_enough`
-  and `root_depends_on_question_order_general` are general theorems.
+* Step 5 (level-change stopping criterion: stopping when the chain ceases to
+  move from technical to organizational levels) is not modelled.
+* Unformalized `de1.py` pitfalls: pitfall 1 (stopping at symptom-level causes
+  such as "human error"), pitfall 2 (chaining past the root cause — in this
+  carrier `why` is idempotent on roots, so extra steps are a no-op rather than
+  over-chaining drift), and pitfall 4 (why-chains that change topic instead of
+  going deeper).
+* `root_depends_on_question_order`, `five_whys_stop_early`,
+  `overdetermination_defeats_verification`, and `loop_never_reaches_root` are
+  concrete finite worked examples; `why_reaches_root`,
+  `why_reaches_root_via_measure`, and `k_whys_not_enough` are general theorems.
+  (A general structural characterization of question-order sensitivity beyond
+  the finite `fork` witness remains outside this module.)
 * Does not model probabilistic causation, causal DAG interventions beyond the
   two-variable boolean witness, or human facilitation quality.
 * **No benefit claim:** these theorems characterize one formal reading of DE1;
@@ -183,6 +189,17 @@ theorem why_reaches_root_via_measure (causes : CauseMap) (rank : Nat → Nat)
 /-- Linear chain: each positive event is caused by its predecessor; `0` is the root. -/
 def chain : CauseMap := fun n => if n = 0 then [] else [n - 1]
 
+/-- `chain` satisfies the `Ranked` precondition of `why_reaches_root`, isolating
+    the dropped depth-bound hypothesis in `k_whys_not_enough`. -/
+theorem chain_ranked : Ranked chain (fun n => n) := by
+  intro e c hc
+  by_cases h0 : e = 0
+  · simp [chain, h0] at hc
+  · simp [chain, h0] at hc
+    subst hc
+    dsimp
+    omega
+
 theorem chain_iter (k : Nat) : iter (why chain) k (k + 1) = 1 := by
   induction k with
   | zero => rfl
@@ -191,30 +208,37 @@ theorem chain_iter (k : Nat) : iter (why chain) k (k + 1) = 1 := by
     have : why chain (k + 2) = k + 1 := by simp [why, chain]
     rw [this, ih]
 
-/-- General limit & needed-hypothesis witness (step 4 budget cap): for any
-    fixed budget `k`, event `k + 1` is still not at a root after `k` whys. -/
+/-- General limit & needed-hypothesis witness (step 4 budget cap): `chain` is
+    `Ranked` (`chain_ranked`), yet for any fixed budget `k`, event `k + 1` is
+    still not at a root after `k` whys. -/
 theorem k_whys_not_enough (k : Nat) : ¬ IsRoot chain (iter (why chain) k (k + 1)) := by
   rw [chain_iter]; decide
 
 /-- Concrete cap-5 instance of `k_whys_not_enough`. -/
 theorem five_whys_stop_early : ¬ IsRoot chain (iter (why chain) 5 6) := k_whys_not_enough 5
 
-/-- General limit (pitfall 3, closing Section 4's gap): for ANY cause map and
-    event `e` whose first-listed cause `c₁` and last-listed cause `c₂` reach
-    distinct roots `r₁ ≠ r₂` in `n` steps under `why` / `whyLast`, the root
-    found from `e` in `n + 1` steps depends on question order. -/
-theorem root_depends_on_question_order_general (causes : CauseMap) (e c₁ c₂ r₁ r₂ n : Nat)
-    (hfirst : why causes e = c₁) (hlast : whyLast causes e = c₂)
-    (hr₁ : iter (why causes) n c₁ = r₁) (hr₂ : iter (whyLast causes) n c₂ = r₂)
-    (hroot₁ : IsRoot causes r₁) (hroot₂ : IsRoot causes r₂) (hne : r₁ ≠ r₂) :
-    IsRoot causes (iter (why causes) (n + 1) e) ∧
-    IsRoot causes (iter (whyLast causes) (n + 1) e) ∧
-    iter (why causes) (n + 1) e ≠ iter (whyLast causes) (n + 1) e := by
-  show IsRoot causes (iter (why causes) n (why causes e)) ∧
-    IsRoot causes (iter (whyLast causes) n (whyLast causes e)) ∧
-    iter (why causes) n (why causes e) ≠ iter (whyLast causes) n (whyLast causes e)
-  rw [hfirst, hlast, hr₁, hr₂]
-  exact ⟨hroot₁, hroot₂, hne⟩
+/-- Concrete finite two-branch cause map (`0 → [1, 2]`, with roots `1` and `2`). -/
+def fork : CauseMap := fun n => if n = 0 then [1, 2] else []
+
+/-- `fork` is acyclic (`Ranked`), so question-order sensitivity arises even on
+    valid acyclic cause maps. -/
+theorem fork_ranked : Ranked fork (fun n => if n = 0 then 1 else 0) := by
+  intro e c hc
+  by_cases h0 : e = 0
+  · subst h0
+    simp [fork] at hc
+    rcases hc with rfl | rfl <;> decide
+  · simp [fork, h0] at hc
+
+/-- Concrete finite worked example (pitfall 3): on the `Ranked` cause map
+    `fork`, following the first vs last listed direct cause from `0` reaches
+    distinct roots (`1 ≠ 2`). -/
+theorem root_depends_on_question_order :
+    Ranked fork (fun n => if n = 0 then 1 else 0) ∧
+      IsRoot fork (iter (why fork) 1 0) ∧
+      IsRoot fork (iter (whyLast fork) 1 0) ∧
+      iter (why fork) 1 0 ≠ iter (whyLast fork) 1 0 :=
+  ⟨fork_ranked, by decide, by decide, by decide⟩
 
 /-- Structural equation for concrete disjunctive overdetermination example. -/
 def problem (a b : Bool) : Bool := a || b
