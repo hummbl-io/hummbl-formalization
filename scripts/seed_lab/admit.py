@@ -231,6 +231,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "Semantics" / "RE1.lean",
+        "admitted": ROOT / "research" / "semantics-re1" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/Semantics/RE1.lean",
+    },
 ]
 
 SORRY_ONLY = [

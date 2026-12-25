@@ -1,0 +1,241 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/RE1.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init",
+    "HummblFormalization.RecursionExhibit"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.re1.iter-fixed",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "iter_fixed",
+      "text": "theorem iter_fixed {f : Nat → Nat} {x : Nat} (hx : f x = x) (n : Nat) :\n    iter f n x = x",
+      "sha256": "ce25120194410452cd34fff4687d89f6cd706deed0e56d92e2f20df6f9d72ccf",
+      "bibliography_claim_id": "base120.re1.iter-fixed",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.exhibit-iter-shift",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "exhibit_iter_shift",
+      "text": "theorem exhibit_iter_shift (f : Nat → Nat) (n x : Nat) :\n    HummblFormalization.RecursionExhibit.iter f n (f x) =\n      f (HummblFormalization.RecursionExhibit.iter f n x)",
+      "sha256": "093187c897d15264e095c964c688070ab45d2ddf4175a8acb9ffdbe5e39bc788",
+      "bibliography_claim_id": "base120.re1.exhibit-iter-shift",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.iter-eq-exhibit-iter",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "iter_eq_exhibit_iter",
+      "text": "theorem iter_eq_exhibit_iter (f : Nat → Nat) (n x : Nat) :\n    iter f n x = HummblFormalization.RecursionExhibit.iter f n x",
+      "sha256": "fcef6b694f085b62ee762735e413f41ea242508570d3982d2949f0e34fcbfcc5",
+      "bibliography_claim_id": "base120.re1.iter-eq-exhibit-iter",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.improve-monotone",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "improve_monotone",
+      "text": "theorem improve_monotone (L : Landscape) (x : Nat) :\n    improve L x = x ∨ L.score x < L.score (improve L x)",
+      "sha256": "5fabc52c1ea443f831e0991bfb58592e547dd762f3c86c8a5be46fd624a12552",
+      "bibliography_claim_id": "base120.re1.improve-monotone",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.local-opt-of-fixed",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "localOpt_of_fixed",
+      "text": "theorem localOpt_of_fixed (L : Landscape) (x : Nat) (h : improve L x = x) :\n    LocalOpt L x",
+      "sha256": "9a3c7e8fc6154410fa504e2dc8c20e0f1288b062e1dfff0c273a92eda0d91cf9",
+      "bibliography_claim_id": "base120.re1.local-opt-of-fixed",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.progress",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "progress",
+      "text": "theorem progress (L : Landscape) : ∀ n x,\n    improve L (iter (improve L) n x) = iter (improve L) n x ∨\n      L.score x + n ≤ L.score (iter (improve L) n x)",
+      "sha256": "12cd1863e99de3b5f5c8debd208c8fe16ca06ec9e1fb303ee2db3edbb3389b8a",
+      "bibliography_claim_id": "base120.re1.progress",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.kaizen-stops",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "kaizen_stops",
+      "text": "theorem kaizen_stops (L : Landscape) (B : Nat) (hB : ∀ x, L.score x ≤ B) (x : Nat) :\n    improve L (iter (improve L) (B + 1) x) = iter (improve L) (B + 1) x",
+      "sha256": "27eab27bf22be2aa8b904e9ac2101adeccf8489797aa0bbf2ac4928dbdfa142d",
+      "bibliography_claim_id": "base120.re1.kaizen-stops",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.improve-decreasing",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "improve_decreasing",
+      "text": "theorem improve_decreasing (L : Landscape) (B : Nat) (hB : ∀ x, L.score x ≤ B) :\n    StrictlyDecreasingOnNonFixed (improve L) (fun x => B - L.score x)",
+      "sha256": "edc751ace9f166e453bc0c045b259a7189c6d737d014438599dccc1569b43a99",
+      "bibliography_claim_id": "base120.re1.improve-decreasing",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.kaizen-stops-via-measure",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "kaizen_stops_via_measure",
+      "text": "theorem kaizen_stops_via_measure (L : Landscape) (B : Nat) (hB : ∀ x, L.score x ≤ B)\n    (x : Nat) : ∃ k, k ≤ B - L.score x ∧\n      LocalOpt L (HummblFormalization.RecursionExhibit.iter (improve L) k x)",
+      "sha256": "8e9147e0a84c525d7fc119db48bc2efd672f245f68cffa99412441f9a236740b",
+      "bibliography_claim_id": "base120.re1.kaizen-stops-via-measure",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.unimodal-local-opt-is-peak",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "unimodal_localOpt_is_peak",
+      "text": "theorem unimodal_localOpt_is_peak {L : Landscape} {n peak : Nat}\n    (hU : UnimodalOnLine L n peak) {x : Nat} (hx : x ≤ n) (hopt : LocalOpt L x) :\n    x = peak ∧ ∀ y, y ≤ n → L.score y ≤ L.score x",
+      "sha256": "568be4ff633070fb77b2b59fbeffef2244567688030c35373c23fecd2d8ee4ed",
+      "bibliography_claim_id": "base120.re1.unimodal-local-opt-is-peak",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.unimodal-kaizen-reaches-global",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "unimodal_kaizen_reaches_global",
+      "text": "theorem unimodal_kaizen_reaches_global {L : Landscape} {n peak : Nat}\n    (hU : UnimodalOnLine L n peak)\n    (hbound : ∀ z, L.score z ≤ L.score peak)\n    {x : Nat} (hx : x ≤ n) :\n    ∃ k, k ≤ L.score peak - L.score x ∧\n      HummblFormalization.RecursionExhibit.iter (improve L) k x = peak ∧\n      ∀ y, y ≤ n → L.score y ≤ L.score (HummblFormalization.RecursionExhibit.iter (improve L) k x)",
+      "sha256": "8dac86bf8243a119665463e919e83ae979f7044e10e8cbab3a692a2d634d5e87",
+      "bibliography_claim_id": "base120.re1.unimodal-kaizen-reaches-global",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.ascent-never-stops",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "ascent_never_stops",
+      "text": "theorem ascent_never_stops (x : Nat) : improve ascent x ≠ x",
+      "sha256": "eaefd9ec86114ccd74d1bc9424c6c27848a576b0fcb547e347231fe65a99ba1d",
+      "bibliography_claim_id": "base120.re1.ascent-never-stops",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.kaizen-stalls-at-local-peak",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "kaizen_stalls_at_local_peak",
+      "text": "theorem kaizen_stalls_at_local_peak :\n    iter (improve twoPeaks) 10 0 = 1 ∧ LocalOpt twoPeaks 1 ∧\n      twoPeaks.score 1 < twoPeaks.score 3",
+      "sha256": "d9eaec007ca2c8ce8dcaedc80f23e9a44b708e3c596f39e6af821d97e68749e1",
+      "bibliography_claim_id": "base120.re1.kaizen-stalls-at-local-peak",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
