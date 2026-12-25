@@ -79,7 +79,7 @@ jobs:
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt. Does not run the Wolfram PoC.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Tenable HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.Base120.BondingRules HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit
 
       - name: Test verification gates
         run: python3 -m unittest discover -s tests
@@ -89,9 +89,12 @@ jobs:
           python3 scripts/seed_lab/admit.py
           --require-module HummblFormalization.SeedLab
           --require-module HummblFormalization.Transformations
+          --require-module HummblFormalization.Basic
           --require-module HummblFormalization.FieldCarrier
           --require-module HummblFormalization.CriticalLineExhibit
+          --require-module HummblFormalization.Tenable
           --require-module HummblFormalization.TenableTheory
+          --require-module HummblFormalization.Base120.BondingRules
           --require-module HummblFormalization.AshbyFiniteVariety
 
       - name: Replay reviewed Seed Lab tree-codec fixtures
@@ -179,7 +182,7 @@ jobs:
         run: elan toolchain install "$(cat lean-toolchain)"
 
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.Tenable HummblFormalization.TenableTheory HummblFormalization.Base120.BondingRules HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit
 
       # The exporter reads this repository's oleans, so compile its pinned
       # source with this repository's exact Lean toolchain. The helper
@@ -269,9 +272,12 @@ jobs:
           --step-budget-seconds 4500
           --require-module HummblFormalization.SeedLab
           --require-module HummblFormalization.Transformations
+          --require-module HummblFormalization.Basic
           --require-module HummblFormalization.FieldCarrier
           --require-module HummblFormalization.CriticalLineExhibit
+          --require-module HummblFormalization.Tenable
           --require-module HummblFormalization.TenableTheory
+          --require-module HummblFormalization.Base120.BondingRules
           --require-module HummblFormalization.AshbyFiniteVariety
 
       - name: Upload external-check timing report

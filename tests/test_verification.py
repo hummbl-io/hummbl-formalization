@@ -115,6 +115,17 @@ end HummblFormalization.Example
         with self.assertRaises(ValueError):
             identity.declarations(source, self.module)
 
+    def test_explicit_namespace_override_extracts_distinct_namespace(self):
+        source = f"""namespace HummblFormalization.CustomNs
+{self.header} := by rfl
+end HummblFormalization.CustomNs
+"""
+        self.assertEqual(identity.declarations(source, self.module), {})
+        self.assertEqual(
+            identity.declarations(source, self.module, namespace="HummblFormalization.CustomNs"),
+            {"sample": self.header},
+        )
+
 
 class AdmissionTests(unittest.TestCase):
     def run_admission(self, *args):
@@ -140,6 +151,44 @@ class AdmissionTests(unittest.TestCase):
             self.assertNotEqual(self.run_admission("--require-module", "HummblFormalization.SeedLab"), 0)
             self.assertEqual(collect.call_args.args[0], "HummblFormalization/SeedLab.lean")
             self.assertNotEqual(self.run_admission("--require-all-core"), 0)
+
+    def test_custom_namespace_uses_import_module_and_decl_namespace_for_axioms(self):
+        fake = subprocess.CompletedProcess(
+            ["lake", "env", "lean", "--stdin"],
+            0,
+            stdout="'HummblFormalization.McShea.goalDirected_of_plastic'' does not depend on any axioms\n",
+            stderr="",
+        )
+        with patch.object(admit.subprocess, "run", return_value=fake) as run_mock:
+            verdicts = admit.collect_axioms(
+                "HummblFormalization/Basic.lean",
+                ["goalDirected_of_plastic'"],
+                decl_ns="HummblFormalization.McShea",
+            )
+        self.assertEqual(
+            verdicts,
+            {"HummblFormalization.McShea.goalDirected_of_plastic'": []},
+        )
+        stdin_text = run_mock.call_args.kwargs["input"]
+        self.assertIn("import HummblFormalization.Basic\n", stdin_text)
+        self.assertIn("#print axioms HummblFormalization.McShea.goalDirected_of_plastic'\n", stdin_text)
+
+    def test_manifest_namespace_mismatch_fails_closed(self):
+        basic_spec = next(
+            s for s in admit.CORE_MANIFESTS if s["module"] == "HummblFormalization/Basic.lean"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_manifest = Path(tmp) / "admitted.json"
+            data = admit.json.loads(basic_spec["admitted"].read_text(encoding="utf-8"))
+            data["namespace"] = "HummblFormalization.WrongNs"
+            bad_manifest.write_text(admit.json.dumps(data), encoding="utf-8")
+            patched = [
+                dict(s, admitted=bad_manifest) if s["module"] == basic_spec["module"] else s
+                for s in admit.CORE_MANIFESTS
+            ]
+            with patch.object(admit, "CORE_MANIFESTS", patched), \
+                 patch.object(admit.shutil, "which", return_value=None):
+                self.assertNotEqual(self.run_admission("--static-only"), 0)
 
 
 MINIMAL_NDJSON = (

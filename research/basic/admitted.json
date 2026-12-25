@@ -1,0 +1,38 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Basic.lean",
+  "namespace": "HummblFormalization.McShea",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "mcshea.goal-directed-of-plastic-prime",
+      "kind": "theorem",
+      "name": "goalDirected_of_plastic'",
+      "text": "theorem goalDirected_of_plastic'\n    (target : Target)\n    (starts : List StartConfig)\n    (run : StartConfig → Trajectory)\n    (n : Nat)\n    (h : Plastic' target starts run n) :\n    GoalDirected target starts run n",
+      "sha256": "a7c79e9aa53f2f1008275aa699dd0eced7e12365b18ef5a5937e9569e6c53dc0",
+      "bibliography_claim_id": "mcshea.goal-directed-of-plastic-prime",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "mcshea.goal-directed-of-plastic-pairs",
+      "kind": "theorem",
+      "name": "goalDirected_of_plastic_pairs",
+      "text": "theorem goalDirected_of_plastic_pairs\n    (target : Target)\n    (starts : List StartConfig)\n    (run : StartConfig → Trajectory)\n    (n : Nat)\n    (h_plastic : Plastic target starts run n)\n    (h_distinct : ∀ s ∈ starts, ∃ s' ∈ starts, s' ≠ s) :\n    GoalDirected target starts run n",
+      "sha256": "3fccc5a316c5d2705eee447680bdba3518ed38bddf0aab63cc4cb2b2a756d82d",
+      "bibliography_claim_id": "mcshea.goal-directed-of-plastic-pairs",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

@@ -2013,6 +2013,150 @@
     "numeral.value-mul": {
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
+    },
+    "tenable.rw-all-complete": {
+      "text": "Every RittelWebber constructor is a member of RittelWebber.all.",
+      "source": "HummblFormalization/Tenable.lean (RittelWebber.all_complete)"
+    },
+    "tenable.rw-all-length": {
+      "text": "RittelWebber.all has length 10.",
+      "source": "HummblFormalization/Tenable.lean (RittelWebber.all_length)"
+    },
+    "tenable.held-under-of-iff": {
+      "text": "The Boolean enumeration heldUnderOf exhibits Ps equals true if and only if HeldUnder exhibits Ps holds.",
+      "source": "HummblFormalization/Tenable.lean (heldUnderOf_iff)"
+    },
+    "tenable.tenable-of-iff": {
+      "text": "The Boolean enumeration tenableOf Ps equals true if and only if Tenable Ps holds.",
+      "source": "HummblFormalization/Tenable.lean (tenableOf_iff)"
+    },
+    "tenable.empty-untenable": {
+      "text": "The empty list of perspectives is not Tenable.",
+      "source": "HummblFormalization/Tenable.lean (empty_untenable)"
+    },
+    "tenable.held-under-mono-exhibits": {
+      "text": "HeldUnder is contravariant in the exhibited property list: if every property in ex2 belongs to ex1 and HeldUnder ex1 Ps holds, then HeldUnder ex2 Ps holds.",
+      "source": "HummblFormalization/Tenable.lean (heldUnder_mono_exhibits)"
+    },
+    "tenable.held-under-mono-perspectives": {
+      "text": "HeldUnder is covariant in the perspective list: if every perspective in Ps belongs to Qs and HeldUnder exhibits Ps holds, then HeldUnder exhibits Qs holds.",
+      "source": "HummblFormalization/Tenable.lean (heldUnder_mono_perspectives)"
+    },
+    "tenable.halves-partition": {
+      "text": "Concatenating firstFive and lastFive yields RittelWebber.all.",
+      "source": "HummblFormalization/Tenable.lean (halves_partition)"
+    },
+    "tenable.alpha-gap": {
+      "text": "The concrete perspective alpha does not cover RittelWebber.plannerLiable.",
+      "source": "HummblFormalization/Tenable.lean (alpha_gap)"
+    },
+    "tenable.beta-gap": {
+      "text": "The concrete perspective beta does not cover RittelWebber.noDefinitiveFormulation.",
+      "source": "HummblFormalization/Tenable.lean (beta_gap)"
+    },
+    "tenable.alpha-untenable": {
+      "text": "The singleton perspective list [alpha] is not Tenable.",
+      "source": "HummblFormalization/Tenable.lean (alpha_untenable)"
+    },
+    "tenable.beta-untenable": {
+      "text": "The singleton perspective list [beta] is not Tenable.",
+      "source": "HummblFormalization/Tenable.lean (beta_untenable)"
+    },
+    "tenable.pair-tenable": {
+      "text": "The complementary pair [alpha, beta] satisfies Tenable [alpha, beta].",
+      "source": "HummblFormalization/Tenable.lean (pair_tenable)"
+    },
+    "tenable.pair-no-singleton": {
+      "text": "Neither member of [alpha, beta] is Tenable as a singleton perspective list.",
+      "source": "HummblFormalization/Tenable.lean (pair_no_singleton)"
+    },
+    "tenable.pair-bullseye": {
+      "text": "The pair [alpha, beta] satisfies Bullseye [alpha, beta]: it is Tenable while neither member is Tenable alone.",
+      "source": "HummblFormalization/Tenable.lean (pair_bullseye)"
+    },
+    "tenable.bullseye-ne-singleton": {
+      "text": "No singleton perspective list [p] can satisfy Bullseye [p].",
+      "source": "HummblFormalization/Tenable.lean (bullseye_ne_singleton)"
+    },
+    "tenable.bullseye-small": {
+      "text": "There exists a list of perspectives Ps satisfying Bullseye Ps with Ps.length = 2 (witnessed by [alpha, beta]).",
+      "source": "HummblFormalization/Tenable.lean (bullseye_small)"
+    },
+    "tenable.witness-inhabited": {
+      "text": "The TenAbleWitness record type is nonempty (inhabited by the toy pair [alpha, beta]; empirical HUAOMP/MTSMU instantiation remains open).",
+      "source": "HummblFormalization/Tenable.lean (witness_inhabited)"
+    },
+    "base120.bonding.lang-irreflexive": {
+      "text": "For every Base120 family a, langOK a a = false (irreflexivity).",
+      "source": "HummblFormalization/Base120/BondingRules.lean (langOK_irreflexive)"
+    },
+    "base120.bonding.lang-sy-terminal": {
+      "text": "For every Base120 family b, langOK .SY b = false (SY has no outgoing edges under langOK).",
+      "source": "HummblFormalization/Base120/BondingRules.lean (langOK_SY_terminal)"
+    },
+    "base120.bonding.lang-p-initial": {
+      "text": "For every Base120 family a, langOK a .P = false (P has no incoming edges under langOK).",
+      "source": "HummblFormalization/Base120/BondingRules.lean (langOK_P_initial)"
+    },
+    "base120.bonding.lang-eq-rank-or-de-co": {
+      "text": "For all Base120 families a and b, langOK a b equals decide (a.rank < b.rank) || (a == .DE && b == .CO).",
+      "source": "HummblFormalization/Base120/BondingRules.lean (langOK_eq_rank_or_DE_CO)"
+    },
+    "base120.bonding.two-cycles": {
+      "text": "The ordered family pairs satisfying both langOK a b and langOK b a are exactly [(.CO, .DE), (.DE, .CO)].",
+      "source": "HummblFormalization/Base120/BondingRules.lean (two_cycles)"
+    },
+    "base120.bonding.lang-not-transitive": {
+      "text": "langOK .CO .DE = true, langOK .DE .CO = true, and langOK .CO .CO = false, witnessing that langOK is not transitive.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (langOK_not_transitive)"
+    },
+    "base120.bonding.lang-admits-16": {
+      "text": "Exactly 16 ordered pairs of Base120 families satisfy langOK.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (lang_admits_16)"
+    },
+    "base120.bonding.legacy-admits-15": {
+      "text": "Exactly 15 ordered pairs of Base120 families satisfy legacyOK.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (legacy_admits_15)"
+    },
+    "base120.bonding.lang-minus-legacy": {
+      "text": "The ordered family pairs admitted by langOK and not by legacyOK are exactly [(.CO, .DE)].",
+      "source": "HummblFormalization/Base120/BondingRules.lean (lang_minus_legacy)"
+    },
+    "base120.bonding.legacy-minus-lang": {
+      "text": "No ordered pair of Base120 families is admitted by legacyOK and rejected by langOK.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (legacy_minus_lang)"
+    },
+    "base120.bonding.loop-admits-6": {
+      "text": "Exactly 6 ordered pairs of Base120 families satisfy the canonical cyclic loop loopOK.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (loop_admits_6)"
+    },
+    "base120.bonding.loop-edge-lang-ok": {
+      "text": "For every Base120 family a != .SY, the canonical loop edge (a, a.next) satisfies langOK a a.next = true.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (loop_edge_lang_ok)"
+    },
+    "base120.bonding.loop-minus-lang": {
+      "text": "The only ordered pair admitted by loopOK and rejected by langOK is [(.SY, .P)].",
+      "source": "HummblFormalization/Base120/BondingRules.lean (loop_minus_lang)"
+    },
+    "base120.bonding.hexad-minus-lang": {
+      "text": "The only ordered pair admitted by hexadOK and rejected by langOK is [(.SY, .P)].",
+      "source": "HummblFormalization/Base120/BondingRules.lean (hexad_minus_lang)"
+    },
+    "base120.bonding.loop-minus-legacy": {
+      "text": "The ordered pairs admitted by loopOK and rejected by legacyOK are exactly [(.CO, .DE), (.SY, .P)].",
+      "source": "HummblFormalization/Base120/BondingRules.lean (loop_minus_legacy)"
+    },
+    "base120.bonding.default-admits-0": {
+      "text": "Zero ordered pairs of Base120 families have defaultMatrix a b == .admissible.",
+      "source": "HummblFormalization/Base120/BondingRules.lean (default_admits_0)"
+    },
+    "mcshea.goal-directed-of-plastic-prime": {
+      "text": "Definitional projection: Plastic' target starts run n implies GoalDirected target starts run n (its second conjunct is GoalDirected); does not establish McShea's empirical criterion.",
+      "source": "HummblFormalization/Basic.lean (goalDirected_of_plastic')"
+    },
+    "mcshea.goal-directed-of-plastic-pairs": {
+      "text": "Pairwise Plastic target starts run n together with the hypothesis that every start in starts has a distinct partner in starts implies GoalDirected target starts run n; Persistent is unused.",
+      "source": "HummblFormalization/Basic.lean (goalDirected_of_plastic_pairs)"
     }
   }
 }
