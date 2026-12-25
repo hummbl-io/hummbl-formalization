@@ -32,3 +32,12 @@ Mathlib, PhysLib, and Foundation are repo-level package dependencies only. Seed 
 ## Phase 2 (completed)
 
 Completed in PR #57 (commit `ddc3995aed3082d3bf7b4bda4dee6ab122472b81`, 2026-10-20): moved `lean-toolchain` from `v4.34.0-rc2` to `v4.34.1`, pinned `mathlib` to `v4.34.1` (`d13f23b723b8a846827a245b89c10fc7d3f11612`), regenerated `lake-manifest.json`, and updated the deprecated `Mathlib.Data.Real.Basic` import in `HummblFormalization/AshbyWissnerGross.lean`. `scripts/seed_lab/build_lean4export.sh` pins the corresponding `lean4export` revision (`076e8e57707e813375e8f9da8bf989799ace9680`) for `v4.34.1`. Reconciled here under issue #66 without altering any theorem statement or frozen manifest identity.
+
+## External kernel checkers (CI)
+
+Pinned in `.github/workflows/lean_action_ci.yml` and built via `scripts/seed_lab/build_external_checker.sh` (issue #107). CI fails visibly if any pinned checker cannot be fetched, verified, or built, and `external_check.py --require-checker` refuses silent coverage drops:
+
+- `lean4export` (`leanprover/lean4export`): `076e8e57707e813375e8f9da8bf989799ace9680` (`scripts/seed_lab/build_lean4export.sh`, `v4.34.0` source built with repository `v4.34.1` compiler).
+- `nanoda` (`ammkrn/nanoda_lib`): `7aa17cf6d5aca6a298db935f5a317076db2d1e25` (PR #98 `nested_shadow`, 2026-11-30).
+- `sokonanoda` (`intgrah/sokonanoda`): `273cf2a279ca21e1800efc2bfa458030eae07bf5` (reviewed 2026-12-21).
+- `kernel` (`leanprover/lean-kernel-arena`, `checkers/official`): `c77e7951d2ac3b53f4af23b09ae9722bc16f7f47` (last commit shipping `checkers/official` on Lean `v4.34.1`).

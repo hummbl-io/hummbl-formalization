@@ -175,8 +175,8 @@ def _stats_block(values: list[float]) -> dict:
 def summarize_records(
     records: list[dict],
     warn_min: float = 60.0,
-    step_budget_min: float = 135.0,
-    job_budget_min: float = 150.0,
+    step_budget_min: float = 75.0,
+    job_budget_min: float = 90.0,
     repo: str = DEFAULT_REPO,
     workflow: str = DEFAULT_WORKFLOW,
     job_name: str = DEFAULT_JOB,
@@ -322,6 +322,13 @@ def render_text(summary: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _escape_md_cell(value: object) -> str:
+    """Escape GFM table delimiters and line breaks while preserving '-' fallback."""
+    if value is None or value == "":
+        return "-"
+    return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
 def render_markdown(summary: dict) -> str:
     """Render a Markdown table suitable for PR comments, docs, or step summaries."""
     js = summary["job_minutes"]
@@ -354,11 +361,14 @@ def render_markdown(summary: dict) -> str:
     lines.append("| Run | Conclusion | Job | Step | Event | Branch | Created |")
     lines.append("|---|---|---:|---:|---|---|---|")
     for rec in summary["records"]:
+        conclusion = _escape_md_cell(rec.get("job_conclusion"))
+        event = _escape_md_cell(rec.get("event"))
+        branch = _escape_md_cell(rec.get("branch"))
+        created_at = _escape_md_cell(rec.get("created_at"))
         lines.append(
-            f"| `{rec['run_id']}` | {rec.get('job_conclusion') or '-'} | "
+            f"| `{rec['run_id']}` | {conclusion} | "
             f"{_fmt_min(rec.get('job_minutes'))} | {_fmt_min(rec.get('step_minutes'))} | "
-            f"{rec.get('event') or '-'} | `{rec.get('branch') or '-'}` | "
-            f"{rec.get('created_at') or '-'} |"
+            f"{event} | `{branch}` | {created_at} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -375,8 +385,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--branch", default=None, help="Optional branch filter")
     ap.add_argument("--event", default=None, help="Optional GitHub event filter (push, pull_request)")
     ap.add_argument("--warn-min", type=float, default=60.0, help="Soft warning threshold in minutes")
-    ap.add_argument("--step-budget-min", type=float, default=135.0, help="Step timeout budget in minutes")
-    ap.add_argument("--job-budget-min", type=float, default=150.0, help="Job timeout budget in minutes")
+    ap.add_argument("--step-budget-min", type=float, default=75.0, help="Step timeout budget in minutes")
+    ap.add_argument("--job-budget-min", type=float, default=90.0, help="Job timeout budget in minutes")
     ap.add_argument(
         "--fail-on-warn",
         action="store_true",

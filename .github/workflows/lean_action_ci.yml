@@ -28,6 +28,19 @@ env:
   # good/init-prelude.ndjson present, 92 bad/* and 137 good/* entries,
   # no non-ndjson or nonregular entries.
   ARENA_TESTS_SHA256: "8dc7a23ac75f27e1cf7844255f22360a3734b21b9e1b6b38af90a00eb5ab2639"
+  # Pinned external kernel checkers (issue #107). Each checker is fetched at
+  # its exact commit SHA and built via scripts/seed_lab/build_external_checker.sh.
+  # Bump pins deliberately after reviewing upstream commits; CI fails visibly
+  # (non-zero exit + $GITHUB_STEP_SUMMARY notice) if any checker fails to
+  # fetch, verify its commit SHA, or build.
+  # - ammkrn/nanoda_lib: PR #98 nested_shadow (2026-11-30)
+  NANODA_COMMIT: "7aa17cf6d5aca6a298db935f5a317076db2d1e25"
+  # - intgrah/sokonanoda: reviewed revision (2026-12-21)
+  SOKONANODA_COMMIT: "273cf2a279ca21e1800efc2bfa458030eae07bf5"
+  # - leanprover/lean-kernel-arena: parent of lean-kernel-arena#357, last
+  #   commit that ships checkers/official on Lean v4.34.1 (matching
+  #   lean-toolchain). Bump lean-toolchain and this pin together.
+  ARENA_OFFICIAL_COMMIT: "c77e7951d2ac3b53f4af23b09ae9722bc16f7f47"
 
 jobs:
   seedlab:
@@ -104,7 +117,7 @@ jobs:
   external-check:
     name: External kernel check (leanchecker)
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 90
     steps:
       # Keep the Rust checker builds. They only add time (4m55s to 5m37s on
       # run 49444717715 attempt 2); they are not what killed the job.
@@ -174,62 +187,43 @@ jobs:
       - name: Build lean4export (pinned source, repository toolchain)
         run: bash scripts/seed_lab/build_lean4export.sh
 
-      # Optional second, independently implemented checker (Rust).
-      # Skipped gracefully when cargo is absent — external_check.py then
-      # reports single-checker coverage.
-      - name: Build nanoda (optional; needs cargo)
-        run: |
-          set -euo pipefail
-          if ! command -v cargo >/dev/null 2>&1; then
-            echo "cargo unavailable; leanchecker-only coverage"
-            exit 0
-          fi
-          mkdir -p .cache/external
-          if [ ! -x .cache/external/nanoda/target/release/nanoda_bin ]; then
-            rm -rf .cache/external/nanoda
-            git clone --depth 1 https://github.com/ammkrn/nanoda_lib .cache/external/nanoda || exit 0
-            (cd .cache/external/nanoda && cargo build --release) || exit 0
-          fi
+      # Independently implemented external checkers (Rust + arena official Lean
+      # kernel). All three are pinned to reviewed commit SHAs (issue #107) and
+      # fail visibly (non-zero exit + step summary) if fetch, SHA verification,
+      # or compilation fails — coverage never drops silently to leanchecker only.
+      - name: Build nanoda (pinned)
+        run: >-
+          bash scripts/seed_lab/build_external_checker.sh
+          --name nanoda
+          --repo https://github.com/ammkrn/nanoda_lib
+          --commit "$NANODA_COMMIT"
+          --dir .cache/external/nanoda
+          --binary target/release/nanoda_bin
+          --kind cargo
 
-      # Optional third checker: sokonanoda (intgrah's nanoda fork — the
-      # fastest entry in the Lean Kernel Arena; closure-based conversion).
-      - name: Build sokonanoda (optional; needs cargo)
-        run: |
-          set -euo pipefail
-          if ! command -v cargo >/dev/null 2>&1; then
-            echo "cargo unavailable; skipping sokonanoda"
-            exit 0
-          fi
-          mkdir -p .cache/external
-          if [ ! -x .cache/external/sokonanoda/target/release/sokonanoda ]; then
-            rm -rf .cache/external/sokonanoda
-            git clone --depth 1 https://github.com/intgrah/sokonanoda .cache/external/sokonanoda || exit 0
-            (cd .cache/external/sokonanoda && cargo build --release) || exit 0
-          fi
+      - name: Build sokonanoda (pinned)
+        run: >-
+          bash scripts/seed_lab/build_external_checker.sh
+          --name sokonanoda
+          --repo https://github.com/intgrah/sokonanoda
+          --commit "$SOKONANODA_COMMIT"
+          --dir .cache/external/sokonanoda
+          --binary target/release/sokonanoda
+          --kind cargo
 
       # The arena's official-checker binary: takes an export path on argv,
       # exits 0/1/2 (accept/reject/decline). Needed for the soundness suite
       # and as an extra verdict on our own exports.
-      #
-      # Pinned to c77e795 (the parent of lean-kernel-arena#357, "Add
-      # official-nightly, bump official to v4.35.0, drop parse-only"), which
-      # is the last commit that still ships checkers/official. Cloning the
-      # default branch now yields no checkers/ subdirectory at all, so the
-      # build path vanished and every run failed at `cd`. The pin also keeps
-      # the official checker on Lean v4.34.x, matching our lean-toolchain
-      # (leanprover/lean4:v4.34.1). Bump both together.
-      - name: Build arena official kernel checker
-        run: |
-          set -euo pipefail
-          mkdir -p .cache/external
-          if [ ! -x .cache/external/lean-kernel-arena/checkers/official/.lake/build/bin/kernel ]; then
-            rm -rf .cache/external/lean-kernel-arena
-            git init -q .cache/external/lean-kernel-arena
-            git -C .cache/external/lean-kernel-arena remote add origin https://github.com/leanprover/lean-kernel-arena
-            git -C .cache/external/lean-kernel-arena fetch --depth 1 origin c77e7951d2ac3b53f4af23b09ae9722bc16f7f47
-            git -C .cache/external/lean-kernel-arena checkout -q FETCH_HEAD
-          fi
-          (cd .cache/external/lean-kernel-arena/checkers/official && lake build)
+      - name: Build arena official kernel checker (pinned)
+        run: >-
+          bash scripts/seed_lab/build_external_checker.sh
+          --name kernel
+          --repo https://github.com/leanprover/lean-kernel-arena
+          --commit "$ARENA_OFFICIAL_COMMIT"
+          --dir .cache/external/lean-kernel-arena
+          --subdir checkers/official
+          --binary checkers/official/.lake/build/bin/kernel
+          --kind lake
 
       # Validate the cached archive against the selected checksum on every
       # run, then extract a fresh suite. A pre-existing prelude does not
@@ -258,18 +252,21 @@ jobs:
           echo "bad=$(find "$arena_dir/bad" -name '*.ndjson' | wc -l) good=$(find "$arena_dir/good" -name '*.ndjson' | wc -l)"
 
       - name: External check (leanchecker verdicts)
-        # 135-minute step budget under the job's 150-minute ceiling. Sequential
-        # per-module export + 4-kernel verification runs ~2.25m/module across
-        # 35 Init-only modules plus ~8m arena soundness (~87m baseline) until
-        # --aggregate mode lands (#116). If the suite ever exceeds the step
-        # budget, GitHub fails explicitly with a timeout instead of bare exit 143.
-        timeout-minutes: 135
+        # 75-minute step budget under the job's 90-minute ceiling. With
+        # --aggregate mode (merged in #116), all Init-only modules compile and
+        # export in a single pass well inside the 75m budget. If the suite ever
+        # exceeds it, GitHub fails this step explicitly with a timeout message
+        # instead of the bare exit 143 a runner-level kill produces.
+        timeout-minutes: 75
         run: >-
-          python3 -u scripts/seed_lab/external_check.py --soundness
+          python3 -u scripts/seed_lab/external_check.py --soundness --aggregate
+          --require-checker nanoda
+          --require-checker sokonanoda
+          --require-checker kernel
           --timing-json .cache/external/timing.json
           --summary-md "$GITHUB_STEP_SUMMARY"
           --warn-seconds 3600
-          --step-budget-seconds 8100
+          --step-budget-seconds 4500
           --require-module HummblFormalization.SeedLab
           --require-module HummblFormalization.Transformations
           --require-module HummblFormalization.FieldCarrier
