@@ -2031,7 +2031,7 @@
       "source": "HummblFormalization/Base120/Semantics/CO1.lean (integrate_all_best)"
     },
     "base120.co1.empty-zero-needed": {
-      "text": "Needed-hypothesis witness (concrete): constNegOne is Superadditive yet violates v [] = 0 and satisfies constNegOne (merge []) < blocksValue constNegOne [].",
+      "text": "Needed-hypothesis witness (concrete): constNegOne is Superadditive and PairwiseDisjoint [] holds, yet dropping v [] = 0 violates integrate_all_best on the empty split.",
       "source": "HummblFormalization/Base120/Semantics/CO1.lean (empty_zero_needed)"
     },
     "base120.co1.disjoint-singletons": {
@@ -2047,12 +2047,24 @@
       "source": "HummblFormalization/Base120/Semantics/CO1.lean (net_has_no_synergy)"
     },
     "base120.co1.split-beats-merge": {
-      "text": "Needed-hypothesis witness & concrete two-part worked example (CO1 pitfall 1): overhead fails Superadditive and keeping [0], [1] apart strictly beats merging them.",
+      "text": "Needed-hypothesis witness & concrete two-part worked example (CO1 pitfall 1): overhead [] = 0 and PairwiseDisjoint [[0], [1]] hold, yet without Superadditive keeping [0] and [1] separate beats merging them.",
       "source": "HummblFormalization/Base120/Semantics/CO1.lean (split_beats_merge)"
     },
     "base120.co1.pairwise-synergy-not-enough": {
       "text": "Concrete three-part worked example (CO1 step 2): every singleton pair in {0,1,2} passes Synergy gross, yet merging all three yields strictly less than [[0,1], [2]].",
       "source": "HummblFormalization/Base120/Semantics/CO1.lean (pairwise_synergy_not_enough)"
+    },
+    "base120.co1.superadditive-of-strict": {
+      "text": "StrictlySuperadditive together with v [] = 0 implies weak Superadditive.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (superadditive_of_strict)"
+    },
+    "base120.co1.strict-integrate-all-best": {
+      "text": "Strict success theorem (general): under StrictlySuperadditive v and v [] = 0, integrating two or more pairwise-disjoint non-empty blocks strictly exceeds the sum of standalone block values.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (strict_integrate_all_best)"
+    },
+    "base120.co1.pairwise-disjoint-needed": {
+      "text": "Needed-hypothesis witness (concrete): dupPenalty is Superadditive with dupPenalty [] = 0, yet dropping PairwiseDisjoint on [[0], [0]] makes merged value 0 strictly below standalone sum 2.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (pairwise_disjoint_needed)"
     }
   }
 }
