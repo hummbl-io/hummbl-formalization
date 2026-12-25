@@ -231,6 +231,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "HamletCommissionExhibit.lean",
+        "admitted": ROOT / "research" / "hamlet-commission" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/HamletCommissionExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
