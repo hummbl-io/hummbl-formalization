@@ -1,0 +1,228 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/DE1.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init",
+    "HummblFormalization.RecursionExhibit"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.de1.iter-fixed",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "iter_fixed",
+      "text": "theorem iter_fixed {f : Nat → Nat} {x : Nat} (hx : f x = x) (n : Nat) :\n    iter f n x = x",
+      "sha256": "97f8aa5407fc90c8f0a2decb1ed07b6cac5faf90f9457476d492b9ba82803228",
+      "bibliography_claim_id": "base120.de1.iter-fixed",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.exhibit-iter-shift",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "exhibit_iter_shift",
+      "text": "theorem exhibit_iter_shift (f : Nat → Nat) (n x : Nat) :\n    HummblFormalization.RecursionExhibit.iter f n (f x) =\n      f (HummblFormalization.RecursionExhibit.iter f n x)",
+      "sha256": "2e11a87df47cdfd083d22e596fd80ee6678a1679c491f296f4940a96722839f7",
+      "bibliography_claim_id": "base120.de1.exhibit-iter-shift",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.iter-eq-exhibit-iter",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "iter_eq_exhibit_iter",
+      "text": "theorem iter_eq_exhibit_iter (f : Nat → Nat) (n x : Nat) :\n    iter f n x = HummblFormalization.RecursionExhibit.iter f n x",
+      "sha256": "e35f1f050e83c5c8428a0868bc7d842c46c8783426f6145dafd255fbdd251a48",
+      "bibliography_claim_id": "base120.de1.iter-eq-exhibit-iter",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.why-reaches-root",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "why_reaches_root",
+      "text": "theorem why_reaches_root (causes : CauseMap) (rank : Nat → Nat) (h : Ranked causes rank) :\n    ∀ n e, rank e ≤ n → IsRoot causes (iter (why causes) n e)",
+      "sha256": "4cf057f4f46c2e98ca5ebd367e98fd5a32b74eb4be74d362453ed832abf6949e",
+      "bibliography_claim_id": "base120.de1.why-reaches-root",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.why-decreasing",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "why_decreasing",
+      "text": "theorem why_decreasing (causes : CauseMap) (rank : Nat → Nat) (h : Ranked causes rank) :\n    StrictlyDecreasingOnNonFixed (why causes) rank",
+      "sha256": "131f58922b6453db4d7e1b848b4ed02aff16f0d0bf90c5f80e8a6daf21509bf3",
+      "bibliography_claim_id": "base120.de1.why-decreasing",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.root-of-fixed",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "root_of_fixed",
+      "text": "theorem root_of_fixed (causes : CauseMap) (rank : Nat → Nat) (h : Ranked causes rank)\n    (e : Nat) (hfix : why causes e = e) : IsRoot causes e",
+      "sha256": "41cbd16f2df6917abfd97f3cae87a58ca380b728cda1af8226c5ca1c410520ff",
+      "bibliography_claim_id": "base120.de1.root-of-fixed",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.why-reaches-root-via-measure",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "why_reaches_root_via_measure",
+      "text": "theorem why_reaches_root_via_measure (causes : CauseMap) (rank : Nat → Nat)\n    (h : Ranked causes rank) (e : Nat) :\n    ∃ k, k ≤ rank e ∧\n      IsRoot causes (HummblFormalization.RecursionExhibit.iter (why causes) k e)",
+      "sha256": "2599e46ba09b3a539b5f2f23e9c355ae8a8a8c22ac982a56c46db4dc2d70c2f4",
+      "bibliography_claim_id": "base120.de1.why-reaches-root-via-measure",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.chain-iter",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "chain_iter",
+      "text": "theorem chain_iter (k : Nat) : iter (why chain) k (k + 1) = 1",
+      "sha256": "b74af0ab7035d3b1eefbd52ec0ba766e045eb4e112ee260e60e1dd3076eafadd",
+      "bibliography_claim_id": "base120.de1.chain-iter",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.k-whys-not-enough",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "k_whys_not_enough",
+      "text": "theorem k_whys_not_enough (k : Nat) : ¬ IsRoot chain (iter (why chain) k (k + 1))",
+      "sha256": "c5b353cf68bffeecc45d54a11a08db9c3f4fd47566b3d9b127e5b0ff0bb4e768",
+      "bibliography_claim_id": "base120.de1.k-whys-not-enough",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.five-whys-stop-early",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "five_whys_stop_early",
+      "text": "theorem five_whys_stop_early : ¬ IsRoot chain (iter (why chain) 5 6)",
+      "sha256": "ea951354414b44e566cad3afaeeb958b01c2fa02dda13c7a7e20553483889d3a",
+      "bibliography_claim_id": "base120.de1.five-whys-stop-early",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.root-depends-on-order-general",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "root_depends_on_question_order_general",
+      "text": "theorem root_depends_on_question_order_general (causes : CauseMap) (e c₁ c₂ r₁ r₂ n : Nat)\n    (hfirst : why causes e = c₁) (hlast : whyLast causes e = c₂)\n    (hr₁ : iter (why causes) n c₁ = r₁) (hr₂ : iter (whyLast causes) n c₂ = r₂)\n    (hroot₁ : IsRoot causes r₁) (hroot₂ : IsRoot causes r₂) (hne : r₁ ≠ r₂) :\n    IsRoot causes (iter (why causes) (n + 1) e) ∧\n    IsRoot causes (iter (whyLast causes) (n + 1) e) ∧\n    iter (why causes) (n + 1) e ≠ iter (whyLast causes) (n + 1) e",
+      "sha256": "036285895b5ff8ae235de35be1b8c343d745d8d546f236b341201a26ea431373",
+      "bibliography_claim_id": "base120.de1.root-depends-on-order-general",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.overdetermination-defeats-verification",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "overdetermination_defeats_verification",
+      "text": "theorem overdetermination_defeats_verification :\n    problem true false = true ∧ problem false true = true ∧\n      preventsA true true = false ∧ preventsB true true = false ∧\n      problem false false = false",
+      "sha256": "dcbf23871288abdc780895a8f879487094c4f550d11c9607960fa1d9b04bf247",
+      "bibliography_claim_id": "base120.de1.overdetermination-defeats-verification",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de1.loop-never-reaches-root",
+      "parent_ids": [
+        "base120-de1-defined"
+      ],
+      "kind": "theorem",
+      "name": "loop_never_reaches_root",
+      "text": "theorem loop_never_reaches_root : ∀ k, ¬ IsRoot loop (iter (why loop) k 0)",
+      "sha256": "8bc775542b31940dedb82a73f1773f154f254634630f14b9f7e47f2781fc7a68",
+      "bibliography_claim_id": "base120.de1.loop-never-reaches-root",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
