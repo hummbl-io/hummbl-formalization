@@ -1,8 +1,15 @@
 name: Bug / Audit Finding
-description: Report a soundness hole, claim-vs-theorem overstatement, admission bypass, or CI failure.
+description: Report a non-sensitive bug, claim-vs-theorem overstatement, audit finding, or CI failure (for vulnerabilities, see SECURITY.md).
 title: "bug: "
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Security & verification-integrity vulnerabilities:** Per [`SECURITY.md`](https://github.com/hummbl-io/hummbl-formalization/blob/main/SECURITY.md), **do not** report security vulnerabilities—including proof checks that falsely report a theorem as verified, unintended CI workflow execution, or compromised dependencies/build artifacts—in a public issue. Email `reuben@hummbl.io` privately instead.
+        >
+        > Use this public form only for non-sensitive bugs, claim-vs-theorem overstatements, CI regressions, and audit findings.
+
   - type: input
     id: location
     attributes:
@@ -16,7 +23,7 @@ body:
     attributes:
       label: Severity
       options:
-        - P0 — Soundness / admission bypass or false verified claim on main
+        - P0 — Blocking non-sensitive CI / claim-fidelity break on main (report verification-bypass vulnerabilities privately via SECURITY.md)
         - P1 — Significant verification, CI, or claim-fidelity defect
         - P2 — Bounded bug, test gap, or edge case
         - P3 — Minor hygiene or documentation drift

@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Security & Verification-Integrity Vulnerabilities (SECURITY.md)
+    url: https://github.com/hummbl-io/hummbl-formalization/blob/main/SECURITY.md
+    about: Report vulnerabilities (including proof checks that falsely report verification) privately via reuben@hummbl.io — do not open a public issue.
   - name: Mission & Inclusion Rules (MISSION.md)
     url: https://github.com/hummbl-io/hummbl-formalization/blob/main/MISSION.md
     about: Read what serves the mission (and what does not) before proposing new work.
