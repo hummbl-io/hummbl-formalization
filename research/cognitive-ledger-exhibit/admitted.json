@@ -1,0 +1,308 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CognitiveLedgerExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "clp.append-preserves-well-ordered",
+      "kind": "theorem",
+      "name": "append_preserves_wellOrdered",
+      "text": "theorem append_preserves_wellOrdered {Payload : Type}\n    (ledger : List (BeliefEntry Payload)) (e : BeliefEntry Payload)\n    (hwo : WellOrderedSupersedes ledger)\n    (he : ∀ j, e.supersedes = some j → j < ledger.length) :\n    WellOrderedSupersedes (ledger ++ [e])",
+      "sha256": "aefe1ba4fe4da6e4dc0e0857f323c36e67704820e8319082922c598cc4f22e9e",
+      "bibliography_claim_id": "clp.append-preserves-well-ordered",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.supersedes-strictly-decreasing",
+      "kind": "theorem",
+      "name": "supersedesReach_strictly_decreasing",
+      "text": "theorem supersedesReach_strictly_decreasing {Payload : Type}\n    {ledger : List (BeliefEntry Payload)}\n    (hwo : WellOrderedSupersedes ledger)\n    {i j : Nat} (hreach : SupersedesReach ledger i j) :\n    j < i",
+      "sha256": "cb3e4e025443af8d47f08044d6e018e1d88d5eb4c0094ae52ea0544edb0396e5",
+      "bibliography_claim_id": "clp.supersedes-strictly-decreasing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.supersedes-acyclic",
+      "kind": "theorem",
+      "name": "supersedes_acyclic",
+      "text": "theorem supersedes_acyclic {Payload : Type}\n    {ledger : List (BeliefEntry Payload)}\n    (hwo : WellOrderedSupersedes ledger) (i : Nat) :\n    ¬ SupersedesReach ledger i i",
+      "sha256": "26fe280396aee2b5a2d06bdebaec36e62244a0b3c0972220e79050efe8f6f451",
+      "bibliography_claim_id": "clp.supersedes-acyclic",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.latest-entry-active",
+      "kind": "theorem",
+      "name": "latest_entry_is_active",
+      "text": "theorem latest_entry_is_active {Payload : Type}\n    {ledger : List (BeliefEntry Payload)}\n    (hwo : WellOrderedSupersedes ledger)\n    (hne : 0 < ledger.length) :\n    isActive ledger (ledger.length - 1)",
+      "sha256": "92089b3390782c0d80443588d5d64b27ee5079afc91a530bf564fcba4c616f1c",
+      "bibliography_claim_id": "clp.latest-entry-active",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.contesting-preserves-history",
+      "kind": "theorem",
+      "name": "contesting_preserves_history_and_marks_disputed",
+      "text": "theorem contesting_preserves_history_and_marks_disputed {Payload : Type}\n    (ledger : List (BeliefEntry Payload))\n    (payload : Payload) (vt target : Nat)\n    (hact : isActive ledger target) :\n    let e : BeliefEntry Payload := ⟨payload, vt, none, some target⟩\n    (∀ i, i < ledger.length → entryAt (ledger ++ [e]) i = entryAt ledger i) ∧\n    isActive (ledger ++ [e]) target ∧\n    isDisputed (ledger ++ [e]) target",
+      "sha256": "3bd34b21a26cb30fdce614efdd214659a6033820962b1531c624ff2dbd69d4fd",
+      "bibliography_claim_id": "clp.contesting-preserves-history",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.unconstrained-allows-cycle",
+      "kind": "theorem",
+      "name": "unconstrained_supersedes_allows_cycle",
+      "text": "theorem unconstrained_supersedes_allows_cycle :\n    ¬ WellOrderedSupersedes cyclicLedger ∧ SupersedesReach cyclicLedger 0 0",
+      "sha256": "8aa695f2b99b682235829e2fb904e10510abf3f255015772dbe0751c895f2f92",
+      "bibliography_claim_id": "clp.unconstrained-allows-cycle",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.valid-as-of-append-future",
+      "kind": "theorem",
+      "name": "validAsOf_append_future",
+      "text": "theorem validAsOf_append_future {Payload : Type} (t : Nat)\n    (ledger : List (BeliefEntry Payload)) (e : BeliefEntry Payload)\n    (hfut : t < e.validTime) :\n    validAsOf t (ledger ++ [e]) = validAsOf t ledger",
+      "sha256": "a2d06ba8f461702252a0593af0f95c985dbfd4a78cf8594300b9f7d2e2eda35b",
+      "bibliography_claim_id": "clp.valid-as-of-append-future",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.valid-as-of-monotone-time",
+      "kind": "theorem",
+      "name": "validAsOf_monotone_in_time",
+      "text": "theorem validAsOf_monotone_in_time {Payload : Type} {t₁ t₂ : Nat}\n    (hle : t₁ ≤ t₂) (ledger : List (BeliefEntry Payload))\n    (e : BeliefEntry Payload) (hmem : e ∈ validAsOf t₁ ledger) :\n    e ∈ validAsOf t₂ ledger",
+      "sha256": "fa58cc48faba8e2432bf5608f808660ed313b926faba1352642083665d0df259",
+      "bibliography_claim_id": "clp.valid-as-of-monotone-time",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.valid-as-of-idempotent",
+      "kind": "theorem",
+      "name": "validAsOf_idempotent",
+      "text": "theorem validAsOf_idempotent {Payload : Type} (t : Nat)\n    (ledger : List (BeliefEntry Payload)) :\n    validAsOf t (validAsOf t ledger) = validAsOf t ledger",
+      "sha256": "c258b791c6e5206d5e7513b2c6445d95be6c5738ba6c85de8009bb3e3425dbc8",
+      "bibliography_claim_id": "clp.valid-as-of-idempotent",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.backdated-append-changes-snapshot",
+      "kind": "theorem",
+      "name": "backdated_append_changes_snapshot",
+      "text": "theorem backdated_append_changes_snapshot :\n    let e : BeliefEntry Nat := ⟨42, 5, none, none⟩\n    validAsOf 10 ([] ++ [e]) ≠ validAsOf 10 []",
+      "sha256": "b230bd2ed5fc81568481f7111baf8299b2cf046f41038d9b4affb50f203f7c54",
+      "bibliography_claim_id": "clp.backdated-append-changes-snapshot",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.compute-tip-snoc",
+      "kind": "theorem",
+      "name": "computeTip_snoc",
+      "text": "theorem computeTip_snoc {Payload Hash : Type}\n    (hashFn : Hash → BeliefEntry Payload → Hash) (acc : Hash)\n    (xs : List (BeliefEntry Payload)) (e : BeliefEntry Payload) :\n    computeTip hashFn acc (xs ++ [e]) = hashFn (computeTip hashFn acc xs) e",
+      "sha256": "0c64c5acafecaaae9770c7de2bc2a418dc23ef3d070d434e321a357e99450953",
+      "bibliography_claim_id": "clp.compute-tip-snoc",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.same-tip-same-ledger",
+      "kind": "theorem",
+      "name": "same_tip_implies_same_ledger",
+      "text": "theorem same_tip_implies_same_ledger {Payload Hash : Type}\n    {hashFn : Hash → BeliefEntry Payload → Hash} {genesis : Hash}\n    (hinj : InjectiveHash hashFn) (hgen : GenesisFresh hashFn genesis)\n    {l₁ l₂ : List (BeliefEntry Payload)}\n    (htip : computeTip hashFn genesis l₁ = computeTip hashFn genesis l₂) :\n    l₁ = l₂",
+      "sha256": "aeb74f02ef90b6b3705e7727bba95592be4db9efc4975802747ca9e162a6c40c",
+      "bibliography_claim_id": "clp.same-tip-same-ledger",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.distinct-ledgers-differ-tip",
+      "kind": "theorem",
+      "name": "distinct_ledgers_differ_at_tip",
+      "text": "theorem distinct_ledgers_differ_at_tip {Payload Hash : Type}\n    {hashFn : Hash → BeliefEntry Payload → Hash} {genesis : Hash}\n    (hinj : InjectiveHash hashFn) (hgen : GenesisFresh hashFn genesis)\n    {l₁ l₂ : List (BeliefEntry Payload)} (hne : l₁ ≠ l₂) :\n    computeTip hashFn genesis l₁ ≠ computeTip hashFn genesis l₂",
+      "sha256": "6335f10b418cc146cd9727df9ef82ec7416efa9f505849d58733e41fa3bbd27a",
+      "bibliography_claim_id": "clp.distinct-ledgers-differ-tip",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.colliding-hash-same-tip",
+      "kind": "theorem",
+      "name": "colliding_hash_allows_distinct_ledgers_same_tip",
+      "text": "theorem colliding_hash_allows_distinct_ledgers_same_tip :\n    let constHash : Nat → BeliefEntry Nat → Nat := fun _ _ => 0\n    let l₁ : List (BeliefEntry Nat) := [⟨1, 1, none, none⟩]\n    let l₂ : List (BeliefEntry Nat) := [⟨2, 1, none, none⟩]\n    l₁ ≠ l₂ ∧ computeTip constHash 0 l₁ = computeTip constHash 0 l₂",
+      "sha256": "2a6cb73b3d7124fb9ab8bc0565bb9b363e3fc99e6af75863cd2b96b5800ea997",
+      "bibliography_claim_id": "clp.colliding-hash-same-tip",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.save-index-guard-monotone",
+      "kind": "theorem",
+      "name": "saveIndexGuard_monotone_when_protected",
+      "text": "theorem saveIndexGuard_monotone_when_protected (existingCount candidateCount : Nat) :\n    existingCount ≤ saveIndexGuard false existingCount candidateCount",
+      "sha256": "c0df049704b49c5d293d3b42b1796f1c192e4397bd9021c9cbaf4d1b36aaf678",
+      "bibliography_claim_id": "clp.save-index-guard-monotone",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.save-index-guard-accepts-growth",
+      "kind": "theorem",
+      "name": "saveIndexGuard_accepts_growth",
+      "text": "theorem saveIndexGuard_accepts_growth (allowShrink : Bool)\n    (existingCount candidateCount : Nat) (hge : existingCount ≤ candidateCount) :\n    saveIndexGuard allowShrink existingCount candidateCount = candidateCount",
+      "sha256": "6fe86847bf40411d071d1dbf3747b2e75ddb95d2bd028972e8874b4b7452761c",
+      "bibliography_claim_id": "clp.save-index-guard-accepts-growth",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.save-index-guard-allows-shrink-opt-in",
+      "kind": "theorem",
+      "name": "saveIndexGuard_allows_shrink_when_opted_in",
+      "text": "theorem saveIndexGuard_allows_shrink_when_opted_in :\n    saveIndexGuard true 10 3 = 3 ∧ 3 < 10",
+      "sha256": "ebeeaec8873efeb6a321434e40d7c59a90998f28d73ac4c14b83721bb161575c",
+      "bibliography_claim_id": "clp.save-index-guard-allows-shrink-opt-in",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.merge-stats-comm",
+      "kind": "theorem",
+      "name": "mergeStats_comm",
+      "text": "theorem mergeStats_comm (a b : RetrievalStats) :\n    mergeStats a b = mergeStats b a",
+      "sha256": "bca6bff8a1f6b37a5ee5da63a44014b8214281ff09071dbff5709031a2d0f626",
+      "bibliography_claim_id": "clp.merge-stats-comm",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.merge-stats-assoc",
+      "kind": "theorem",
+      "name": "mergeStats_assoc",
+      "text": "theorem mergeStats_assoc (a b c : RetrievalStats) :\n    mergeStats (mergeStats a b) c = mergeStats a (mergeStats b c)",
+      "sha256": "9a453f1f11ed75b91ce59d4b28403cd5f7072d10d2c1f988534a572d46ee5ba3",
+      "bibliography_claim_id": "clp.merge-stats-assoc",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.merge-stats-idem",
+      "kind": "theorem",
+      "name": "mergeStats_idem",
+      "text": "theorem mergeStats_idem (a : RetrievalStats) :\n    mergeStats a a = a",
+      "sha256": "8f7a01c3666a2638e6cc22d63e2e8440240d2fbb0398decfe943db932f16d65c",
+      "bibliography_claim_id": "clp.merge-stats-idem",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.merge-stats-preserves-access",
+      "kind": "theorem",
+      "name": "mergeStats_preserves_accessCount",
+      "text": "theorem mergeStats_preserves_accessCount (a b : RetrievalStats) :\n    a.accessCount ≤ (mergeStats a b).accessCount ∧\n    b.accessCount ≤ (mergeStats a b).accessCount",
+      "sha256": "be433b5ebc917f0a437ba3e937d4e14cc21c729ed618790ebc8504d9723db782",
+      "bibliography_claim_id": "clp.merge-stats-preserves-access",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "clp.blind-overwrite-loses-access",
+      "kind": "theorem",
+      "name": "blind_overwrite_loses_concurrent_access",
+      "text": "theorem blind_overwrite_loses_concurrent_access :\n    let live : RetrievalStats := ⟨5, 100⟩\n    let rebuilt : RetrievalStats := ⟨4, 90⟩\n    rebuilt.accessCount < live.accessCount ∧\n    (mergeStats live rebuilt).accessCount = live.accessCount",
+      "sha256": "5cb52ecbaa4ea036042240c7c02ad6b37e198dcaf3fca74612d6c0d38aa1a942",
+      "bibliography_claim_id": "clp.blind-overwrite-loses-access",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

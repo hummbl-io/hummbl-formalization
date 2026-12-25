@@ -231,6 +231,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "CognitiveLedgerExhibit.lean",
+        "admitted": ROOT / "research" / "cognitive-ledger-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CognitiveLedgerExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
