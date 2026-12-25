@@ -137,6 +137,8 @@ MODULES = [
     "HummblFormalization.AuditTrailExhibit",
     "HummblFormalization.MonotonePipelineExhibit",
     "HummblFormalization.IdempotencyExhibit",
+    "HummblFormalization.WindowExhibit",
+    "HummblFormalization.PositionalNumeralExhibit",
     "HummblFormalization.RecursionExhibit",
     "HummblFormalization.Base120.PipelineAlgebra",
     "HummblFormalization.PerspectiveExhibit",
@@ -144,6 +146,13 @@ MODULES = [
     "HummblFormalization.DecompositionExhibit",
     "HummblFormalization.SystemsExhibit",
     "HummblFormalization.TransformationAlgebra",
+    "HummblFormalization.GovernanceGateExhibit",
+    "HummblFormalization.DelegationExhibit",
+    "HummblFormalization.CapabilityLatticeExhibit",
+    "HummblFormalization.KillSwitchExhibit",
+    "HummblFormalization.CostGovernorExhibit",
+    "HummblFormalization.ContractCompatExhibit",
+    "HummblFormalization.GovernanceComposeExhibit",
 ]
 
 EXTERNAL_CHECKER_NAMES = ("nanoda", "kernel", "sokonanoda")
@@ -301,16 +310,16 @@ def _resolve_ndjson_name(names: dict[int, str], idx: object) -> str | None:
 def verify_export_contents(
     export_path: Path,
     expected_constants: dict[str, str] | set[str] | None = None,
+    *,
+    require_expected: bool = False,
 ) -> str | None:
-    """Verify an NDJSON export is non-empty, declares constants, and contains
-    every required module theorem/axiom with its expected declaration kind.
+    """Verify an NDJSON export is non-empty, valid NDJSON on every line,
+    declares constants, and contains every required module theorem/axiom with
+    its exact expected declaration kind.
 
     External checkers (nanoda, kernel) return rc=0 on a zero-byte file; this
-    check prevents an empty, truncated, or kind-downgraded (e.g. theorem
-    replaced by same-name axiom) export from approving any module. For exports
-    >= 1 MiB, prefix filtering focuses Python parsing on name-table and
-    declaration records while full expression-line NDJSON parsing is performed
-    by the compiled downstream checkers (nanoda, sokonanoda, kernel).
+    check prevents an empty, truncated, malformed, or kind-downgraded (e.g.
+    theorem replaced by same-name axiom) export from approving any module.
 
     Returns None when valid, or an error description string on failure.
     """
@@ -319,14 +328,11 @@ def verify_export_contents(
     size = export_path.stat().st_size
     if size == 0:
         return "export file is empty (0 bytes)"
-    use_prefix_filter = size >= _NDJSON_FAST_THRESHOLD_BYTES
     names: dict[int, str] = {0: ""}
     declared_kinds: dict[str, set[str]] = {}
     try:
         with open(export_path, "rb") as fh:
             for raw_line in fh:
-                if use_prefix_filter and not raw_line.startswith(_NDJSON_RELEVANT_PREFIXES):
-                    continue
                 stripped = raw_line.strip()
                 if not stripped:
                     continue
@@ -345,6 +351,8 @@ def verify_export_contents(
                             num = obj["num"].get("i", obj["num"].get("num", ""))
                             names[nid] = f"{pre}.{num}" if pre else str(num)
                     continue
+                if not raw_line.startswith(_NDJSON_RELEVANT_PREFIXES):
+                    continue
                 for decl_key in ("thm", "def", "axiom", "opaque", "quot"):
                     if decl_key in obj and isinstance(obj[decl_key], dict):
                         cname = _resolve_ndjson_name(names, obj[decl_key].get("name"))
@@ -362,28 +370,33 @@ def verify_export_contents(
         return f"invalid lean4export NDJSON ({exc})"
     if not declared_kinds:
         return "export contains no constant declarations"
-    if expected_constants:
-        if isinstance(expected_constants, dict):
-            missing = sorted(c for c in expected_constants if c not in declared_kinds)
-            if missing:
-                preview = ", ".join(missing[:5])
-                extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
-                return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
-            wrong_kind = sorted(
-                f"{c} (expected {exp_kind}, got {'/'.join(sorted(declared_kinds[c]))})"
-                for c, exp_kind in expected_constants.items()
-                if exp_kind not in declared_kinds[c]
-            )
-            if wrong_kind:
-                preview = ", ".join(wrong_kind[:5])
-                extra = f" (+{len(wrong_kind) - 5} more)" if len(wrong_kind) > 5 else ""
-                return f"export declaration kind mismatch for {len(wrong_kind)} symbol(s): {preview}{extra}"
-        else:
-            missing = sorted(expected_constants - set(declared_kinds))
-            if missing:
-                preview = ", ".join(missing[:5])
-                extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
-                return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
+    if expected_constants is None:
+        if require_expected:
+            return "export missing required constant manifest"
+        return None
+    if not expected_constants:
+        return "export required constant manifest is empty"
+    if isinstance(expected_constants, dict):
+        missing = sorted(c for c in expected_constants if c not in declared_kinds)
+        if missing:
+            preview = ", ".join(missing[:5])
+            extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
+            return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
+        wrong_kind = sorted(
+            f"{c} (expected {exp_kind}, got {'/'.join(sorted(declared_kinds[c]))})"
+            for c, exp_kind in expected_constants.items()
+            if declared_kinds[c] != {exp_kind}
+        )
+        if wrong_kind:
+            preview = ", ".join(wrong_kind[:5])
+            extra = f" (+{len(wrong_kind) - 5} more)" if len(wrong_kind) > 5 else ""
+            return f"export declaration kind mismatch for {len(wrong_kind)} symbol(s): {preview}{extra}"
+    else:
+        missing = sorted(expected_constants - set(declared_kinds))
+        if missing:
+            preview = ", ".join(missing[:5])
+            extra = f" (+{len(missing) - 5} more)" if len(missing) > 5 else ""
+            return f"export missing {len(missing)} expected theorem/axiom(s): {preview}{extra}"
     return None
 
 
@@ -1140,6 +1153,7 @@ def main() -> int:
             prechecked_probe_s: float | None = None,
             prechecked_lc_s: float | None = None,
             expected_constants: dict[str, str] | set[str] | None = None,
+            require_expected: bool = False,
             enforce_budget: bool = False,
             checkpoint_phase: str = "modules",
         ) -> bool:
@@ -1241,7 +1255,11 @@ def main() -> int:
                     module_timings.append(mod_rec)
                     _checkpoint_timings(checkpoint_phase)
                     return True
-                export_err = verify_export_contents(export, expected_constants=expected_constants)
+                export_err = verify_export_contents(
+                    export,
+                    expected_constants=expected_constants,
+                    require_expected=require_expected,
+                )
                 if export_err is not None:
                     failed_modules.add(module)
                     failures.append(f"{module}: {export_err}")
@@ -1454,9 +1472,22 @@ def main() -> int:
                     })
             elif len(eligible) <= 1:
                 for module, probe_s in eligible:
+                    insp_timeout = _subprocess_timeout()
+                    single_insp = (
+                        None
+                        if insp_timeout is None
+                        else inspect_module_constants([module], timeout=insp_timeout)
+                    )
+                    mod_expected = (
+                        single_insp["expected_theorems"].get(module)
+                        if single_insp is not None
+                        else None
+                    )
                     _check_single_module(
                         module,
                         prechecked_probe_s=probe_s,
+                        expected_constants=mod_expected,
+                        require_expected=True,
                         enforce_budget=True,
                     )
             else:
@@ -1578,6 +1609,7 @@ def main() -> int:
                     phase: str,
                     label: str,
                     retry_inspect: bool = False,
+                    require_expected: bool = True,
                 ) -> bool:
                     for idx, (m, p_s, lc_s) in enumerate(items):
                         if _subprocess_timeout() is None:
@@ -1619,6 +1651,7 @@ def main() -> int:
                             prechecked_probe_s=p_s,
                             prechecked_lc_s=lc_s,
                             expected_constants=mod_expected,
+                            require_expected=require_expected,
                             enforce_budget=True,
                             checkpoint_phase=phase,
                         )
@@ -1662,10 +1695,23 @@ def main() -> int:
                         })
                 elif len(leanchecked) == 1:
                     m0, p0, lc0 = leanchecked[0]
+                    insp_timeout = _subprocess_timeout()
+                    single_insp = (
+                        None
+                        if insp_timeout is None
+                        else inspect_module_constants([m0], timeout=insp_timeout)
+                    )
+                    mod_expected = (
+                        single_insp["expected_theorems"].get(m0)
+                        if single_insp is not None
+                        else None
+                    )
                     _check_single_module(
                         m0,
                         prechecked_probe_s=p0,
                         prechecked_lc_s=lc0,
+                        expected_constants=mod_expected,
+                        require_expected=True,
                         enforce_budget=True,
                     )
                 elif len(leanchecked) >= 2:
@@ -1743,6 +1789,7 @@ def main() -> int:
                                 prechecked_probe_s=p0,
                                 prechecked_lc_s=lc0,
                                 expected_constants=expected_map.get(m0),
+                                require_expected=True,
                                 enforce_budget=True,
                                 checkpoint_phase="modules",
                             )
@@ -1832,7 +1879,9 @@ def main() -> int:
                                         aggregate_timings["reason"] = f"lean4export exited {p_exp.returncode}"
                                     elif p_exp is not None:
                                         export_err = verify_export_contents(
-                                            agg_export, expected_constants=agg_expected
+                                            agg_export,
+                                            expected_constants=agg_expected,
+                                            require_expected=True,
                                         )
                                         if export_err is not None:
                                             aggregate_timings["reason"] = export_err

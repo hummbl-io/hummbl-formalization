@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/CostGovernorExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "cost.init-within-budget",
+      "kind": "theorem",
+      "name": "initState_withinBudget",
+      "text": "theorem initState_withinBudget (budget : Nat) :\n    withinBudget (initState budget)",
+      "sha256": "72f09d7b732199c5a529bdc0de15caf2e82f0b619177522539fcc2e131aecb5e",
+      "bibliography_claim_id": "cost.init-within-budget",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.budget-trace-preserved",
+      "kind": "theorem",
+      "name": "budget_trace_preserved",
+      "text": "theorem budget_trace_preserved (reqs : List SpendRequest) (st : BudgetState) :\n    (runRequests reqs st).budget = st.budget",
+      "sha256": "288f22709f8394bbe430be4e566dcf2b556c00bb68c73a878a49d64aeeac6900",
+      "bibliography_claim_id": "cost.budget-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.spent-monotone",
+      "kind": "theorem",
+      "name": "spent_monotone",
+      "text": "theorem spent_monotone (st : BudgetState) (req : SpendRequest) :\n    st.spent ≤ (stepCost st req).spent",
+      "sha256": "a7299615e13e363dd5051b74fd428b0e7156b07d72eda902b4aebc3839167c1b",
+      "bibliography_claim_id": "cost.spent-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.spent-trace-monotone",
+      "kind": "theorem",
+      "name": "spent_trace_monotone",
+      "text": "theorem spent_trace_monotone (reqs : List SpendRequest) (st : BudgetState) :\n    st.spent ≤ (runRequests reqs st).spent",
+      "sha256": "bf654e6e6293e75c59fc24a741a71a19940e23051355b15ce3bc350f83396a3f",
+      "bibliography_claim_id": "cost.spent-trace-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.within-budget-preserved",
+      "kind": "theorem",
+      "name": "withinBudget_preserved",
+      "text": "theorem withinBudget_preserved (st : BudgetState) (req : SpendRequest)\n    (hw : withinBudget st) :\n    withinBudget (stepCost st req)",
+      "sha256": "2726a370af31c2789e25225c9e270dbd5f7ef85b4cd4b47f9aa365cbbe1b1d6b",
+      "bibliography_claim_id": "cost.within-budget-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.within-budget-trace-preserved",
+      "kind": "theorem",
+      "name": "withinBudget_trace_preserved",
+      "text": "theorem withinBudget_trace_preserved (reqs : List SpendRequest) (st : BudgetState)\n    (hw : withinBudget st) :\n    withinBudget (runRequests reqs st)",
+      "sha256": "a398202c00da6773b863d0abb3a4de03a45ea2bc47d9023b642d1ffa22c1638b",
+      "bibliography_claim_id": "cost.within-budget-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.remaining-add-spent",
+      "kind": "theorem",
+      "name": "remaining_add_spent",
+      "text": "theorem remaining_add_spent (st : BudgetState) (hw : withinBudget st) :\n    remaining st + st.spent = st.budget",
+      "sha256": "b1719ecc263de1b808e31adb406755e56e4166a9c1bf6ffa95f507d1877aac6c",
+      "bibliography_claim_id": "cost.remaining-add-spent",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.remaining-trace-antitone",
+      "kind": "theorem",
+      "name": "remaining_trace_antitone",
+      "text": "theorem remaining_trace_antitone (reqs : List SpendRequest) (st : BudgetState) :\n    remaining (runRequests reqs st) ≤ remaining st",
+      "sha256": "60681256029c8ae50bc6beaa9673783e39f025d66e8e17f3cfe63a4891e83d27",
+      "bibliography_claim_id": "cost.remaining-trace-antitone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.affordable-accepted",
+      "kind": "theorem",
+      "name": "affordable_request_accepted",
+      "text": "theorem affordable_request_accepted (st : BudgetState) (req : SpendRequest)\n    (h : st.spent + req.cost ≤ st.budget) :\n    (evaluate st req).decision = Decision.accepted",
+      "sha256": "ff7d06a77905643b046f20de56b6145724316980e89c6787fa95f9b59ea33ffa",
+      "bibliography_claim_id": "cost.affordable-accepted",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.exceeding-rejected",
+      "kind": "theorem",
+      "name": "exceeding_request_rejected",
+      "text": "theorem exceeding_request_rejected (st : BudgetState) (req : SpendRequest)\n    (h : st.budget < st.spent + req.cost) :\n    (evaluate st req).decision = Decision.rejected",
+      "sha256": "d9f0e08f78bdc8d6576ddb7b3eaf69155dfedf926ab2316e4253560bce82378e",
+      "bibliography_claim_id": "cost.exceeding-rejected",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.rejected-preserves-spent",
+      "kind": "theorem",
+      "name": "rejected_preserves_spent",
+      "text": "theorem rejected_preserves_spent (st : BudgetState) (req : SpendRequest)\n    (hrej : (evaluate st req).decision = Decision.rejected) :\n    (stepCost st req).spent = st.spent",
+      "sha256": "89373c89984baf059e615bf855a20cbc85936b1b1660deaa8c4aa520f447e114",
+      "bibliography_claim_id": "cost.rejected-preserves-spent",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.exhausted-denies-positive",
+      "kind": "theorem",
+      "name": "exhausted_denies_positive",
+      "text": "theorem exhausted_denies_positive (st : BudgetState) (req : SpendRequest)\n    (hex : st.spent = st.budget) (hpos : 0 < req.cost) :\n    (evaluate st req).decision = Decision.rejected",
+      "sha256": "6fd0d284600e5b9ae76863bf40fa854ad607143ee9db4fc7e79c4b64945f4a81",
+      "bibliography_claim_id": "cost.exhausted-denies-positive",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.exhausted-allows-zero",
+      "kind": "theorem",
+      "name": "exhausted_allows_zero_cost",
+      "text": "theorem exhausted_allows_zero_cost (st : BudgetState) (hw : withinBudget st) :\n    (evaluate st { cost := 0 }).decision = Decision.accepted",
+      "sha256": "a4830bdaafa571bad77c2cf92f1a50425850a99ced7a4203943a418cec9181d7",
+      "bibliography_claim_id": "cost.exhausted-allows-zero",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.total-decisions-trace",
+      "kind": "theorem",
+      "name": "total_decisions_trace",
+      "text": "theorem total_decisions_trace (reqs : List SpendRequest) (st : BudgetState) :\n    (runRequests reqs st).acceptedCount + (runRequests reqs st).rejectedCount =\n    st.acceptedCount + st.rejectedCount + reqs.length",
+      "sha256": "a828b895497b182c4be3508e1752a34b24a0599a8b274fa5fe8c0e2412e7485e",
+      "bibliography_claim_id": "cost.total-decisions-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.spent-reconciles-accepted",
+      "kind": "theorem",
+      "name": "spent_reconciles_acceptedCost",
+      "text": "theorem spent_reconciles_acceptedCost (reqs : List SpendRequest) (st : BudgetState) :\n    (runRequests reqs st).spent = st.spent + acceptedCost reqs st",
+      "sha256": "41d6734dbac0bc97d01fa5dace6d52eec0aaadcd253a5be1a0879c0192cf0806",
+      "bibliography_claim_id": "cost.spent-reconciles-accepted",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "cost.accepted-cost-bounded",
+      "kind": "theorem",
+      "name": "acceptedCost_bounded_by_remaining",
+      "text": "theorem acceptedCost_bounded_by_remaining (reqs : List SpendRequest) (st : BudgetState)\n    (hw : withinBudget st) :\n    acceptedCost reqs st ≤ remaining st",
+      "sha256": "db2b58ef384fe56b83d57b2f30c3ea10671c3eec2334a1fd97f05507e3da8f5f",
+      "bibliography_claim_id": "cost.accepted-cost-bounded",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+entity Agent; entity System;
+action safetyCritical, readOnly, mutating appliesTo { principal: Agent, resource: System, context: { mode: String } };

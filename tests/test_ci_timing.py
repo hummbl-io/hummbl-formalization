@@ -796,9 +796,10 @@ class AggregateExternalCheckTests(unittest.TestCase):
                 kwargs["stdout"].write(_make_ndjson(f"{cmd[-1]}.thm1"))
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
-        rc, stdout, _ = self._run_agg(runner=runner, inspect_result=None)
-        self.assertEqual(rc, 0)
+        rc, stdout, stderr = self._run_agg(runner=runner, inspect_result=None)
+        self.assertEqual(rc, 1)
         self.assertIn("AGGREGATE FALLBACK:", stdout)
+        self.assertIn("export missing required constant manifest", stderr)
         self.assertNotIn(external.AGGREGATE_MODULE, exported)
         self.assertEqual(exported, ["BuiltA", "BuiltB"])
 
@@ -902,6 +903,48 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertIn("AGGREGATE FALLBACK:", stdout)
         self.assertIn("PASS BuiltA", stdout)
         self.assertIn("BuiltB: export declaration kind mismatch", stderr)
+
+    def test_verify_export_contents_fails_closed_on_missing_or_empty_manifest(self):
+        exp = self.root / "init-only.export"
+        exp.write_bytes(_make_ndjson("Init.foo"))
+        self.assertIsNotNone(external.verify_export_contents(exp, None, require_expected=True))
+        self.assertIn("missing required constant manifest", external.verify_export_contents(exp, None, require_expected=True))
+        self.assertIn("manifest is empty", external.verify_export_contents(exp, {}))
+        self.assertIn("manifest is empty", external.verify_export_contents(exp, set()))
+
+    def test_verify_export_contents_rejects_malformed_line_over_1mib(self):
+        exp = self.root / "large-corrupt.export"
+        filler = (json.dumps({"expr": "x" * 100}) + "\n").encode("utf-8") * 10_000
+        payload = _make_ndjson("BuiltA.thm1") + filler + b"{not-json\n"
+        self.assertGreater(len(payload), 1024 * 1024)
+        exp.write_bytes(payload)
+        err = external.verify_export_contents(exp, {"BuiltA.thm1": "thm"})
+        self.assertIsNotNone(err)
+        self.assertIn("invalid lean4export NDJSON", err)
+
+    def test_verify_export_contents_rejects_dual_axiom_and_theorem_declaration(self):
+        exp = self.root / "dual.export"
+        dual = (
+            json.dumps({"in": 1, "str": {"pre": 0, "str": "BuiltA"}}) + "\n"
+            + json.dumps({"in": 2, "str": {"pre": 1, "str": "thm1"}}) + "\n"
+            + json.dumps({"axiom": {"name": 2, "levelParams": [], "type": 0, "isUnsafe": False}}) + "\n"
+            + json.dumps({"thm": {"name": 2, "levelParams": [], "type": 0, "value": 0}}) + "\n"
+        ).encode("utf-8")
+        exp.write_bytes(dual)
+        err = external.verify_export_contents(exp, {"BuiltA.thm1": "thm"})
+        self.assertIsNotNone(err)
+        self.assertIn("axiom/thm", err)
+
+    def test_aggregate_singleton_fails_closed_when_inspect_returns_none(self):
+        def runner(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(_make_ndjson("Init.foo"))
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        with patch.object(external, "MODULES", ["BuiltA"]):
+            rc, _, stderr = self._run_agg(runner=runner, inspect_result=None)
+        self.assertEqual(rc, 1)
+        self.assertIn("export missing required constant manifest", stderr)
 
     def test_aggregate_total_s_includes_inspect_s_and_summary_lists_skipped(self):
         now = [10.0]

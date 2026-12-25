@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           clean: false
@@ -79,7 +79,7 @@ jobs:
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt. Does not run the Wolfram PoC.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit
 
       - name: Test verification gates
         run: python3 -m unittest discover -s tests
@@ -154,7 +154,7 @@ jobs:
           fi
           free -h || true
 
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           clean: false
@@ -179,7 +179,7 @@ jobs:
         run: elan toolchain install "$(cat lean-toolchain)"
 
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit
 
       # The exporter reads this repository's oleans, so compile its pinned
       # source with this repository's exact Lean toolchain. The helper
@@ -289,11 +289,11 @@ jobs:
     # hosted runner needs a cache strategy (lake cache get or actions/cache)
     # first, or every run risks the 6h limit. Tracked with the public-runner
     # exposure in hummbl-io/agents#2695.
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-latest
     timeout-minutes: 360
 
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           clean: false

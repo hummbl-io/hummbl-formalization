@@ -130,6 +130,18 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/IdempotencyExhibit.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "WindowExhibit.lean",
+        "admitted": ROOT / "research" / "window-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/WindowExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "PositionalNumeralExhibit.lean",
+        "admitted": ROOT / "research" / "positional-numeral-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/PositionalNumeralExhibit.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "AshbyFiniteVariety.lean",
         "admitted": ROOT / "research" / "ashby-finite-variety" / "admitted.json",
         "schema": SCHEMA,
@@ -176,6 +188,48 @@ CORE_MANIFESTS = [
         "admitted": ROOT / "research" / "transformation-algebra" / "admitted.json",
         "schema": SCHEMA,
         "module": "HummblFormalization/TransformationAlgebra.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "GovernanceGateExhibit.lean",
+        "admitted": ROOT / "research" / "governance-gate-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/GovernanceGateExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "DelegationExhibit.lean",
+        "admitted": ROOT / "research" / "delegation-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/DelegationExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CapabilityLatticeExhibit.lean",
+        "admitted": ROOT / "research" / "capability-lattice-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CapabilityLatticeExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "KillSwitchExhibit.lean",
+        "admitted": ROOT / "research" / "kill-switch-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/KillSwitchExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CostGovernorExhibit.lean",
+        "admitted": ROOT / "research" / "cost-governor-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CostGovernorExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "ContractCompatExhibit.lean",
+        "admitted": ROOT / "research" / "contract-compat-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ContractCompatExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "GovernanceComposeExhibit.lean",
+        "admitted": ROOT / "research" / "governance-compose-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
 ]
 
