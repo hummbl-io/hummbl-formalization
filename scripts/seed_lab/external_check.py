@@ -33,6 +33,11 @@ from datetime import datetime, timezone
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
+if __package__:
+    from . import admit
+else:
+    import admit
+
 ROOT = Path(__file__).resolve().parents[2]
 EXT_DIR = ROOT / ".cache" / "external"
 DEFAULT_EXPORTER = (
@@ -41,36 +46,17 @@ DEFAULT_EXPORTER = (
 OUT_DIR = EXT_DIR / "out"
 TIMING_SCHEMA = "seed-lab.external-check-timing.v0.1"
 
-MODULES = [
-    "HummblFormalization.SeedLab",
-    "HummblFormalization.Transformations",
-    "HummblFormalization.FieldCarrier",
-    "HummblFormalization.CriticalLineExhibit",
-    "HummblFormalization.TenableTheory",
-    "HummblFormalization.AshbyFiniteVariety",
-    "HummblFormalization.AshbyWissnerGross",
-    "HummblFormalization.EpistemicTierExhibit",
-    "HummblFormalization.ProvenanceLedger",
-    "HummblFormalization.AuditTrailExhibit",
-    "HummblFormalization.MonotonePipelineExhibit",
-    "HummblFormalization.IdempotencyExhibit",
-    "HummblFormalization.WindowExhibit",
-    "HummblFormalization.PositionalNumeralExhibit",
-    "HummblFormalization.RecursionExhibit",
-    "HummblFormalization.Base120.PipelineAlgebra",
-    "HummblFormalization.PerspectiveExhibit",
-    "HummblFormalization.CompositionExhibit",
-    "HummblFormalization.DecompositionExhibit",
-    "HummblFormalization.SystemsExhibit",
-    "HummblFormalization.TransformationAlgebra",
-    "HummblFormalization.GovernanceGateExhibit",
-    "HummblFormalization.DelegationExhibit",
-    "HummblFormalization.CapabilityLatticeExhibit",
-    "HummblFormalization.KillSwitchExhibit",
-    "HummblFormalization.CostGovernorExhibit",
-    "HummblFormalization.ContractCompatExhibit",
-    "HummblFormalization.GovernanceComposeExhibit",
-]
+def admitted_core_modules() -> list[str]:
+    """Derive external-check target modules from admit.CORE_MANIFESTS.
+
+    Single source of truth: every core admitted manifest is eligible for
+    external-kernel replay without maintaining a second hardcoded list that
+    can silently drift as new exhibits land.
+    """
+    return list(dict.fromkeys(admit.ns_of(spec["module"]) for spec in admit.CORE_MANIFESTS))
+
+
+MODULES = admitted_core_modules()
 
 EXE = ".exe" if os.name == "nt" else ""
 
