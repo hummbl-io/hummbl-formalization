@@ -2055,7 +2055,7 @@
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (unimodal_localOpt_is_peak)"
     },
     "base120.re1.unimodal-kaizen-reaches-global": {
-      "text": "Success theorem (general): on any UnimodalOnLine L n peak landscape with scores bounded by L.score peak, kaizen from any x <= n reaches peak within L.score peak - L.score x steps.",
+      "text": "Success theorem (general): on any UnimodalOnLine L n peak landscape (with no external score bound), kaizen from any x <= n reaches peak and the global maximum on {0, ..., n} within L.score peak - L.score x steps.",
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (unimodal_kaizen_reaches_global)"
     },
     "base120.re1.ascent-never-stops": {
@@ -2065,6 +2065,18 @@
     "base120.re1.kaizen-stalls-at-local-peak": {
       "text": "Needed-hypothesis witness & concrete 5-state worked example (RE1 pitfall 1): without unimodality, kaizen on twoPeaks stalls at local peak 1 (score 2) below global peak 3 (score 5).",
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stalls_at_local_peak)"
+    },
+    "base120.re1.closed-needed": {
+      "text": "Needed-hypothesis witness (concrete): dropping UnimodalOnLine.closed lets kaizen escape {0, 1} to state 2 and never reach peak = 1.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (closed_needed)"
+    },
+    "base120.re1.step-right-needed": {
+      "text": "Needed-hypothesis witness (concrete): dropping UnimodalOnLine.step_right makes state 0 a LocalOpt on {0, 1} even though 0 != peak = 1.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (step_right_needed)"
+    },
+    "base120.re1.step-left-needed": {
+      "text": "Needed-hypothesis witness (concrete): dropping UnimodalOnLine.step_left makes state 1 a LocalOpt on {0, 1} even though 1 != peak = 0.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (step_left_needed)"
     }
   }
 }

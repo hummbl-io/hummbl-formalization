@@ -191,8 +191,8 @@
       ],
       "kind": "theorem",
       "name": "unimodal_kaizen_reaches_global",
-      "text": "theorem unimodal_kaizen_reaches_global {L : Landscape} {n peak : Nat}\n    (hU : UnimodalOnLine L n peak)\n    (hbound : ∀ z, L.score z ≤ L.score peak)\n    {x : Nat} (hx : x ≤ n) :\n    ∃ k, k ≤ L.score peak - L.score x ∧\n      HummblFormalization.RecursionExhibit.iter (improve L) k x = peak ∧\n      ∀ y, y ≤ n → L.score y ≤ L.score (HummblFormalization.RecursionExhibit.iter (improve L) k x)",
-      "sha256": "8dac86bf8243a119665463e919e83ae979f7044e10e8cbab3a692a2d634d5e87",
+      "text": "theorem unimodal_kaizen_reaches_global {L : Landscape} {n peak : Nat}\n    (hU : UnimodalOnLine L n peak)\n    {x : Nat} (hx : x ≤ n) :\n    ∃ k, k ≤ L.score peak - L.score x ∧\n      HummblFormalization.RecursionExhibit.iter (improve L) k x = peak ∧\n      ∀ y, y ≤ n → L.score y ≤ L.score (HummblFormalization.RecursionExhibit.iter (improve L) k x)",
+      "sha256": "6683644d406bdb9020b43cb78a95e6c70a5c0ee29366265d6fa61ec172105b3e",
       "bibliography_claim_id": "base120.re1.unimodal-kaizen-reaches-global",
       "axioms": [
         "Quot.sound",
@@ -231,6 +231,60 @@
       "sha256": "d9eaec007ca2c8ce8dcaedc80f23e9a44b708e3c596f39e6af821d97e68749e1",
       "bibliography_claim_id": "base120.re1.kaizen-stalls-at-local-peak",
       "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.closed-needed",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "closed_needed",
+      "text": "theorem closed_needed :\n    (∀ x, x < 1 → x + 1 ∈ escapeL.nbrs x) ∧\n    (∀ x, 0 < x → x ≤ 1 → x - 1 ∈ escapeL.nbrs x) ∧\n    (∀ x, x < 1 → escapeL.score x < escapeL.score (x + 1)) ∧\n    (∀ x, 1 < x → x ≤ 1 → escapeL.score x < escapeL.score (x - 1)) ∧\n    ∀ k, HummblFormalization.RecursionExhibit.iter (improve escapeL) k 0 ≠ 1",
+      "sha256": "984a40468957eaa63dc626e7fe4cbf984551c7d59e2cb12c93e835076378bead",
+      "bibliography_claim_id": "base120.re1.closed-needed",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.step-right-needed",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "step_right_needed",
+      "text": "theorem step_right_needed :\n    (∀ x, x ≤ 1 → ∀ y, y ∈ noRightL.nbrs x → y ≤ 1) ∧\n    (∀ x, 0 < x → x ≤ 1 → x - 1 ∈ noRightL.nbrs x) ∧\n    (∀ x, x < 1 → noRightL.score x < noRightL.score (x + 1)) ∧\n    (∀ x, 1 < x → x ≤ 1 → noRightL.score x < noRightL.score (x - 1)) ∧\n    LocalOpt noRightL 0 ∧ (0 : Nat) ≠ 1",
+      "sha256": "48c6b8131d26d0253bb58a557bbe8342b610c358c9c0e2f28abed26cb0aaef58",
+      "bibliography_claim_id": "base120.re1.step-right-needed",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re1.step-left-needed",
+      "parent_ids": [
+        "base120-re1-defined"
+      ],
+      "kind": "theorem",
+      "name": "step_left_needed",
+      "text": "theorem step_left_needed :\n    (∀ x, x ≤ 1 → ∀ y, y ∈ noLeftL.nbrs x → y ≤ 1) ∧\n    (∀ x, x < 1 → x + 1 ∈ noLeftL.nbrs x) ∧\n    (∀ x, x < 0 → noLeftL.score x < noLeftL.score (x + 1)) ∧\n    (∀ x, 0 < x → x ≤ 1 → noLeftL.score x < noLeftL.score (x - 1)) ∧\n    LocalOpt noLeftL 1 ∧ (1 : Nat) ≠ 0",
+      "sha256": "d33a6b609359c000e0b7c060006536165695c042a1fa9de67cc34772ec4f2514",
+      "bibliography_claim_id": "base120.re1.step-left-needed",
+      "axioms": [
+        "Quot.sound",
         "propext"
       ],
       "formal_result": "proved",

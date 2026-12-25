@@ -45,15 +45,25 @@ structural single-peak (`UnimodalOnLine`) optimality theorem.
   - `ascent_never_stops` (general over all `x : Nat` on unbounded `ascent`):
     dropping the score bound `B` causes kaizen never to terminate.
   - `kaizen_stalls_at_local_peak` (concrete 5-state worked example `twoPeaks`,
-    scores `[1, 2, 0, 5, 1]`): dropping unimodality causes kaizen from state 0
-    to stall at local peak 1 (score 2), below global peak 3 (score 5).
+    scores `[1, 2, 0, 5, 1]`): dropping unimodality (`rising`/`falling`) causes
+    kaizen from state 0 to stall at local peak 1 (score 2), below global peak 3
+    (score 5).
+  - `closed_needed`, `step_right_needed`, and `step_left_needed` (concrete
+    finite witnesses): each isolates one structural field of `UnimodalOnLine`
+    (`closed`, `step_right`, `step_left`) while preserving all other fields.
 
 ## What this is NOT (Points 6 & 8)
 
-* `UnimodalOnLine` covers 1D integer line landscapes; continuous optimization,
-  multi-dimensional convexity, stochastic measurement noise, and escape moves
-  (redesign) are not modelled.
-* `kaizen_stalls_at_local_peak` is a concrete 5-state worked finite example.
+* `UnimodalOnLine` covers 1D integer line landscapes and only requires unit
+  steps `x ± 1` to be *present* in `L.nbrs x`; it does not forbid arbitrary
+  larger jumps within `{0, ..., n}`, so small-step size enforcement (`re1.py`
+  pitfall 1 "skipping to a redesign" and pitfall 3 "improvements too large to
+  implement quickly") is not enforced by the carrier.
+* Other unformalized `re1.py` aspects: continuous optimization,
+  multi-dimensional convexity, measurement absence or noise (pitfall 2),
+  non-compounding one-off changes (pitfall 4), and escape moves (redesign).
+* `kaizen_stalls_at_local_peak`, `closed_needed`, `step_right_needed`, and
+  `step_left_needed` are concrete finite worked examples.
 * **No benefit claim:** these theorems characterize one formal reading of RE1;
   they make no empirical claim that applying Kaizen improves real-world
   processes.
@@ -212,6 +222,15 @@ private theorem unimodal_le_peak_right {L : Landscape} {n peak : Nat}
       unimodal_le_peak_right hU d (by omega)
     exact Nat.le_of_lt (Nat.lt_of_lt_of_le hstep hrest)
 
+private theorem unimodal_score_le_peak {L : Landscape} {n peak : Nat}
+    (hU : UnimodalOnLine L n peak) {y : Nat} (hy : y ≤ n) :
+    L.score y ≤ L.score peak := by
+  by_cases hle : y ≤ peak
+  · exact unimodal_le_peak_left hU (peak - y) y (by omega)
+  · have heq : peak + (y - peak) = y := by omega
+    rw [← heq]
+    exact unimodal_le_peak_right hU (y - peak) (by omega)
+
 /-- Structural global optimality (general, non-tautological): on a unimodal
     line landscape, every local optimum `x ≤ n` equals `peak` and attains the
     global maximum over `{0, ..., n}`. -/
@@ -237,11 +256,7 @@ theorem unimodal_localOpt_is_peak {L : Landscape} {n peak : Nat}
   refine ⟨hxpeak, ?_⟩
   rw [hxpeak]
   intro y hy
-  by_cases hle : y ≤ peak
-  · exact unimodal_le_peak_left hU (peak - y) y (by omega)
-  · have heq : peak + (y - peak) = y := by omega
-    rw [← heq]
-    exact unimodal_le_peak_right hU (y - peak) (by omega)
+  exact unimodal_score_le_peak hU hy
 
 private theorem improve_stays_in_line {L : Landscape} {n peak : Nat}
     (hU : UnimodalOnLine L n peak) {x : Nat} (hx : x ≤ n) :
@@ -251,28 +266,51 @@ private theorem improve_stays_in_line {L : Landscape} {n peak : Nat}
   · next y hy => exact hU.closed x hx y (List.mem_of_find?_eq_some hy)
   · exact hx
 
-private theorem exhibit_iter_stays_in_line {L : Landscape} {n peak : Nat}
+private theorem unimodal_converges_aux {L : Landscape} {n peak : Nat}
     (hU : UnimodalOnLine L n peak) :
-    ∀ k x, x ≤ n → HummblFormalization.RecursionExhibit.iter (improve L) k x ≤ n
-  | 0, _, hx => hx
-  | k + 1, x, hx => improve_stays_in_line hU (exhibit_iter_stays_in_line hU k x hx)
+    ∀ d x, x ≤ n → L.score peak - L.score x ≤ d →
+      ∃ k, k ≤ d ∧
+        HummblFormalization.RecursionExhibit.iter (improve L) k x = peak := by
+  intro d
+  induction d with
+  | zero =>
+    intro x hx hd
+    have hle := unimodal_score_le_peak hU hx
+    have hopt : LocalOpt L x := by
+      intro y hy
+      have hyn := hU.closed x hx y hy
+      have hyp := unimodal_score_le_peak hU hyn
+      omega
+    exact ⟨0, Nat.le_refl 0, (unimodal_localOpt_is_peak hU hx hopt).1⟩
+  | succ d ih =>
+    intro x hx hd
+    rcases improve_monotone L x with hfix | hlt
+    · have hopt := localOpt_of_fixed L x hfix
+      exact ⟨0, Nat.zero_le _, (unimodal_localOpt_is_peak hU hx hopt).1⟩
+    · have hx' : improve L x ≤ n := improve_stays_in_line hU hx
+      have hle' := unimodal_score_le_peak hU hx'
+      obtain ⟨k, hk, hpk⟩ := ih (improve L x) hx' (by omega)
+      refine ⟨k + 1, by omega, ?_⟩
+      show improve L (HummblFormalization.RecursionExhibit.iter (improve L) k x) = peak
+      rw [← exhibit_iter_shift (improve L) k x]
+      exact hpk
 
 /-- Success theorem (general, closing RE1's global-optimality gap): on any
-    `UnimodalOnLine L n peak` landscape whose scores outside `{0, ..., n}` do
-    not exceed `L.score peak`, kaizen from any `x ≤ n` converges to `peak`
-    within `L.score peak - L.score x` steps. -/
+    `UnimodalOnLine L n peak` landscape (with no external score bound needed,
+    since `closed`, `rising`, and `falling` already bound scores on `{0, ..., n}`),
+    kaizen from any `x ≤ n` converges to `peak` within `L.score peak - L.score x`
+    steps. -/
 theorem unimodal_kaizen_reaches_global {L : Landscape} {n peak : Nat}
     (hU : UnimodalOnLine L n peak)
-    (hbound : ∀ z, L.score z ≤ L.score peak)
     {x : Nat} (hx : x ≤ n) :
     ∃ k, k ≤ L.score peak - L.score x ∧
       HummblFormalization.RecursionExhibit.iter (improve L) k x = peak ∧
       ∀ y, y ≤ n → L.score y ≤ L.score (HummblFormalization.RecursionExhibit.iter (improve L) k x) := by
-  obtain ⟨k, hk, hopt⟩ := kaizen_stops_via_measure L (L.score peak) hbound x
-  have hle : HummblFormalization.RecursionExhibit.iter (improve L) k x ≤ n :=
-    exhibit_iter_stays_in_line hU k x hx
-  have ⟨hpk, hglob⟩ := unimodal_localOpt_is_peak hU hle hopt
-  exact ⟨k, hk, hpk, hglob⟩
+  obtain ⟨k, hk, hpk⟩ := unimodal_converges_aux hU (L.score peak - L.score x) x hx (Nat.le_refl _)
+  refine ⟨k, hk, hpk, ?_⟩
+  rw [hpk]
+  intro y hy
+  exact unimodal_score_le_peak hU hy
 
 /-- Unbounded landscape witnessing necessity of the score bound `B`. -/
 def ascent : Landscape where
@@ -301,5 +339,100 @@ theorem kaizen_stalls_at_local_peak :
   intro y hy
   simp [twoPeaks] at hy
   rcases hy with rfl | rfl <;> decide
+
+/-- Landscape on `{0, 1}` (`peak = 1`) violating only `closed` via escape neighbor `2`. -/
+def escapeL : Landscape where
+  nbrs := fun x => match x with | 0 => [2, 1] | 1 => [0] | _ => []
+  score := fun x => match x with | 0 => 0 | 1 => 1 | 2 => 10 | _ => 0
+
+/-- Needed-hypothesis witness (Point 5): dropping `closed` lets kaizen from `0`
+    escape to `2` and stall there instead of reaching `peak = 1`. -/
+theorem closed_needed :
+    (∀ x, x < 1 → x + 1 ∈ escapeL.nbrs x) ∧
+    (∀ x, 0 < x → x ≤ 1 → x - 1 ∈ escapeL.nbrs x) ∧
+    (∀ x, x < 1 → escapeL.score x < escapeL.score (x + 1)) ∧
+    (∀ x, 1 < x → x ≤ 1 → escapeL.score x < escapeL.score (x - 1)) ∧
+    ∀ k, HummblFormalization.RecursionExhibit.iter (improve escapeL) k 0 ≠ 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro x hx
+    have hx0 : x = 0 := by omega
+    subst hx0; decide
+  · intro x hpos hx
+    have hx1 : x = 1 := by omega
+    subst hx1; decide
+  · intro x hx
+    have hx0 : x = 0 := by omega
+    subst hx0; decide
+  · intro x hgt hx; omega
+  · intro k
+    cases k with
+    | zero => decide
+    | succ k =>
+      have hstep : improve escapeL 0 = 2 := by decide
+      have hfix : improve escapeL 2 = 2 := by decide
+      have hiter : ∀ m, HummblFormalization.RecursionExhibit.iter (improve escapeL) m 2 = 2 := by
+        intro m
+        induction m with
+        | zero => rfl
+        | succ m ih =>
+          show improve escapeL (HummblFormalization.RecursionExhibit.iter (improve escapeL) m 2) = 2
+          rw [ih, hfix]
+      show improve escapeL (HummblFormalization.RecursionExhibit.iter (improve escapeL) k 0) ≠ 1
+      rw [← exhibit_iter_shift (improve escapeL) k 0, hstep, hiter k]
+      decide
+
+/-- Landscape on `{0, 1}` (`peak = 1`) violating only `step_right`. -/
+def noRightL : Landscape where
+  nbrs := fun x => match x with | 1 => [0] | _ => []
+  score := fun x => match x with | 0 => 0 | 1 => 1 | _ => 0
+
+/-- Needed-hypothesis witness (Point 5): dropping `step_right` makes `0` a
+    `LocalOpt` on `{0, 1}` even though `0 ≠ peak = 1`. -/
+theorem step_right_needed :
+    (∀ x, x ≤ 1 → ∀ y, y ∈ noRightL.nbrs x → y ≤ 1) ∧
+    (∀ x, 0 < x → x ≤ 1 → x - 1 ∈ noRightL.nbrs x) ∧
+    (∀ x, x < 1 → noRightL.score x < noRightL.score (x + 1)) ∧
+    (∀ x, 1 < x → x ≤ 1 → noRightL.score x < noRightL.score (x - 1)) ∧
+    LocalOpt noRightL 0 ∧ (0 : Nat) ≠ 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, by decide⟩
+  · intro x hx y hy
+    have h01 : x = 0 ∨ x = 1 := by omega
+    rcases h01 with rfl | rfl <;> simp [noRightL] at hy
+    subst hy; decide
+  · intro x hpos hx
+    have hx1 : x = 1 := by omega
+    subst hx1; decide
+  · intro x hx
+    have hx0 : x = 0 := by omega
+    subst hx0; decide
+  · intro x hgt hx; omega
+  · intro y hy; simp [noRightL] at hy
+
+/-- Landscape on `{0, 1}` (`peak = 0`) violating only `step_left`. -/
+def noLeftL : Landscape where
+  nbrs := fun x => match x with | 0 => [1] | _ => []
+  score := fun x => match x with | 0 => 1 | 1 => 0 | _ => 0
+
+/-- Needed-hypothesis witness (Point 5): dropping `step_left` makes `1` a
+    `LocalOpt` on `{0, 1}` even though `1 ≠ peak = 0`. -/
+theorem step_left_needed :
+    (∀ x, x ≤ 1 → ∀ y, y ∈ noLeftL.nbrs x → y ≤ 1) ∧
+    (∀ x, x < 1 → x + 1 ∈ noLeftL.nbrs x) ∧
+    (∀ x, x < 0 → noLeftL.score x < noLeftL.score (x + 1)) ∧
+    (∀ x, 0 < x → x ≤ 1 → noLeftL.score x < noLeftL.score (x - 1)) ∧
+    LocalOpt noLeftL 1 ∧ (1 : Nat) ≠ 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, by decide⟩
+  · intro x hx y hy
+    have h01 : x = 0 ∨ x = 1 := by omega
+    rcases h01 with rfl | rfl <;> simp [noLeftL] at hy
+    subst hy; decide
+  · intro x hx
+    have hx0 : x = 0 := by omega
+    subst hx0; decide
+  · intro x hx; omega
+  · intro x hpos hx
+    have hx1 : x = 1 := by omega
+    subst hx1; decide
+  · intro y hy; simp [noLeftL] at hy
 
 end HummblFormalization.Base120.Semantics.RE1
