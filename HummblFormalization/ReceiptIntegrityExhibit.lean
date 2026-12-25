@@ -19,11 +19,17 @@ collision-free root binding, paired with explicit limit counterexamples.
    * `valid_log_monitor_ok` and `monitor_ok_iff_valid`: the executable
      boolean monitor `monitorLog` returns `.ok` iff the receipt stream has
      dense zero-based sequence numbers and unbroken hash links.
-   * `sequence_gap_triggers_panic`: skipping any sequence number unconditionally
-     triggers `MonitorVerdict.kernelPanic`.
+   * `sequence_gap_triggers_panic`: a wrong sequence number on the first
+     (head) receipt of the monitored log unconditionally triggers
+     `MonitorVerdict.kernelPanic`.
    * `broken_prevHash_triggers_panic` and `tampered_payload_triggers_panic`:
-     breaking a predecessor link or mutating a receipt payload under
-     `CollisionFreeDigest` triggers `MonitorVerdict.kernelPanic`.
+     a broken predecessor link or a mutated payload on the head receipt —
+     under `CollisionFreeDigest` for the payload case — triggers
+     `MonitorVerdict.kernelPanic`.
+   * **Scope limit**: the three panic theorems are proved for violations at
+     the head of the monitored (sub)log. Interior violations are rejected by
+     the same recursive `checkReceiptsFrom` walk (`monitor_ok_iff_valid`), but
+     this exhibit does not separately prove the arbitrary-position case.
 2. **Merkle anchor commitment binding (P50)**:
    * `merkleRoot_injective`: under an injective leaf/node digest pair
      (`InjectiveMerkle`), two Merkle trees of the same shape with equal roots

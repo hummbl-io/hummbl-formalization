@@ -6,8 +6,11 @@ import Init
 Formalization exhibit for HUMMBL primitives **P27 `CanonRegistry` (D5)** and
 **P38 `DoctrineAmendment` (D7)** (`MISSION.md`: "governance *when stated as
 theorems*"). Models the six-level canon promotion lattice
-(`draft → reviewed → validated → adopted → canonical → deprecated`) with strict
-single-step promotion (no skip-promotion) and the multi-signal D7
+(`draft → reviewed → validated → adopted → canonical → deprecated`) matching
+the shipped `CanonRegistry.validate_transition`: strict single-step forward
+promotion with `canonical` terminal for promotion, plus a separate deprecation
+branch reachable from any non-deprecated level (`deprecated` itself terminal),
+and the multi-signal D7
 invariant-surface amendment gate requiring operator approval and a recorded
 receipt whenever **any** of three detection signals fires (field-triggered,
 content-based, or path-based).
@@ -16,7 +19,12 @@ content-based, or path-based).
 
 1. **Six-level canon promotion lattice (P27 / D5)**:
    * `nextCanonLevel` advances by exactly one rank from `draft` through
-     `canonical`, while `deprecated` is terminal (`deprecated_is_terminal`).
+     `adopted` to `canonical`; `canonical` and `deprecated` have no forward
+     successor (`deprecated_is_terminal`).
+   * `isValidStep` mirrors `CanonRegistry.validate_transition`: same-level
+     transitions are rejected, `deprecated` is reachable from any
+     non-deprecated level (`deprecation_allowed_from_any_level`), and every
+     other legal step is the single forward successor.
    * `validPromotion_step_one`: every legal non-deprecation promotion increases
      `canonRank` by exactly 1 — skip-promotions such as `draft → canonical` are
      rejected (`skip_promotion_rejected`).
@@ -74,30 +82,50 @@ def canonRank : CanonLevel → Nat
   | .canonical => 4
   | .deprecated => 5
 
-/-- Strict single-step promotion transition (`deprecated` has no successor). -/
+/-- Strict single-step forward promotion transition. Mirrors
+    `_FORWARD_TRANSITIONS` in `canon_registry.py`: `canonical` has no forward
+    successor; `deprecated` is reached only through the deprecation branch of
+    `isValidStep`, not through `nextCanonLevel`. -/
 def nextCanonLevel : CanonLevel → Option CanonLevel
   | .draft => some .reviewed
   | .reviewed => some .validated
   | .validated => some .adopted
   | .adopted => some .canonical
-  | .canonical => some .deprecated
+  | .canonical => none
   | .deprecated => none
 
-/-- Check whether transitioning from `cur` to `target` is a legal single step
-    (no skip-promotions, no demotions, `deprecated` terminal). -/
+/-- Check whether transitioning from `cur` to `target` is legal, mirroring
+    `CanonRegistry.validate_transition`: same-level transitions are rejected,
+    `deprecated` is reachable from any non-deprecated level, and every other
+    step must be the single forward successor (no skip-promotions, no
+    demotions, `deprecated` terminal). -/
 def isValidStep (cur target : CanonLevel) : Bool :=
-  match nextCanonLevel cur with
-  | some nxt => decide (nxt = target)
-  | none => false
+  if decide (cur = target) then false
+  else if decide (target = .deprecated) then decide (cur ≠ .deprecated)
+  else match nextCanonLevel cur with
+    | some nxt => decide (nxt = target)
+    | none => false
 
 theorem deprecated_is_terminal (target : CanonLevel) :
-    isValidStep .deprecated target = false :=
-  rfl
+    isValidStep .deprecated target = false := by
+  cases target <;> rfl
+
+/-- Deprecation is reachable from every non-deprecated level, matching the
+    shipped `CanonRegistry` ("Deprecation can occur from any level"). -/
+theorem deprecation_allowed_from_any_level :
+    isValidStep .draft .deprecated = true ∧
+    isValidStep .reviewed .deprecated = true ∧
+    isValidStep .validated .deprecated = true ∧
+    isValidStep .adopted .deprecated = true ∧
+    isValidStep .canonical .deprecated = true :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 theorem validPromotion_step_one (cur target : CanonLevel)
+    (ht : target ≠ .deprecated)
     (h : isValidStep cur target = true) :
     canonRank target = canonRank cur + 1 := by
-  cases cur <;> cases target <;> first | rfl | exact Bool.noConfusion h
+  cases cur <;> cases target <;>
+    simp [isValidStep, nextCanonLevel, canonRank] at h ht ⊢ <;> omega
 
 theorem skip_promotion_rejected :
     isValidStep .draft .canonical = false ∧
@@ -108,8 +136,8 @@ theorem skip_promotion_rejected :
 theorem promote_never_demotes (cur target : CanonLevel)
     (h : isValidStep cur target = true) :
     canonRank cur ≤ canonRank target := by
-  have heq := validPromotion_step_one cur target h
-  omega
+  cases cur <;> cases target <;>
+    simp [isValidStep, nextCanonLevel, canonRank] at h ⊢ <;> omega
 
 -------------------------------------------------------------------------------
 -- 2. P38 / D7 Multi-signal invariant-surface amendment gate
