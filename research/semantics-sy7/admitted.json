@@ -117,6 +117,36 @@
       "claim_nature": "theory"
     },
     {
+      "id": "base120.sy7.zero-threshold-no-lock-in",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "zero_threshold_no_lock_in",
+      "text": "theorem zero_threshold_no_lock_in :\n    0 + 0 ≤ 0 ∧ run true 0 [false] (0, 0) = (0, 1) ∧\n      run true 0 [false] (0, 0) ≠ (0 + 1, 0)",
+      "sha256": "184ff9e62899a1baf4e2b3138148fd9bf38604a93794ad57dbc6636d4aff7aed",
+      "bibliography_claim_id": "base120.sy7.zero-threshold-no-lock-in",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.constant-returns-escapes-locked-state",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "constant_returns_escapes_locked_state",
+      "text": "theorem constant_returns_escapes_locked_state :\n    0 + 2 ≤ 2 ∧ run true 2 [false] (2, 0) = (3, 0) ∧\n      run false 2 [false] (2, 0) = (2, 1)",
+      "sha256": "da7e3e2b46a4833a383e637e999f986099d483a21b56cafaa5fa4b1f696b4f48",
+      "bibliography_claim_id": "base120.sy7.constant-returns-escapes-locked-state",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
       "id": "base120.sy7.no-lock-in-below-threshold",
       "parent_ids": [
         "base120-sy7-defined"

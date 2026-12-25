@@ -33,16 +33,19 @@ Section 4 by generalizing lock-in to an arbitrary positive lead threshold `k`.
 * **Success theorem (general):** `lock_in_threshold` — under `increasing = true`
   with `k ≥ 1`, once A leads B by at least `k` (`b + k ≤ a`), every subsequent
   adopter chooses A regardless of its preference (`run true k ps (a, b) = (a + ps.length, b)`).
-* **Needed-hypothesis witnesses:**
+* **Needed-hypothesis witnesses (Point 5):**
+  - `zero_threshold_no_lock_in` (concrete witness): dropping `0 < k` (`k = 0`)
+    disables threshold lock-in even though `0 + 0 ≤ 0` (`run true 0 [false] (0, 0) = (0, 1)`).
   - `no_lock_in_below_threshold` (general): when strictly below threshold
     (`a < b + k ∧ b < a + k`), the next adopter follows its own preference —
     nothing locks in before the lead reaches `k`.
   - `below_threshold_still_reversible` (concrete worked example, `k = 2`):
     a lead of 1 (`(1, 0)`) does NOT lock in; two B-preferring arrivals reverse
     the lead to `(1, 2)`.
-  - `constant_returns_order_independent` (general theorem): dropping
-    `increasing = true` makes the final counts depend solely on `prefCount`,
-    invariant under every permutation `ps.Perm qs`.
+  - `constant_returns_order_independent` (general theorem) and
+    `constant_returns_escapes_locked_state` (concrete witness from locked state
+    `(2, 0)`): dropping `increasing = true` eliminates lock-in even from a
+    state satisfying `b + k ≤ a`, and makes final counts permutation-invariant.
 * **Limits & pitfalls (concrete worked examples for threshold `k = 2`):**
   - `threshold_path_dependence`: the same five adopters (two preferring A,
     three preferring B) lock into `(5, 0)` in one arrival order and `(0, 5)` in
@@ -57,11 +60,16 @@ Section 4 by generalizing lock-in to an arbitrary positive lead threshold `k`.
 * Deterministic simplification of Arthur (1989)'s stochastic Polya-urn adoption
   model; probabilities, arrival distributions, and utility heterogeneity are
   not modelled.
+* Unformalized `sy7.py` operator steps and pitfalls: step 4 and pitfall 2
+  (distinguishing real from perceived constraints), pitfall 3 (ignoring
+  irreversible consequences), and step 5 / pitfall 4 (designing interventions
+  and expansion strategies to widen a constrained option space).
 * Majority preference stands in for efficiency only inside this toy carrier;
   nothing here is empirical evidence that any real-world market locked in.
-* `threshold_path_dependence`, `locks_into_minority_preference`,
+* `zero_threshold_no_lock_in`, `constant_returns_escapes_locked_state`,
+  `threshold_path_dependence`, `locks_into_minority_preference`,
   `below_threshold_still_reversible`, and `constant_returns_same` are concrete
-  finite worked examples at `k = 2`.
+  finite worked examples.
 * **No benefit claim:** these theorems characterize one formal reading of SY7;
   they make no empirical claim that applying SY7 improves decisions.
 * Init-only (no Mathlib). No `sorry`, `axiom`, `partial`, `unsafe`, or
@@ -154,6 +162,22 @@ theorem lock_in_threshold (k : Nat) (hk : 0 < k) (ps : Arrivals) (a b : Nat)
     rw [List.foldl_cons, hs, hih]
     simp only [List.length_cons]
     congr 1 <;> omega
+
+/-- Needed-hypothesis witness (Point 5): dropping `0 < k` (`k = 0`) disables
+    threshold lock-in even though `0 + 0 ≤ 0` holds at `(0, 0)`. -/
+theorem zero_threshold_no_lock_in :
+    0 + 0 ≤ 0 ∧ run true 0 [false] (0, 0) = (0, 1) ∧
+      run true 0 [false] (0, 0) ≠ (0 + 1, 0) := by
+  decide
+
+/-- Needed-hypothesis witness (Point 5, from a locked state): starting from
+    `(2, 0)` where `0 + 2 ≤ 2` holds, increasing returns locks the next
+    B-preferring adopter into A (`(3, 0)`), whereas dropping `increasing = true`
+    lets it choose B (`(2, 1)`). -/
+theorem constant_returns_escapes_locked_state :
+    0 + 2 ≤ 2 ∧ run true 2 [false] (2, 0) = (3, 0) ∧
+      run false 2 [false] (2, 0) = (2, 1) := by
+  decide
 
 /-- General needed-hypothesis witness (Point 5): strictly below threshold `k`
     (`a < b + k` and `b < a + k`), the next adopter follows its own preference

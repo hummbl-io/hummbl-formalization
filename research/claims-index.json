@@ -2057,6 +2057,14 @@
     "base120.sy7.locks-into-minority": {
       "text": "Concrete worked example (k = 2): orderA locks all five adopters into A (5, 0) despite a 3-to-2 majority preferring B.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (locks_into_minority_preference)"
+    },
+    "base120.sy7.zero-threshold-no-lock-in": {
+      "text": "Needed-hypothesis witness (concrete): dropping 0 < k (k = 0) disables threshold lock-in at (0, 0) even though 0 + 0 <= 0 holds.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (zero_threshold_no_lock_in)"
+    },
+    "base120.sy7.constant-returns-escapes-locked-state": {
+      "text": "Needed-hypothesis witness (concrete from locked state): from (2, 0) where 0 + 2 <= 2 holds, increasing returns locks into (3, 0) while dropping increasing=true yields (2, 1).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_escapes_locked_state)"
     }
   }
 }
