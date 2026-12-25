@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | IMPLEMENTED for formalization; arena-fork findings (F6–F9, F11) remain open |
+| Status | IMPLEMENTED for formalization (except F10 / WP7: `docs/architecture/LEAN_TOOLCHAIN_POLICY.md` not yet created); arena-fork findings (F6–F9, F11) remain open |
 | Date | 2026-12-08 |
 | Author | `opencode` (session agent) |
 | Scope | `hummbl-io/hummbl-formalization`; `hummbl-dev/lean-kernel-arena` (fork) |

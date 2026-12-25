@@ -70,18 +70,25 @@ validated ones above:
   manifest.
 - `formal_result` — `proved` | `refuted` | `unresolved` (see Status
   dimensions).
-- `domain` — a subject-domain taxonomy token. Every manifest records
-  `"ARC"`; no in-repo or fleet definition of this token has been located,
-  and no script validates it. Treat it as metadata-not-yet-anchored until
-  a canonical definition is supplied.
+- `domain` — a subject-domain taxonomy token. Across the 136 admitted
+  manifests (301 statements), 125 manifests (167 statements) record `"ARC"`,
+  1 manifest (`research/tame-slice/admitted.json`, 4 statements) records
+  `"tame-slice"`, and 10 manifests (130 statements, 43.2%) omit `domain`.
+  No in-repo or fleet definition of `"ARC"` has been located, and no script
+  validates `domain`. Treat it as metadata-not-yet-anchored until a canonical
+  definition is supplied.
 - `evidence_tier` — uniformly `mechanically_verified` (machine-checked by
-  the Lean kernel; not a novelty or model claim).
+  the Lean kernel; not a novelty or model claim). For the 2 `unresolved`
+  `frontier` records (`preserveShape`, `noGridFromRowMajor`), this means the
+  proposition definition type-checks, not that it is proved; 1 `frontier`
+  record is `proved`.
 - `claim_nature` — uniformly `theory` (a formal/theoretical claim, not an
   empirical measurement).
 
-`kind`, `name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms`
-are validated by `admit.py`. `domain`, `evidence_tier`, and `claim_nature`
-are recorded but not validated by any script.
+`name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms`
+are validated by `admit.py`. `kind`, `formal_result`, `domain`,
+`evidence_tier`, and `claim_nature` are recorded but not validated by
+`admit.py`.
 
 ## Claim freeze
 
