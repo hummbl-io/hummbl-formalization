@@ -110,7 +110,7 @@ pilots are the start of deepening. Neither belongs to a numbered series.
 Snapshot from 2026-12-25, at `25683a4`. Delete this section once the queue is
 clear.
 
-**Can merge in any order.** These do not touch the shared files:
+**First, in almost any order.** These do not touch the five shared files:
 [#114](https://github.com/hummbl-io/hummbl-formalization/pull/114),
 [#137](https://github.com/hummbl-io/hummbl-formalization/pull/137),
 [#138](https://github.com/hummbl-io/hummbl-formalization/pull/138),
@@ -119,7 +119,8 @@ clear.
 [#146](https://github.com/hummbl-io/hummbl-formalization/pull/146). #139 and
 #146 both change the generated documentation index, so the second one must
 regenerate it. #139 holds the rules for the pilots, so it should merge before
-the remaining pilots.
+the remaining pilots. #138 should merge before #140 below, because both change the
+statement parser and its tests.
 
 **One at a time.** Rebase each onto main only when its turn comes:
 
@@ -127,7 +128,7 @@ the remaining pilots.
    derives one of the shared lists automatically and so removes a source of
    conflicts
 2. [#140](https://github.com/hummbl-io/hummbl-formalization/pull/140),
-   admission cleanup
+   admission cleanup. It conflicts with #138 and must resolve that when rebased
 3. [#142](https://github.com/hummbl-io/hummbl-formalization/pull/142), then
    [#143](https://github.com/hummbl-io/hummbl-formalization/pull/143), exhibit
    wave 5. #143 closes the wave's issue, so it goes second.
