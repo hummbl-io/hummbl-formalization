@@ -1,0 +1,166 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/IN8.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init",
+    "HummblFormalization.Logic.MinimalLogic",
+    "HummblFormalization.Logic.IntuitionisticTheorems"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.in8.step4-derivable",
+      "parent_ids": [
+        "base120-in8-defined"
+      ],
+      "kind": "theorem",
+      "name": "step4_derivable",
+      "text": "theorem step4_derivable (p q : Formula) :\n    Derivation [] (.imp (neg (.imp (neg q) (neg p))) (neg (.imp p q)))",
+      "sha256": "21b976d86cea557473d3f650d82c83ba65fca063ed5acc978dc1a2a108ae29f1",
+      "bibliography_claim_id": "base120.in8.step4-derivable",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in8.converse-contra-not-derivable",
+      "parent_ids": [
+        "base120-in8-defined"
+      ],
+      "kind": "theorem",
+      "name": "converseContra_not_derivable",
+      "text": "theorem converseContra_not_derivable : ¬ Derivation [] converseContra",
+      "sha256": "98288ea460c7fec166074f06b18d503a66272852e0bf0511993ed97d48fb41f2",
+      "bibliography_claim_id": "base120.in8.converse-contra-not-derivable",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in8.converse-contra-bool-valid",
+      "parent_ids": [
+        "base120-in8-defined"
+      ],
+      "kind": "theorem",
+      "name": "converseContra_bool_valid",
+      "text": "theorem converseContra_bool_valid (v : Valuation) : eval v converseContra = true",
+      "sha256": "e48482ce019c2d25c102b71687c7395f8753d86109e8ff04eb45d30ca8e0827f",
+      "bibliography_claim_id": "base120.in8.converse-contra-bool-valid",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in8.converse-not-valid",
+      "parent_ids": [
+        "base120-in8-defined"
+      ],
+      "kind": "theorem",
+      "name": "converse_not_valid",
+      "text": "theorem converse_not_valid : ∃ v : Valuation, eval v converse = false",
+      "sha256": "3c63ca23265a10467688a23bbf124ead64d72f88d7c8ff04c52d1c19e5669e11",
+      "bibliography_claim_id": "base120.in8.converse-not-valid",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in8.converse-not-derivable",
+      "parent_ids": [
+        "base120-in8-defined"
+      ],
+      "kind": "theorem",
+      "name": "converse_not_derivable",
+      "text": "theorem converse_not_derivable : ¬ Derivation [] converse",
+      "sha256": "d24b5a7fd5f08512ffcec0aac3b15dfe26f1e35448ab218ae14b1591b8b5256b",
+      "bibliography_claim_id": "base120.in8.converse-not-derivable",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in8.frequency-contrapositive-fails",
+      "parent_ids": [
+        "base120-in8-defined"
+      ],
+      "kind": "theorem",
+      "name": "frequency_contrapositive_fails",
+      "text": "theorem frequency_contrapositive_fails :\n    9 * (table true true + table true false) ≤ 10 * table true true ∧\n      10 * table false false < table true false + table false false",
+      "sha256": "974f1bac999045dfc464471807f51018e5bc1a4345390b6d4b4614f8f28d797d",
+      "bibliography_claim_id": "base120.in8.frequency-contrapositive-fails",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in6.proof-of-negation",
+      "parent_ids": [
+        "base120-in6-defined"
+      ],
+      "kind": "theorem",
+      "name": "in6_proof_of_negation",
+      "text": "theorem in6_proof_of_negation (p : Formula) : Derivation [] (.imp (neg p) (neg p))",
+      "sha256": "da2ab59718be0c9ebcf0324149c1c9c87182fbc685f302794460b34f0d191cf1",
+      "bibliography_claim_id": "base120.in6.proof-of-negation",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in6.no-contradiction-of-model",
+      "parent_ids": [
+        "base120-in6-defined"
+      ],
+      "kind": "theorem",
+      "name": "no_contradiction_of_model",
+      "text": "theorem no_contradiction_of_model {Γ : List Formula} {v : Valuation}\n    (hv : Satisfies v Γ) : ¬ Derivation Γ .falsum",
+      "sha256": "b7ac58be0061d2c8a958c8661a9d28063f6251bc597c4f530b0c82a670164281",
+      "bibliography_claim_id": "base120.in6.no-contradiction-of-model",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in6.inconsistent-derives-falsum",
+      "parent_ids": [
+        "base120-in6-defined"
+      ],
+      "kind": "theorem",
+      "name": "inconsistent_premises_derive_falsum",
+      "text": "theorem inconsistent_premises_derive_falsum :\n    Derivation [.atom 0, neg (.atom 0)] .falsum",
+      "sha256": "e1cd6d9b5a3e701bce04aec80193fe98d0f4fdc0cf24d0353b77e2b6e3e45d29",
+      "bibliography_claim_id": "base120.in6.inconsistent-derives-falsum",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

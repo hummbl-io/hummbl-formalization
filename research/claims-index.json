@@ -2013,6 +2013,42 @@
     "numeral.value-mul": {
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
+    },
+    "base120.in8.step4-derivable": {
+      "text": "IN8 step 4 (general, constructive): ¬(¬q -> ¬p) -> ¬(p -> q) is derivable in minimal logic for all p, q.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (step4_derivable)"
+    },
+    "base120.in8.converse-contra-not-derivable": {
+      "text": "Limit & needed-hypothesis witness: reverse contraposition (¬q -> ¬p) -> (p -> q) is not derivable in minimal logic (G3 countermodel).",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converseContra_not_derivable)"
+    },
+    "base120.in8.converse-contra-bool-valid": {
+      "text": "Classical success theorem (general): reverse contraposition holds in every Boolean valuation.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converseContra_bool_valid)"
+    },
+    "base120.in8.converse-not-valid": {
+      "text": "Concrete countermodel (IN8 pitfall 1): the converse (p -> q) -> (q -> p) is falsified by a Boolean valuation.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converse_not_valid)"
+    },
+    "base120.in8.converse-not-derivable": {
+      "text": "Limit (IN8 pitfall 1): the converse (p -> q) -> (q -> p) is not derivable in minimal logic.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converse_not_derivable)"
+    },
+    "base120.in8.frequency-contrapositive-fails": {
+      "text": "Concrete worked example (IN8 pitfall 3): with counts (90, 10, 0, 1), B holds in 9/10 of A-cases while ¬A holds in 1/11 (< 1/10) of ¬B-cases.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (frequency_contrapositive_fails)"
+    },
+    "base120.in6.proof-of-negation": {
+      "text": "IN6 constructive half: ¬p -> ¬p is derivable in minimal logic (refuting p by deriving falsum is constructive).",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_proof_of_negation)"
+    },
+    "base120.in6.no-contradiction-of-model": {
+      "text": "IN6 pitfall 3 (general): any premise list Γ satisfied by a Boolean valuation cannot derive falsum.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (no_contradiction_of_model)"
+    },
+    "base120.in6.inconsistent-derives-falsum": {
+      "text": "Needed-hypothesis witness (concrete, IN6): dropping satisfiability ([atom 0, ¬atom 0]) permits deriving falsum.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (inconsistent_premises_derive_falsum)"
     }
   }
 }
