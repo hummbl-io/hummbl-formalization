@@ -44,16 +44,6 @@ TIMING_SCHEMA = "seed-lab.external-check-timing.v0.1"
 AGGREGATE_MODULE = "HummblExternalAggregate"
 BUDGET_RESERVE_SECONDS = 60.0
 MIN_SUBPROCESS_TIMEOUT_SECONDS = 5
-_NDJSON_FAST_THRESHOLD_BYTES = 1024 * 1024
-_NDJSON_RELEVANT_PREFIXES = (
-    b'{"in":',
-    b'{"thm":',
-    b'{"def":',
-    b'{"axiom":',
-    b'{"opaque":',
-    b'{"quot":',
-    b'{"inductive":',
-)
 
 _INSPECT_CONSTANTS_LEAN = """import Lean.Environment
 open Lean
@@ -83,6 +73,7 @@ partial def main (args : List String) : IO Unit := do
   let mut queue : List Name := targets
   let mut edges : Std.HashMap Name (Array Name) := {}
   let mut declOwners : Std.HashMap Name (List Name) := {}
+  let mut modExports : Std.HashMap Name (Array (Prod String Name)) := {}
   while !queue.isEmpty do
     match queue with
     | [] => break
@@ -95,23 +86,32 @@ partial def main (args : List String) : IO Unit := do
       let impMods := modData.imports.map (·.module)
       edges := edges.insert m impMods
       let isTarget := targets.contains m
+      let collectExports := !isStdlibMod m || isTarget
+      let mut exports : Array (Prod String Name) := #[]
       for i in [:modData.constNames.size] do
         let c := modData.constNames[i]!
         declOwners := declOwners.insert c (m :: declOwners.getD c [])
-        if isTarget && !c.isInternal then
+        if collectExports && !c.isInternal then
           let ci := modData.constants[i]!
           match ci with
-          | .thmInfo _ => IO.println s!"EXPORTED\\t{m}\\tthm\\t{c}"
+          | .thmInfo _ => exports := exports.push ("thm", c)
           | .axiomInfo val =>
             if !val.isUnsafe then
-              IO.println s!"EXPORTED\\t{m}\\taxiom\\t{c}"
+              exports := exports.push ("axiom", c)
           | _ => pure ()
+      if collectExports then
+        modExports := modExports.insert m exports
       if isTarget then
         IO.println s!"TARGET_OK\\t{m}\\t{modData.constNames.size}"
       for imp in impMods do
         if !visited.contains imp then
           queue := imp :: queue
   let targetClosures := targets.map fun t => (t, collectReachableNonStd t edges)
+  for (t, cl) in targetClosures do
+    let closureMods := if cl.contains t then cl.toList else t :: cl.toList
+    for dep in closureMods do
+      for (kind, c) in modExports.getD dep #[] do
+        IO.println s!"EXPORTED\\t{t}\\t{kind}\\t{c}"
   for (c, owners) in declOwners.toList do
     if owners.length > 1 && owners.any (fun o => !isStdlibMod o) then
       let nonStdOwners := owners.filter fun o => !isStdlibMod o
@@ -238,8 +238,8 @@ def inspect_module_constants(
 
     Returns a dict with:
       - expected_theorems: dict[module, dict[const_name, kind]] of non-internal,
-        non-unsafe theorems ("thm") and axioms ("axiom") declared directly by
-        each module.
+        non-unsafe theorems ("thm") and axioms ("axiom") across each target
+        module's non-stdlib import closure.
       - colliding_modules: set[module] of target modules whose non-stdlib
         closure shares any constant name with another module (guarding against
         Lean's Environment.subsumesInfo silently merging duplicate declarations
@@ -350,8 +350,6 @@ def verify_export_contents(
                             pre = names.get(obj["num"].get("pre", 0), "")
                             num = obj["num"].get("i", obj["num"].get("num", ""))
                             names[nid] = f"{pre}.{num}" if pre else str(num)
-                    continue
-                if not raw_line.startswith(_NDJSON_RELEVANT_PREFIXES):
                     continue
                 for decl_key in ("thm", "def", "axiom", "opaque", "quot"):
                     if decl_key in obj and isinstance(obj[decl_key], dict):
@@ -514,6 +512,27 @@ def format_duration(seconds: float) -> str:
     return f"{int(hours)}h {int(minutes):02d}m {rem:.1f}s"
 
 
+def _compact_output_excerpt(
+    stdout: bytes | str | None,
+    stderr: bytes | str | None,
+    *,
+    max_chars: int = 200,
+) -> str:
+    """Return a short whitespace-normalized excerpt from subprocess output."""
+    parts: list[str] = []
+    for stream in (stderr, stdout):
+        if not stream:
+            continue
+        text = stream.decode("utf-8", errors="replace") if isinstance(stream, bytes) else str(stream)
+        compact = " ".join(text.split())
+        if compact:
+            parts.append(compact)
+    combined = " | ".join(parts).replace("`", "'")
+    if len(combined) > max_chars:
+        return combined[: max_chars - 3].rstrip() + "..."
+    return combined
+
+
 def render_timing_markdown(report: dict) -> str:
     """Render a compact GitHub Step Summary Markdown report from timing data."""
     lines = ["## External Kernel Check Timing", ""]
@@ -571,7 +590,7 @@ def render_timing_markdown(report: dict) -> str:
         skipped_str = ", ".join(f"`{m}`" for m in skipped_mods)
         lines.append(
             f"> **Note:** {len(skipped_mods)} listed module(s) skipped "
-            f"(not built/importable in this job): {skipped_str}."
+            f"(no external verdict recorded in this job): {skipped_str}."
         )
         lines.append("")
 
@@ -633,8 +652,9 @@ def render_timing_markdown(report: dict) -> str:
             f"| {float(aggregate.get('total_s', 0.0)):.1f}s | {exp_bytes} |"
         )
         if aggregate.get("reason"):
+            safe_reason = " ".join(str(aggregate["reason"]).split()).replace("`", "'")
             lines.append("")
-            lines.append(f"Fallback reason: `{aggregate['reason']}`")
+            lines.append(f"Fallback reason: `{safe_reason}`")
         lines.append("")
 
     modules = report.get("modules") or []
@@ -708,6 +728,7 @@ def run_soundness(
     per_test_timeout: int = 300,
     min_correct: int = 1,
     timings: dict | None = None,
+    timeout_fn: Callable[[int], int | None] | None = None,
 ) -> int:
     """Discrimination gate: bad/ must be rejected, good/ must be accepted,
     corner-cases count as either toward the total. Each checker must also
@@ -723,22 +744,38 @@ def run_soundness(
         for n in checkers
     }
     total = 0
+    budget_exhausted = False
     wall_t0 = time.monotonic()
     for group, expected in (("bad", "reject"), ("good", "accept")):
+        if budget_exhausted:
+            break
         gdir = tests_dir / group
         cases = sorted(gdir.rglob("*.ndjson"))
         if not cases:
             print(f"SOUNDNESS FAIL: no test cases in {gdir}", file=sys.stderr)
             return 1
         for test in cases:
+            if budget_exhausted:
+                break
             either = group == "good" and test.parent.name == "corner-cases"
             total += 1
             rel = test.relative_to(tests_dir).as_posix()
             for name, fn in checkers.items():
+                case_timeout = (
+                    per_test_timeout if timeout_fn is None else timeout_fn(per_test_timeout)
+                )
+                if case_timeout is None:
+                    print(
+                        f"BUDGET STOP: soundness suite halted before {name} on {rel} "
+                        "(insufficient remaining step budget)",
+                        flush=True,
+                    )
+                    budget_exhausted = True
+                    break
                 s = stats[name]
                 case_t0 = time.monotonic()
                 try:
-                    rc = fn(test, per_test_timeout)
+                    rc = fn(test, case_timeout)
                 except subprocess.TimeoutExpired as exc:
                     elapsed = max(0.0, time.monotonic() - case_t0)
                     s["total_s"] += elapsed
@@ -767,7 +804,7 @@ def run_soundness(
                 else:
                     s["wrong"].append(f"{rel} -> {v}")
     wall_s = max(0.0, time.monotonic() - wall_t0)
-    ok = True
+    ok = not budget_exhausted
     checker_timings: dict[str, dict] = {}
     for name, s in stats.items():
         slow_note = (
@@ -816,6 +853,7 @@ def run_soundness(
         timings.update({
             "wall_s": round(wall_s, 3),
             "total_cases": total,
+            "budget_exhausted": budget_exhausted,
             "checkers": checker_timings,
         })
     return 0 if ok else 1
@@ -1101,6 +1139,7 @@ def main() -> int:
                 ARENA_DIR,
                 min_correct=args.soundness_min_correct,
                 timings=soundness_timings,
+                timeout_fn=_subprocess_timeout,
             )
             _checkpoint_timings("soundness_done")
         if args.soundness_only:
@@ -1848,7 +1887,12 @@ def main() -> int:
                                         max(0.0, time.monotonic() - comp_t0), 3
                                     )
                                 if p_comp is not None and p_comp.returncode != 0:
-                                    aggregate_timings["reason"] = f"lean -o exited {p_comp.returncode}"
+                                    excerpt = _compact_output_excerpt(p_comp.stdout, p_comp.stderr)
+                                    aggregate_timings["reason"] = (
+                                        f"lean -o exited {p_comp.returncode}: {excerpt}"
+                                        if excerpt
+                                        else f"lean -o exited {p_comp.returncode}"
+                                    )
                                 elif p_comp is not None:
                                     agg_env = dict(os.environ)
                                     agg_env["LEAN_PATH"] = (

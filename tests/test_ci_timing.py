@@ -1023,6 +1023,249 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertEqual(data["summary"]["failed"], 2)
         self.assertEqual(data["summary"]["passed"], 0)
 
+    def test_verify_export_contents_accepts_leading_whitespace_small_and_large(self):
+        """Regression test for codex / CodeRabbit finding: leading whitespace or
+        spaced keys in valid NDJSON must not be skipped at small or >1 MiB sizes."""
+        spaced_lines = [
+            '  {"in": 1, "str": {"pre": 0, "str": "Foo"}}',
+            '  {"in": 2, "num": {"pre": 1, "i": 0}}',
+            '  {"in": 3, "str": {"pre": 2, "str": "bar"}}',
+            '  {"in": 4, "str": {"pre": 1, "str": "MyInd"}}',
+            '  {"in": 5, "str": {"pre": 4, "str": "mk"}}',
+            '  {"thm" : {"name": 3, "levelParams": [], "type": 0, "value": 0}}',
+            '  {"inductive": {"types": [{"name": 4}], "ctors": [{"name": 5}], "recs": []}}',
+        ]
+        small_payload = ("\n".join(spaced_lines) + "\n").encode("utf-8")
+        small_exp = self.root / "spaced-small.export"
+        small_exp.write_bytes(small_payload)
+        self.assertIsNone(external.verify_export_contents(small_exp, {"Foo.0.bar": "thm"}))
+        self.assertIsNone(
+            external.verify_export_contents(small_exp, {"Foo.0.bar", "Foo.MyInd", "Foo.MyInd.mk"})
+        )
+
+        filler = (json.dumps({"expr": "x" * 100}) + "\n").encode("utf-8") * 10_000
+        large_payload = filler + small_payload
+        self.assertGreater(len(large_payload), 1024 * 1024)
+        large_exp = self.root / "spaced-large.export"
+        large_exp.write_bytes(large_payload)
+        self.assertIsNone(external.verify_export_contents(large_exp, {"Foo.0.bar": "thm"}))
+        self.assertIsNone(
+            external.verify_export_contents(large_exp, {"Foo.0.bar", "Foo.MyInd", "Foo.MyInd.mk"})
+        )
+        miss = external.verify_export_contents(
+            large_exp, {"Foo.0.bar": "thm", "Foo.Missing": "axiom"}
+        )
+        self.assertIsNotNone(miss)
+        self.assertIn("Foo.Missing", miss)
+
+    def test_inspect_module_constants_parser_kinds_collisions_and_fail_closed(self):
+        """Direct parser tests for inspect_module_constants without mocking it away."""
+        good_out = "\n".join([
+            "TARGET_OK\tModA\t12",
+            "TARGET_OK\tModB\t8",
+            "EXPORTED\tModA\tthm\tModA.t1",
+            "EXPORTED\tModA\tthm\tDepMod.helper_thm",
+            "EXPORTED\tModA\taxiom\tModA.ax1",
+            "EXPORTED\tModB\tthm\tModB.t2",
+            "EXPORTED\tModB\tignored_kind\tModB.x",
+            "COLLISION\tShared.c\tModA,ModB\tDepA,DepB",
+            "INSPECT_OK",
+        ]).encode("utf-8")
+
+        with patch.object(
+            external,
+            "run_module_command",
+            return_value=subprocess.CompletedProcess(["lean"], 0, good_out, b""),
+        ):
+            parsed = external.inspect_module_constants(["ModA", "ModB"])
+        self.assertIsNotNone(parsed)
+        self.assertEqual(
+            parsed["expected_theorems"]["ModA"],
+            {"ModA.t1": "thm", "DepMod.helper_thm": "thm", "ModA.ax1": "axiom"},
+        )
+        self.assertEqual(parsed["expected_theorems"]["ModB"], {"ModB.t2": "thm"})
+        self.assertEqual(parsed["colliding_modules"], {"ModA", "ModB"})
+        self.assertEqual(parsed["collisions"], {"Shared.c": ["DepA", "DepB"]})
+
+        # Missing INSPECT_OK -> fail closed (None)
+        no_marker = b"TARGET_OK\tModA\t1\nEXPORTED\tModA\tthm\tModA.t1\n"
+        with patch.object(
+            external,
+            "run_module_command",
+            return_value=subprocess.CompletedProcess(["lean"], 0, no_marker, b""),
+        ):
+            self.assertIsNone(external.inspect_module_constants(["ModA"]))
+
+        # Missing TARGET_OK for requested module -> fail closed (None)
+        missing_target = b"TARGET_OK\tModA\t1\nINSPECT_OK\n"
+        with patch.object(
+            external,
+            "run_module_command",
+            return_value=subprocess.CompletedProcess(["lean"], 0, missing_target, b""),
+        ):
+            self.assertIsNone(external.inspect_module_constants(["ModA", "ModB"]))
+
+        # Nonzero exit -> fail closed (None)
+        with patch.object(
+            external,
+            "run_module_command",
+            return_value=subprocess.CompletedProcess(["lean"], 1, good_out, b"err"),
+        ):
+            self.assertIsNone(external.inspect_module_constants(["ModA"]))
+
+    def test_aggregate_compile_failure_records_sanitized_output_excerpt(self):
+        def runner(cmd, **kwargs):
+            if len(cmd) >= 3 and cmd[2] == "lean":
+                return subprocess.CompletedProcess(
+                    cmd, 1, b"", b"error: unknown `foo`\n  at line 2"
+                )
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(AGG_AB_NDJSON)
+            return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+        timing_json = self.root / "reports" / "compile-fail.json"
+        summary_md = self.root / "reports" / "compile-fail.md"
+        rc, _, _ = self._run_agg(
+            "--timing-json", str(timing_json),
+            "--summary-md", str(summary_md),
+            runner=runner,
+        )
+        self.assertEqual(rc, 0)
+        data = json.loads(timing_json.read_text(encoding="utf-8"))
+        reason = data["aggregate"]["reason"]
+        self.assertIn("lean -o exited 1", reason)
+        self.assertIn("unknown 'foo' at line 2", reason)
+        md = summary_md.read_text(encoding="utf-8")
+        self.assertIn("Fallback reason: `lean -o exited 1: error: unknown 'foo' at line 2`", md)
+        self.assertIn("no external verdict recorded in this job", md)
+
+    def test_soundness_phase_respects_step_budget_and_fails_closed(self):
+        bad_dir = self.root / "bad"
+        good_dir = self.root / "good"
+        bad_dir.mkdir(parents=True, exist_ok=True)
+        good_dir.mkdir(parents=True, exist_ok=True)
+        (bad_dir / "case1.ndjson").write_text("{}\n", encoding="utf-8")
+        (bad_dir / "case2.ndjson").write_text("{}\n", encoding="utf-8")
+        (good_dir / "ok1.ndjson").write_text("{}\n", encoding="utf-8")
+
+        seen_timeouts = []
+        calls = [0]
+
+        def checker(_path, timeout):
+            seen_timeouts.append(timeout)
+            calls[0] += 1
+            return 1
+
+        def fake_timeout_fn(default):
+            # Allow first case with capped timeout 42s, then exhaust budget.
+            return 42 if calls[0] == 0 else None
+
+        timings = {}
+        out = io.StringIO()
+        with redirect_stdout(out):
+            rc = external.run_soundness(
+                {"kernel": checker},
+                self.root,
+                per_test_timeout=300,
+                timings=timings,
+                timeout_fn=fake_timeout_fn,
+            )
+        self.assertEqual(rc, 1)
+        self.assertEqual(seen_timeouts, [42])
+        self.assertTrue(timings["budget_exhausted"])
+        self.assertIn("BUDGET STOP: soundness suite halted", out.getvalue())
+
+    @unittest.skipUnless(shutil.which("lean"), "lean compiler required for live scanner test")
+    def test_inspect_module_constants_live_lean_transitive_exports_and_collisions(self):
+        """End-to-end test of _INSPECT_CONSTANTS_LEAN against real compiled .olean files:
+        verifies transitive non-stdlib export collection, transitive collision detection
+        in both import orders, and absence of false collisions on diamond imports."""
+        # Invoke "lean" by basename rather than shutil.which("lean")'s uppercase
+        # ".EXE" path on Windows so elan's argv[0] dispatch routes to lean.
+        lean_bin = "lean"
+        fixture_dir = self.root / "lean_fixture"
+        fixture_dir.mkdir(parents=True, exist_ok=True)
+        toolchain = external.ROOT / "lean-toolchain"
+        if toolchain.is_file():
+            shutil.copy2(toolchain, fixture_dir / "lean-toolchain")
+        env = dict(os.environ)
+        existing_lp = env.get("LEAN_PATH", "")
+        env["LEAN_PATH"] = (
+            f"{fixture_dir}{os.pathsep}{existing_lp}" if existing_lp else str(fixture_dir)
+        )
+
+        sources = [
+            ("CommonDep", "theorem common_ok : True := trivial\n"),
+            (
+                "DepA",
+                "import CommonDep\n"
+                "theorem depA_thm : True := trivial\n"
+                "axiom depA_ax : Prop\n"
+                "theorem shared_dup : True := trivial\n",
+            ),
+            (
+                "DepB",
+                "import CommonDep\n"
+                "theorem depB_thm : True := trivial\n"
+                "theorem shared_dup : True := trivial\n",
+            ),
+            ("ModA", "import DepA\ntheorem modA_thm : True := depA_thm\n"),
+            ("ModB", "import DepB\ntheorem modB_thm : True := depB_thm\n"),
+            ("ModC", "import CommonDep\ntheorem modC_thm : True := common_ok\n"),
+        ]
+        for mod_name, code in sources:
+            src = fixture_dir / f"{mod_name}.lean"
+            olean = fixture_dir / f"{mod_name}.olean"
+            src.write_text(code, encoding="utf-8", newline="\n")
+            proc = subprocess.run(
+                [lean_bin, "-R", str(fixture_dir), "-o", str(olean), str(src)],
+                cwd=fixture_dir,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(proc.returncode, 0, f"failed to compile {mod_name}: {proc.stderr}")
+
+        def direct_lean_runner(cmd, **kwargs):
+            lean_idx = cmd.index("lean")
+            return subprocess.run(
+                [lean_bin, *cmd[lean_idx + 1 :]],
+                cwd=fixture_dir,
+                env=env,
+                **kwargs,
+            )
+
+        with patch.object(external, "OUT_DIR", self.root / "out"), patch.object(
+            external, "run_module_command", side_effect=direct_lean_runner
+        ):
+            for order in (["ModA", "ModB", "ModC"], ["ModB", "ModA", "ModC"]):
+                parsed = external.inspect_module_constants(order, timeout=120)
+                self.assertIsNotNone(parsed)
+                self.assertEqual(parsed["colliding_modules"], {"ModA", "ModB"})
+                self.assertIn("shared_dup", parsed["collisions"])
+                self.assertEqual(set(parsed["collisions"]["shared_dup"]), {"DepA", "DepB"})
+                self.assertEqual(
+                    parsed["expected_theorems"]["ModA"].get("modA_thm"), "thm"
+                )
+                self.assertEqual(
+                    parsed["expected_theorems"]["ModA"].get("depA_thm"), "thm"
+                )
+                self.assertEqual(
+                    parsed["expected_theorems"]["ModA"].get("depA_ax"), "axiom"
+                )
+                self.assertEqual(
+                    parsed["expected_theorems"]["ModA"].get("common_ok"), "thm"
+                )
+                self.assertEqual(
+                    parsed["expected_theorems"]["ModC"].get("common_ok"), "thm"
+                )
+
+            diamond = external.inspect_module_constants(["ModA", "ModC"], timeout=120)
+            self.assertIsNotNone(diamond)
+            self.assertEqual(diamond["colliding_modules"], set())
+            self.assertEqual(diamond["collisions"], {})
+
 
 class CiTimingReportTests(unittest.TestCase):
     def setUp(self):
