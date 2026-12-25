@@ -1,0 +1,171 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/TrustSweepExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "k3.adjust-trust-nonincreasing",
+      "kind": "theorem",
+      "name": "adjustTrust_monotone_nonincreasing",
+      "text": "theorem adjustTrust_monotone_nonincreasing (t : TrustTier) (sev : ViolationSeverity) :\n    tierRank (adjustTrust t sev) ≤ tierRank t",
+      "sha256": "0edaaaedde585bf6bb46c384eea4e699504bdd6126a68064dbbec23c527194b8",
+      "bibliography_claim_id": "k3.adjust-trust-nonincreasing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k3.critical-revokes",
+      "kind": "theorem",
+      "name": "adjustTrust_critical_revokes",
+      "text": "theorem adjustTrust_critical_revokes (t : TrustTier) :\n    adjustTrust t .critical = .revoked",
+      "sha256": "e7b115e47f4514eb7185723dfd67bcbd9c705d6cc1eacbf9b55e9c07721ee746",
+      "bibliography_claim_id": "k3.critical-revokes",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k3.revoked-absorbing",
+      "kind": "theorem",
+      "name": "adjustTrust_revoked_absorbing",
+      "text": "theorem adjustTrust_revoked_absorbing (sev : ViolationSeverity) :\n    adjustTrust .revoked sev = .revoked",
+      "sha256": "6f5c57d5633a857b91deac702972dbd66c1c18922a781912cf255bf7a6fe1891",
+      "bibliography_claim_id": "k3.revoked-absorbing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k3.apply-violations-nonincreasing",
+      "kind": "theorem",
+      "name": "applyViolations_nonincreasing",
+      "text": "theorem applyViolations_nonincreasing (vs : List ViolationSeverity) (t : TrustTier) :\n    tierRank (applyViolations vs t) ≤ tierRank t",
+      "sha256": "8f3c977651ecca94c7e7b6890ed1169c141d3aa340c9c434d9ccda49e9495406",
+      "bibliography_claim_id": "k3.apply-violations-nonincreasing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k3.apply-violations-revoked-absorbing",
+      "kind": "theorem",
+      "name": "applyViolations_revoked_absorbing",
+      "text": "theorem applyViolations_revoked_absorbing (vs : List ViolationSeverity) :\n    applyViolations vs .revoked = .revoked",
+      "sha256": "b6964106c7278d6ef12807f531a57b2d3349bf68175c1e45db4fdf6691295fcb",
+      "bibliography_claim_id": "k3.apply-violations-revoked-absorbing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k3.apply-violations-critical-revokes",
+      "kind": "theorem",
+      "name": "applyViolations_with_critical_revokes",
+      "text": "theorem applyViolations_with_critical_revokes (vs : List ViolationSeverity)\n    (t : TrustTier) (hcrit : ViolationSeverity.critical ∈ vs) :\n    applyViolations vs t = .revoked",
+      "sha256": "03898168fbbe2c6a5a74b3cb34561834efc32bd47cbf6fa47c0f472065eb0420",
+      "bibliography_claim_id": "k3.apply-violations-critical-revokes",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k6.sweep-mem-iff",
+      "kind": "theorem",
+      "name": "sweepExpired_mem_iff",
+      "text": "theorem sweepExpired_mem_iff (now : Nat) (grants : List AuthorityGrant)\n    (g : AuthorityGrant) :\n    g ∈ sweepExpired now grants ↔ g ∈ grants ∧ grantActiveAt now g = true",
+      "sha256": "dc11749c6b89fd47a1ecbe2d16a4e596f2c3dd33be34e84b35e9c755c5bd2025",
+      "bibliography_claim_id": "k6.sweep-mem-iff",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k6.sweep-removes-expired",
+      "kind": "theorem",
+      "name": "sweepExpired_removes_all_expired",
+      "text": "theorem sweepExpired_removes_all_expired (now : Nat) (grants : List AuthorityGrant)\n    (g : AuthorityGrant) (hmem : g ∈ sweepExpired now grants) :\n    g.revoked = false ∧ now < g.expiresAt",
+      "sha256": "bda5f6e5bbbd6f42498399c9f9c50ff831d94bf8217e89d336492c8e193f1d98",
+      "bibliography_claim_id": "k6.sweep-removes-expired",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k6.sweep-preserves-active",
+      "kind": "theorem",
+      "name": "sweepExpired_preserves_active",
+      "text": "theorem sweepExpired_preserves_active (now : Nat) (grants : List AuthorityGrant)\n    (g : AuthorityGrant) (hmem : g ∈ grants)\n    (hrev : g.revoked = false) (hfresh : now < g.expiresAt) :\n    g ∈ sweepExpired now grants",
+      "sha256": "eb9d0b73c24867f10845efdb38fc2c8826d30dce5614ab20933762deb3cb9a89",
+      "bibliography_claim_id": "k6.sweep-preserves-active",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k6.sweep-idempotent",
+      "kind": "theorem",
+      "name": "sweepExpired_idempotent",
+      "text": "theorem sweepExpired_idempotent (now : Nat) (grants : List AuthorityGrant) :\n    sweepExpired now (sweepExpired now grants) = sweepExpired now grants",
+      "sha256": "8ad960e28063902e76c4a0f0a9f83c4e82396ec3dd0725ab0b179133435c1fd0",
+      "bibliography_claim_id": "k6.sweep-idempotent",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k6.sweep-monotone-time",
+      "kind": "theorem",
+      "name": "sweepExpired_monotone_time",
+      "text": "theorem sweepExpired_monotone_time {t₁ t₂ : Nat} (hle : t₁ ≤ t₂)\n    (grants : List AuthorityGrant) (g : AuthorityGrant)\n    (hmem : g ∈ sweepExpired t₂ grants) :\n    g ∈ sweepExpired t₁ grants",
+      "sha256": "bdf3ff0f4819c89b0e23ba0c0a01e5562bf1e2e978e28bc908935c294443104b",
+      "bibliography_claim_id": "k6.sweep-monotone-time",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k6.sweep-length-le",
+      "kind": "theorem",
+      "name": "sweepExpired_length_le",
+      "text": "theorem sweepExpired_length_le (now : Nat) (grants : List AuthorityGrant) :\n    (sweepExpired now grants).length ≤ grants.length",
+      "sha256": "88a2029f9acbe0671ae1a4cd9d37bdfad70c22b7517ab64eeda052bf23b967db",
+      "bibliography_claim_id": "k6.sweep-length-le",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

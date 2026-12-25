@@ -1,0 +1,147 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/RollbackRecoveryExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "k9.admit-mutation-iff",
+      "kind": "theorem",
+      "name": "admitMutation_true_iff",
+      "text": "theorem admitMutation_true_iff (m : MutationSpec) :\n    admitMutation m = true ↔\n      m.hasRollback = true ∨ (m.irreversible = true ∧ m.riskAccepted = true)",
+      "sha256": "5a42c5e2497f0734ebff388ba5ef319ccc60eade0313b886bd999b0c4d8b9116",
+      "bibliography_claim_id": "k9.admit-mutation-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k9.blocked-without-rollback-or-risk",
+      "kind": "theorem",
+      "name": "mutation_blocked_without_rollback_or_risk_acceptance",
+      "text": "theorem mutation_blocked_without_rollback_or_risk_acceptance (m : MutationSpec)\n    (hnoRb : m.hasRollback = false) (hnoAcc : m.riskAccepted = false) :\n    admitMutation m = false",
+      "sha256": "ec94dd24513ac87f37cd318858ce84ff5345f67100b0f2f23e2a640a7a68cd81",
+      "bibliography_claim_id": "k9.blocked-without-rollback-or-risk",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k9.irreversible-without-risk-blocked",
+      "kind": "theorem",
+      "name": "irreversible_without_risk_acceptance_blocked",
+      "text": "theorem irreversible_without_risk_acceptance_blocked :\n    admitMutation ⟨false, true, false⟩ = false",
+      "sha256": "8bf22fa1b6ff414e7f76b056db160721118a757bd51d853f28ac7bf8bece7ee1",
+      "bibliography_claim_id": "k9.irreversible-without-risk-blocked",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k9.rollback-admits",
+      "kind": "theorem",
+      "name": "rollback_path_admits",
+      "text": "theorem rollback_path_admits (irr acc : Bool) :\n    admitMutation ⟨true, irr, acc⟩ = true",
+      "sha256": "52271ed475a955391fce2c9ba5fc58250aae90aa8588496b9c88bcf790952f38",
+      "bibliography_claim_id": "k9.rollback-admits",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k9.irreversible-risk-accepted-admits",
+      "kind": "theorem",
+      "name": "explicit_irreversible_risk_accepted_admits",
+      "text": "theorem explicit_irreversible_risk_accepted_admits :\n    admitMutation ⟨false, true, true⟩ = true",
+      "sha256": "269dae908d36017f1a1673d1fd8b41b55ed2fb7aa7e33373519f08abe3e43e4a",
+      "bibliography_claim_id": "k9.irreversible-risk-accepted-admits",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k10.can-recover-iff",
+      "kind": "theorem",
+      "name": "canRecover_true_iff",
+      "text": "theorem canRecover_true_iff (pkt : RecoveryPacket) :\n    canRecover pkt = true ↔\n      pkt.rootCauseVerified = true ∧\n      pkt.evidenceCollected = true ∧\n      pkt.operatorApproved = true",
+      "sha256": "578d5af281c0dceac2c52a89a7884d0fd1d9e42b6080303f3917b91285970188",
+      "bibliography_claim_id": "k10.can-recover-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k10.blocked-without-root-cause",
+      "kind": "theorem",
+      "name": "recovery_blocked_without_root_cause",
+      "text": "theorem recovery_blocked_without_root_cause (st : ServiceState) (hne : st ≠ .operational)\n    (ev op : Bool) :\n    stepLifecycle st (.attemptRecovery ⟨false, ev, op⟩) = st",
+      "sha256": "e503dff57dea67f25c5ef91a9a421433cf54390ffbac89f61fda6acf9f59a5df",
+      "bibliography_claim_id": "k10.blocked-without-root-cause",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k10.blocked-without-evidence",
+      "kind": "theorem",
+      "name": "recovery_blocked_without_evidence",
+      "text": "theorem recovery_blocked_without_evidence (st : ServiceState) (hne : st ≠ .operational)\n    (rc op : Bool) :\n    stepLifecycle st (.attemptRecovery ⟨rc, false, op⟩) = st",
+      "sha256": "81772a27cd355ff6e9b1ac2f8c72a94c0df76adeea1efde799291aa050840345",
+      "bibliography_claim_id": "k10.blocked-without-evidence",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k10.blocked-without-operator",
+      "kind": "theorem",
+      "name": "recovery_blocked_without_operator",
+      "text": "theorem recovery_blocked_without_operator (st : ServiceState) (hne : st ≠ .operational)\n    (rc ev : Bool) :\n    stepLifecycle st (.attemptRecovery ⟨rc, ev, false⟩) = st",
+      "sha256": "a482111b4b731d2ab01fdca944f7c9a2b67dd3bedee9a9112836440739ae32b3",
+      "bibliography_claim_id": "k10.blocked-without-operator",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k10.valid-recovery-restores",
+      "kind": "theorem",
+      "name": "valid_recovery_restores_operational",
+      "text": "theorem valid_recovery_restores_operational (st : ServiceState) :\n    stepLifecycle st (.attemptRecovery ⟨true, true, true⟩) = .operational",
+      "sha256": "be1c22e398ef53eda71f9f9597a449df89f278f57f57f9fa759afc9fb15162a0",
+      "bibliography_claim_id": "k10.valid-recovery-restores",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k10.halted-locked-without-valid-recovery",
+      "kind": "theorem",
+      "name": "halted_stays_nonoperational_without_valid_recovery",
+      "text": "theorem halted_stays_nonoperational_without_valid_recovery\n    (cmds : List LifecycleCmd) (st : ServiceState)\n    (hnonop : st ≠ .operational) (hno : hasValidRecovery cmds = false) :\n    runLifecycle cmds st ≠ .operational",
+      "sha256": "814a61f1eb601fd04486c8336c431eb1312a498f6afccb2a2ddc2d5b12940c45",
+      "bibliography_claim_id": "k10.halted-locked-without-valid-recovery",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

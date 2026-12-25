@@ -231,6 +231,24 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "RollbackRecoveryExhibit.lean",
+        "admitted": ROOT / "research" / "rollback-recovery-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RollbackRecoveryExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "ContestabilityGateExhibit.lean",
+        "admitted": ROOT / "research" / "contestability-gate-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ContestabilityGateExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "TrustSweepExhibit.lean",
+        "admitted": ROOT / "research" / "trust-sweep-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TrustSweepExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [

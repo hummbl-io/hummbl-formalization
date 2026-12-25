@@ -45,3 +45,6 @@ import HummblFormalization.KillSwitchExhibit
 import HummblFormalization.CostGovernorExhibit
 import HummblFormalization.ContractCompatExhibit
 import HummblFormalization.GovernanceComposeExhibit
+import HummblFormalization.RollbackRecoveryExhibit
+import HummblFormalization.ContestabilityGateExhibit
+import HummblFormalization.TrustSweepExhibit
