@@ -18,18 +18,19 @@ Nothing here is a public claim that a HUMMBL thesis is fully formalized or that 
 
 Lake package `hummbl_formalization` (`v0.1.0`). Toolchain pin: `leanprover/lean4:v4.34.1` ([lean-toolchain](lean-toolchain)). Dependency revisions (`mathlib` `v4.34.1`, `physlib` `v4.34.1`, `Foundation`) live in [lakefile.toml](lakefile.toml), [lake-manifest.json](lake-manifest.json), and [research/PINS.md](research/PINS.md).
 
-| Module | What it contains | What it is not |
+Library inventory (verified at `618649a`, 2026-12-25): **165** Lean modules under `HummblFormalization/` (**45** core/exhibit/pilot modules + **120** `Base120_*` anchor stubs), **150** `research/*/admitted.json` manifests covering **503** admitted statements (**378** core/exhibit, **5** `AshbyWissnerGross` Mathlib, **120** `Base120` stubs), **0** code-level `sorry`, **0** code-level `axiom`.
+
+| Module(s) | What it contains | What it is not |
 |---|---|---|
 | `HummblFormalization.Basic` | McShea-style predicates; pairwise-plasticity lemma; definitional unpacking | McShea's empirical criterion; harness measurements |
-| `HummblFormalization.AshbyWissnerGross` | Simple regulation lemma + log-monotonicity stand-ins (Mathlib) | Ashby–Wissner-Gross duality, causal entropic force, or governance-as-necessity |
-| `HummblFormalization.SeedLab` | Tree `compose`/`decompose`, flattening collision, exact-reconstruction refutation, three distinct repairs (Init-only) | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
-| `HummblFormalization.Transformations` | Letters `C, D, P, I, R, S` with typed `apply?`; `C`-after-`D` on a node; hook non-commutativity (Init-only) | HUMMBL Transformation algebra; `World → World` |
-| `HummblFormalization.FieldCarrier` | Finite grid `overlay` & `strictOverlay`; mismatch is `none`; row-major vs. bag reconstruction; Gyre exhibit only (Init-only) | Systems in full; Navier–Stokes; Riemann; `World`; Gyre-as-proof |
-| `HummblFormalization.CriticalLineExhibit` | Finite replay endpoint permutation invariance (`endpoint_perm`) for associative/commutative sums (Init-only) | Zeta zeros, infinite-series convergence, floating-point arithmetic, or Gyre's code |
-| `HummblFormalization.InversionExhibit` | Parity-faithful reversible encoding vs. parity-forgetting `half` with no total left inverse on `Nat` (Init-only) | Algebra of Thought; IN1 heuristic content; matrix/Mathlib results |
-| `HummblFormalization.Base120` | 120 Init-only two-constructor anchor stubs (`P`, `IN`, `CO`, `DE`, `RE`, `SY`); `base ≠ transformed` | Named-heuristic semantics; Algebra of Thought; a `World` carrier |
-| `HummblFormalization.Base120.BondingRules` | Family order `P, IN, CO, DE, RE, SY` & transition reconciliation across `base120lang`, Hexad loop, and `hummbl-lattice` (Init-only) | Full Base120 composition semantics |
-| `HummblFormalization.Tenable` | 10-property Rittel–Webber decagon coverage (`HeldUnder`/`Tenable`); open `TenAbleWitness` record (Init-only) | Empirical proof that a specific real-world problem is solved |
+| `HummblFormalization.AshbyWissnerGross`, `AshbyFiniteVariety` | Simple regulation lemma + log-monotonicity stand-ins (Mathlib); finite pigeonhole variety bound (`Fin d → Fin k`, Init-only) | Ashby–Wissner-Gross duality, causal entropic force, or governance-as-necessity |
+| `HummblFormalization.SeedLab`, `TameSlice` | Tree `compose`/`decompose`, flattening collision, exact-reconstruction refutation, three repairs; closed arithmetic receipts (Init-only) | HUMMBL Composition/Decomposition in full; a shared `World` carrier |
+| `HummblFormalization.Transformations`, `TransformationAlgebra` | Letters `C, D, P, I, R, S` with typed `apply?`, hook non-commutativity; Base120 Hexad program monoid & sound rewrite normalization (Init-only) | Full `World → World` transformation semantics |
+| `HummblFormalization.FieldCarrier`, `CriticalLineExhibit`, `PositionalNumeralExhibit`, `WindowExhibit` | Finite grid `overlay`/`strictOverlay`; finite replay endpoint permutation invariance (`endpoint_perm`); base-`b` numeral round-trip; aligned stream time-window membership (Init-only) | Navier–Stokes, zeta zeros, floating-point arithmetic, or production stream runtime verification |
+| `HummblFormalization.Base120` (`Base120_*`, `BondingRules`, `PipelineAlgebra`) | 120 Init-only two-constructor anchor stubs (`P`, `IN`, `CO`, `DE`, `RE`, `SY`); canonical family order & single-step transition reconciliation; multi-step pipeline algebra & `CompositionMatrix` soundness | Named-heuristic semantics; Algebra of Thought; a `World` carrier |
+| Base120 deepening exhibits (`PerspectiveExhibit`, `InversionExhibit`, `CompositionExhibit`, `DecompositionExhibit`, `RecursionExhibit`, `SystemsExhibit`) | Init-only deepening models per Base120 family: observation frames & blindspots (P), parity-faithful vs. lossy encoding (IN), interface refinement & emergence (CO), partition/coupling obstructions (DE), fuel-indexed fixed points (RE), stocks/flows & requisite variety (SY) | Full Algebra of Thought or empirical reasoning benchmarks |
+| Runtime governance exhibits (`KillSwitchExhibit`, `CostGovernorExhibit`, `DelegationExhibit`, `CapabilityLatticeExhibit`, `GovernanceGateExhibit`, `GovernanceComposeExhibit`, `AuditTrailExhibit`, `ProvenanceLedger`, `IdempotencyExhibit`, `ContractCompatExhibit`, `EpistemicTierExhibit`, `MonotonePipelineExhibit`) | Init-only typed models of HUMMBL governance invariants: monotone kill-switch escalation & dual-key recovery, hard budget ceilings, capability attenuation & separation of duties, fail-closed consensus/stage gating & compositional shields, dense/hash-chained audit trails & tip binding, at-most-once idempotency, SemVer compatibility preorder, and anti-laundering evidence lattices | Formal verification of Python/Node sibling runtime implementations |
+| `HummblFormalization.Tenable`, `TenableTheory` | 10-property Rittel–Webber decagon coverage (`HeldUnder`/`Tenable`), open `TenAbleWitness` record, general cardinality bounds & minimal bullseyes (Init-only) | Empirical proof that a specific real-world problem is solved |
 | `HummblFormalization.Logic` (`Logic/*`) | Propositional soundness, `MinimalLogic`, `IntuitionisticTheorems`, `PeirceUnderivable`, and `FoundationBridge` | Full formalization of HUMMBL reasoning logic |
 | `HummblFormalization.Linguistics` (`Linguistics/*`) | Indexed syntax trees for agreement & determiner grammar fragments (`AgreementGrammar` imports Mathlib) | Empirical natural-language parsing claims |
 | `HummblFormalization.Physics` (`Physics/*`) | `Dimensional`, `Kinematics`, and `KinematicsWithDim` via `Physlib` | General physics engine or fluid-dynamics proofs |
@@ -63,11 +64,13 @@ python scripts/check_license.py
 ```
 
 On a fresh checkout, Lake resolves and fetches the dependencies in `lakefile.toml`.
-This build skips compiling Mathlib, Physlib, and Foundation. At `d403897d`, the
-commands above check 60 core statements live. The five statements in
-`AshbyWissnerGross` need the full build. The 120 Base120 stubs receive textual
-checks even when their `.olean` files exist. `admit.py` reports both groups
-as `AXIOM SKIP` on a fresh fast build.
+This build skips compiling Mathlib, Physlib, and Foundation. At `618649a`, the
+repository tracks 503 admitted statements across 150 `research/*/admitted.json`
+manifests: 378 core/exhibit statements (Init-only targets above check their
+compiled subset live), 5 statements in `AshbyWissnerGross` requiring the full
+Mathlib build, and 120 Base120 anchor stubs that receive textual checks even
+when their `.olean` files exist. `admit.py` reports unbuilt targets and textual-only
+stubs as `AXIOM SKIP` on a fresh fast build.
 
 ### Full build (includes Mathlib, Physlib, and Foundation)
 
