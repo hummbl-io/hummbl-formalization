@@ -54,8 +54,8 @@
       ],
       "kind": "theorem",
       "name": "converseContra_bool_valid",
-      "text": "theorem converseContra_bool_valid (v : Valuation) : eval v converseContra = true",
-      "sha256": "e48482ce019c2d25c102b71687c7395f8753d86109e8ff04eb45d30ca8e0827f",
+      "text": "theorem converseContra_bool_valid (p q : Formula) (v : Valuation) :\n    eval v (.imp (.imp (neg q) (neg p)) (.imp p q)) = true",
+      "sha256": "a4c6d99605ee99895695a06e20a6901a1c252f602d53a3c3e188a88b6efc4e3a",
       "bibliography_claim_id": "base120.in8.converse-contra-bool-valid",
       "axioms": [
         "propext"
@@ -112,19 +112,53 @@
       "claim_nature": "theory"
     },
     {
-      "id": "base120.in6.proof-of-negation",
+      "id": "base120.in6.reductio-bool-valid",
       "parent_ids": [
         "base120-in6-defined"
       ],
       "kind": "theorem",
-      "name": "in6_proof_of_negation",
-      "text": "theorem in6_proof_of_negation (p : Formula) : Derivation [] (.imp (neg p) (neg p))",
-      "sha256": "da2ab59718be0c9ebcf0324149c1c9c87182fbc685f302794460b34f0d191cf1",
-      "bibliography_claim_id": "base120.in6.proof-of-negation",
+      "name": "in6_reductio_bool_valid",
+      "text": "theorem in6_reductio_bool_valid (p : Formula) (v : Valuation) :\n    eval v (.imp (neg (neg p)) p) = true",
+      "sha256": "4f4c676a81ea63d183d7b581a2c8247dd42dfdf80af51459bcf37cbb693ebb64",
+      "bibliography_claim_id": "base120.in6.reductio-bool-valid",
       "axioms": [
         "propext"
       ],
       "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in6.semantic-reductio",
+      "parent_ids": [
+        "base120-in6-defined"
+      ],
+      "kind": "theorem",
+      "name": "in6_semantic_reductio",
+      "text": "theorem in6_semantic_reductio {Γ : List Formula} {p : Formula}\n    (h : Derivation (neg p :: Γ) .falsum) (v : Valuation) (hv : Satisfies v Γ) :\n    eval v p = true",
+      "sha256": "c17b8373dd054f6a3ea12bd5db08e9e3e57efafb011ab73416a60c0ef50603d0",
+      "bibliography_claim_id": "base120.in6.semantic-reductio",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.in6.reductio-not-derivable",
+      "parent_ids": [
+        "base120-in6-defined"
+      ],
+      "kind": "theorem",
+      "name": "in6_reductio_not_derivable",
+      "text": "theorem in6_reductio_not_derivable :\n    ¬ Derivation [] (.imp (neg (neg (.atom 0))) (.atom 0))",
+      "sha256": "9e53463fd80e81e0a8e330d9a58ba22a07c04e84d3e7b157951d355c1cdc84dc",
+      "bibliography_claim_id": "base120.in6.reductio-not-derivable",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
       "evidence_tier": "mechanically_verified",
       "claim_nature": "theory"
     },

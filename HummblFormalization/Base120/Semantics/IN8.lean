@@ -39,17 +39,25 @@ breadth-wave stubs `HummblFormalization/Base120_IN8.lean` and
   - `step4_derivable`: `¬(¬q → ¬p) → ¬(p → q)` is derivable in minimal logic
     for all `p, q` (matching IN8 step 4; forward contraposition is already
     proved as `Logic.Theorems.contraposition`).
-  - `converseContra_bool_valid`: `(¬q → ¬p) → (p → q)` holds in every Boolean
-    valuation (classical equivalence).
-  - `in6_proof_of_negation` and `no_contradiction_of_model`: refuting a claim
-    from falsum is constructive, and any consistent premise set satisfied by a
+  - `converseContra_bool_valid`: for **all** formulas `p, q`,
+    `(¬q → ¬p) → (p → q)` holds in every Boolean valuation (classical
+    equivalence).
+  - `in6_reductio_bool_valid` and `in6_semantic_reductio`: for **all** formulas
+    `p`, classical reductio `¬¬p → p` holds in every Boolean valuation, and if
+    `neg p :: Γ` derives `⊥` then every Boolean model of `Γ` satisfies `p`
+    (formalizing IN6's conclusion that the claim holds after refuting its
+    negation).
+  - `no_contradiction_of_model`: any consistent premise set satisfied by a
     Boolean model cannot derive `⊥` (IN6 pitfall 3: tension is not contradiction).
 * **Limits & needed-hypothesis witnesses:**
   - `converseContra_not_derivable` (needed-hypothesis witness for classical
-    semantics): `(¬q → ¬p) → (p → q)` is NOT derivable in minimal logic
+    semantics in IN8): `(¬q → ¬p) → (p → q)` is NOT derivable in minimal logic
     (3-valued `G3` countermodel).
+  - `in6_reductio_not_derivable` (needed-hypothesis witness for classical
+    semantics in IN6): `¬¬p → p` is NOT derivable in minimal logic
+    (`Logic.Minimal.dne_not_derivable`).
   - `converse_not_valid` and `converse_not_derivable` (IN8 pitfall 1):
-    `(p → q) → (q → p)` fails both classically and constructively.
+    `(p → q) → (q → p)` fails both classically and in minimal logic.
   - `frequency_contrapositive_fails` (concrete worked example, IN8 pitfall 3):
     with counts `(90, 10, 0, 1)`, `B` holds in 90% of `A`-cases (`9/10`), yet
     `¬A` holds in under 10% of `¬B`-cases (`1/11`).
@@ -59,10 +67,21 @@ breadth-wave stubs `HummblFormalization/Base120_IN8.lean` and
 
 ## What this is NOT (Points 6 & 8)
 
-* Evaluates constructive failure against this repository's minimal logic
-  (`Logic.MinimalLogic`); reverse contraposition also fails intuitionistically.
-* Does not model evidential asymmetry (e.g., Hempel's ravens paradox /
-  confirmation theory).
+* Constructive non-derivability (`converseContra_not_derivable`,
+  `in6_reductio_not_derivable`, `converse_not_derivable`) is proved against
+  this repository's minimal propositional calculus (`Logic.MinimalLogic`) only;
+  full intuitionistic logic (with `exfalso`) is not modelled in this module.
+* Unformalized IN8 steps and pitfalls (`in8.py`): step 3 (empirically testing
+  the contrapositive), step 5 (finding hidden assumptions in causal claims),
+  pitfall 2 (empirical/evidential asymmetry, e.g., Hempel's ravens paradox /
+  confirmation theory), and pitfall 4 (stating the contrapositive without
+  empirically testing it).
+* Unformalized IN6 steps and pitfalls (`in6.py`): step 3 (deriving consequences
+  of the negation in non-formal domains), step 4 (finding contradictions with
+  external empirical facts rather than deductive `⊥`), pitfall 1 (assuming the
+  negation unfaithfully), pitfall 2 (deriving consequences that do not follow),
+  and pitfall 4 (applying proof by contradiction to empirical claims where true
+  logical impossibility is unlikely).
 * `frequency_contrapositive_fails`, `converse_not_valid`, and
   `inconsistent_premises_derive_falsum` are concrete worked witnesses.
 * **No benefit claim:** these theorems characterize one formal reading of IN8
@@ -107,10 +126,11 @@ theorem converseContra_not_derivable : ¬ Derivation [] converseContra := by
   rw [h2] at h1
   exact absurd h1 (by decide)
 
-/-- Classical success theorem (general over all Boolean valuations): reverse
-    contraposition holds classically. -/
-theorem converseContra_bool_valid (v : Valuation) : eval v converseContra = true := by
-  cases h0 : v 0 <;> cases h1 : v 1 <;> simp [converseContra, neg, eval, h0, h1]
+/-- Classical success theorem (general over all formulas and Boolean valuations):
+    reverse contraposition `(¬q → ¬p) → (p → q)` holds classically. -/
+theorem converseContra_bool_valid (p q : Formula) (v : Valuation) :
+    eval v (.imp (.imp (neg q) (neg p)) (.imp p q)) = true := by
+  cases hp : eval v p <;> cases hq : eval v q <;> simp [eval, hp, hq]
 
 /-- Pitfall 1 (contrapositive vs converse): `(p → q) → (q → p)`. -/
 def converse : Formula := .imp (.imp (.atom 1) (.atom 0)) (.imp (.atom 0) (.atom 1))
@@ -143,9 +163,33 @@ theorem frequency_contrapositive_fails :
 
 /-! ## IN6 binding (Inverse / Proof by Contradiction) -/
 
-/-- IN6 constructive half: refuting `p` by deriving `⊥` proves `¬p` directly. -/
-theorem in6_proof_of_negation (p : Formula) : Derivation [] (.imp (neg p) (neg p)) :=
-  identity (neg p)
+/-- IN6 classical success theorem (general): assuming `¬p` and deriving `⊥`
+    establishes `p` in every Boolean valuation (`¬¬p → p`, reductio ad absurdum). -/
+theorem in6_reductio_bool_valid (p : Formula) (v : Valuation) :
+    eval v (.imp (neg (neg p)) p) = true := by
+  cases hp : eval v p <;> simp [eval, hp]
+
+/-- IN6 semantic rule (general): if `Γ` together with `¬p` derives `⊥`, then
+    every Boolean model of `Γ` satisfies `p`. -/
+theorem in6_semantic_reductio {Γ : List Formula} {p : Formula}
+    (h : Derivation (neg p :: Γ) .falsum) (v : Valuation) (hv : Satisfies v Γ) :
+    eval v p = true := by
+  cases hp : eval v p with
+  | true => rfl
+  | false =>
+    have hv' : Satisfies v (neg p :: Γ) := by
+      intro ψ hψ
+      rcases List.mem_cons.mp hψ with rfl | hmem
+      · simp [eval, hp]
+      · exact hv ψ hmem
+    have hbot := derivation_sound h v hv'
+    exact absurd hbot (by simp [eval])
+
+/-- IN6 constructive limit (needed-hypothesis witness for classical semantics):
+    reductio `¬¬p → p` is NOT derivable in minimal logic (`Minimal.dne_not_derivable`). -/
+theorem in6_reductio_not_derivable :
+    ¬ Derivation [] (.imp (neg (neg (.atom 0))) (.atom 0)) :=
+  HummblFormalization.Logic.Minimal.dne_not_derivable
 
 /-- IN6 pitfall 3 (general): any premise set `Γ` satisfied by a Boolean
     valuation cannot derive `⊥` (tension is not logical contradiction). -/
