@@ -142,6 +142,13 @@ class AdmissionTests(unittest.TestCase):
             self.assertNotEqual(self.run_admission("--require-all-core"), 0)
 
 
+MINIMAL_NDJSON = (
+    b'{"in":1,"str":{"pre":0,"str":"Built"}}\n'
+    b'{"in":2,"str":{"pre":1,"str":"ok"}}\n'
+    b'{"thm":{"all":[2],"levelParams":[],"name":2,"type":0,"value":0}}\n'
+)
+
+
 class ExternalCheckTests(unittest.TestCase):
     def setUp(self):
         self.stack = ExitStack()
@@ -165,6 +172,8 @@ class ExternalCheckTests(unittest.TestCase):
 
     def run_check(self, *args, reject_bad=False, runner=None):
         def run(cmd, **kwargs):
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(MINIMAL_NDJSON)
             rejected = cmd[0] == "kernel" and Path(cmd[1]).parent.name == "bad" and reject_bad
             return subprocess.CompletedProcess(cmd, int(rejected), b"", b"")
         with patch.object(external, "run", runner or run), \
@@ -198,14 +207,14 @@ class ExternalCheckTests(unittest.TestCase):
         retained.write_bytes(b"old")
         def check(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"new")
+                kwargs["stdout"].write(MINIMAL_NDJSON)
             elif cmd[0] == "kernel":
-                self.assertEqual(Path(cmd[1]).read_bytes(), b"new")
+                self.assertEqual(Path(cmd[1]).read_bytes(), MINIMAL_NDJSON)
                 self.assertEqual(retained.read_bytes(), b"old")
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         self.assertEqual(self.run_check("--keep-exports", runner=check), 0)
-        self.assertEqual(retained.read_bytes(), b"new")
+        self.assertEqual(retained.read_bytes(), MINIMAL_NDJSON)
 
     def test_optional_export_deadline_keeps_required_verdict(self):
         self.paths["Optional"] = self.binary
@@ -213,6 +222,8 @@ class ExternalCheckTests(unittest.TestCase):
             if "stdout" in kwargs and cmd[-1] == "Optional":
                 kwargs["stdout"].write(b"partial")
                 raise subprocess.TimeoutExpired(cmd, 5)
+            if "stdout" in kwargs:
+                kwargs["stdout"].write(MINIMAL_NDJSON)
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         before = set(self.root.iterdir())
@@ -221,17 +232,25 @@ class ExternalCheckTests(unittest.TestCase):
         self.assertEqual(set(self.root.iterdir()), before)
 
     def test_overlapping_runs_read_their_own_exports(self):
+        inner_ndjson = (
+            b'{"in":1,"str":{"pre":0,"str":"Inner"}}\n'
+            b'{"thm":{"all":[1],"levelParams":[],"name":1,"type":0,"value":0}}\n'
+        )
+        outer_ndjson = (
+            b'{"in":1,"str":{"pre":0,"str":"Outer"}}\n'
+            b'{"thm":{"all":[1],"levelParams":[],"name":1,"type":0,"value":0}}\n'
+        )
         observed = []
         def inner(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"inner")
+                kwargs["stdout"].write(inner_ndjson)
             if cmd[0] == "kernel":
                 observed.append(Path(cmd[1]).read_bytes())
             return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
         def outer(cmd, **kwargs):
             if "stdout" in kwargs:
-                kwargs["stdout"].write(b"outer")
+                kwargs["stdout"].write(outer_ndjson)
             if cmd[0] == "kernel":
                 self.assertEqual(self.run_check(runner=inner), 0)
                 observed.append(Path(cmd[1]).read_bytes())
@@ -239,7 +258,7 @@ class ExternalCheckTests(unittest.TestCase):
 
         before = set(self.root.iterdir())
         self.assertEqual(self.run_check(runner=outer), 0)
-        self.assertEqual(observed, [b"inner", b"outer"])
+        self.assertEqual(observed, [inner_ndjson, outer_ndjson])
         self.assertEqual(set(self.root.iterdir()), before)
 
     def test_arena_timeout_decline_and_crash_are_distinct(self):
