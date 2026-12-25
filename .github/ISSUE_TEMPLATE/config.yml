@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Mission & Inclusion Rules (MISSION.md)
+    url: https://github.com/hummbl-io/hummbl-formalization/blob/main/MISSION.md
+    about: Read what serves the mission (and what does not) before proposing new work.
+  - name: Trusted Base & Verification Limits (THREAT_MODEL.md)
+    url: https://github.com/hummbl-io/hummbl-formalization/blob/main/THREAT_MODEL.md
+    about: Review where Lean kernel and admission-gate guarantees stop.
+  - name: Frozen Statement & Manifest Contract (CONTRACT.md)
+    url: https://github.com/hummbl-io/hummbl-formalization/blob/main/research/seed-lab/CONTRACT.md
+    about: Schema and identity rules for admitted.json manifests and Frontier statements.

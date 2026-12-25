@@ -1,0 +1,40 @@
+name: Bug / Audit Finding
+description: Report a soundness hole, claim-vs-theorem overstatement, admission bypass, or CI failure.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Affected file(s), line(s), and commit SHA
+      placeholder: "scripts/seed_lab/statement_identity.py:70 at 618649a8"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - P0 — Soundness / admission bypass or false verified claim on main
+        - P1 — Significant verification, CI, or claim-fidelity defect
+        - P2 — Bounded bug, test gap, or edge case
+        - P3 — Minor hygiene or documentation drift
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction / Evidence
+      description: Provide exact commands, minimal counterexample, or log output demonstrating the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected fail-closed behavior
+      description: Describe what the proof, checker, or gate should do instead.
+    validations:
+      required: true

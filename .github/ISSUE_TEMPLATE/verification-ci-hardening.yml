@@ -1,0 +1,43 @@
+name: Verification, Admission, or CI Hardening
+description: Propose improvements to admit.py, statement_identity.py, external_check.py, coverage_check.py, pins, or CI workflows.
+title: "chore(ci): "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Verification surface
+      options:
+        - scripts/seed_lab/admit.py
+        - scripts/seed_lab/statement_identity.py
+        - scripts/seed_lab/external_check.py
+        - scripts/seed_lab/coverage_check.py
+        - scripts/check_pins.py / check_license.py / docs-layout-check.py
+        - .github/workflows/lean_action_ci.yml
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or verification-perimeter gap
+      description: Cite exact files, line numbers, commit SHA, or THREAT_MODEL.md gap item.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_change
+    attributes:
+      label: Proposed change (stdlib-only Python / fail-closed)
+      description: Describe the minimal change and how it fails closed on error or drift.
+    validations:
+      required: true
+
+  - type: textarea
+    id: negative_tests
+    attributes:
+      label: Negative self-tests & verification plan
+      description: List planted-fault / regression tests proving the gate catches the failure mode.
+    validations:
+      required: true
