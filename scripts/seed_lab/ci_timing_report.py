@@ -175,8 +175,8 @@ def _stats_block(values: list[float]) -> dict:
 def summarize_records(
     records: list[dict],
     warn_min: float = 60.0,
-    step_budget_min: float = 75.0,
-    job_budget_min: float = 90.0,
+    step_budget_min: float = 135.0,
+    job_budget_min: float = 150.0,
     repo: str = DEFAULT_REPO,
     workflow: str = DEFAULT_WORKFLOW,
     job_name: str = DEFAULT_JOB,
@@ -375,8 +375,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--branch", default=None, help="Optional branch filter")
     ap.add_argument("--event", default=None, help="Optional GitHub event filter (push, pull_request)")
     ap.add_argument("--warn-min", type=float, default=60.0, help="Soft warning threshold in minutes")
-    ap.add_argument("--step-budget-min", type=float, default=75.0, help="Step timeout budget in minutes")
-    ap.add_argument("--job-budget-min", type=float, default=90.0, help="Job timeout budget in minutes")
+    ap.add_argument("--step-budget-min", type=float, default=135.0, help="Step timeout budget in minutes")
+    ap.add_argument("--job-budget-min", type=float, default=150.0, help="Job timeout budget in minutes")
     ap.add_argument(
         "--fail-on-warn",
         action="store_true",

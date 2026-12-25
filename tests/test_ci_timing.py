@@ -218,6 +218,13 @@ class CiTimingReportTests(unittest.TestCase):
         self.assertEqual(len(summary["warnings"]), 1)
         self.assertEqual(summary["warnings"][0]["run_id"], 1003)
 
+        # Default budgets must match lean_action_ci.yml (135m step / 150m job).
+        default_summary = timing_report.summarize_records(self.sample_records)
+        self.assertEqual(default_summary["budgets"]["step_budget_min"], 135.0)
+        self.assertEqual(default_summary["budgets"]["job_budget_min"], 150.0)
+        self.assertEqual(default_summary["headroom_minutes"]["step_vs_max"], 76.0)
+        self.assertEqual(default_summary["headroom_minutes"]["job_vs_max"], 87.5)
+
     def test_cli_offline_modes_and_jsonl_dedup(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
