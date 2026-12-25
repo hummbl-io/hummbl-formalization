@@ -7,10 +7,12 @@ import HummblFormalization.Logic.IntuitionisticTheorems
 
 Deepened formal semantics for Base120 **IN8 (Contrapositive Reasoning)** with
 an explicit binding for **IN6 (Inverse / Proof by Contradiction)** following
-`docs/protocols/BASE120_DEEPENING_PROTOCOL.md` (sitting beside the untouched
+the proposed eight-point acceptance rule in
+`docs/research/2026-12-23-base120-model-semantics-prior-art.md` section 3.
+This file sits beside the untouched
 breadth-wave stubs `HummblFormalization/Base120_IN8.lean` and
 `HummblFormalization/Base120_IN6.lean`, linked via `parent_ids` to
-`base120-in8-defined` and `base120-in6-defined`).
+`base120-in8-defined` and `base120-in6-defined`.
 
 ## Binding (Point 1)
 
