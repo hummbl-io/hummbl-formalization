@@ -2038,21 +2038,29 @@
       "text": "Finite limit witness: the concrete two-entry cyclicLedger violates WellOrderedSupersedes and exhibits a transitive supersession cycle from index 0 back to index 0.",
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (unconstrained_supersedes_allows_cycle)"
     },
-    "clp.valid-as-of-append-future": {
-      "text": "Appending an entry with t < e.validTime leaves validAsOf t (ledger ++ [e]) identically equal to validAsOf t ledger.",
-      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (validAsOf_append_future)"
+    "clp.bitemporal-preserves-index": {
+      "text": "A pair (i, e) belongs to bitemporalSnapshot vTime txTime ledger if and only if entryAt ledger i = some e with e.validTime <= vTime and e.recordedTime <= txTime, preserving original indices without renumbering.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_preserves_index)"
     },
-    "clp.valid-as-of-monotone-time": {
-      "text": "For t1 <= t2, every entry in validAsOf t1 ledger also belongs to validAsOf t2 ledger.",
-      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (validAsOf_monotone_in_time)"
+    "clp.bitemporal-supersedes-sound": {
+      "text": "If a visible entry at original index i in bitemporalSnapshot vTime txTime ledger has supersedes = some j, then j is superseded and not active in that snapshot even when earlier non-visible entries are filtered out.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_supersedes_sound)"
     },
-    "clp.valid-as-of-idempotent": {
-      "text": "Filtering a ledger twice with validAsOf t yields the exact same list as filtering once.",
-      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (validAsOf_idempotent)"
+    "clp.bitemporal-append-after-tx": {
+      "text": "Appending an entry recorded after txTime (txTime < e.recordedTime) leaves bitemporalSnapshot vTime txTime (ledger ++ [e]) identically equal to bitemporalSnapshot vTime txTime ledger, even if e is backdated in valid time.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_append_after_tx)"
     },
-    "clp.backdated-append-changes-snapshot": {
-      "text": "Finite limit witness: appending a backdated entry with validTime = 5 <= 10 changes validAsOf 10 relative to the empty ledger.",
-      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (backdated_append_changes_snapshot)"
+    "clp.bitemporal-append-future-valid": {
+      "text": "Appending an entry with vTime < e.validTime leaves bitemporalSnapshot vTime txTime (ledger ++ [e]) identically equal to bitemporalSnapshot vTime txTime ledger.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_append_future_valid)"
+    },
+    "clp.bitemporal-monotone": {
+      "text": "For v1 <= v2 and tx1 <= tx2, every (i, e) pair in bitemporalSnapshot v1 tx1 ledger also belongs to bitemporalSnapshot v2 tx2 ledger with its original index preserved.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_monotone)"
+    },
+    "clp.in-window-backdated-changes-snapshot": {
+      "text": "Finite limit witness: dropping txTime < e.recordedTime allows appending an entry with validTime = 5 <= 10 and recordedTime = 8 <= 10 to change bitemporalSnapshot 10 10 relative to the empty ledger.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (in_window_backdated_append_changes_snapshot)"
     },
     "clp.compute-tip-snoc": {
       "text": "Appending a single entry e to xs updates computeTip hashFn acc by one application of hashFn to the prior tip and e.",
@@ -2067,8 +2075,12 @@
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (distinct_ledgers_differ_at_tip)"
     },
     "clp.colliding-hash-same-tip": {
-      "text": "Finite limit witness: under a constant colliding hash function, two distinct single-entry ledgers share the same computeTip.",
+      "text": "Finite isolated limit witness for InjectiveHash: with genesis = 0 and constant output 1, GenesisFresh holds while InjectiveHash fails, and two distinct single-entry ledgers share the same computeTip.",
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (colliding_hash_allows_distinct_ledgers_same_tip)"
+    },
+    "clp.nonfresh-genesis-same-tip": {
+      "text": "Finite isolated limit witness for GenesisFresh: fixedGenesisHash satisfies InjectiveHash while violating GenesisFresh [], allowing [] and [genesisAnchorEntry] to share the same computeTip [].",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (nonfresh_genesis_allows_distinct_ledgers_same_tip)"
     },
     "clp.save-index-guard-monotone": {
       "text": "With allowShrink = false, saveIndexGuard never returns a count smaller than existingCount.",
@@ -2083,24 +2095,24 @@
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (saveIndexGuard_allows_shrink_when_opted_in)"
     },
     "clp.merge-stats-comm": {
-      "text": "Pointwise max merge of RetrievalStats (accessCount and lastAccessed) is commutative.",
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): pointwise max merge of RetrievalStats (accessCount and lastAccessed) is commutative.",
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_comm)"
     },
     "clp.merge-stats-assoc": {
-      "text": "Pointwise max merge of RetrievalStats is associative.",
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): pointwise max merge of RetrievalStats is associative.",
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_assoc)"
     },
     "clp.merge-stats-idem": {
-      "text": "Pointwise max merge of RetrievalStats is idempotent.",
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): pointwise max merge of RetrievalStats is idempotent.",
       "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_idem)"
     },
-    "clp.merge-stats-preserves-access": {
-      "text": "Merging two RetrievalStats records yields an accessCount at least as large as each input's accessCount.",
-      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_preserves_accessCount)"
+    "clp.merge-stats-preserves-max-access": {
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): merging two RetrievalStats snapshots yields an accessCount at least as large as each input's recorded count (preserves the maximum observed count, not the sum of concurrent increments).",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_preserves_max_accessCount)"
     },
-    "clp.blind-overwrite-loses-access": {
-      "text": "Finite limit witness: replacing live stats (accessCount = 5) with stale rebuilt stats (accessCount = 4) lowers accessCount, whereas mergeStats preserves 5.",
-      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (blind_overwrite_loses_concurrent_access)"
+    "clp.blind-overwrite-loses-higher-access": {
+      "text": "Finite limit witness: replacing live stats (accessCount = 5) with stale rebuilt stats (accessCount = 4) lowers accessCount, whereas the proposed mergeStats retains the higher recorded count 5.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (blind_overwrite_loses_higher_access_count)"
     }
   }
 }

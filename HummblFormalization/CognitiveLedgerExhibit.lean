@@ -1,7 +1,7 @@
 import Init
 
 /-!
-# Cognitive ledger exhibit — belief-DAG acyclicity, bi-temporal snapshots, hash-chain binding, and stigmergic merge
+# Cognitive ledger exhibit — belief-DAG acyclicity, bi-temporal snapshots, hash-chain binding, and index persistence invariants
 
 Formalization exhibit for HUMMBL's Cognitive Ledger Protocol (CLP) and
 append-only memory substrate (`MISSION.md`: "governance *when stated as
@@ -28,17 +28,29 @@ its structural discipline is dropped.
    * **Limit (`unconstrained_supersedes_allows_cycle`)**: dropping the
      strictly-earlier index discipline admits a concrete two-entry supersession
      cycle.
-2. **Bi-temporal point-in-time query stability**:
-   * `validAsOf_append_future`: appending an entry with `t < e.validTime`
-     leaves the point-in-time snapshot `validAsOf t` identically unchanged.
-   * `validAsOf_monotone_in_time`: increasing the query horizon `t₁ ≤ t₂`
-     never drops entries already visible at `t₁`.
-   * `validAsOf_idempotent`: applying `validAsOf t` twice equals applying it
-     once.
-   * **Limit (`backdated_append_changes_snapshot`)**: dropping `t < e.validTime`
-     allows a backdated entry (`e.validTime ≤ t`) to change the `validAsOf t`
-     snapshot (distinguishing valid-time retroactivity from transaction-time
-     immutability).
+2. **Bi-temporal point-in-time snapshots (index-preserving)**:
+   * `bitemporalSnapshot vTime txTime ledger` selects `(originalIndex, entry)`
+     pairs satisfying `e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime` without
+     renumbering entry indices, so `supersedes` and `contests` references remain
+     valid after filtering.
+   * `bitemporalSnapshot_preserves_index`: `(i, e)` belongs to
+     `bitemporalSnapshot vTime txTime ledger` if and only if
+     `entryAt ledger i = some e ∧ e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime`.
+   * `bitemporalSnapshot_supersedes_sound`: if a visible entry in the snapshot
+     supersedes `j`, then `j` is superseded in the snapshot (`¬ snapIsActive`),
+     even when earlier non-visible entries are filtered out.
+   * `bitemporalSnapshot_append_after_tx`: appending an entry recorded after
+     the transaction-time horizon (`txTime < e.recordedTime`) leaves
+     `bitemporalSnapshot vTime txTime` identically unchanged even if the entry
+     is backdated in valid time (`e.validTime ≤ vTime`).
+   * `bitemporalSnapshot_append_future_valid`: appending an entry with
+     `vTime < e.validTime` leaves `bitemporalSnapshot vTime txTime` identically
+     unchanged.
+   * `bitemporalSnapshot_monotone`: increasing either horizon (`v₁ ≤ v₂` and
+     `tx₁ ≤ tx₂`) never drops previously visible `(index, entry)` pairs.
+   * **Limit (`in_window_backdated_append_changes_snapshot`)**: dropping
+     `txTime < e.recordedTime` allows an entry with `e.validTime ≤ vTime` and
+     `e.recordedTime ≤ txTime` to alter the snapshot.
 3. **Chronological hash-chain tamper evidence**:
    * `computeTip_snoc`: appending a single entry updates the chronological
      ledger tip via one application of `hashFn`.
@@ -46,36 +58,50 @@ its structural discipline is dropped.
      `InjectiveHash hashFn` and `GenesisFresh hashFn genesis`, two ledgers
      sharing the same tip are identically equal, so any alteration to any
      entry changes the tip.
-   * **Limit (`colliding_hash_allows_distinct_ledgers_same_tip`)**: under a
-     colliding hash function, two distinct ledgers share the exact same tip.
-4. **Derived search index anti-shrink guard & stigmergic retrieval-counter merge**:
+   * **Isolated limits**:
+     - `colliding_hash_allows_distinct_ledgers_same_tip`: drops `InjectiveHash`
+       while keeping `GenesisFresh` satisfied (`genesis = 0`, constant output `1`).
+     - `nonfresh_genesis_allows_distinct_ledgers_same_tip`: drops `GenesisFresh`
+       while keeping `InjectiveHash` satisfied (an injective step function with
+       a fixed point at genesis).
+4. **Derived search index anti-shrink guard & proposed max-counter merge**:
    * `saveIndexGuard_monotone_when_protected` and `saveIndexGuard_accepts_growth`:
      with `allowShrink = false`, the derived index count is monotonically
      non-decreasing while permitting growth; **limit
      (`saveIndexGuard_allows_shrink_when_opted_in`)** shows explicit
      `allowShrink = true` intentionally allows compaction/shrink.
    * `mergeStats_comm`, `mergeStats_assoc`, `mergeStats_idem`, and
-     `mergeStats_preserves_accessCount`: pointwise `Nat.max` merge of
-     stigmergic retrieval counters (`accessCount`, `lastAccessed`) forms a
-     commutative, associative, idempotent join that never loses concurrent
-     retrieval increments during derived-index swaps; **limit
-     (`blind_overwrite_loses_concurrent_access`)** witnesses count loss under
-     blind replacement.
+     `mergeStats_preserves_max_accessCount`: models a **proposed** pointwise
+     `Nat.max` join-semilattice merge of retrieval metadata (`accessCount`,
+     `lastAccessed`) that preserves the larger observed counter across two
+     snapshots; **limit (`blind_overwrite_loses_higher_access_count`)**
+     witnesses count regression under blind replacement. This is a proposed
+     invariant rather than a theorem about the current copy-then-swap CLP
+     reindex implementation in `hummbl-cognition`.
 
 ## What this is NOT
 
 * Not a proof that SHA-256 or any concrete cryptographic hash function is
   collision-free (`InjectiveHash` and `GenesisFresh` are explicit hypotheses).
+* Not a claim that the current `hummbl-cognition` CLP reindex swap implements
+  `mergeStats`; the current server copies counters before saving and then swaps
+  the index without applying a join merge, so `mergeStats` is formalized as a
+  proposed design invariant.
+* `mergeStats` preserves only the maximum recorded count (`Nat.max`), not the
+  sum of independent concurrent increments from a shared base (e.g., two writers
+  each incrementing `5` to `6` merge to `6`, not `7`; lossless multi-writer
+  summation would require per-writer grow-only counters / G-Counters).
 * Not a formalization of BM25 ranking quality, vector embedding recall,
   SQLite/FTS5 file locking, or OS atomic-rename semantics.
 * Not a claim about empirical retrieval accuracy or agent decision quality.
 * Limit witnesses (`unconstrained_supersedes_allows_cycle`,
-  `backdated_append_changes_snapshot`,
+  `in_window_backdated_append_changes_snapshot`,
   `colliding_hash_allows_distinct_ledgers_same_tip`,
+  `nonfresh_genesis_allows_distinct_ledgers_same_tip`,
   `saveIndexGuard_allows_shrink_when_opted_in`,
-  `blind_overwrite_loses_concurrent_access`) are concrete finite counterexamples
-  establishing necessity of each stated hypothesis, not general impossibility
-  theorems over all protocols.
+  `blind_overwrite_loses_higher_access_count`) are concrete finite
+  counterexamples establishing necessity of each stated hypothesis, not general
+  impossibility theorems over all protocols.
 * Init-only (no Mathlib). No `sorry`, `axiom`, `partial`, `unsafe`, or
   `native_decide`.
 -/
@@ -87,11 +113,12 @@ namespace HummblFormalization.CognitiveLedgerExhibit
 -------------------------------------------------------------------------------
 
 /-- A single append-only cognitive ledger entry carrying payload, valid-time
-    timestamp, optional supersession target index, and optional contestation
-    target index. -/
+    timestamp, transaction (recording-time) timestamp, optional supersession
+    target index, and optional contestation target index. -/
 structure BeliefEntry (Payload : Type) where
   payload : Payload
   validTime : Nat
+  recordedTime : Nat
   supersedes : Option Nat
   contests : Option Nat
   deriving DecidableEq, Repr
@@ -221,9 +248,9 @@ theorem latest_entry_is_active {Payload : Type}
     active status, and marks `target` disputed. -/
 theorem contesting_preserves_history_and_marks_disputed {Payload : Type}
     (ledger : List (BeliefEntry Payload))
-    (payload : Payload) (vt target : Nat)
+    (payload : Payload) (vt rt target : Nat)
     (hact : isActive ledger target) :
-    let e : BeliefEntry Payload := ⟨payload, vt, none, some target⟩
+    let e : BeliefEntry Payload := ⟨payload, vt, rt, none, some target⟩
     (∀ i, i < ledger.length → entryAt (ledger ++ [e]) i = entryAt ledger i) ∧
     isActive (ledger ++ [e]) target ∧
     isDisputed (ledger ++ [e]) target := by
@@ -252,7 +279,7 @@ theorem contesting_preserves_history_and_marks_disputed {Payload : Type}
 
 /-- Concrete two-entry ledger violating `WellOrderedSupersedes` (0 → 1 → 0). -/
 def cyclicLedger : List (BeliefEntry Nat) :=
-  [⟨0, 0, some 1, none⟩, ⟨1, 0, some 0, none⟩]
+  [⟨0, 0, 0, some 1, none⟩, ⟨1, 0, 1, some 0, none⟩]
 
 /-- Limit witness: dropping `WellOrderedSupersedes` permits a two-node
     supersession cycle. -/
@@ -260,88 +287,201 @@ theorem unconstrained_supersedes_allows_cycle :
     ¬ WellOrderedSupersedes cyclicLedger ∧ SupersedesReach cyclicLedger 0 0 := by
   constructor
   · intro hwo
-    have hlt : 1 < 0 := hwo 0 ⟨0, 0, some 1, none⟩ 1 rfl rfl
+    have hlt : 1 < 0 := hwo 0 ⟨0, 0, 0, some 1, none⟩ 1 rfl rfl
     exact Nat.not_lt_zero 1 hlt
   · exact SupersedesReach.step
-      ⟨⟨0, 0, some 1, none⟩, rfl, rfl⟩
-      (SupersedesReach.single ⟨⟨1, 0, some 0, none⟩, rfl, rfl⟩)
+      ⟨⟨0, 0, 0, some 1, none⟩, rfl, rfl⟩
+      (SupersedesReach.single ⟨⟨1, 0, 1, some 0, none⟩, rfl, rfl⟩)
 
 -------------------------------------------------------------------------------
--- 2. Bi-temporal point-in-time query stability
+-- 2. Bi-temporal point-in-time snapshots (index-preserving)
 -------------------------------------------------------------------------------
 
-/-- Point-in-time snapshot selecting all entries valid at or before `t`. -/
-def validAsOf {Payload : Type} (t : Nat) :
-    List (BeliefEntry Payload) → List (BeliefEntry Payload)
-  | [] => []
-  | e :: rest =>
-    if e.validTime ≤ t then e :: validAsOf t rest else validAsOf t rest
+/-- Index-preserving helper emitting `(originalIndex, entry)` pairs for all
+    entries valid at or before `vTime` and recorded at or before `txTime`. -/
+def bitemporalEntriesFrom {Payload : Type} (vTime txTime : Nat) :
+    Nat → List (BeliefEntry Payload) → List (Nat × BeliefEntry Payload)
+  | _, [] => []
+  | idx, e :: rest =>
+    if e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime then
+      (idx, e) :: bitemporalEntriesFrom vTime txTime (idx + 1) rest
+    else
+      bitemporalEntriesFrom vTime txTime (idx + 1) rest
 
-private theorem validAsOf_append {Payload : Type} (t : Nat)
-    (xs ys : List (BeliefEntry Payload)) :
-    validAsOf t (xs ++ ys) = validAsOf t xs ++ validAsOf t ys := by
-  induction xs with
-  | nil => rfl
-  | cons x rest ih =>
-    simp only [List.cons_append, validAsOf]
+/-- Bi-temporal point-in-time snapshot preserving each visible entry's original
+    ledger index so `supersedes` and `contests` target indices stay valid across
+    filtering. -/
+def bitemporalSnapshot {Payload : Type} (vTime txTime : Nat)
+    (ledger : List (BeliefEntry Payload)) : List (Nat × BeliefEntry Payload) :=
+  bitemporalEntriesFrom vTime txTime 0 ledger
+
+/-- Snapshot supersession predicate defined over preserved original indices. -/
+def snapIsSuperseded {Payload : Type}
+    (snap : List (Nat × BeliefEntry Payload)) (j : Nat) : Prop :=
+  ∃ i e, (i, e) ∈ snap ∧ e.supersedes = some j
+
+/-- Entry with original index `j` is active in a snapshot when it is present in
+    the snapshot and not superseded by any entry in the snapshot. -/
+def snapIsActive {Payload : Type}
+    (snap : List (Nat × BeliefEntry Payload)) (j : Nat) : Prop :=
+  (∃ e, (j, e) ∈ snap) ∧ ¬ snapIsSuperseded snap j
+
+/-- Entry with original index `j` is disputed in a snapshot when some entry in
+    the snapshot contests `j`. -/
+def snapIsDisputed {Payload : Type}
+    (snap : List (Nat × BeliefEntry Payload)) (j : Nat) : Prop :=
+  ∃ i e, (i, e) ∈ snap ∧ e.contests = some j
+
+private theorem bitemporalEntriesFrom_append {Payload : Type} (vTime txTime : Nat) :
+    ∀ (base : Nat) (xs ys : List (BeliefEntry Payload)),
+      bitemporalEntriesFrom vTime txTime base (xs ++ ys) =
+        bitemporalEntriesFrom vTime txTime base xs ++
+        bitemporalEntriesFrom vTime txTime (base + xs.length) ys
+  | base, [], ys => by
+    simp only [List.nil_append, bitemporalEntriesFrom, List.length_nil, Nat.add_zero]
+  | base, x :: rest, ys => by
+    simp only [List.cons_append, bitemporalEntriesFrom, List.length_cons]
+    have hadd : base + 1 + rest.length = base + (rest.length + 1) := by omega
     split
-    · simp only [List.cons_append, ih]
-    · exact ih
+    · simp only [List.cons_append, bitemporalEntriesFrom_append vTime txTime (base + 1) rest ys, hadd]
+    · rw [bitemporalEntriesFrom_append vTime txTime (base + 1) rest ys, hadd]
 
-/-- Future-dated appends (`t < e.validTime`) leave the `validAsOf t` snapshot
-    identically unchanged. -/
-theorem validAsOf_append_future {Payload : Type} (t : Nat)
+private theorem bitemporalEntriesFrom_mem_iff {Payload : Type} (vTime txTime : Nat) :
+    ∀ (base : Nat) (xs : List (BeliefEntry Payload)) (i : Nat) (e : BeliefEntry Payload),
+      (i, e) ∈ bitemporalEntriesFrom vTime txTime base xs ↔
+        base ≤ i ∧ entryAt xs (i - base) = some e ∧
+        e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime
+  | base, [], i, e => by
+    simp only [bitemporalEntriesFrom, entryAt, List.not_mem_nil, false_iff]
+    intro ⟨_, hat, _, _⟩
+    cases hat
+  | base, x :: rest, i, e => by
+    simp only [bitemporalEntriesFrom]
+    split
+    · rename_i hvis
+      rw [List.mem_cons, bitemporalEntriesFrom_mem_iff]
+      constructor
+      · intro h
+        cases h with
+        | inl heq =>
+          injection heq with hi he
+          subst hi; subst he
+          exact ⟨Nat.le_refl _, by simp [entryAt], hvis.1, hvis.2⟩
+        | inr htail =>
+          rcases htail with ⟨hge, hat, hv, hr⟩
+          have hgt : base < i := Nat.lt_of_succ_le hge
+          have hsub : i - base = (i - (base + 1)) + 1 := by omega
+          rw [hsub]
+          exact ⟨Nat.le_of_lt hgt, hat, hv, hr⟩
+      · intro ⟨hge, hat, hv, hr⟩
+        cases Nat.eq_or_lt_of_le hge with
+        | inl heq =>
+          subst heq
+          simp only [Nat.sub_self, entryAt] at hat
+          cases Option.some.inj hat
+          exact Or.inl rfl
+        | inr hlt =>
+          have hsub : i - base = (i - (base + 1)) + 1 := by omega
+          rw [hsub] at hat
+          exact Or.inr ⟨hlt, hat, hv, hr⟩
+    · rename_i hvis
+      rw [bitemporalEntriesFrom_mem_iff]
+      constructor
+      · intro ⟨hge, hat, hv, hr⟩
+        have hgt : base < i := Nat.lt_of_succ_le hge
+        have hsub : i - base = (i - (base + 1)) + 1 := by omega
+        rw [hsub]
+        exact ⟨Nat.le_of_lt hgt, hat, hv, hr⟩
+      · intro ⟨hge, hat, hv, hr⟩
+        cases Nat.eq_or_lt_of_le hge with
+        | inl heq =>
+          subst heq
+          simp only [Nat.sub_self, entryAt] at hat
+          cases Option.some.inj hat
+          exact False.elim (hvis ⟨hv, hr⟩)
+        | inr hlt =>
+          have hsub : i - base = (i - (base + 1)) + 1 := by omega
+          rw [hsub] at hat
+          exact ⟨hlt, hat, hv, hr⟩
+
+/-- Exact index preservation: `(i, e)` belongs to `bitemporalSnapshot vTime txTime ledger`
+    if and only if `e` sits at original ledger index `i` and falls within both the
+    valid-time and transaction-time horizons. -/
+theorem bitemporalSnapshot_preserves_index {Payload : Type}
+    (vTime txTime : Nat) (ledger : List (BeliefEntry Payload))
+    (i : Nat) (e : BeliefEntry Payload) :
+    (i, e) ∈ bitemporalSnapshot vTime txTime ledger ↔
+      entryAt ledger i = some e ∧ e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime := by
+  unfold bitemporalSnapshot
+  rw [bitemporalEntriesFrom_mem_iff]
+  simp only [Nat.zero_le, Nat.sub_zero, true_and]
+
+/-- Snapshot frontier soundness: whenever a visible entry at original index `i`
+    supersedes original index `j`, `j` is superseded (and therefore not active)
+    in the snapshot, even when earlier non-visible entries were filtered out. -/
+theorem bitemporalSnapshot_supersedes_sound {Payload : Type}
+    (vTime txTime : Nat) (ledger : List (BeliefEntry Payload))
+    {i j : Nat} {e : BeliefEntry Payload}
+    (hat : entryAt ledger i = some e)
+    (hv : e.validTime ≤ vTime) (hr : e.recordedTime ≤ txTime)
+    (hsup : e.supersedes = some j) :
+    snapIsSuperseded (bitemporalSnapshot vTime txTime ledger) j ∧
+    ¬ snapIsActive (bitemporalSnapshot vTime txTime ledger) j := by
+  have hmem : (i, e) ∈ bitemporalSnapshot vTime txTime ledger :=
+    (bitemporalSnapshot_preserves_index vTime txTime ledger i e).mpr ⟨hat, hv, hr⟩
+  have hsup_snap : snapIsSuperseded (bitemporalSnapshot vTime txTime ledger) j :=
+    ⟨i, e, hmem, hsup⟩
+  exact ⟨hsup_snap, fun hact => hact.2 hsup_snap⟩
+
+/-- Transaction-time append stability: appending an entry recorded after `txTime`
+    (`txTime < e.recordedTime`) leaves `bitemporalSnapshot vTime txTime`
+    identically unchanged, even when `e` is backdated in valid time
+    (`e.validTime ≤ vTime`). -/
+theorem bitemporalSnapshot_append_after_tx {Payload : Type} (vTime txTime : Nat)
     (ledger : List (BeliefEntry Payload)) (e : BeliefEntry Payload)
-    (hfut : t < e.validTime) :
-    validAsOf t (ledger ++ [e]) = validAsOf t ledger := by
-  rw [validAsOf_append]
-  have hnot : ¬ (e.validTime ≤ t) := Nat.not_le_of_gt hfut
-  simp only [validAsOf, hnot, ↓reduceIte, List.append_nil]
+    (hafter : txTime < e.recordedTime) :
+    bitemporalSnapshot vTime txTime (ledger ++ [e]) =
+      bitemporalSnapshot vTime txTime ledger := by
+  unfold bitemporalSnapshot
+  rw [bitemporalEntriesFrom_append]
+  have hnot : ¬ (e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime) :=
+    fun h => Nat.not_le_of_gt hafter h.2
+  simp only [bitemporalEntriesFrom, hnot, ↓reduceIte, List.append_nil]
 
-/-- Snapshot monotonicity: increasing the query time `t₁ ≤ t₂` never drops
-    entries already visible at `t₁`. -/
-theorem validAsOf_monotone_in_time {Payload : Type} {t₁ t₂ : Nat}
-    (hle : t₁ ≤ t₂) (ledger : List (BeliefEntry Payload))
-    (e : BeliefEntry Payload) (hmem : e ∈ validAsOf t₁ ledger) :
-    e ∈ validAsOf t₂ ledger := by
-  induction ledger with
-  | nil => cases hmem
-  | cons x rest ih =>
-    simp only [validAsOf] at hmem ⊢
-    split at hmem
-    · rename_i hx
-      have hx2 : x.validTime ≤ t₂ := Nat.le_trans hx hle
-      simp only [hx2, ↓reduceIte]
-      cases List.mem_cons.mp hmem with
-      | inl heq => exact List.mem_cons.mpr (Or.inl heq)
-      | inr htail => exact List.mem_cons.mpr (Or.inr (ih htail))
-    · split
-      · exact List.mem_cons.mpr (Or.inr (ih hmem))
-      · exact ih hmem
+/-- Valid-time append stability: appending an entry with `vTime < e.validTime`
+    leaves `bitemporalSnapshot vTime txTime` identically unchanged. -/
+theorem bitemporalSnapshot_append_future_valid {Payload : Type} (vTime txTime : Nat)
+    (ledger : List (BeliefEntry Payload)) (e : BeliefEntry Payload)
+    (hfut : vTime < e.validTime) :
+    bitemporalSnapshot vTime txTime (ledger ++ [e]) =
+      bitemporalSnapshot vTime txTime ledger := by
+  unfold bitemporalSnapshot
+  rw [bitemporalEntriesFrom_append]
+  have hnot : ¬ (e.validTime ≤ vTime ∧ e.recordedTime ≤ txTime) :=
+    fun h => Nat.not_le_of_gt hfut h.1
+  simp only [bitemporalEntriesFrom, hnot, ↓reduceIte, List.append_nil]
 
-/-- Idempotency: filtering a snapshot at the same horizon `t` is a no-op. -/
-theorem validAsOf_idempotent {Payload : Type} (t : Nat)
-    (ledger : List (BeliefEntry Payload)) :
-    validAsOf t (validAsOf t ledger) = validAsOf t ledger := by
-  induction ledger with
-  | nil => rfl
-  | cons x rest ih =>
-    simp only [validAsOf]
-    split
-    · rename_i hx
-      simp only [validAsOf, hx, ↓reduceIte, ih]
-    · exact ih
+/-- Bi-temporal monotonicity: advancing valid time (`v₁ ≤ v₂`) and transaction
+    time (`tx₁ ≤ tx₂`) never drops previously visible `(index, entry)` pairs. -/
+theorem bitemporalSnapshot_monotone {Payload : Type}
+    {v₁ v₂ tx₁ tx₂ : Nat} (hv : v₁ ≤ v₂) (htx : tx₁ ≤ tx₂)
+    (ledger : List (BeliefEntry Payload)) (i : Nat) (e : BeliefEntry Payload)
+    (hmem : (i, e) ∈ bitemporalSnapshot v₁ tx₁ ledger) :
+    (i, e) ∈ bitemporalSnapshot v₂ tx₂ ledger := by
+  rw [bitemporalSnapshot_preserves_index] at hmem ⊢
+  exact ⟨hmem.1, Nat.le_trans hmem.2.1 hv, Nat.le_trans hmem.2.2 htx⟩
 
-/-- Limit witness: dropping `t < e.validTime` allows a backdated entry
-    (`validTime ≤ t`) to alter the `validAsOf t` snapshot. -/
-theorem backdated_append_changes_snapshot :
-    let e : BeliefEntry Nat := ⟨42, 5, none, none⟩
-    validAsOf 10 ([] ++ [e]) ≠ validAsOf 10 [] := by
+/-- Limit witness: dropping `txTime < e.recordedTime` allows a backdated entry
+    recorded within the query window (`validTime = 5 ≤ 10`, `recordedTime = 8 ≤ 10`)
+    to alter `bitemporalSnapshot 10 10`. -/
+theorem in_window_backdated_append_changes_snapshot :
+    let e : BeliefEntry Nat := ⟨42, 5, 8, none, none⟩
+    bitemporalSnapshot 10 10 ([] ++ [e]) ≠ bitemporalSnapshot 10 10 [] := by
   intro e
   decide
 
 -------------------------------------------------------------------------------
--- 3. Chronological hash-chain binding and collision limit
+-- 3. Chronological hash-chain binding and isolated hypothesis limits
 -------------------------------------------------------------------------------
 
 /-- Chronological oldest-first hash-chain tip folded from `acc`. -/
@@ -385,6 +525,25 @@ private theorem list_eq_nil_or_snoc {α : Type} :
     match list_eq_nil_or_snoc xs with
     | Or.inl h => Or.inr ⟨[], x, by rw [h]; rfl⟩
     | Or.inr ⟨init, last, h⟩ => Or.inr ⟨x :: init, last, by rw [h]; rfl⟩
+
+private theorem snoc_inj {α : Type} :
+    ∀ (xs ys : List α) (x y : α), xs ++ [x] = ys ++ [y] → xs = ys ∧ x = y
+  | [], [], x, y, h => by
+    injection h with hxy _
+    exact ⟨rfl, hxy⟩
+  | [], _ :: ys, _, _, h => by
+    simp only [List.nil_append, List.cons_append] at h
+    injection h with _ htail
+    cases ys <;> cases htail
+  | _ :: xs, [], _, _, h => by
+    simp only [List.nil_append, List.cons_append] at h
+    injection h with _ htail
+    cases xs <;> cases htail
+  | a :: xs, b :: ys, x, y, h => by
+    simp only [List.cons_append] at h
+    injection h with hab htail
+    have ⟨hxs, hxy⟩ := snoc_inj xs ys x y htail
+    exact ⟨by rw [hab, hxs], hxy⟩
 
 private theorem same_tip_aux {Payload Hash : Type}
     {hashFn : Hash → BeliefEntry Payload → Hash} {genesis : Hash}
@@ -444,18 +603,68 @@ theorem distinct_ledgers_differ_at_tip {Payload Hash : Type}
     computeTip hashFn genesis l₁ ≠ computeTip hashFn genesis l₂ :=
   fun htip => hne (same_tip_implies_same_ledger hinj hgen htip)
 
-/-- Limit witness: dropping `InjectiveHash` allows two distinct ledgers to
-    produce the exact same tip hash under a constant hash function. -/
+/-- Isolated limit witness for `InjectiveHash`: with `genesis = 0` and constant
+    output `1`, `GenesisFresh` still holds while `InjectiveHash` fails, letting
+    two distinct single-entry ledgers share the same tip. -/
 theorem colliding_hash_allows_distinct_ledgers_same_tip :
-    let constHash : Nat → BeliefEntry Nat → Nat := fun _ _ => 0
-    let l₁ : List (BeliefEntry Nat) := [⟨1, 1, none, none⟩]
-    let l₂ : List (BeliefEntry Nat) := [⟨2, 1, none, none⟩]
-    l₁ ≠ l₂ ∧ computeTip constHash 0 l₁ = computeTip constHash 0 l₂ := by
+    let constHash : Nat → BeliefEntry Nat → Nat := fun _ _ => 1
+    let l₁ : List (BeliefEntry Nat) := [⟨1, 1, 1, none, none⟩]
+    let l₂ : List (BeliefEntry Nat) := [⟨2, 1, 1, none, none⟩]
+    GenesisFresh constHash 0 ∧
+    ¬ InjectiveHash constHash ∧
+    l₁ ≠ l₂ ∧
+    computeTip constHash 0 l₁ = computeTip constHash 0 l₂ := by
   intro constHash l₁ l₂
-  exact ⟨by decide, rfl⟩
+  refine ⟨fun _ _ h => Nat.noConfusion h, ?_, by decide, rfl⟩
+  intro hinj
+  have h := hinj 0 0 ⟨1, 1, 1, none, none⟩ ⟨2, 1, 1, none, none⟩ rfl
+  exact absurd h.2 (by decide)
+
+/-- Distinguished entry used to construct an injective step function with a
+    genesis fixed point. -/
+def genesisAnchorEntry : BeliefEntry Nat := ⟨0, 0, 0, none, none⟩
+
+/-- Injective step function over `List (BeliefEntry Nat)` that maps
+    `([], genesisAnchorEntry)` back to `[]` and appends for all other inputs,
+    preserving `InjectiveHash` while violating `GenesisFresh []`. -/
+def fixedGenesisHash (acc : List (BeliefEntry Nat)) (e : BeliefEntry Nat) :
+    List (BeliefEntry Nat) :=
+  if acc = [] ∧ e = genesisAnchorEntry then [] else acc ++ [e]
+
+private theorem append_singleton_ne_nil {α : Type} (xs : List α) (x : α) :
+    xs ++ [x] ≠ [] := by
+  cases xs <;> intro h <;> cases h
+
+/-- Isolated limit witness for `GenesisFresh`: `fixedGenesisHash` satisfies
+    `InjectiveHash` while violating `GenesisFresh []`, allowing `[]` and
+    `[genesisAnchorEntry]` to share the same tip `[]`. -/
+theorem nonfresh_genesis_allows_distinct_ledgers_same_tip :
+    let l₁ : List (BeliefEntry Nat) := []
+    let l₂ : List (BeliefEntry Nat) := [genesisAnchorEntry]
+    InjectiveHash fixedGenesisHash ∧
+    ¬ GenesisFresh fixedGenesisHash [] ∧
+    l₁ ≠ l₂ ∧
+    computeTip fixedGenesisHash [] l₁ = computeTip fixedGenesisHash [] l₂ := by
+  intro l₁ l₂
+  refine ⟨?_, ?_, by decide, ?_⟩
+  · intro h₁ h₂ e₁ e₂ hEq
+    dsimp only [fixedGenesisHash] at hEq
+    by_cases c₁ : h₁ = [] ∧ e₁ = genesisAnchorEntry
+    · by_cases c₂ : h₂ = [] ∧ e₂ = genesisAnchorEntry
+      · exact ⟨c₁.1.trans c₂.1.symm, c₁.2.trans c₂.2.symm⟩
+      · simp only [c₁, c₂, ↓reduceIte] at hEq
+        exact False.elim (append_singleton_ne_nil h₂ e₂ hEq.symm)
+    · by_cases c₂ : h₂ = [] ∧ e₂ = genesisAnchorEntry
+      · simp only [c₁, c₂, ↓reduceIte] at hEq
+        exact False.elim (append_singleton_ne_nil h₁ e₁ hEq)
+      · simp only [c₁, c₂, ↓reduceIte] at hEq
+        exact snoc_inj h₁ h₂ e₁ e₂ hEq
+  · intro hgen
+    exact hgen [] genesisAnchorEntry (by simp [fixedGenesisHash])
+  · simp [l₁, l₂, computeTip, fixedGenesisHash]
 
 -------------------------------------------------------------------------------
--- 4. Derived index anti-shrink guard & stigmergic retrieval-counter merge
+-- 4. Derived index anti-shrink guard & proposed max-counter merge
 -------------------------------------------------------------------------------
 
 /-- Anti-shrink guard for derived index persistence: when `allowShrink = false`,
@@ -492,8 +701,9 @@ structure RetrievalStats where
   lastAccessed : Nat
   deriving DecidableEq, Repr
 
-/-- Pointwise join-semilattice merge preserving the highest observed retrieval
-    count and latest access timestamp across concurrent index rebuilds. -/
+/-- Proposed pointwise join-semilattice merge retaining the larger recorded
+    `accessCount` and latest `lastAccessed` timestamp across two snapshots
+    (not a model of the current copy-then-swap CLP reindex implementation). -/
 def mergeStats (a b : RetrievalStats) : RetrievalStats :=
   ⟨max a.accessCount b.accessCount, max a.lastAccessed b.lastAccessed⟩
 
@@ -515,16 +725,17 @@ theorem mergeStats_idem (a : RetrievalStats) :
     dsimp only [mergeStats]
     simp
 
-/-- Monotone counter preservation: merging live and rebuilt stats never drops
-    retrieval increments from either side. -/
-theorem mergeStats_preserves_accessCount (a b : RetrievalStats) :
+/-- Maximum-count preservation: merging two `RetrievalStats` snapshots yields
+    an `accessCount` at least as large as each input's recorded count (it
+    preserves the maximum observed count, not the sum of concurrent increments). -/
+theorem mergeStats_preserves_max_accessCount (a b : RetrievalStats) :
     a.accessCount ≤ (mergeStats a b).accessCount ∧
     b.accessCount ≤ (mergeStats a b).accessCount :=
   ⟨Nat.le_max_left a.accessCount b.accessCount, Nat.le_max_right a.accessCount b.accessCount⟩
 
-/-- Limit witness: a blind overwrite drops concurrent retrieval counts that
-    `mergeStats` preserves. -/
-theorem blind_overwrite_loses_concurrent_access :
+/-- Limit witness: a blind overwrite with a stale lower-count snapshot drops
+    the higher recorded count that `mergeStats` preserves. -/
+theorem blind_overwrite_loses_higher_access_count :
     let live : RetrievalStats := ⟨5, 100⟩
     let rebuilt : RetrievalStats := ⟨4, 90⟩
     rebuilt.accessCount < live.accessCount ∧
