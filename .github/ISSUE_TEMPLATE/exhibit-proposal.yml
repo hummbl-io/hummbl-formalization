@@ -1,0 +1,75 @@
+name: Lean 4 Exhibit / Formalization Proposal
+description: Propose a new Lean 4 module, exhibit wave, or Base120 deepening model.
+title: "feat(formalization): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Per `MISSION.md`, every formalization proposal must define typed objects that can be
+        **proved, refuted, or left explicitly open** — never prose moved into Lean names without
+        non-tautological theorems.
+
+  - type: input
+    id: module_path
+    attributes:
+      label: Target Lean module path(s)
+      description: Relative path(s) under HummblFormalization/
+      placeholder: "HummblFormalization/MyExhibit.lean"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dependency_tier
+    attributes:
+      label: Dependency tier
+      description: Prefer Init-only for fast CI elaboration and external-kernel replay (see research/MATHLIB_POLICY.md).
+      options:
+        - Init-only (no Mathlib, Physlib, or Foundation imports)
+        - Mathlib-backed
+        - Physlib-backed
+        - Foundation-backed
+    validations:
+      required: true
+
+  - type: textarea
+    id: carrier_and_theorems
+    attributes:
+      label: Typed carrier, target theorems, and limit/counterexample
+      description: Describe the formal structure, non-tautological success theorems, and at least one limit theorem or counterexample showing which hypothesis is load-bearing.
+      placeholder: |
+        - Carrier: ...
+        - Success theorem(s): ...
+        - Limit / counterexample: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: sibling_alignment
+    attributes:
+      label: Sibling package or HUMMBL specification reference
+      description: Link the corresponding runtime primitive (e.g. hummbl-governance, hummbl-cognition), Base120 operator, or approved spec.
+      placeholder: "e.g. hummbl-io/oss packages/python/hummbl-governance (K9/P28)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: non_goals
+    attributes:
+      label: What this is NOT (explicit epistemic scope)
+      description: State clearly what the Lean model simplifies or does not prove about deployed runtimes or empirical reality.
+      placeholder: "Not a proof that the Python runtime is bug-free; proves properties of the explicit Init-only state machine only."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contract_checklist
+    attributes:
+      label: Admission contract readiness
+      options:
+        - label: Follows pinned toolchain in lean-toolchain with zero sorry / forbidden tokens
+          required: true
+        - label: 'Will ship with frozen research/<slug>/admitted.json (seed-lab.admitted.v0.2), claims-index.json entries, live #print axioms, and semantic_review = "pending"'
+          required: true
+        - label: Checked existing open issues/PRs and HummblFormalization/ to confirm no duplicate
+          required: true

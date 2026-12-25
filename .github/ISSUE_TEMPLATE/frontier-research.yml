@@ -1,0 +1,36 @@
+name: Research / Frontier Open Question
+description: Record a bounded research question, prior-art survey, Frontier conjecture, or read-only feasibility probe.
+title: "research(frontier): "
+labels: ["question", "documentation"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question or Frontier statement
+      description: State the exact question to prove, refute, or bound without claiming it is already checked.
+    validations:
+      required: true
+
+  - type: textarea
+    id: prior_art
+    attributes:
+      label: Prior art & existing repo context
+      description: Reference existing modules, docs/research/ notes, or external literature (citing exact versions/commits).
+    validations:
+      required: true
+
+  - type: textarea
+    id: stop_conditions
+    attributes:
+      label: Stop conditions & decision criteria
+      description: Under what conditions should this exploration conclude, escalate to an exhibit PR, or close as negative/reference-only?
+    validations:
+      required: true
+
+  - type: textarea
+    id: non_claims
+    attributes:
+      label: Explicit non-claims
+      description: Clarify what this research track does not establish (no unverified empirical claims).
+    validations:
+      required: true
