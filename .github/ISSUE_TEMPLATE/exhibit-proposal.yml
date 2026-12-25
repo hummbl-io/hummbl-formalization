@@ -69,7 +69,7 @@ body:
       options:
         - label: Follows pinned toolchain in lean-toolchain with zero sorry / forbidden tokens
           required: true
-        - label: Will ship with frozen research/<slug>/admitted.json (seed-lab.admitted.v0.2), claims-index.json entries, live #print axioms, and semantic_review = "pending"
+        - label: 'Will ship with frozen research/<slug>/admitted.json (seed-lab.admitted.v0.2), claims-index.json entries, live #print axioms, and semantic_review = "pending"'
           required: true
         - label: Checked existing open issues/PRs and HummblFormalization/ to confirm no duplicate
           required: true
