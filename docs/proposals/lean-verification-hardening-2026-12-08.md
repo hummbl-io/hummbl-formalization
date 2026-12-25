@@ -160,9 +160,10 @@ manifest carrying `axiom_inspection` fails admission, and a negative test in
 - F11: `hummbl.repo.yaml` declares `purpose: unresolved`, `status: dormant`,
   `index_verdict: FAIL:wip`. Registration is fine; carrying it on a test branch
   is scope creep. Land it separately or drop it.
-- F5: `__pycache__` is not in `.gitignore`; there is an orphan
-  `tests/__pycache__/test_site_build.cpython-314.pyc` with no source test; a
-  `.gitea/` directory remains from the decommissioned host.
+- F5: `__pycache__` was missing from `.gitignore`, there was an orphan
+  `tests/__pycache__/test_site_build.cpython-314.pyc` with no source test,
+  and a `.gitea/` directory remained from the decommissioned host. (Resolved:
+  `__pycache__/` is now in `.gitignore` and `.gitea/` was removed 2026-12-23.)
 
 ## Work packages
 
@@ -222,7 +223,7 @@ Each package is independently reviewable. Acceptance criteria are runnable.
 
 ### WP8 — Hygiene (F5)
 
-- Add `__pycache__/` to `.gitignore`, delete the orphan `.pyc`, decide on `.gitea/`.
+- Add `__pycache__/` to `.gitignore`, delete the orphan `.pyc`, and remove `.gitea/` *(completed 2026-12-23)*.
 - Acceptance: `git status --short` shows only intended files.
 
 ## Sequencing
