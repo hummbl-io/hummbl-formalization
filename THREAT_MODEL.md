@@ -92,15 +92,20 @@ corpus at all.
    text inside a macro quotation to spoof a declaration. The audit also
    found dotted `namespace`/`end` scope-stack mismatches, `mutual ... end`
    popping the enclosing namespace, `namespace ... in` scope leaks,
-   column-0 `where` blocks omitted from `def Frontier.*` hashes, and
-   adjacent primed identifiers (`x'=y'` / `(x',y')`) corrupted by the char-literal
-   regex. All six defects were fixed and covered by negative tests in
-   #133. **Residual boundaries (fail-closed by design):**
+   column-0 `where`/`|`/`termination_by`/`decreasing_by` continuations
+   omitted from `def Frontier.*` hashes, multiline scope headers
+   (`namespace`/`section`/`end`) and segmented named sections (`section A.B`),
+   nested interpolated strings (`s!"{")"}"`) inside syntax quotations,
+   comment masking inside quotations when `hide_literals=False`, and
+   adjacent primed identifiers (`x'=y'` / `(x',y')`) corrupted by the
+   char-literal regex. All defects were fixed and covered by negative
+   tests in #133. **Residual boundaries (fail-closed by design):**
    `statement_identity.py` remains a column-0 layout scanner; indented
+   scope commands (`namespace`/`section`/`mutual`/`end`), indented
    declarations, `private`/`protected`/same-line-attribute `@[...]`
-   theorems, and equation-compiler theorems without a depth-0 `:=` are
-   intentionally not extracted (causing `admit.py` to reject any
-   manifest attempting to bind them).
+   theorems, and equation-compiler theorems without a depth-0 `:=`
+   (including those followed by `where`) are rejected or not extracted
+   (causing `admit.py` to reject any manifest attempting to bind them).
 5. **Toolchain drift voids the pin's guarantee (standing principle; #85 resolved).**
    #85's off-pin v4.36.0 concern was resolved before merge by
    re-verifying on pinned `v4.34.1`, and `scripts/check_pins.py` enforces
