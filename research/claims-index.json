@@ -2093,6 +2093,54 @@
     "d7.single-signal-bypass-limit": {
       "text": "Finite limit witness: a path-targeting amendment with hasAmendmentField = false evades a field-only check but is caught and blocked by promoteCanon.",
       "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (single_signal_detector_bypassed_by_content_or_path)"
+    },
+    "base120.p15.not-derivable-of-countermodel": {
+      "text": "Soundness contrapositive: a valuation satisfying Δ while falsifying φ blocks Derivation Δ φ.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (not_derivable_of_countermodel)"
+    },
+    "base120.p15.load-bearing-of-countermodel": {
+      "text": "Success theorem (general): a derivation of φ from Γ plus a countermodel of without Γ a falsifying φ certifies LoadBearing Γ a φ.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (loadBearing_of_countermodel)"
+    },
+    "base120.p15.satisfies-of-without": {
+      "text": "A valuation satisfying without Γ a and making a true satisfies all of Γ.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (satisfies_of_without)"
+    },
+    "base120.p15.countermodel-falsifies-assumption": {
+      "text": "Step 4 theorem (general): any countermodel certifying load-bearing assumption a must evaluate a to false.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (countermodel_falsifies_assumption)"
+    },
+    "base120.p15.weakening": {
+      "text": "Weakening for minimal logic: adding premises preserves derivability.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (weakening)"
+    },
+    "base120.p15.surface-iff": {
+      "text": "Deduction theorem (general): Derivation (a :: Γ) φ holds iff Derivation Γ (a -> φ) holds.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (surface_iff)"
+    },
+    "base120.p15.surfacing-is-not-testing": {
+      "text": "Concrete worked example (limit): a -> b holds in a valuation where a and b are both false.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (surfacing_is_not_testing)"
+    },
+    "base120.p15.example-load-bearing": {
+      "text": "Concrete worked example: atom 0 is load-bearing for atom 1 in [atom 0, atom 0 -> atom 1].",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (example_loadBearing)"
+    },
+    "base120.p15.cosmetic-not-load-bearing": {
+      "text": "Needed-hypothesis witness (concrete): without a countermodel for the reduced plan, cosmetic atom 0 in [atom 0, atom 1] -> atom 1 is not LoadBearing.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (cosmetic_assumption_not_loadBearing)"
+    },
+    "base120.p15.underivable-not-load-bearing": {
+      "text": "Needed-hypothesis witness (concrete): without Derivation [atom 0] (atom 1), a countermodel for without [atom 0] (atom 0) does not make atom 0 load-bearing.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (underivable_plan_not_loadBearing)"
+    },
+    "base120.p15.boolean-test-incomplete": {
+      "text": "Concrete worked example (limit): atom 0 is load-bearing in [atom 0, ¬¬atom 0] -> atom 0 in minimal logic, yet no Boolean countermodel exists.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (boolean_test_incomplete)"
+    },
+    "base120.p15.joint-premises-missed": {
+      "text": "Concrete worked example (P15 scope limit): removing one premise at a time misses jointly necessary premises — in [a, a and a] |- a, neither premise is individually LoadBearing though a is not derivable from [].",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (joint_premises_missed_by_single_removal)"
     }
   }
 }
