@@ -2013,6 +2013,86 @@
     "numeral.value-mul": {
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
+    },
+    "k11.check-receipts-iff": {
+      "text": "Executable checkReceiptsFrom returns true iff ReceiptLogValidFrom holds from expectedSeq and expectedPrev.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (checkReceiptsFrom_true_iff)"
+    },
+    "k11.monitor-ok-iff": {
+      "text": "monitorLog returns .ok iff the receipt log satisfies dense zero-based sequence numbering and unbroken hash chaining.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (monitor_ok_iff_valid)"
+    },
+    "k11.append-preserves-valid": {
+      "text": "Appending a properly sequenced and hashed receipt preserves ReceiptLogValidFrom.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (appendReceipt_preserves_valid)"
+    },
+    "k11.sequence-gap-panic": {
+      "text": "Any receipt log whose head receipt has seqId != 0 triggers MonitorVerdict.kernelPanic.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (sequence_gap_triggers_panic)"
+    },
+    "k11.broken-prevhash-panic": {
+      "text": "Any receipt log whose head receipt breaks prevHash = genesis triggers MonitorVerdict.kernelPanic.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (broken_prevHash_triggers_panic)"
+    },
+    "k11.tampered-payload-panic": {
+      "text": "Under CollisionFreeDigest, mutating the head receipt payload to a distinct value without recomputing its hash triggers kernelPanic.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (tampered_payload_triggers_panic)"
+    },
+    "p50.merkle-root-injective": {
+      "text": "Under InjectiveMerkle, two binary Merkle trees of the same shape sharing equal roots are identically equal.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (merkleRoot_injective)"
+    },
+    "p50.distinct-trees-differ-root": {
+      "text": "Under InjectiveMerkle, any two distinct same-shape Merkle trees produce distinct root digests.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (distinct_trees_same_shape_differ_root)"
+    },
+    "p50.colliding-merkle-limit": {
+      "text": "Finite limit witness: under constant colliding hashers, two distinct single-leaf Merkle trees share the same root.",
+      "source": "HummblFormalization/ReceiptIntegrityExhibit.lean (colliding_merkle_allows_distinct_leaves_same_root)"
+    },
+    "p27.deprecated-terminal": {
+      "text": "No canon level is a legal single-step successor of deprecated.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (deprecated_is_terminal)"
+    },
+    "p27.valid-promotion-step-one": {
+      "text": "Every legal single-step transition increases canonRank by exactly 1.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (validPromotion_step_one)"
+    },
+    "p27.skip-promotion-rejected": {
+      "text": "Concrete skip-promotions (draft->canonical, draft->validated, reviewed->adopted) are rejected by isValidStep.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (skip_promotion_rejected)"
+    },
+    "p27.promote-never-demotes": {
+      "text": "Every valid single-step canon promotion keeps canonRank non-decreasing.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (promote_never_demotes)"
+    },
+    "d7.invariant-amendment-iff": {
+      "text": "Multi-signal isInvariantAmendment returns true iff at least one of field, content, or path signals fires.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (isInvariantAmendment_true_iff)"
+    },
+    "d5.no-auto-promotion": {
+      "text": "Any promotion request with operatorApproved = false is blocked (promoteCanon returns none).",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (no_auto_promotion_without_operator)"
+    },
+    "d7.blocks-ungated-field": {
+      "text": "Any field-signaled invariant amendment missing operatorApproved or receiptRecorded is blocked by promoteCanon.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (d7_blocks_ungated_field)"
+    },
+    "d7.blocks-ungated-content": {
+      "text": "Any content-signaled invariant amendment missing operatorApproved or receiptRecorded is blocked even if amendment_type is omitted.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (d7_blocks_ungated_content)"
+    },
+    "d7.blocks-ungated-path": {
+      "text": "Any path-signaled invariant amendment missing operatorApproved or receiptRecorded is blocked even if field and content signals are absent.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (d7_blocks_ungated_path)"
+    },
+    "d7.admits-fully-gated": {
+      "text": "Non-vacuity witness: a valid single-step invariant amendment with both operatorApproved and receiptRecorded is admitted.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (d7_admits_fully_gated_amendment)"
+    },
+    "d7.single-signal-bypass-limit": {
+      "text": "Finite limit witness: a path-targeting amendment with hasAmendmentField = false evades a field-only check but is caught and blocked by promoteCanon.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (single_signal_detector_bypassed_by_content_or_path)"
     }
   }
 }

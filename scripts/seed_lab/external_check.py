@@ -153,6 +153,8 @@ MODULES = [
     "HummblFormalization.CostGovernorExhibit",
     "HummblFormalization.ContractCompatExhibit",
     "HummblFormalization.GovernanceComposeExhibit",
+    "HummblFormalization.ReceiptIntegrityExhibit",
+    "HummblFormalization.DoctrineAmendmentExhibit",
 ]
 
 EXTERNAL_CHECKER_NAMES = ("nanoda", "kernel", "sokonanoda")

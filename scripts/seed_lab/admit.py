@@ -231,6 +231,18 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "ReceiptIntegrityExhibit.lean",
+        "admitted": ROOT / "research" / "receipt-integrity-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ReceiptIntegrityExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "DoctrineAmendmentExhibit.lean",
+        "admitted": ROOT / "research" / "doctrine-amendment-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/DoctrineAmendmentExhibit.lean",
+    },
 ]
 
 SORRY_ONLY = [
