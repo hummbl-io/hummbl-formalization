@@ -2517,6 +2517,150 @@
     "esc.no-silent-resolution": {
       "text": "Without an explicit resolve event, no finite event trace can transition a non-resolved incident into resolved.",
       "source": "HummblFormalization/EscalationPolicyExhibit.lean (no_silent_resolution_without_resolve)"
+    },
+    "base120.sy7.step-false-true": {
+      "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
+    },
+    "base120.sy7.step-false-false": {
+      "text": "Under constant returns (increasing = false), a false arrival increments B regardless of threshold k.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_false)"
+    },
+    "base120.sy7.constant-returns-counts": {
+      "text": "General: under constant returns, final counts equal initial counts plus prefCount ps for any threshold k.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_counts)"
+    },
+    "base120.sy7.pref-count-perm": {
+      "text": "Permuting an arrival sequence preserves prefCount.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (prefCount_perm)"
+    },
+    "base120.sy7.constant-returns-order-independent": {
+      "text": "General contrast & needed-hypothesis witness (SY7 pitfall 1): under constant returns, any permutation of arrivals yields the identical adoption outcome.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_order_independent)"
+    },
+    "base120.sy7.lock-in-threshold": {
+      "text": "Success theorem (general): under increasing returns with positive threshold k >= 1, once b + k <= a, every subsequent arrival chooses A.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (lock_in_threshold)"
+    },
+    "base120.sy7.no-lock-in-below-threshold": {
+      "text": "General needed-hypothesis witness: strictly below threshold k (a < b + k and b < a + k), choose true k a b p equals the adopter's own preference p.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (no_lock_in_below_threshold)"
+    },
+    "base120.sy7.below-threshold-reversible": {
+      "text": "Concrete worked example (k = 2): a lead of 1 ((1, 0)) is below threshold 2 and reverses to (1, 2) on two B-preferring arrivals.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (below_threshold_still_reversible)"
+    },
+    "base120.sy7.threshold-path-dependence": {
+      "text": "Concrete worked example (k = 2, SY7 step 2): permuting five adopters flips threshold-2 lock-in between (5, 0) and (0, 5).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (threshold_path_dependence)"
+    },
+    "base120.sy7.constant-returns-same": {
+      "text": "Concrete worked example (k = 2): under constant returns both orderA and orderB yield (2, 3).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_same)"
+    },
+    "base120.sy7.locks-into-minority": {
+      "text": "Concrete worked example (k = 2): orderA locks all five adopters into A (5, 0) despite a 3-to-2 majority preferring B.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (locks_into_minority_preference)"
+    },
+    "base120.sy7.zero-threshold-no-lock-in": {
+      "text": "Needed-hypothesis witness (concrete): dropping 0 < k (k = 0) disables threshold lock-in at (0, 0) even though 0 + 0 <= 0 holds.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (zero_threshold_no_lock_in)"
+    },
+    "base120.sy7.constant-returns-escapes-locked-state": {
+      "text": "Needed-hypothesis witness (concrete from locked state): from (2, 0) where 0 + 2 <= 2 holds, increasing returns locks into (3, 0) while dropping increasing=true yields (2, 1).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_escapes_locked_state)"
+    },
+    "base120.in8.step4-derivable": {
+      "text": "IN8 step 4 (general, constructive): ¬(¬q -> ¬p) -> ¬(p -> q) is derivable in minimal logic for all p, q.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (step4_derivable)"
+    },
+    "base120.in8.converse-contra-not-derivable": {
+      "text": "Limit & needed-hypothesis witness: reverse contraposition (¬q -> ¬p) -> (p -> q) is not derivable in minimal logic (G3 countermodel).",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converseContra_not_derivable)"
+    },
+    "base120.in8.converse-contra-bool-valid": {
+      "text": "Classical success theorem (general over all formulas p, q and Boolean valuations): reverse contraposition (not q -> not p) -> (p -> q) holds classically.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converseContra_bool_valid)"
+    },
+    "base120.in8.converse-not-valid": {
+      "text": "Concrete countermodel (IN8 pitfall 1): the converse (p -> q) -> (q -> p) is falsified by a Boolean valuation.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converse_not_valid)"
+    },
+    "base120.in8.converse-not-derivable": {
+      "text": "Limit (IN8 pitfall 1): the converse (p -> q) -> (q -> p) is not derivable in minimal logic.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (converse_not_derivable)"
+    },
+    "base120.in8.frequency-contrapositive-fails": {
+      "text": "Concrete worked example (IN8 pitfall 3): with counts (90, 10, 0, 1), B holds in 9/10 of A-cases while ¬A holds in 1/11 (< 1/10) of ¬B-cases.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (frequency_contrapositive_fails)"
+    },
+    "base120.in6.no-contradiction-of-model": {
+      "text": "IN6 pitfall 3 (general): any premise list Γ satisfied by a Boolean valuation cannot derive falsum.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (no_contradiction_of_model)"
+    },
+    "base120.in6.inconsistent-derives-falsum": {
+      "text": "Needed-hypothesis witness (concrete, IN6): dropping satisfiability ([atom 0, ¬atom 0]) permits deriving falsum.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (inconsistent_premises_derive_falsum)"
+    },
+    "base120.in6.reductio-bool-valid": {
+      "text": "IN6 classical success theorem (general): for all formulas p and Boolean valuations, assuming not p and deriving falsum establishes p (not not p -> p).",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_reductio_bool_valid)"
+    },
+    "base120.in6.semantic-reductio": {
+      "text": "IN6 semantic rule (general): if premises Gamma together with not p derive falsum, then every Boolean model of Gamma satisfies p.",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_semantic_reductio)"
+    },
+    "base120.in6.reductio-not-derivable": {
+      "text": "IN6 constructive limit (needed-hypothesis witness for classical semantics): reductio not not p -> p is not derivable in minimal logic (Minimal.dne_not_derivable).",
+      "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_reductio_not_derivable)"
+    },
+    "base120.p15.not-derivable-of-countermodel": {
+      "text": "Soundness contrapositive: a valuation satisfying Δ while falsifying φ blocks Derivation Δ φ.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (not_derivable_of_countermodel)"
+    },
+    "base120.p15.load-bearing-of-countermodel": {
+      "text": "Success theorem (general): a derivation of φ from Γ plus a countermodel of without Γ a falsifying φ certifies LoadBearing Γ a φ.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (loadBearing_of_countermodel)"
+    },
+    "base120.p15.satisfies-of-without": {
+      "text": "A valuation satisfying without Γ a and making a true satisfies all of Γ.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (satisfies_of_without)"
+    },
+    "base120.p15.countermodel-falsifies-assumption": {
+      "text": "Step 4 theorem (general): any countermodel certifying load-bearing assumption a must evaluate a to false.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (countermodel_falsifies_assumption)"
+    },
+    "base120.p15.weakening": {
+      "text": "Weakening for minimal logic: adding premises preserves derivability.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (weakening)"
+    },
+    "base120.p15.surface-iff": {
+      "text": "Deduction theorem (general): Derivation (a :: Γ) φ holds iff Derivation Γ (a -> φ) holds.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (surface_iff)"
+    },
+    "base120.p15.surfacing-is-not-testing": {
+      "text": "Concrete worked example (limit): a -> b holds in a valuation where a and b are both false.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (surfacing_is_not_testing)"
+    },
+    "base120.p15.example-load-bearing": {
+      "text": "Concrete worked example: atom 0 is load-bearing for atom 1 in [atom 0, atom 0 -> atom 1].",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (example_loadBearing)"
+    },
+    "base120.p15.cosmetic-not-load-bearing": {
+      "text": "Needed-hypothesis witness (concrete): without a countermodel for the reduced plan, cosmetic atom 0 in [atom 0, atom 1] -> atom 1 is not LoadBearing.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (cosmetic_assumption_not_loadBearing)"
+    },
+    "base120.p15.underivable-not-load-bearing": {
+      "text": "Needed-hypothesis witness (concrete): without Derivation [atom 0] (atom 1), a countermodel for without [atom 0] (atom 0) does not make atom 0 load-bearing.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (underivable_plan_not_loadBearing)"
+    },
+    "base120.p15.boolean-test-incomplete": {
+      "text": "Concrete worked example (limit): atom 0 is load-bearing in [atom 0, ¬¬atom 0] -> atom 0 in minimal logic, yet no Boolean countermodel exists.",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (boolean_test_incomplete)"
+    },
+    "base120.p15.joint-premises-missed": {
+      "text": "Concrete worked example (P15 scope limit): removing one premise at a time misses jointly necessary premises — in [a, a and a] |- a, neither premise is individually LoadBearing though a is not derivable from [].",
+      "source": "HummblFormalization/Base120/Semantics/P15.lean (joint_premises_missed_by_single_removal)"
     }
   }
 }

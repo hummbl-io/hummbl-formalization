@@ -161,6 +161,9 @@ MODULES = [
     "HummblFormalization.RateLimiterExhibit",
     "HummblFormalization.RetryBackoffExhibit",
     "HummblFormalization.EscalationPolicyExhibit",
+    "HummblFormalization.Base120.Semantics.SY7",
+    "HummblFormalization.Base120.Semantics.IN8",
+    "HummblFormalization.Base120.Semantics.P15",
 ]
 
 EXTERNAL_CHECKER_NAMES = ("nanoda", "kernel", "sokonanoda")
