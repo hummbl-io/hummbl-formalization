@@ -115,6 +115,322 @@ end HummblFormalization.Example
         with self.assertRaises(ValueError):
             identity.declarations(source, self.module)
 
+    def test_syntax_quotations_cannot_spoof_declarations_but_forbidden_scan_still_runs(self):
+        # Regression test for THREAT_MODEL Gap #4 (#86 P1 / Issue #133):
+        # column-0 theorem text inside Lean syntax quotations `(command| ...) or
+        # `( ... ) must not satisfy declaration extraction, including when
+        # interpolated strings contain nested string literals with ")".
+        source = """namespace HummblFormalization.Example
+macro "spoof" : command => `(command|
+-- comment with unmatched )
+def fakeStr := ")"
+def interpStr := s!"{")"}"
+def nestedInterp := s!"{s!"{")"}"}"
+theorem spoofed_cmd (x : Nat) : False := by sorry
+)
+def quotedTerm := `(
+theorem spoofed_term : False := trivial
+)
+theorem real_thm : True := trivial
+end HummblFormalization.Example
+"""
+        self.assertEqual(
+            identity.declarations(source, self.module),
+            {"real_thm": "theorem real_thm : True"},
+        )
+        # check_forbidden uses hide_literals=False so `sorry` inside a quotation
+        # is still rejected rather than silently hidden.
+        self.assertTrue(admit.check_forbidden(source, "Example.lean"))
+
+        # With hide_literals=False, comments inside syntax quotations are still
+        # masked: a quoted `/- note -/ axiom` cannot evade line-anchored checks,
+        # and `sorry` inside a quoted comment does not false-trigger.
+        quoted_comment_axiom = """namespace HummblFormalization.Example
+macro "sneaky" : command => `(command|
+/- note -/ axiom injected : True
+)
+end HummblFormalization.Example
+"""
+        self.assertTrue(admit.check_forbidden(quoted_comment_axiom, "Example.lean"))
+
+        quoted_comment_sorry = """namespace HummblFormalization.Example
+macro "benign" : command => `(command|
+/- sorry inside comment only -/
+def ok : Nat := 1
+)
+end HummblFormalization.Example
+"""
+        self.assertEqual(admit.check_forbidden(quoted_comment_sorry, "Example.lean"), [])
+
+        # Unterminated syntax quotation and unterminated interpolated string fail closed.
+        for bad in (
+            "namespace HummblFormalization.Example\ndef q := `(\ntheorem x : True := trivial\n",
+            'namespace HummblFormalization.Example\ndef s := s!"{")"}\n',
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                identity.declarations(bad, self.module)
+
+    def test_dotted_namespace_and_end_scoping_matches_lean(self):
+        # Partial close of dotted namespace (`namespace A.B` -> `end B` leaves `A` open).
+        partial = """namespace HummblFormalization.Example
+end Example
+namespace Example
+theorem reopened : True := trivial
+end Example
+end HummblFormalization
+"""
+        self.assertEqual(
+            identity.declarations(partial, self.module),
+            {"reopened": "theorem reopened : True"},
+        )
+
+        # Dotted `end` closes multiple nested scopes (`end Example.Inner` closes both).
+        nested_close = """namespace HummblFormalization
+namespace Example
+namespace Inner
+end Example.Inner
+theorem actually_in_parent : True := trivial
+end HummblFormalization
+"""
+        self.assertEqual(identity.declarations(nested_close, self.module), {})
+
+        # Multiline scope headers (`namespace\n  ...`, `section\n  ...`, `end\n  ...`)
+        # parse across whitespace and comments without consuming indented declarations.
+        multiline_end = """namespace HummblFormalization.Example
+end
+  -- comment before target
+  HummblFormalization.Example
+theorem outside_after_multiline_end : True := trivial
+"""
+        self.assertEqual(identity.declarations(multiline_end, self.module), {})
+
+        multiline_open_and_indented_decl = """namespace
+  HummblFormalization.Example
+section
+  theorem indented_under_anon_section : True := trivial
+theorem inside_after_multiline_open : True := trivial
+end
+  theorem indented_under_bare_end : True := trivial
+end
+  HummblFormalization.Example
+"""
+        self.assertEqual(
+            identity.declarations(multiline_open_and_indented_decl, self.module),
+            {"inside_after_multiline_open": "theorem inside_after_multiline_open : True"},
+        )
+
+        # Named sections split into segment frames (`section A.B` -> `end B`, `end A`,
+        # or `end A.B`), matching Lean 4.34.1 BuiltinCommand.lean.
+        dotted_sec_partial = """namespace HummblFormalization.Example
+section Alpha.Beta
+theorem inside_ab : True := trivial
+end Beta
+theorem inside_a : True := trivial
+end Alpha
+end HummblFormalization.Example
+"""
+        self.assertEqual(
+            identity.declarations(dotted_sec_partial, self.module),
+            {
+                "inside_ab": "theorem inside_ab : True",
+                "inside_a": "theorem inside_a : True",
+            },
+        )
+
+        dotted_sec_full = """namespace HummblFormalization.Example
+section Alpha.Beta
+theorem inside_sec : True := trivial
+end Alpha.Beta
+end HummblFormalization.Example
+"""
+        self.assertEqual(
+            identity.declarations(dotted_sec_full, self.module),
+            {"inside_sec": "theorem inside_sec : True"},
+        )
+
+        # Indented scope commands fail closed so decoy scopes cannot spoof bindings.
+        indented_decoy = """namespace HummblFormalization.Example
+  namespace Decoy
+theorem claim : True := trivial
+  end Decoy
+  theorem claim : 1 = 1 := rfl
+end HummblFormalization.Example
+"""
+        with self.assertRaises(ValueError):
+            identity.declarations(indented_decoy, self.module)
+
+        # Mismatched, unmatched, or scoped `... in` commands fail closed.
+        for bad in (
+            "namespace HummblFormalization.Example\nend Wrong\n",
+            "end\n",
+            "namespace HummblFormalization.Example in\ntheorem leaked : True := trivial\n",
+            "namespace\n  HummblFormalization.Example\n  in\ntheorem leaked : True := trivial\n",
+            "section in\ntheorem leaked : True := trivial\n",
+            "section Alpha.Beta\nend Beta.Alpha\n",
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                identity.declarations(bad, self.module)
+
+    def test_mutual_block_preserves_enclosing_namespace(self):
+        source = """namespace HummblFormalization.Example
+mutual
+def helper1 : Nat := 0
+end
+theorem after_mutual : True := trivial
+end HummblFormalization.Example
+"""
+        self.assertEqual(
+            identity.declarations(source, self.module),
+            {"after_mutual": "theorem after_mutual : True"},
+        )
+
+        # Named `end` cannot close across an unclosed `mutual` frame.
+        bad_mutual = """namespace HummblFormalization.Example
+mutual
+def helper1 : Nat := 0
+end HummblFormalization.Example
+"""
+        with self.assertRaises(ValueError):
+            identity.declarations(bad_mutual, self.module)
+
+    def test_frontier_continuations_frozen_and_theorem_cannot_borrow_where_assign(self):
+        source = """namespace HummblFormalization.Example
+def Frontier.claim : Nat -> Prop
+| 0 => helper
+| n + 1 => Frontier.claim n
+termination_by n => n
+decreasing_by omega
+where
+  helper : Prop := True
+
+theorem proved_with_where : True := by
+  exact aux
+where
+  aux : True := trivial
+end HummblFormalization.Example
+"""
+        decls = identity.declarations(source, self.module)
+        self.assertEqual(
+            decls["Frontier.claim"],
+            "def Frontier.claim : Nat -> Prop\n"
+            "| 0 => helper\n"
+            "| n + 1 => Frontier.claim n\n"
+            "termination_by n => n\n"
+            "decreasing_by omega\n"
+            "where\n"
+            "  helper : Prop := True",
+        )
+        self.assertEqual(decls["proved_with_where"], "theorem proved_with_where : True")
+        # Mutating any column-0 continuation (`|`, `termination_by`, `decreasing_by`, `where`)
+        # behind a Frontier definition changes its digest.
+        for old, new in (
+            ("helper : Prop := True", "helper : Prop := False"),
+            ("| 0 => helper", "| 0 => False"),
+            ("termination_by n => n", "termination_by n => n + 1"),
+            ("decreasing_by omega", "decreasing_by simp"),
+        ):
+            mutated = source.replace(old, new)
+            with self.subTest(change=old):
+                self.assertNotEqual(
+                    identity.digest(self.module, "Frontier.claim", decls["Frontier.claim"]),
+                    identity.digest(
+                        self.module,
+                        "Frontier.claim",
+                        identity.declarations(mutated, self.module)["Frontier.claim"],
+                    ),
+                )
+
+        # Equation-compiler theorem followed by column-0 or indented `where`
+        # must still fail closed rather than borrowing the helper's `:=`.
+        for pattern_with_where in (
+            """namespace HummblFormalization.Example
+theorem eq_zero : (n : Nat) -> n = n
+  | 0 => rfl
+  | _ + 1 => rfl
+where
+  helper : Nat := 0
+end HummblFormalization.Example
+""",
+            """namespace HummblFormalization.Example
+theorem eq_zero : (n : Nat) -> n = n
+  | 0 => rfl
+  | _ + 1 => rfl
+  where
+    helper : Nat := 0
+end HummblFormalization.Example
+""",
+        ):
+            with self.subTest(src=pattern_with_where), self.assertRaises(ValueError):
+                identity.declarations(pattern_with_where, self.module)
+
+    def test_adjacent_primed_identifiers_not_corrupted_as_char_literals(self):
+        source = """namespace HummblFormalization.Example
+theorem primes_and_char (x' y' : Nat) (c : Char := '(') :
+    x' = y' ∧ c = '(' := by
+  sorry
+end HummblFormalization.Example
+"""
+        # Char literal '(' must still be masked so paren depth stays balanced.
+        self.assertEqual(
+            identity.declarations(source, self.module),
+            {"primes_and_char": "theorem primes_and_char (x' y' : Nat) (c : Char := '(') :\n    x' = y' ∧ c = '('"},
+        )
+        # Adjacent primed identifiers with 1 character between them must not be masked
+        # (whereas a genuine char literal such as `'y'` still is).
+        masked = identity.code_mask("theorem eq (x' y' : Nat) : x'=y' := rfl\n")
+        self.assertIn("x'=y'", masked)
+        self.assertIn("(x',y')", identity.code_mask("def p (x' y' : Nat) := (x',y')\n"))
+
+    def test_lean_identifier_boundaries_with_question_bang_and_subscripts(self):
+        source = """namespace HummblFormalization.Example
+namespace Inner?
+theorem nested_in_question_ns : True := trivial
+end Inner?
+
+section Step₁!
+theorem lookup?_eq (end? let? have! : Nat) :
+  end? = end? ∧ let? = let? ∧ have! = have! := by
+  exact ⟨rfl, rfl, rfl⟩
+end Step₁!
+end HummblFormalization.Example
+"""
+        decls = identity.declarations(source, self.module)
+        self.assertEqual(set(decls), {"lookup?_eq"})
+        self.assertEqual(
+            decls["lookup?_eq"],
+            "theorem lookup?_eq (end? let? have! : Nat) :\n"
+            "  end? = end? ∧ let? = let? ∧ have! = have!",
+        )
+        # Primed identifier immediately after `?` must not be masked as a char literal.
+        self.assertIn("x?'=y?'", identity.code_mask("theorem p (x?' y?' : Nat) : x?'=y?' := rfl\n"))
+        # Genuine indented `end` still fails closed.
+        with self.assertRaises(ValueError):
+            identity.declarations(
+                "namespace HummblFormalization.Example\n  end\nend HummblFormalization.Example\n",
+                self.module,
+            )
+
+    def test_unsupported_declaration_forms_fail_closed(self):
+        # Indented declarations, private/protected/same-line-attribute theorems,
+        # and equation-compiler theorems without a depth-0 := are not extracted.
+        source = """namespace HummblFormalization.Example
+  theorem indented_thm : True := trivial
+private theorem priv_thm : True := trivial
+protected theorem prot_thm : True := trivial
+@[simp] theorem attr_thm : True := trivial
+end HummblFormalization.Example
+"""
+        self.assertEqual(identity.declarations(source, self.module), {})
+
+        pattern_thm = """namespace HummblFormalization.Example
+theorem eq_zero : (n : Nat) -> n = n
+  | 0 => rfl
+  | _ + 1 => rfl
+end HummblFormalization.Example
+"""
+        with self.assertRaises(ValueError):
+            identity.declarations(pattern_thm, self.module)
+
 
 class AdmissionTests(unittest.TestCase):
     def run_admission(self, *args):
