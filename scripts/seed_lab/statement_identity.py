@@ -53,13 +53,16 @@ def code_mask(src: str, *, hide_literals: bool = True) -> str:
     return "".join(parts)
 
 
-def declarations(src: str, module: str) -> dict[str, str]:
+def declarations(src: str, module: str, *, namespace: str | None = None) -> dict[str, str]:
     """Read complete theorem signatures and Frontier definitions in the module namespace."""
     code = code_mask(src)
-    parts = module.removesuffix(".lean").split("/")
-    if parts[-1].startswith("Base120_"):
-        parts[-1:] = parts[-1].split("_", 1)
-    expected_namespace = ".".join(parts)
+    if namespace is not None:
+        expected_namespace = namespace
+    else:
+        parts = module.removesuffix(".lean").split("/")
+        if parts[-1].startswith("Base120_"):
+            parts[-1:] = parts[-1].split("_", 1)
+        expected_namespace = ".".join(parts)
     starts = [m.start() for m in COMMAND.finditer(code)] + [len(code)]
     scopes: list[str] = []
     result = {}

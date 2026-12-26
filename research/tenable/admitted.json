@@ -1,0 +1,264 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Tenable.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "tenable.rw-all-complete",
+      "kind": "theorem",
+      "name": "RittelWebber.all_complete",
+      "text": "theorem RittelWebber.all_complete : ∀ r : RittelWebber, r ∈ RittelWebber.all",
+      "sha256": "54b004f6746f638562d55fdf514050d54010aea100759757aefe8abdafdb3422",
+      "bibliography_claim_id": "tenable.rw-all-complete",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.rw-all-length",
+      "kind": "theorem",
+      "name": "RittelWebber.all_length",
+      "text": "theorem RittelWebber.all_length : RittelWebber.all.length = 10",
+      "sha256": "3f86d424ea6ecda7b52f299c8914ec05c3cd068725ed1d1c58f6905e46552baa",
+      "bibliography_claim_id": "tenable.rw-all-length",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.held-under-of-iff",
+      "kind": "theorem",
+      "name": "heldUnderOf_iff",
+      "text": "theorem heldUnderOf_iff (exhibits : List RittelWebber) (Ps : List Perspective) :\n    heldUnderOf exhibits Ps = true ↔ HeldUnder exhibits Ps",
+      "sha256": "75b251ef6155dae0c8c6fab89e0f07c9f371b1f9abad4f9f5e7242b111a95983",
+      "bibliography_claim_id": "tenable.held-under-of-iff",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.tenable-of-iff",
+      "kind": "theorem",
+      "name": "tenableOf_iff",
+      "text": "theorem tenableOf_iff (Ps : List Perspective) :\n    tenableOf Ps = true ↔ Tenable Ps",
+      "sha256": "518a8d53bf7c6798d3a0d18992dfb3dbd27b042b454b76434a475d4caafae11a",
+      "bibliography_claim_id": "tenable.tenable-of-iff",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.empty-untenable",
+      "kind": "theorem",
+      "name": "empty_untenable",
+      "text": "theorem empty_untenable : ¬ Tenable []",
+      "sha256": "7206cfa399f898f141c2d1d8cd99078662c3f5c507d8b65ddecf023ad0647e76",
+      "bibliography_claim_id": "tenable.empty-untenable",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.held-under-mono-exhibits",
+      "kind": "theorem",
+      "name": "heldUnder_mono_exhibits",
+      "text": "theorem heldUnder_mono_exhibits {ex₁ ex₂ : List RittelWebber}\n    (Ps : List Perspective)\n    (hsub : ∀ r, r ∈ ex₂ → r ∈ ex₁) (h : HeldUnder ex₁ Ps) :\n    HeldUnder ex₂ Ps",
+      "sha256": "7da8eac6bd20741e9677d985e237ae48b72d8856690e8433aaa179484a1574cc",
+      "bibliography_claim_id": "tenable.held-under-mono-exhibits",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.held-under-mono-perspectives",
+      "kind": "theorem",
+      "name": "heldUnder_mono_perspectives",
+      "text": "theorem heldUnder_mono_perspectives (exhibits : List RittelWebber)\n    {Ps Qs : List Perspective}\n    (hsub : ∀ p, p ∈ Ps → p ∈ Qs) (h : HeldUnder exhibits Ps) :\n    HeldUnder exhibits Qs",
+      "sha256": "a5562bd2221a42a85431d4f1addb8c8bae5f6a376e4f60fb3b8a454771f6539d",
+      "bibliography_claim_id": "tenable.held-under-mono-perspectives",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.halves-partition",
+      "kind": "theorem",
+      "name": "halves_partition",
+      "text": "theorem halves_partition : firstFive ++ lastFive = RittelWebber.all",
+      "sha256": "4eb5e21e844e158e5840840b81ad8dcb5e2e4458dadef636f531cfbf3199ddb4",
+      "bibliography_claim_id": "tenable.halves-partition",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.alpha-gap",
+      "kind": "theorem",
+      "name": "alpha_gap",
+      "text": "theorem alpha_gap : alpha.covers RittelWebber.plannerLiable = false",
+      "sha256": "27ecb4235f6ad622a3440ad21dec3e2f9400b647a0ad987358b6a9090a129029",
+      "bibliography_claim_id": "tenable.alpha-gap",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.beta-gap",
+      "kind": "theorem",
+      "name": "beta_gap",
+      "text": "theorem beta_gap : beta.covers RittelWebber.noDefinitiveFormulation = false",
+      "sha256": "8ad93d84617316a28a97f2a3f250105ae85d28b203cea895aa0a015dd908c6a5",
+      "bibliography_claim_id": "tenable.beta-gap",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.alpha-untenable",
+      "kind": "theorem",
+      "name": "alpha_untenable",
+      "text": "theorem alpha_untenable : ¬ Tenable [alpha]",
+      "sha256": "b8ef752960362270676a7dad509fc2c3cb53b489b8e17c0249f2f351a1a85f96",
+      "bibliography_claim_id": "tenable.alpha-untenable",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.beta-untenable",
+      "kind": "theorem",
+      "name": "beta_untenable",
+      "text": "theorem beta_untenable : ¬ Tenable [beta]",
+      "sha256": "d14532f468af9467c957ee1e91967a4d0491bd69d38aae6322f3bc8b53ec93e9",
+      "bibliography_claim_id": "tenable.beta-untenable",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.pair-tenable",
+      "kind": "theorem",
+      "name": "pair_tenable",
+      "text": "theorem pair_tenable : Tenable [alpha, beta]",
+      "sha256": "90f0cabfe3484286f3fbc3ef4b0dce73f22f0d8bcde4fed2df9d7a8c6b3c6b8e",
+      "bibliography_claim_id": "tenable.pair-tenable",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.pair-no-singleton",
+      "kind": "theorem",
+      "name": "pair_no_singleton",
+      "text": "theorem pair_no_singleton : ∀ q ∈ [alpha, beta], ¬ Tenable [q]",
+      "sha256": "26a56174cf1637fe92747b40c29db37a8158f27ab3a1effc5956b86cf626026f",
+      "bibliography_claim_id": "tenable.pair-no-singleton",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.pair-bullseye",
+      "kind": "theorem",
+      "name": "pair_bullseye",
+      "text": "theorem pair_bullseye : Bullseye [alpha, beta]",
+      "sha256": "8c7519d7563f09333423b79fb9285558fbac3a7d1cf90809e50f9524b219af3f",
+      "bibliography_claim_id": "tenable.pair-bullseye",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.bullseye-ne-singleton",
+      "kind": "theorem",
+      "name": "bullseye_ne_singleton",
+      "text": "theorem bullseye_ne_singleton (p : Perspective) : ¬ Bullseye [p]",
+      "sha256": "ec3752e35b72a1d6211788e1432e1caf8542162f2911dc39567a49896306629e",
+      "bibliography_claim_id": "tenable.bullseye-ne-singleton",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.bullseye-small",
+      "kind": "theorem",
+      "name": "bullseye_small",
+      "text": "theorem bullseye_small :\n    ∃ Ps : List Perspective, Bullseye Ps ∧ Ps.length = 2",
+      "sha256": "19c2273229896dfdb946a1ab2df9c2366e3334ee3dbc5a47b6401cb500861ab0",
+      "bibliography_claim_id": "tenable.bullseye-small",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "tenable.witness-inhabited",
+      "kind": "theorem",
+      "name": "witness_inhabited",
+      "text": "theorem witness_inhabited : Nonempty TenAbleWitness",
+      "sha256": "6b9bdd3f1562a7ce8dfd7797c18237a79d0e3e925489e7c9eb7a94a16b23c143",
+      "bibliography_claim_id": "tenable.witness-inhabited",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
