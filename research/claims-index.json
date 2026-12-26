@@ -2055,8 +2055,12 @@
       "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (deprecated_is_terminal)"
     },
     "p27.valid-promotion-step-one": {
-      "text": "Every legal single-step transition increases canonRank by exactly 1.",
+      "text": "Every legal single-step transition to a non-deprecated level increases canonRank by exactly 1.",
       "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (validPromotion_step_one)"
+    },
+    "p27.deprecation-allowed-from-any-level": {
+      "text": "Deprecation is a legal single-step transition from every non-deprecated canon level.",
+      "source": "HummblFormalization/DoctrineAmendmentExhibit.lean (deprecation_allowed_from_any_level)"
     },
     "p27.skip-promotion-rejected": {
       "text": "Concrete skip-promotions (draft->canonical, draft->validated, reviewed->adopted) are rejected by isValidStep.",
