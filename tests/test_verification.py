@@ -381,6 +381,35 @@ end HummblFormalization.Example
         self.assertIn("x'=y'", masked)
         self.assertIn("(x',y')", identity.code_mask("def p (x' y' : Nat) := (x',y')\n"))
 
+    def test_lean_identifier_boundaries_with_question_bang_and_subscripts(self):
+        source = """namespace HummblFormalization.Example
+namespace Inner?
+theorem nested_in_question_ns : True := trivial
+end Inner?
+
+section Step₁!
+theorem lookup?_eq (end? let? have! : Nat) :
+  end? = end? ∧ let? = let? ∧ have! = have! := by
+  exact ⟨rfl, rfl, rfl⟩
+end Step₁!
+end HummblFormalization.Example
+"""
+        decls = identity.declarations(source, self.module)
+        self.assertEqual(set(decls), {"lookup?_eq"})
+        self.assertEqual(
+            decls["lookup?_eq"],
+            "theorem lookup?_eq (end? let? have! : Nat) :\n"
+            "  end? = end? ∧ let? = let? ∧ have! = have!",
+        )
+        # Primed identifier immediately after `?` must not be masked as a char literal.
+        self.assertIn("x?'=y?'", identity.code_mask("theorem p (x?' y?' : Nat) : x?'=y?' := rfl\n"))
+        # Genuine indented `end` still fails closed.
+        with self.assertRaises(ValueError):
+            identity.declarations(
+                "namespace HummblFormalization.Example\n  end\nend HummblFormalization.Example\n",
+                self.module,
+            )
+
     def test_unsupported_declaration_forms_fail_closed(self):
         # Indented declarations, private/protected/same-line-attribute theorems,
         # and equation-compiler theorems without a depth-0 := are not extracted.

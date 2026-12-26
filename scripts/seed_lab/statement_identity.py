@@ -5,30 +5,33 @@ import hashlib
 import re
 
 VERSION = "statement-identity.v0.2"
+# Lean 4 identifier continuation characters (Lean.isIdRest): letters/digits/_,
+# prime ('), ?, !, and common Unicode subscript letters/digits.
+_ID_REST = r"\w'?!\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a"
 LEXEME = re.compile(
-    r'''--|/-|(?<!\w)r(?P<hashes>#*)"|!"|"(?:\\.|[^"\\])*"|(?<![\w'])'(?:\\.|[^'\\\n])'|«[^»]*»|`\(''',
+    rf'''--|/-|(?<![{_ID_REST}])r(?P<hashes>#*)"|!"|"(?:\\.|[^"\\])*"|(?<![{_ID_REST}])'(?:\\.|[^'\\\n])'|«[^»]*»|`\(''',
     re.S,
 )
 _QUOT_SCAN = re.compile(
-    r'''--|/-|(?<!\w)r(?P<hashes>#*)"|!"|"(?:\\.|[^"\\])*"|(?<![\w'])'(?:\\.|[^'\\\n])'|«[^»]*»|[()]''',
+    rf'''--|/-|(?<![{_ID_REST}])r(?P<hashes>#*)"|!"|"(?:\\.|[^"\\])*"|(?<![{_ID_REST}])'(?:\\.|[^'\\\n])'|«[^»]*»|[()]''',
     re.S,
 )
 _INTERP_EXPR_SCAN = re.compile(
-    r'''--|/-|(?<!\w)r(?P<hashes>#*)"|!"|"(?:\\.|[^"\\])*"|(?<![\w'])'(?:\\.|[^'\\\n])'|«[^»]*»|[{}]''',
+    rf'''--|/-|(?<![{_ID_REST}])r(?P<hashes>#*)"|!"|"(?:\\.|[^"\\])*"|(?<![{_ID_REST}])'(?:\\.|[^'\\\n])'|«[^»]*»|[{{}}]''',
     re.S,
 )
 COMMENT_EDGE = re.compile(r"/-|-/")
 COMMAND = re.compile(r"^(?=\S)", re.M)
-DECL = re.compile(r"(theorem|def)\s+([\w.']+)")
+DECL = re.compile(rf"(theorem|def)\s+([{_ID_REST}.]+)")
 _BINDING_SCAN = re.compile(
-    r":=|(?<![\w.'])let(?![\w.'])|(?<![\w.'])have(?![\w.'])|(?<![\w.'])where(?![\w.'])|[([{⦃⟨)\]}⦄⟩]"
+    rf":=|(?<![{_ID_REST}.])let(?![{_ID_REST}.])|(?<![{_ID_REST}.])have(?![{_ID_REST}.])|(?<![{_ID_REST}.])where(?![{_ID_REST}.])|[([{{⦃⟨)\]}}⦄⟩]"
 )
 _INDENTED_SCOPE = re.compile(
-    r"^[ \t]+(?:namespace|section|noncomputable[ \t]+section|mutual|end)(?![\w'.])",
+    rf"^[ \t]+(?:namespace|section|noncomputable[ \t]+section|mutual|end)(?![{_ID_REST}.])",
     re.M,
 )
 _DEF_CONTINUATIONS = frozenset({"where", "termination_by", "decreasing_by"})
-_SCOPE_IDENT = re.compile(r"^[^\W\d][\w']*(?:\.[^\W\d][\w']*)*$")
+_SCOPE_IDENT = re.compile(rf"^[^\W\d][{_ID_REST}]*(?:\.[^\W\d][{_ID_REST}]*)*$")
 _NON_SCOPE_IDENT = frozenset(
     {
         "in",
