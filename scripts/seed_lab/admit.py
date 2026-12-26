@@ -236,6 +236,8 @@ CORE_MANIFESTS = [
         "admitted": ROOT / "research" / "semantics-sy7" / "admitted.json",
         "schema": SCHEMA,
         "module": "HummblFormalization/Base120/Semantics/SY7.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "Base120" / "Semantics" / "IN8.lean",
         "admitted": ROOT / "research" / "semantics-in8" / "admitted.json",
         "schema": SCHEMA,
