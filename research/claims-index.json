@@ -2014,6 +2014,138 @@
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     },
+    "k9.admit-mutation-iff": {
+      "text": "K9 admission returns true iff hasRollback is true or both irreversible and riskAccepted are true.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (admitMutation_true_iff)"
+    },
+    "k9.blocked-without-rollback-or-risk": {
+      "text": "Any durable-state mutation with hasRollback = false and riskAccepted = false is denied by admitMutation.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (mutation_blocked_without_rollback_or_risk_acceptance)"
+    },
+    "k9.irreversible-without-risk-blocked": {
+      "text": "Concrete K9 witness: an irreversible mutation without riskAccepted is denied.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (irreversible_without_risk_acceptance_blocked)"
+    },
+    "k9.rollback-admits": {
+      "text": "Any mutation declaring hasRollback = true is admitted by admitMutation.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (rollback_path_admits)"
+    },
+    "k9.irreversible-risk-accepted-admits": {
+      "text": "Concrete K9 witness: an irreversible mutation with explicit riskAccepted = true is admitted.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (explicit_irreversible_risk_accepted_admits)"
+    },
+    "k10.can-recover-iff": {
+      "text": "K10 canRecover holds iff rootCauseVerified, evidenceCollected, and operatorApproved are all true.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (canRecover_true_iff)"
+    },
+    "k10.blocked-without-root-cause": {
+      "text": "A recovery attempt with rootCauseVerified = false leaves a halted or quarantined service unchanged.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (recovery_blocked_without_root_cause)"
+    },
+    "k10.blocked-without-evidence": {
+      "text": "A recovery attempt with evidenceCollected = false leaves a halted or quarantined service unchanged.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (recovery_blocked_without_evidence)"
+    },
+    "k10.blocked-without-operator": {
+      "text": "A recovery attempt with operatorApproved = false leaves a halted or quarantined service unchanged.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (recovery_blocked_without_operator)"
+    },
+    "k10.valid-recovery-restores": {
+      "text": "A recovery packet satisfying all three K10 checks transitions any service state to operational.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (valid_recovery_restores_operational)"
+    },
+    "k10.halted-locked-without-valid-recovery": {
+      "text": "Starting from halted or quarantined, no command trace lacking a fully-verified recovery packet can reach operational.",
+      "source": "HummblFormalization/RollbackRecoveryExhibit.lean (halted_stays_nonoperational_without_valid_recovery)"
+    },
+    "d6.effects-active-iff": {
+      "text": "Decision effects are active iff DecisionStatus is active or upheld.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (effectsActive_only_when_active_or_upheld)"
+    },
+    "d6.pending-blocks-effects": {
+      "text": "A decision initialized in pendingReview has effectsActive = false.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (pending_decision_blocks_effects)"
+    },
+    "d6.bare-flag-rejected": {
+      "text": "Submitting a contestation with hasEvidence = false leaves any decision status unchanged.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (bare_flag_rejected)"
+    },
+    "d6.evidenced-contestation-suspends": {
+      "text": "Contesting an active decision with hasEvidence = true transitions it to suspended and disables effects.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (evidenced_contestation_suspends)"
+    },
+    "d6.unapproved-cannot-activate": {
+      "text": "Without humanApprove, a pendingReview decision never reaches an effect-active state across any command trace.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (unapproved_cannot_activate)"
+    },
+    "d6.suspended-blocks-until-resolution": {
+      "text": "While suspended, no command trace lacking human resolution (resolveUphold or resolveOverturn) can re-enable effects.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (suspended_blocks_effects_until_human_resolution)"
+    },
+    "d6.overturned-terminal": {
+      "text": "Once overturned by human review, effects remain permanently disabled across every subsequent command trace.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (overturned_is_terminal)"
+    },
+    "d6.within-deadline-iff": {
+      "text": "withinDeadline limit elapsed = true holds iff elapsed <= limit.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (withinDeadline_true_iff)"
+    },
+    "d6.deadline-monotone": {
+      "text": "For t1 <= t2, if t2 is within the statutory deadline limit then t1 is also within deadline.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (deadline_monotone)"
+    },
+    "d6.expired-stays-expired": {
+      "text": "For t1 <= t2, once t1 exceeds the statutory deadline limit, t2 also remains expired.",
+      "source": "HummblFormalization/ContestabilityGateExhibit.lean (expired_stays_expired)"
+    },
+    "k3.adjust-trust-nonincreasing": {
+      "text": "Every violation-driven adjustTrust step keeps trust tierRank at or below its prior rank.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (adjustTrust_monotone_nonincreasing)"
+    },
+    "k3.critical-revokes": {
+      "text": "Any critical compliance violation immediately sets any TrustTier to revoked.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (adjustTrust_critical_revokes)"
+    },
+    "k3.revoked-absorbing": {
+      "text": "Once revoked, any further violation adjustment keeps TrustTier at revoked.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (adjustTrust_revoked_absorbing)"
+    },
+    "k3.apply-violations-nonincreasing": {
+      "text": "Across any finite violation sequence, trust tierRank never increases.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (applyViolations_nonincreasing)"
+    },
+    "k3.apply-violations-revoked-absorbing": {
+      "text": "Starting from revoked, any finite violation sequence ends at revoked.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (applyViolations_revoked_absorbing)"
+    },
+    "k3.apply-violations-critical-revokes": {
+      "text": "Any finite violation sequence containing a critical violation ends at revoked.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (applyViolations_with_critical_revokes)"
+    },
+    "k6.sweep-mem-iff": {
+      "text": "A grant belongs to sweepExpired now grants iff it belongs to grants and satisfies grantActiveAt now.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (sweepExpired_mem_iff)"
+    },
+    "k6.sweep-removes-expired": {
+      "text": "Every grant surviving sweepExpired now has revoked = false and now < expiresAt.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (sweepExpired_removes_all_expired)"
+    },
+    "k6.sweep-preserves-active": {
+      "text": "Every unrevoked grant in grants with now < expiresAt is preserved by sweepExpired now.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (sweepExpired_preserves_active)"
+    },
+    "k6.sweep-idempotent": {
+      "text": "Running sweepExpired now twice yields the exact same surviving grant list as running it once.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (sweepExpired_idempotent)"
+    },
+    "k6.sweep-monotone-time": {
+      "text": "For t1 <= t2, every grant surviving sweepExpired t2 also survives sweepExpired t1.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (sweepExpired_monotone_time)"
+    },
+    "k6.sweep-length-le": {
+      "text": "sweepExpired never increases the number of authority grants.",
+      "source": "HummblFormalization/TrustSweepExhibit.lean (sweepExpired_length_le)"
+    },
     "base120.sy7.step-false-true": {
       "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
