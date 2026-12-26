@@ -30,7 +30,9 @@
       "text": "theorem validPromotion_step_one (cur target : CanonLevel)\n    (ht : target ≠ .deprecated)\n    (h : isValidStep cur target = true) :\n    canonRank target = canonRank cur + 1",
       "sha256": "9166491d058f89faf091f710c86af44854aa34a9749bd46ea0f305fe4749615c",
       "bibliography_claim_id": "p27.valid-promotion-step-one",
-      "axioms": [],
+      "axioms": [
+        "propext"
+      ],
       "formal_result": "proved",
       "evidence_tier": "mechanically_verified",
       "claim_nature": "theory"
@@ -55,7 +57,6 @@
       "sha256": "17b4b31501c261db889cd2f9e6f02bc70d2d544cc5126ab9ab2f9b73a6024041",
       "bibliography_claim_id": "p27.promote-never-demotes",
       "axioms": [
-        "Quot.sound",
         "propext"
       ],
       "formal_result": "proved",
