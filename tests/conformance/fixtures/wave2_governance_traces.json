@@ -1,0 +1,742 @@
+{
+  "schema": "hummbl.lean-conformance-traces.v0.1",
+  "reference_repo": "hummbl-io/hummbl-formalization",
+  "lean_toolchain": "leanprover/lean4:v4.34.1",
+  "emitter": "tests/conformance/emit_wave2_traces.lean",
+  "modules": [
+    "HummblFormalization.DelegationExhibit",
+    "HummblFormalization.CapabilityLatticeExhibit",
+    "HummblFormalization.GovernanceGateExhibit"
+  ],
+  "module_sha256": {
+    "HummblFormalization/DelegationExhibit.lean": "9ac90db69c559530fed2dff889265f78fdf09cda1572ef4698654f1926c45f57",
+    "HummblFormalization/CapabilityLatticeExhibit.lean": "461c61f864da7bba1e982403ccb7ae7508e5869445a93297c0dba16c17dd0616",
+    "HummblFormalization/GovernanceGateExhibit.lean": "bafecd167105a510eba8acb340349851f4054e8940105251444c5bdd64629660"
+  },
+  "epistemic_scope": "Deterministic reference traces generated directly by executing Lean 4.34.1 over the admitted DelegationExhibit, CapabilityLatticeExhibit, and GovernanceGateExhibit definitions. Passing downstream runtime conformance tests establishes agreement on tested cases, not proof of runtime equivalence. Spec-to-runtime deltas listed below were identified by manual comparison.",
+  "manual_comparison_deltas": [
+    {
+      "id": "delegation_crypto_and_expiry_external",
+      "module": "DelegationExhibit vs hummbl_governance.delegation",
+      "summary": "DelegationExhibit evaluates scope intersection, revocation flags, and killSwitch dominance over abstract Scope functions, leaving HMAC/Ed25519 signature verification, wall-clock TTL expiry, and grantor-to-grantee chain connectedness as external preconditions."
+    },
+    {
+      "id": "capability_fence_empty_default",
+      "module": "CapabilityLatticeExhibit vs hummbl_governance.CapabilityFence",
+      "summary": "CapabilityLatticeExhibit.emptyCap is strictly default-deny, whereas bare Python CapabilityFence() defaults to allow_all_if_empty=True for backward compatibility (default-deny requires allow_all_if_empty=False or from_delegation_token())."
+    },
+    {
+      "id": "governance_gate_supersession_and_signing",
+      "module": "GovernanceGateExhibit vs agents:scripts/check_bus_review_gate.py",
+      "summary": "GovernanceGateExhibit models permanent per-head blocking signals (veto/changes/hold), exact-head binding, seat deduplication, and cross-lineage accepts. The fleet Python gate additionally supports per-reviewer verdict supersession on the same head, Ed25519 signature verification, UNVERIFIED disclosed-reviewer exceptions, and unknown-author disjoint-pair fallback."
+    }
+  ],
+  "delegation": {
+    "cases": [
+      {
+        "id": "del_two_hop_blocks_escalation",
+        "description": "Second delegate requesting fullScope cannot escalate past readAndEdit root",
+        "kill_switch": false,
+        "root_depth": 2,
+        "root_scope_name": "readAndEdit",
+        "root_scope": {
+          "read": true,
+          "edit": true,
+          "merge": false,
+          "forcePush": false
+        },
+        "chain": [
+          {
+            "grantor": 0,
+            "grantee": 1,
+            "depth": 1,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": true,
+              "merge": false,
+              "forcePush": false
+            }
+          },
+          {
+            "grantor": 1,
+            "grantee": 2,
+            "depth": 0,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": true,
+              "merge": true,
+              "forcePush": true
+            }
+          }
+        ],
+        "valid_depth": true,
+        "authorized": {
+          "read": true,
+          "edit": true,
+          "merge": false,
+          "forcePush": false
+        }
+      },
+      {
+        "id": "del_revoked_intermediate_zeros_all",
+        "description": "Revoking intermediate hop collapses effective scope to emptyScope",
+        "kill_switch": false,
+        "root_depth": 2,
+        "root_scope_name": "readAndEdit",
+        "root_scope": {
+          "read": true,
+          "edit": true,
+          "merge": false,
+          "forcePush": false
+        },
+        "chain": [
+          {
+            "grantor": 0,
+            "grantee": 1,
+            "depth": 1,
+            "revoked": true,
+            "requested": {
+              "read": true,
+              "edit": true,
+              "merge": false,
+              "forcePush": false
+            }
+          },
+          {
+            "grantor": 1,
+            "grantee": 2,
+            "depth": 0,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": true,
+              "merge": true,
+              "forcePush": true
+            }
+          }
+        ],
+        "valid_depth": true,
+        "authorized": {
+          "read": false,
+          "edit": false,
+          "merge": false,
+          "forcePush": false
+        }
+      },
+      {
+        "id": "del_kill_switch_dominates_full_scope",
+        "description": "Engaged killSwitch denies every action even under fullScope with empty chain",
+        "kill_switch": true,
+        "root_depth": 3,
+        "root_scope_name": "fullScope",
+        "root_scope": {
+          "read": true,
+          "edit": true,
+          "merge": true,
+          "forcePush": true
+        },
+        "chain": [],
+        "valid_depth": true,
+        "authorized": {
+          "read": false,
+          "edit": false,
+          "merge": false,
+          "forcePush": false
+        }
+      },
+      {
+        "id": "del_three_hop_strict_attenuation",
+        "description": "Multi-hop chain narrows fullScope -> readAndEdit -> readOnly",
+        "kill_switch": false,
+        "root_depth": 3,
+        "root_scope_name": "fullScope",
+        "root_scope": {
+          "read": true,
+          "edit": true,
+          "merge": true,
+          "forcePush": true
+        },
+        "chain": [
+          {
+            "grantor": 0,
+            "grantee": 1,
+            "depth": 2,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": true,
+              "merge": false,
+              "forcePush": false
+            }
+          },
+          {
+            "grantor": 1,
+            "grantee": 2,
+            "depth": 1,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": false,
+              "merge": false,
+              "forcePush": false
+            }
+          },
+          {
+            "grantor": 2,
+            "grantee": 3,
+            "depth": 0,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": true,
+              "merge": true,
+              "forcePush": true
+            }
+          }
+        ],
+        "valid_depth": true,
+        "authorized": {
+          "read": true,
+          "edit": false,
+          "merge": false,
+          "forcePush": false
+        }
+      },
+      {
+        "id": "del_zero_depth_rejects_nonempty_chain",
+        "description": "Non-empty chain violates ValidDepthChain 0",
+        "kill_switch": false,
+        "root_depth": 0,
+        "root_scope_name": "readAndEdit",
+        "root_scope": {
+          "read": true,
+          "edit": true,
+          "merge": false,
+          "forcePush": false
+        },
+        "chain": [
+          {
+            "grantor": 0,
+            "grantee": 1,
+            "depth": 0,
+            "revoked": false,
+            "requested": {
+              "read": true,
+              "edit": false,
+              "merge": false,
+              "forcePush": false
+            }
+          }
+        ],
+        "valid_depth": false,
+        "authorized": {
+          "read": true,
+          "edit": false,
+          "merge": false,
+          "forcePush": false
+        }
+      }
+    ]
+  },
+  "capability_lattice": {
+    "universe": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "traces": [
+      {
+        "id": "cap_empty_default_deny_and_safe_grant_sod",
+        "description": "Empty set denies all; safeGrant permits cap 1, blocks conflicting cap 2, permits cap 3",
+        "initial": [],
+        "initial_has_cap": {
+          "0": false,
+          "1": false,
+          "2": false,
+          "3": false,
+          "4": false
+        },
+        "final_has_cap": {
+          "0": false,
+          "1": true,
+          "2": false,
+          "3": true,
+          "4": false
+        },
+        "steps": [
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 2,
+              "target": 1
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": false,
+              "3": false,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 2,
+              "target": 2
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": false,
+              "3": false,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 2,
+              "target": 3
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": false,
+              "3": true,
+              "4": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cap_revoke_unblocks_sod_partner",
+        "description": "Revoking cap 1 removes all duplicates without affecting cap 3 and permits safeGrant of cap 2",
+        "initial": [
+          1,
+          3,
+          1
+        ],
+        "initial_has_cap": {
+          "0": false,
+          "1": true,
+          "2": false,
+          "3": true,
+          "4": false
+        },
+        "final_has_cap": {
+          "0": false,
+          "1": false,
+          "2": true,
+          "3": true,
+          "4": false
+        },
+        "steps": [
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 2,
+              "target": 2
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": false,
+              "3": true,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "revoke",
+              "cap": 1
+            },
+            "has_cap": {
+              "0": false,
+              "1": false,
+              "2": false,
+              "3": true,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 2,
+              "target": 2
+            },
+            "has_cap": {
+              "0": false,
+              "1": false,
+              "2": true,
+              "3": true,
+              "4": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cap_inter_attenuates_union_aggregates",
+        "description": "Intersection attenuates to shared capabilities; union restores added capabilities",
+        "initial": [
+          0,
+          1,
+          2
+        ],
+        "initial_has_cap": {
+          "0": true,
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": false
+        },
+        "final_has_cap": {
+          "0": false,
+          "1": true,
+          "2": false,
+          "3": true,
+          "4": false
+        },
+        "steps": [
+          {
+            "op": {
+              "kind": "inter",
+              "mask": [
+                1,
+                2,
+                4
+              ]
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": true,
+              "3": false,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "union",
+              "extra": [
+                3
+              ]
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": true,
+              "3": true,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "revoke",
+              "cap": 2
+            },
+            "has_cap": {
+              "0": false,
+              "1": true,
+              "2": false,
+              "3": true,
+              "4": false
+            }
+          }
+        ]
+      },
+      {
+        "id": "cap_self_conflict_safe_grant_blocked",
+        "description": "Self-conflicting SoD pair (a = b = 1) blocks granting 1 even from emptyCap",
+        "initial": [],
+        "initial_has_cap": {
+          "0": false,
+          "1": false,
+          "2": false,
+          "3": false,
+          "4": false
+        },
+        "final_has_cap": {
+          "0": false,
+          "1": false,
+          "2": true,
+          "3": false,
+          "4": false
+        },
+        "steps": [
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 1,
+              "target": 1
+            },
+            "has_cap": {
+              "0": false,
+              "1": false,
+              "2": false,
+              "3": false,
+              "4": false
+            }
+          },
+          {
+            "op": {
+              "kind": "safeGrant",
+              "sod_a": 1,
+              "sod_b": 1,
+              "target": 2
+            },
+            "has_cap": {
+              "0": false,
+              "1": false,
+              "2": true,
+              "3": false,
+              "4": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "governance_gate": {
+    "cases": [
+      {
+        "id": "gate_two_seat_disjoint_lineage_passes",
+        "description": "Two distinct cross-lineage adopts on head 42 meet quorum 2",
+        "head": 42,
+        "min_quorum": 2,
+        "log": [
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 3,
+            "author_lineage": 1,
+            "reviewer_lineage": 3,
+            "verdict": "adopt"
+          }
+        ],
+        "per_receipt_valid_accept": [
+          true,
+          true
+        ],
+        "accept_seats": [
+          2,
+          3
+        ],
+        "accept_count": 2,
+        "has_blocking": false,
+        "merge_authorized": true
+      },
+      {
+        "id": "gate_veto_revokes_quorum",
+        "description": "Appending a veto on head 42 revokes merge authorization",
+        "head": 42,
+        "min_quorum": 2,
+        "log": [
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 3,
+            "author_lineage": 1,
+            "reviewer_lineage": 3,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 4,
+            "author_lineage": 1,
+            "reviewer_lineage": 4,
+            "verdict": "veto"
+          }
+        ],
+        "per_receipt_valid_accept": [
+          true,
+          true,
+          false
+        ],
+        "accept_seats": [
+          2,
+          3
+        ],
+        "accept_count": 2,
+        "has_blocking": true,
+        "merge_authorized": false
+      },
+      {
+        "id": "gate_ballot_stuffing_dedup_blocks_quorum2",
+        "description": "Repeated adopts from the same reviewer seat 2 count once and fail quorum 2",
+        "head": 42,
+        "min_quorum": 2,
+        "log": [
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          }
+        ],
+        "per_receipt_valid_accept": [
+          true,
+          true,
+          true
+        ],
+        "accept_seats": [
+          2
+        ],
+        "accept_count": 1,
+        "has_blocking": false,
+        "merge_authorized": false
+      },
+      {
+        "id": "gate_self_review_and_same_lineage_rejected",
+        "description": "Self-review and same-lineage adopts produce zero counted seats",
+        "head": 42,
+        "min_quorum": 1,
+        "log": [
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 1,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 1,
+            "verdict": "adopt"
+          }
+        ],
+        "per_receipt_valid_accept": [
+          false,
+          false
+        ],
+        "accept_seats": [],
+        "accept_count": 0,
+        "has_blocking": false,
+        "merge_authorized": false
+      },
+      {
+        "id": "gate_stale_head_voids_prior_accepts",
+        "description": "Head movement from 42 to 43 invalidates all head-42 accepts",
+        "head": 43,
+        "min_quorum": 1,
+        "log": [
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 3,
+            "author_lineage": 1,
+            "reviewer_lineage": 3,
+            "verdict": "adopt"
+          }
+        ],
+        "per_receipt_valid_accept": [
+          false,
+          false
+        ],
+        "accept_seats": [],
+        "accept_count": 0,
+        "has_blocking": false,
+        "merge_authorized": false
+      },
+      {
+        "id": "gate_changes_and_hold_block_merge",
+        "description": "Both changes and hold on active head block merge even with sufficient accepts",
+        "head": 42,
+        "min_quorum": 1,
+        "log": [
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 2,
+            "author_lineage": 1,
+            "reviewer_lineage": 2,
+            "verdict": "adopt"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 3,
+            "author_lineage": 1,
+            "reviewer_lineage": 3,
+            "verdict": "changes"
+          },
+          {
+            "head": 42,
+            "author_seat": 1,
+            "reviewer_seat": 4,
+            "author_lineage": 1,
+            "reviewer_lineage": 4,
+            "verdict": "hold"
+          }
+        ],
+        "per_receipt_valid_accept": [
+          true,
+          false,
+          false
+        ],
+        "accept_seats": [
+          2
+        ],
+        "accept_count": 1,
+        "has_blocking": true,
+        "merge_authorized": false
+      }
+    ]
+  }
+}
