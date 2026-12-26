@@ -1,0 +1,227 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/SY7.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.sy7.step-false-true",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "step_false_true",
+      "text": "theorem step_false_true (k a b : Nat) : step false k (a, b) true = (a + 1, b)",
+      "sha256": "a80e0d4777dd26ee164741e0064a54780ae5d2aee5835fb2dd62a62346ee9cdb",
+      "bibliography_claim_id": "base120.sy7.step-false-true",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.step-false-false",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "step_false_false",
+      "text": "theorem step_false_false (k a b : Nat) : step false k (a, b) false = (a, b + 1)",
+      "sha256": "0b7987e099c2a5cf2c87a8c4acd1721d588853d073dde39f03c897a4c5eda4b8",
+      "bibliography_claim_id": "base120.sy7.step-false-false",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.constant-returns-counts",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "constant_returns_counts",
+      "text": "theorem constant_returns_counts (k : Nat) (ps : Arrivals) (a b : Nat) :\n    run false k ps (a, b) = (a + (prefCount ps).1, b + (prefCount ps).2)",
+      "sha256": "75c11ed8c65ae2aaf055222ec38472c1959d849b51cdfa04e21528737611a0e3",
+      "bibliography_claim_id": "base120.sy7.constant-returns-counts",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.pref-count-perm",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "prefCount_perm",
+      "text": "theorem prefCount_perm {ps qs : Arrivals} (h : ps.Perm qs) :\n    prefCount ps = prefCount qs",
+      "sha256": "f82896ceeba715cacd7a4f64914dfd4ee56d5e164c18cecb119610223adc83a7",
+      "bibliography_claim_id": "base120.sy7.pref-count-perm",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.constant-returns-order-independent",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "constant_returns_order_independent",
+      "text": "theorem constant_returns_order_independent (k : Nat) {ps qs : Arrivals}\n    (h : ps.Perm qs) (a b : Nat) :\n    run false k ps (a, b) = run false k qs (a, b)",
+      "sha256": "3840b3f38c3938bab0a28afcf8992e22597324e65fae7d000738788fc13ecdc2",
+      "bibliography_claim_id": "base120.sy7.constant-returns-order-independent",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.lock-in-threshold",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "lock_in_threshold",
+      "text": "theorem lock_in_threshold (k : Nat) (hk : 0 < k) (ps : Arrivals) (a b : Nat)\n    (h : b + k ≤ a) :\n    run true k ps (a, b) = (a + ps.length, b)",
+      "sha256": "07be455018bc5254f05ff58cbf5f68903ea2518ed18b5455d6e77678b68d24d2",
+      "bibliography_claim_id": "base120.sy7.lock-in-threshold",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.zero-threshold-no-lock-in",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "zero_threshold_no_lock_in",
+      "text": "theorem zero_threshold_no_lock_in :\n    0 + 0 ≤ 0 ∧ run true 0 [false] (0, 0) = (0, 1) ∧\n      run true 0 [false] (0, 0) ≠ (0 + 1, 0)",
+      "sha256": "184ff9e62899a1baf4e2b3138148fd9bf38604a93794ad57dbc6636d4aff7aed",
+      "bibliography_claim_id": "base120.sy7.zero-threshold-no-lock-in",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.constant-returns-escapes-locked-state",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "constant_returns_escapes_locked_state",
+      "text": "theorem constant_returns_escapes_locked_state :\n    0 + 2 ≤ 2 ∧ run true 2 [false] (2, 0) = (3, 0) ∧\n      run false 2 [false] (2, 0) = (2, 1)",
+      "sha256": "da7e3e2b46a4833a383e637e999f986099d483a21b56cafaa5fa4b1f696b4f48",
+      "bibliography_claim_id": "base120.sy7.constant-returns-escapes-locked-state",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.no-lock-in-below-threshold",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "no_lock_in_below_threshold",
+      "text": "theorem no_lock_in_below_threshold (k a b : Nat) (p : Bool)\n    (hA : a < b + k) (hB : b < a + k) :\n    choose true k a b p = p",
+      "sha256": "8a3758694e6458aa51d2d4a6ac5e96053f91be0b41d52a849ac54635040fafdb",
+      "bibliography_claim_id": "base120.sy7.no-lock-in-below-threshold",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.below-threshold-reversible",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "below_threshold_still_reversible",
+      "text": "theorem below_threshold_still_reversible :\n    run true 2 [false, false] (1, 0) = (1, 2)",
+      "sha256": "90883ce77791d7b6cd9e7e8d8afc711d44b7bda43394e9d42e55bd55de1619da",
+      "bibliography_claim_id": "base120.sy7.below-threshold-reversible",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.threshold-path-dependence",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "threshold_path_dependence",
+      "text": "theorem threshold_path_dependence :\n    orderA.Perm orderB ∧\n      run true 2 orderA (0, 0) = (5, 0) ∧\n      run true 2 orderB (0, 0) = (0, 5)",
+      "sha256": "6b164c6339ff77d06e38ee02dd64c9f9ae494fbd1023106859d28bfe16fc59b2",
+      "bibliography_claim_id": "base120.sy7.threshold-path-dependence",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.constant-returns-same",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "constant_returns_same",
+      "text": "theorem constant_returns_same :\n    run false 2 orderA (0, 0) = (2, 3) ∧ run false 2 orderB (0, 0) = (2, 3)",
+      "sha256": "572d57623be7dc484e89cb290c117e832224632910b85912ef0dfbed42e8f4b7",
+      "bibliography_claim_id": "base120.sy7.constant-returns-same",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy7.locks-into-minority",
+      "parent_ids": [
+        "base120-sy7-defined"
+      ],
+      "kind": "theorem",
+      "name": "locks_into_minority_preference",
+      "text": "theorem locks_into_minority_preference :\n    (prefCount orderA).1 < (prefCount orderA).2 ∧\n      run true 2 orderA (0, 0) = (5, 0)",
+      "sha256": "3ec200c434a3d61e104a53652476d8c0eddaa751f089f52fc609d395aa720ecd",
+      "bibliography_claim_id": "base120.sy7.locks-into-minority",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
