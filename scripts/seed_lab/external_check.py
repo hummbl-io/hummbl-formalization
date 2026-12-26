@@ -154,6 +154,7 @@ MODULES = [
     "HummblFormalization.ContractCompatExhibit",
     "HummblFormalization.GovernanceComposeExhibit",
     "HummblFormalization.CognitiveLedgerExhibit",
+    "HummblFormalization.Base120.Semantics.SY7",
     "HummblFormalization.Base120.Semantics.IN8",
     "HummblFormalization.Base120.Semantics.P15",
 ]

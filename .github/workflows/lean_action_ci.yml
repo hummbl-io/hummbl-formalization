@@ -79,7 +79,7 @@ jobs:
       # Does not compile Mathlib / Ashby–WG. Does not run generate.py.
       # Does not treat lake exe as a proof receipt. Does not run the Wolfram PoC.
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.CognitiveLedgerExhibit HummblFormalization.Base120.Semantics.IN8 HummblFormalization.Base120.Semantics.P15
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.Base120 HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.CognitiveLedgerExhibit HummblFormalization.Base120.Semantics.IN8 HummblFormalization.Base120.Semantics.P15 HummblFormalization.Base120.Semantics.SY7
 
       - name: Test verification gates
         run: python3 -m unittest discover -s tests
@@ -94,6 +94,7 @@ jobs:
           --require-module HummblFormalization.TenableTheory
           --require-module HummblFormalization.AshbyFiniteVariety
           --require-module HummblFormalization.CognitiveLedgerExhibit
+          --require-module HummblFormalization.Base120.Semantics.SY7
           --require-module HummblFormalization.Base120.Semantics.IN8
           --require-module HummblFormalization.Base120.Semantics.P15
 
@@ -182,7 +183,7 @@ jobs:
         run: elan toolchain install "$(cat lean-toolchain)"
 
       - name: Lake build Init-only modules
-        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.CognitiveLedgerExhibit HummblFormalization.Base120.Semantics.IN8 HummblFormalization.Base120.Semantics.P15
+        run: lake build HummblFormalization.SeedLab HummblFormalization.Transformations HummblFormalization.Basic HummblFormalization.FieldCarrier HummblFormalization.CriticalLineExhibit HummblFormalization.TenableTheory HummblFormalization.EpistemicTierExhibit HummblFormalization.ProvenanceLedger HummblFormalization.AuditTrailExhibit HummblFormalization.MonotonePipelineExhibit HummblFormalization.IdempotencyExhibit HummblFormalization.WindowExhibit HummblFormalization.PositionalNumeralExhibit HummblFormalization.AshbyFiniteVariety HummblFormalization.RecursionExhibit HummblFormalization.Base120.PipelineAlgebra HummblFormalization.PerspectiveExhibit HummblFormalization.CompositionExhibit HummblFormalization.DecompositionExhibit HummblFormalization.SystemsExhibit HummblFormalization.TransformationAlgebra HummblFormalization.GovernanceGateExhibit HummblFormalization.DelegationExhibit HummblFormalization.CapabilityLatticeExhibit HummblFormalization.KillSwitchExhibit HummblFormalization.CostGovernorExhibit HummblFormalization.ContractCompatExhibit HummblFormalization.GovernanceComposeExhibit HummblFormalization.CognitiveLedgerExhibit HummblFormalization.Base120.Semantics.IN8 HummblFormalization.Base120.Semantics.P15 HummblFormalization.Base120.Semantics.SY7
 
       # The exporter reads this repository's oleans, so compile its pinned
       # source with this repository's exact Lean toolchain. The helper
@@ -277,6 +278,7 @@ jobs:
           --require-module HummblFormalization.TenableTheory
           --require-module HummblFormalization.AshbyFiniteVariety
           --require-module HummblFormalization.CognitiveLedgerExhibit
+          --require-module HummblFormalization.Base120.Semantics.SY7
           --require-module HummblFormalization.Base120.Semantics.IN8
           --require-module HummblFormalization.Base120.Semantics.P15
 
