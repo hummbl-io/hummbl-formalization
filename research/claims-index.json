@@ -2014,6 +2014,106 @@
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     },
+    "clp.append-preserves-well-ordered": {
+      "text": "Appending an entry whose optional supersedes index points strictly before ledger.length preserves WellOrderedSupersedes.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (append_preserves_wellOrdered)"
+    },
+    "clp.supersedes-strictly-decreasing": {
+      "text": "Under WellOrderedSupersedes, any non-empty transitive supersession path SupersedesReach ledger i j implies j < i.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (supersedesReach_strictly_decreasing)"
+    },
+    "clp.supersedes-acyclic": {
+      "text": "Under WellOrderedSupersedes, no entry i can reach itself via any positive-length supersession chain (belief-DAG acyclicity).",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (supersedes_acyclic)"
+    },
+    "clp.latest-entry-active": {
+      "text": "In any non-empty ledger satisfying WellOrderedSupersedes, the latest entry (ledger.length - 1) satisfies isActive.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (latest_entry_is_active)"
+    },
+    "clp.contesting-preserves-history": {
+      "text": "Appending an entry with supersedes = none and contests = some target leaves all prior entries unchanged, preserves isActive on target, and establishes isDisputed on target.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (contesting_preserves_history_and_marks_disputed)"
+    },
+    "clp.unconstrained-allows-cycle": {
+      "text": "Finite limit witness: the concrete two-entry cyclicLedger violates WellOrderedSupersedes and exhibits a transitive supersession cycle from index 0 back to index 0.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (unconstrained_supersedes_allows_cycle)"
+    },
+    "clp.bitemporal-preserves-index": {
+      "text": "A pair (i, e) belongs to bitemporalSnapshot vTime txTime ledger if and only if entryAt ledger i = some e with e.validTime <= vTime and e.recordedTime <= txTime, preserving original indices without renumbering.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_preserves_index)"
+    },
+    "clp.bitemporal-supersedes-sound": {
+      "text": "If a visible entry at original index i in bitemporalSnapshot vTime txTime ledger has supersedes = some j, then j is superseded and not active in that snapshot even when earlier non-visible entries are filtered out.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_supersedes_sound)"
+    },
+    "clp.bitemporal-append-after-tx": {
+      "text": "Appending an entry recorded after txTime (txTime < e.recordedTime) leaves bitemporalSnapshot vTime txTime (ledger ++ [e]) identically equal to bitemporalSnapshot vTime txTime ledger, even if e is backdated in valid time.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_append_after_tx)"
+    },
+    "clp.bitemporal-append-future-valid": {
+      "text": "Appending an entry with vTime < e.validTime leaves bitemporalSnapshot vTime txTime (ledger ++ [e]) identically equal to bitemporalSnapshot vTime txTime ledger.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_append_future_valid)"
+    },
+    "clp.bitemporal-monotone": {
+      "text": "For v1 <= v2 and tx1 <= tx2, every (i, e) pair in bitemporalSnapshot v1 tx1 ledger also belongs to bitemporalSnapshot v2 tx2 ledger with its original index preserved.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (bitemporalSnapshot_monotone)"
+    },
+    "clp.in-window-backdated-changes-snapshot": {
+      "text": "Finite limit witness: dropping txTime < e.recordedTime allows appending an entry with validTime = 5 <= 10 and recordedTime = 8 <= 10 to change bitemporalSnapshot 10 10 relative to the empty ledger.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (in_window_backdated_append_changes_snapshot)"
+    },
+    "clp.compute-tip-snoc": {
+      "text": "Appending a single entry e to xs updates computeTip hashFn acc by one application of hashFn to the prior tip and e.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (computeTip_snoc)"
+    },
+    "clp.same-tip-same-ledger": {
+      "text": "Under InjectiveHash hashFn and GenesisFresh hashFn genesis, two chronological ledgers with equal computeTip are identically equal.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (same_tip_implies_same_ledger)"
+    },
+    "clp.distinct-ledgers-differ-tip": {
+      "text": "Under InjectiveHash hashFn and GenesisFresh hashFn genesis, any two distinct chronological ledgers yield distinct computeTip hashes.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (distinct_ledgers_differ_at_tip)"
+    },
+    "clp.colliding-hash-same-tip": {
+      "text": "Finite isolated limit witness for InjectiveHash: with genesis = 0 and constant output 1, GenesisFresh holds while InjectiveHash fails, and two distinct single-entry ledgers share the same computeTip.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (colliding_hash_allows_distinct_ledgers_same_tip)"
+    },
+    "clp.nonfresh-genesis-same-tip": {
+      "text": "Finite isolated limit witness for GenesisFresh: fixedGenesisHash satisfies InjectiveHash while violating GenesisFresh [], allowing [] and [genesisAnchorEntry] to share the same computeTip [].",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (nonfresh_genesis_allows_distinct_ledgers_same_tip)"
+    },
+    "clp.save-index-guard-monotone": {
+      "text": "With allowShrink = false, saveIndexGuard never returns a count smaller than existingCount.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (saveIndexGuard_monotone_when_protected)"
+    },
+    "clp.save-index-guard-accepts-growth": {
+      "text": "Whenever existingCount <= candidateCount, saveIndexGuard returns candidateCount regardless of allowShrink.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (saveIndexGuard_accepts_growth)"
+    },
+    "clp.save-index-guard-allows-shrink-opt-in": {
+      "text": "Finite limit witness: with allowShrink = true, saveIndexGuard true 10 3 returns 3 < 10.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (saveIndexGuard_allows_shrink_when_opted_in)"
+    },
+    "clp.merge-stats-comm": {
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): pointwise max merge of RetrievalStats (accessCount and lastAccessed) is commutative.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_comm)"
+    },
+    "clp.merge-stats-assoc": {
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): pointwise max merge of RetrievalStats is associative.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_assoc)"
+    },
+    "clp.merge-stats-idem": {
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): pointwise max merge of RetrievalStats is idempotent.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_idem)"
+    },
+    "clp.merge-stats-preserves-max-access": {
+      "text": "Proposed join-semilattice invariant (not implemented by current copy-then-swap CLP reindex): merging two RetrievalStats snapshots yields an accessCount at least as large as each input's recorded count (preserves the maximum observed count, not the sum of concurrent increments).",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (mergeStats_preserves_max_accessCount)"
+    },
+    "clp.blind-overwrite-loses-higher-access": {
+      "text": "Finite limit witness: replacing live stats (accessCount = 5) with stale rebuilt stats (accessCount = 4) lowers accessCount, whereas the proposed mergeStats retains the higher recorded count 5.",
+      "source": "HummblFormalization/CognitiveLedgerExhibit.lean (blind_overwrite_loses_higher_access_count)"
+    },
     "base120.sy7.step-false-true": {
       "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
