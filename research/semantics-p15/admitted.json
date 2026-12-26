@@ -1,0 +1,219 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/P15.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init",
+    "HummblFormalization.Logic",
+    "HummblFormalization.Logic.MinimalLogic"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.p15.not-derivable-of-countermodel",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "not_derivable_of_countermodel",
+      "text": "theorem not_derivable_of_countermodel {Δ : List Formula} {φ : Formula} {v : Valuation}\n    (hv : Satisfies v Δ) (hφ : eval v φ = false) : ¬ Derivation Δ φ",
+      "sha256": "be1f564b876b6ab341aa4c9d2c9481ee6e374aa3f54223c678e1567d9911a143",
+      "bibliography_claim_id": "base120.p15.not-derivable-of-countermodel",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.load-bearing-of-countermodel",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "loadBearing_of_countermodel",
+      "text": "theorem loadBearing_of_countermodel {Γ : List Formula} {a φ : Formula} {v : Valuation}\n    (hd : Derivation Γ φ) (hv : Satisfies v (without Γ a)) (hφ : eval v φ = false) :\n    LoadBearing Γ a φ",
+      "sha256": "f9cfe52d43cafa26b4ab17b9a1a04f2fa5a38b502064193f6ebe1d0f4ea8b6ea",
+      "bibliography_claim_id": "base120.p15.load-bearing-of-countermodel",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.satisfies-of-without",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "satisfies_of_without",
+      "text": "theorem satisfies_of_without {Γ : List Formula} {a : Formula} {v : Valuation}\n    (hv : Satisfies v (without Γ a)) (ha : eval v a = true) : Satisfies v Γ",
+      "sha256": "ce53aaf0ecea11678fb7dc8dfe1a3244c7272cb9f3800675c86c4e99b8775301",
+      "bibliography_claim_id": "base120.p15.satisfies-of-without",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.countermodel-falsifies-assumption",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "countermodel_falsifies_assumption",
+      "text": "theorem countermodel_falsifies_assumption {Γ : List Formula} {a φ : Formula}\n    {v : Valuation} (hd : Derivation Γ φ) (hv : Satisfies v (without Γ a))\n    (hφ : eval v φ = false) : eval v a = false",
+      "sha256": "3eff8c915714e0f7b180b8ffd37f89777190b53ea0fcdf8146651b080d98f84c",
+      "bibliography_claim_id": "base120.p15.countermodel-falsifies-assumption",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.weakening",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "weakening",
+      "text": "theorem weakening {Γ : List Formula} {φ : Formula} (h : Derivation Γ φ) :\n    ∀ {Δ : List Formula}, (∀ ψ, ψ ∈ Γ → ψ ∈ Δ) → Derivation Δ φ",
+      "sha256": "dc0f168798ee6c0f79c49ede14e1c5f29d43207fc000a8ca36de9ce2363ece03",
+      "bibliography_claim_id": "base120.p15.weakening",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.surface-iff",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "surface_iff",
+      "text": "theorem surface_iff {Γ : List Formula} {a φ : Formula} :\n    Derivation (a :: Γ) φ ↔ Derivation Γ (.imp a φ)",
+      "sha256": "d17fea6d312d9f51f55cad058dbe99942abc6bf81c81608b54ed52fdab70797a",
+      "bibliography_claim_id": "base120.p15.surface-iff",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.surfacing-is-not-testing",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "surfacing_is_not_testing",
+      "text": "theorem surfacing_is_not_testing :\n    ∃ v : Valuation, eval v (.imp (.atom 0) (.atom 1)) = true ∧\n      eval v (.atom 0) = false ∧ eval v (.atom 1) = false",
+      "sha256": "897565305282da28969a3902d83fb491187b7e2f663048cf297e8ca9a6b4fbba",
+      "bibliography_claim_id": "base120.p15.surfacing-is-not-testing",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.example-load-bearing",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "example_loadBearing",
+      "text": "theorem example_loadBearing :\n    LoadBearing [.atom 0, .imp (.atom 0) (.atom 1)] (.atom 0) (.atom 1)",
+      "sha256": "e195f69d1f72ee7ad307a9f4cb79a7d43cd5a4d783ec0cca4ff00dc6038c3bac",
+      "bibliography_claim_id": "base120.p15.example-load-bearing",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.cosmetic-not-load-bearing",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "cosmetic_assumption_not_loadBearing",
+      "text": "theorem cosmetic_assumption_not_loadBearing :\n    Derivation [.atom 0, .atom 1] (.atom 1) ∧\n      ¬ LoadBearing [.atom 0, .atom 1] (.atom 0) (.atom 1)",
+      "sha256": "1dc4f663be7f1037fb41866318354252ea01de412247b0d373e6884c28bf5337",
+      "bibliography_claim_id": "base120.p15.cosmetic-not-load-bearing",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.underivable-not-load-bearing",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "underivable_plan_not_loadBearing",
+      "text": "theorem underivable_plan_not_loadBearing :\n    (∃ v : Valuation, Satisfies v (without [.atom 0] (.atom 0)) ∧\n      eval v (.atom 1) = false) ∧\n    ¬ LoadBearing [.atom 0] (.atom 0) (.atom 1)",
+      "sha256": "6113f5fcd8edb498597158433ce71a1bf4d7c1afcc211eada02f1d06c8f07c75",
+      "bibliography_claim_id": "base120.p15.underivable-not-load-bearing",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.boolean-test-incomplete",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "boolean_test_incomplete",
+      "text": "theorem boolean_test_incomplete :\n    LoadBearing [.atom 0, nn0] (.atom 0) (.atom 0) ∧\n      ∀ v : Valuation, Satisfies v (without [.atom 0, nn0] (.atom 0)) →\n        eval v (.atom 0) = true",
+      "sha256": "14a2d454e36bda5e53cd034d0675a282071e9d727be415717b673b77ba145d3d",
+      "bibliography_claim_id": "base120.p15.boolean-test-incomplete",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p15.joint-premises-missed",
+      "parent_ids": [
+        "base120-p15-defined"
+      ],
+      "kind": "theorem",
+      "name": "joint_premises_missed_by_single_removal",
+      "text": "theorem joint_premises_missed_by_single_removal :\n    Derivation [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) ∧\n      ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) (.atom 0) ∧\n      ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.and (.atom 0) (.atom 0)) (.atom 0) ∧\n      ¬ Derivation [] (.atom 0)",
+      "sha256": "c74bc519c91e72dc9a445bf3a5c6a5759e998b88696a128885feac6d75192084",
+      "bibliography_claim_id": "base120.p15.joint-premises-missed",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

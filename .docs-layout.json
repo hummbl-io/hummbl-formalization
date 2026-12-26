@@ -1,5 +1,5 @@
 {
   "schema": "hummbl.docs-layout.v1",
-  "root_allow": ["MISSION.md", "THREAT_MODEL.md"],
+  "root_allow": ["MISSION.md", "ROADMAP.md", "THREAT_MODEL.md"],
   "exempt_dirs": ["research"]
 }
