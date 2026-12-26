@@ -47,5 +47,6 @@ import HummblFormalization.ContractCompatExhibit
 import HummblFormalization.GovernanceComposeExhibit
 import HummblFormalization.ReceiptIntegrityExhibit
 import HummblFormalization.DoctrineAmendmentExhibit
+import HummblFormalization.Base120.Semantics.SY7
 import HummblFormalization.Base120.Semantics.IN8
 import HummblFormalization.Base120.Semantics.P15

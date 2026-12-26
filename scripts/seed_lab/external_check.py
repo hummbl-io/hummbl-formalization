@@ -155,6 +155,7 @@ MODULES = [
     "HummblFormalization.GovernanceComposeExhibit",
     "HummblFormalization.ReceiptIntegrityExhibit",
     "HummblFormalization.DoctrineAmendmentExhibit",
+    "HummblFormalization.Base120.Semantics.SY7",
     "HummblFormalization.Base120.Semantics.IN8",
     "HummblFormalization.Base120.Semantics.P15",
 ]
