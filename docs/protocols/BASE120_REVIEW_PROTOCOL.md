@@ -40,7 +40,8 @@ Reviewers MUST NOT block the pull request for the following reasons:
    structural stubs by design.
 2. **Axiomatic Depth:** Do not request additional axioms, definitions, or
    composite proofs. The deepening of specific models (the "Algebra of
-   Thought") is reserved for subsequent implementation waves.
+   Thought") is reserved for subsequent implementation waves governed by
+   [`BASE120_DEEPENING_PROTOCOL.md`](BASE120_DEEPENING_PROTOCOL.md).
 
 ## Reviewer Instructions
 
