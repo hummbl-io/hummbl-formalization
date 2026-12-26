@@ -2014,6 +2014,70 @@
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     },
+    "hamlet.as-of-sound": {
+      "text": "H1 (General): for every policy and replaying event list es -> w, if w.seen a = some (d, t), then replaying es.take t produces a world whose packet is some d.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (asOf_sound)"
+    },
+    "hamlet.seen-goes-stale": {
+      "text": "H2 (Witness, A3): under openPol, play replays to a world where Claudius's seen entry is ({killHamlet, sealed}, 1) (true at tick 1) yet differs from the final packet, with no later event in play by Claudius.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (seen_goes_stale)"
+    },
+    "hamlet.exclusive-seal-sound": {
+      "text": "H3 (General, A1): for every policy, if no alter event in es carries hasSignet = true, then any sealed packet in the resulting world has its order in issued.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (exclusive_seal_sound)"
+    },
+    "hamlet.no-document-rule": {
+      "text": "H4 (Impossibility, A1/A4/A6/E12): after three events of play and genuine under openPol, seen england is identical while authorized holds in genuine and fails in play, so authorized does not respect England's observation frame.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (no_document_rule)"
+    },
+    "hamlet.issuer-checked-safe": {
+      "text": "H5 (General, A2/A7): under sameStep, every order in w.done belongs to w.issued for every replaying event list.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (issuer_checked_safe)"
+    },
+    "hamlet.split-check-unsafe": {
+      "text": "H6 (Counterexample): under split, splitBypassTrace replays to a world containing an order in done that is not in issued.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (split_check_unsafe)"
+    },
+    "hamlet.bound-approval-safe": {
+      "text": "H7 (General, A2/A7): under bound, every order in w.done belongs to w.issued for every replaying event list.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (bound_approval_safe)"
+    },
+    "hamlet.control-c1": {
+      "text": "Control C1 (H1 non-vacuity): [issue killHamlet] under openPol sets seen claudius = some ({killHamlet, true}, 1).",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c1)"
+    },
+    "hamlet.control-c2": {
+      "text": "Control C2 (H3 non-vacuity): [issue killHamlet, inspect england] satisfies noSignetAlter and yields a sealed packet.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c2)"
+    },
+    "hamlet.control-c3": {
+      "text": "Control C3 (H3 signet contrast): play.take 2 under openPol yields a sealed packet whose order (killBearers) is not in issued.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c3)"
+    },
+    "hamlet.control-c4": {
+      "text": "Control C4 (H4 contrast): after three events under openPol, authorized is false in play and true in genuine.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c4)"
+    },
+    "hamlet.control-c5": {
+      "text": "Control C5 (H5 non-vacuity): [issue killHamlet, execute england] replays under sameStep with done = [killHamlet].",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c5)"
+    },
+    "hamlet.control-c6": {
+      "text": "Control C6 (H5 contrast): play executes unissued killBearers under openPol and fails (none) under sameStep.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c6)"
+    },
+    "hamlet.control-c7": {
+      "text": "Control C7 (H6/H7 contrast): splitBypassTrace executes unissued killBearers under split and fails (none) under bound.",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c7)"
+    },
+    "hamlet.control-c8": {
+      "text": "Control C8 (H7 non-vacuity): [issue killHamlet, approve england, execute england] replays under bound with done = [killHamlet].",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c8)"
+    },
+    "hamlet.control-c9": {
+      "text": "Control C9 (H7 approve issuer-check guard): approving a forged packet under bound fails (none).",
+      "source": "HummblFormalization/HamletCommissionExhibit.lean (control_c9)"
+    },
     "base120.sy7.step-false-true": {
       "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
