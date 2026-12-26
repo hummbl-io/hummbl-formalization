@@ -1,0 +1,43 @@
+name: Runtime Conformance Bridge / Policy Parity
+description: Propose a Lean-emitted trace fixture or multi-language policy parity check bridging a Lean exhibit to a runtime package.
+title: "feat(conformance): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conformance bridges check **agreement on tested cases** between an admitted Lean exhibit
+        and a runtime implementation or secondary policy language (`tests/conformance/`,
+        `tests/policy_languages/`). They do not constitute full-program verification.
+
+  - type: input
+    id: lean_module
+    attributes:
+      label: Source admitted Lean module(s)
+      placeholder: "HummblFormalization.DelegationExhibit"
+    validations:
+      required: true
+
+  - type: input
+    id: runtime_target
+    attributes:
+      label: Target runtime package or policy languages
+      placeholder: "hummbl-io/oss packages/python/hummbl-governance (or Cedar / Rego / TLA+ / Dafny)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: invariants_and_traces
+    attributes:
+      label: Traces, edge cases, and fault-planting tests
+      description: Specify the deterministic scenario traces to emit from Lean and negative fault cases to verify the harness catches regressions.
+    validations:
+      required: true
+
+  - type: textarea
+    id: known_deltas
+    attributes:
+      label: Known model-vs-runtime deltas (manual_comparison_deltas)
+      description: List intentional differences between the Lean exhibit and runtime code (e.g. Nat vs Decimal, wall-clock reset, concurrency locks).
+    validations:
+      required: true
