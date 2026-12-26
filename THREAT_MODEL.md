@@ -1,28 +1,33 @@
 # hummbl-formalization — Trusted Base & Verification Limits
 
-Version: v0.1.0 · Date: 2026-12-18 · Status: living document.
+Version: v0.2.0 · Date: 2026-12-25 · Status: living document.
 Graduated from the formalization room's desk draft v0.1.0 on
-Reuben's ruling, 2026-12-20.
+Reuben's ruling, 2026-12-20; refreshed in v0.2.0 following the Issue #133
+firsthand audit of `statement_identity.py` and `main` (`55ff34a`).
 
 Modelled on `anthropics/rattle`'s `THREAT_MODEL.md`: one page, plain
-about where verification stops. Gaps below are gathered from where
-they live — the PR reviews and the room's passes of 2026-12-13/14.
-The state snapshot in the draft was live-checked 2026-12-18
-(main `a42beec1`); the repo has moved since, and the gap findings
-below are living items: a new head does not by itself close a
-finding, and closure of any specific finding is not asserted
-unless a line says so.
+about where verification stops. Historical gap findings from the
+2026-12-13/14 review passes (`v0.1.0`, `main` `a42beec1`) are retained
+below with explicit resolution status where firsthand-verified against
+`main` (`55ff34a`); a new head does not by itself close a finding, and
+closure is asserted only where verified directly against current files.
 
 ## What a merged exhibit guarantees
 
 Assuming the trusted base below is correct, a statement admitted to
-the frozen registry on main has been:
+the frozen registry on `main` (`150` manifests = `30` core modules +
+`120` Base120 stubs; `503` frozen statements at `55ff34a`) has been:
 
-- checked by the Lean kernel at the pinned toolchain, with its
-  axioms enumerable via `#print axioms`;
+- checked by the Lean kernel at the pinned toolchain (`leanprover/lean4:v4.34.1`),
+  with its axioms enumerable via `#print axioms` (core modules);
 - bound, since #86, to a live declaration — module, declaration
   name, and complete source statement — with a kernel verdict
-  required, not merely a build pass.
+  required, not merely a build pass;
+- for Init-only modules built in CI's `External kernel check` job,
+  exported via pinned `lean4export` and replayed through four kernels
+  (`leanchecker`, `nanoda`, `sokonanoda`, and the arena official
+  kernel checker, all pinned in `research/PINS.md` and run in
+  `--aggregate` mode since #116).
 
 That is all it guarantees. It does **not** guarantee that the frozen
 statement says what its claims-index entry, README line, or PR
@@ -33,98 +38,108 @@ corpus at all.
 ## What is trusted
 
 - **The Lean kernel and the pinned toolchain** — Lean v4.34.1,
-  Mathlib / PhysLib at v4.34.1, Foundation at `611d57c`. Anything
-  compiled off-pin is outside the guarantee until re-verified on
-  the pin (see #85, below).
+  Mathlib / PhysLib at v4.34.1, Foundation at `611d57c`, plus pinned
+  external-checker commits (`nanoda`, `sokonanoda`, `lean4export`,
+  `lean-kernel-arena` official checker) enforced by
+  `scripts/check_pins.py`. Anything compiled off-pin is outside the
+  guarantee until re-verified on the pin.
 - **The admission machinery** — `scripts/seed_lab/` (`admit.py`,
-  `external_check.py`, `statement_identity.py`) is ordinary Python,
-  itself unverified. The kernel checks the proofs; these scripts
-  decide what counts as the statement, the identity, and the
-  admission. A bug there verifies the wrong thing cleanly.
+  `external_check.py`, `statement_identity.py`, `coverage_check.py`) is
+  ordinary stdlib-only Python, itself unverified. The kernel checks the
+  proofs; these scripts decide what counts as the statement, the
+  identity, and the admission. A bug there verifies the wrong thing
+  cleanly.
 - **The frozen registry and claims index** — `research/claims-index.json`
   and the frozen-statement records are data, maintained by the same
   process that writes the exhibits. Their fidelity to the Lean
   statements is a review obligation, not a theorem.
-- **Reviewers** — Copilot and agent reviews inside PRs, and this
-  room's passes. The vendor is not the verifier: an author's own
-  verification report is a claim, not a check. Historically this
-  repo ran with zero GitHub reviews (Dec 9 pass); reviews now exist
-  on the exhibit stack, but no exhibit should be treated as
-  independently verified on the strength of its author's report.
-- **CI, at one remove** — check runs cannot be read through the
-  Muse GitHub App in this room (403 / empty returns throughout).
-  CI state cited here rests on reviewer reports inside PRs, not on
-  a firsthand check-run read. That is a known blind spot, printed
-  here rather than smoothed over.
+- **Reviewers** — Copilot, CodeRabbit, and cross-lineage fleet reviews.
+  The vendor is not the verifier: an author's own verification report is
+  a claim, not a check. No exhibit should be treated as independently
+  verified on the strength of its author's report alone.
+- **Executable conformance fixtures** — `tests/conformance/` emits
+  deterministic Lean trace fixtures (`KillSwitch`, `CostGovernor`,
+  `Idempotency`, `PositionalNumeral`, `Window`) and `tests/policy_languages/`
+  cross-checks `KillSwitch` against TLA+, Cedar, Dafny, and Rego. These
+  verify *agreement on tested cases* only, with intentional divergences
+  documented in `manual_comparison_deltas`.
 
 ## Where verification stops — known gaps
 
-1. **Statement fidelity is a review obligation, not a proof.**
-   The claims index has overstated frozen statements: #81 (two
-   claims omitting essential restrictions — bounds/stock,
-   matchedOutcome), #83 (two documentation claims inaccurate —
-   gate strengthening vs passage transfer; prefix preservation).
-   Low severity, same shape: the prose said more than the theorem.
-2. **A frozen claim can be false as stated.** #80's fixed-point
-   claim is false under order monotonicity alone; it needs bounded
-   inflationary ascent (`n ≤ f n ≤ B`). The Lean statement, not the
-   surrounding claim, is what was checked — and the claim is what
+1. **Statement fidelity is a review obligation, not a proof (standing).**
+   The claims index has overstated frozen statements in review (#81,
+   #83 — both edited prior to merge). Prose can always claim more than
+   the Lean hypotheses support; keeping them aligned remains a human and
+   cross-lineage review obligation.
+2. **A frozen claim can be false as stated (standing).**
+   #80's fixed-point claim initially needed bounded inflationary ascent
+   (`n <= f n <= B`) before merging. The Lean statement, not the
+   surrounding claim, is what the kernel checks — and the claim is what
    travels.
-3. **Freeze integrity has had high-severity holes.** #82's frozen
-   theorem text omits the request value and the conclusion — a
-   different cost claim could pass the identity check; the fix is
-   to freeze the complete type and rehash. #84's fencing freeze is
-   incomplete, and its exhibit carries a live bug: a stale release
-   can remove a newer lease for the same holder. These are open-PR
-   findings, not main-branch facts — which is itself the point:
-   **an exhibit in an open PR is not verified corpus**, however
-   complete its proofs look.
-4. **The identity parser's limit was flagged on the PR that exists
-   to close it.** #86 (merged 2026-12-14) binds frozen declarations
-   and requires kernel verdicts; its last pre-merge review in this
-   room's record (head `20b3a733`) carried a standing P1:
-   `statement_identity.py`'s `declarations()` is not quotation- or
-   scope-aware, so an identity could be satisfied by text that is
-   not a live declaration, bypassing the axiom check. Whether the
-   merged head closed that P1 is **not verified in this room's
-   record** — it is printed here as an open question, not resolved
-   by the merge.
-5. **Toolchain drift voids the pin's guarantee.** #85's new module
-   was compiled live on Lean 4.36.0, not the pinned v4.34.1, and
-   its premise is contested: the Ashby import fix runs opposite to
-   #60's deliberate move, and main still imports the form #85 calls
-   obsolete (verified firsthand 2026-12-13). Until the import
-   direction is ruled and the module re-verified on the pin, #85's
-   build evidence does not count.
-6. **Manifests can record acceptance nobody gave.** #90's manifest
-   records semantic acceptance with no independent review, against
-   the contract — and #90 sat `mergeable_state: dirty` with a
-   conflict besides. A manifest entry is a claim about review, not
-   review.
-7. **Models are not the systems they model.** The governance
-   exhibits (KillSwitch, Delegation, GovernanceGate, FencingLease —
-   #82 / #84, open) formalise Init-state transition systems and
-   trace properties. A proved exhibit would show the *model*
-   behaves; it says nothing by itself about the deployed fleet, the
-   bus runtime, or any running agent. Proof ≠ model ≠ reality.
-8. **Stubs are not results.** Issue #47 (kernel Millennium stubs)
-   and the other open issues (#54, #55) name intended work. A stub
-   statement in the tree is a placeholder with a name, not a claim
-   that anything has been proved about it — and names travel further
-   than caveats.
-9. **An approval on the face is not readiness.** #79 carried an
-   approval-recommended review while sitting `mergeable_state:
-   dirty` on a five-merges-stale base, its 18 PipelineAlgebra
-   statements predating #86's identity regime. It was left dirty
-   per Reuben's ruling 2026-12-14 ("I'll direct the fix myself").
-   Since then the PR has been rebased outside this room — base
-   `0e63b421`, head `2b233e58`, updated 2026-12-18, now `blocked`
-   not dirty, and still two merges behind main. Whether the
-   rebased head re-froze its statements under #86's binding and
-   passed full re-verification is **not checked in this room's
-   record** — the Dec 13 approval does not transfer to the new
-   head, and neither does this page's earlier dirty finding. Both
-   directions make the same point: read the head, not the history.
+3. **Freeze integrity & open PRs (#102 closed; #84 still open).**
+   #82's incomplete freeze was re-frozen before merge, and Issue #102
+   (depth-0 `let`/`have` bindings truncating theorem signatures before
+   the conclusion) was fixed in `statement_identity.py` with regression
+   tests in `tests/test_verification.py`. #84 remains an open PR — **an
+   exhibit in an open PR is not verified corpus**, however complete its
+   proofs look.
+4. **Layout-parser boundaries in `statement_identity.py` (#86 P1 resolved in #133; residual boundaries documented).**
+   Firsthand audit at `55ff34a` (Issue #133) confirmed that #86's
+   pre-merge quotation-awareness P1 was **still open on `main`**:
+   `code_mask()` masked comments, strings, raw strings, char literals,
+   and guillemets, but did not mask Lean syntax quotations
+   (`` `(command| ...) `` / `` `(...) ``), allowing column-0 `theorem`
+   text inside a macro quotation to spoof a declaration. The audit also
+   found dotted `namespace`/`end` scope-stack mismatches, `mutual ... end`
+   popping the enclosing namespace, `namespace ... in` scope leaks,
+   column-0 `where`/`|`/`termination_by`/`decreasing_by` continuations
+   omitted from `def Frontier.*` hashes, multiline scope headers
+   (`namespace`/`section`/`end`) and segmented named sections (`section A.B`),
+   nested interpolated strings (`s!"{")"}"`) inside syntax quotations,
+   comment masking inside quotations when `hide_literals=False`, and
+   adjacent primed identifiers (`x'=y'` / `(x',y')`) corrupted by the
+   char-literal regex. All defects were fixed and covered by negative
+   tests in #133. **Residual boundaries (fail-closed by design):**
+   `statement_identity.py` remains a column-0 layout scanner; indented
+   scope commands (`namespace`/`section`/`mutual`/`end`), indented
+   declarations, `private`/`protected`/same-line-attribute `@[...]`
+   theorems, and equation-compiler theorems without a depth-0 `:=`
+   (including those followed by `where`) are rejected or not extracted
+   (causing `admit.py` to reject any manifest attempting to bind them).
+5. **Toolchain drift voids the pin's guarantee (standing principle; #85 resolved).**
+   #85's off-pin v4.36.0 concern was resolved before merge by
+   re-verifying on pinned `v4.34.1`, and `scripts/check_pins.py` enforces
+   agreement between `lean-toolchain`, `lake-manifest.json`, and
+   `research/PINS.md`. Off-pin build receipts still do not count.
+6. **Manifests can record acceptance nobody gave (standing; Issue #105 open).**
+   #90 merged with `semantic_review: pending`, but firsthand inspection
+   at `55ff34a` confirms **five inherited core manifests** still carry
+   top-level `semantic_review: accepted` (`ashby-wg`, `field-carrier`,
+   `inversion-exhibit`, `seed-lab`, `transformations`), tracked in open
+   Issue #105. A manifest entry is a claim about review, not review.
+7. **Models are not the systems they model (standing).**
+   The governance exhibits (`KillSwitch`, `CostGovernor`, `Delegation`,
+   `GovernanceGate`, `CapabilityLattice`, `AuditTrail`, `ProvenanceLedger`,
+   `ContractCompat`, `GovernanceCompose`, and open #84's Wave 4 exhibits)
+   formalise Init-only transition systems. Proof != model != deployed
+   runtime; conformance trace bridges narrow this gap only on tested
+   scenarios (tracked in #130).
+8. **Stubs are not results (standing).**
+   All 120 `Base120_*.lean` files prove only `base != transformed`
+   (deepening protocol & pilot tracked in #131), and open issues (#47,
+   #54, #55) name intended or orphaned work. A stub or issue title is
+   never a checked result.
+9. **An approval on a stale head is not readiness (standing principle).**
+   #79 was closed and superseded by #110 (`PipelineAlgebra`); any review
+   acceptance binds strictly to the exact reviewed commit SHA, never to
+   rebased or subsequently mutated heads.
+10. **Exempted modules sit outside frozen manifests (standing; Issue #132 open).**
+    `15` `.lean` modules listed in `research/admission-exemptions.json`
+    (`Base120.lean`, `Base120/BondingRules.lean`, `Basic.lean`,
+    `Tenable.lean`, `Logic/*`, `Linguistics/*`, `Physics/*`) are scanned
+    for forbidden tokens by `coverage_check.py`, but have no frozen
+    statement manifests or manifest-bound `#print axioms` checks yet
+    (Init-only graduation tracked in #132).
 
 ## The discipline this page exists to keep
 
@@ -133,12 +148,21 @@ corpus at all.
 - A statement's reach is audited separately from its proof — prose,
   claims-index entries, and manifest records included.
 - The trusted remainder is enumerable and printed: axioms via
-  `#print axioms`, gaps via this page.
+  `#print axioms`, exemptions via `research/admission-exemptions.json`,
+  and gaps via this page.
 - Merges are Reuben's taps. This page authorises nothing.
 
 ## Open questions
 
-- #86's identity-parser P1: closed by the merged head, or standing
-  on main? (Needs a firsthand check of the merged code.)
-- (Resolved 2026-12-20: this page graduated to the repo root on
-  Reuben's ruling.)
+- *(Resolved 2026-12-25, Issue #133)* #86's identity-parser quotation
+  P1 was verified still open on `main` (`55ff34a`) and closed together
+  with dotted `namespace`/`end`, `mutual`, `namespace ... in`,
+  `Frontier.*` `where`, and primed-identifier char-masking fixes.
+- *(Resolved 2026-12-20)* This page graduated to the repo root on
+  Reuben's ruling.
+- **Issue #105**: Should the five inherited manifests with top-level
+  `semantic_review: accepted` be explicitly grandfathered with provenance
+  or reset to `pending` pending independent review?
+- **Issue #132 / exemptions**: Timeline for graduating the 15 exempted
+  modules (starting with Init-only `Tenable.lean`, `BondingRules.lean`,
+  and `Basic.lean`) into frozen manifests.
