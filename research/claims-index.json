@@ -2014,6 +2014,510 @@
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     },
+    "qc.count-const-false": {
+      "text": "The constantly-false predicate counts zero voters over any finite electorate.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_false)"
+    },
+    "qc.count-const-true": {
+      "text": "The constantly-true predicate counts every voter in the electorate (vs.length).",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_const_true)"
+    },
+    "qc.count-le-length": {
+      "text": "For any boolean predicate, countTrue p vs never exceeds the total electorate size vs.length.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_le_length)"
+    },
+    "qc.count-complement": {
+      "text": "The count of voters satisfying p plus the count satisfying bNot p equals vs.length.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_complement)"
+    },
+    "qc.count-mono": {
+      "text": "If every voter in vs satisfying p also satisfies q, then countTrue p vs <= countTrue q vs.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_mono)"
+    },
+    "qc.inclusion-exclusion": {
+      "text": "Exact finite inclusion-exclusion: |p and q| + |p or q| = |p| + |q| over any finite electorate.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_inclusion_exclusion)"
+    },
+    "qc.inter-lower-bound": {
+      "text": "For any two predicates p and q on vs, |p| + |q| <= |p and q| + vs.length.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_inter_lower_bound)"
+    },
+    "qc.exists-true-of-pos": {
+      "text": "Constructive witness extraction: whenever countTrue p vs > 0, there exists an explicit voter v in vs with p v = true.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (exists_true_of_countTrue_pos)"
+    },
+    "qc.quorum-intersection": {
+      "text": "Whenever |p| + |q| > vs.length, quorums p and q constructively share at least one voter in vs.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (quorum_intersection)"
+    },
+    "qc.strict-majority-intersection": {
+      "text": "Any two strict majorities (2 * |p| > n and 2 * |q| > n) constructively share at least one voter in vs.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (strict_majority_intersection)"
+    },
+    "qc.no-conflicting-majorities": {
+      "text": "Two mutually exclusive predicates over vs cannot simultaneously achieve strict majorities.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (no_conflicting_majorities)"
+    },
+    "qc.no-yes-and-no-majority": {
+      "text": "A single binary ballot cannot simultaneously have a strict majority of true votes and a strict majority of false votes.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (no_yes_and_no_majority)"
+    },
+    "qc.honest-add-faulty": {
+      "text": "Any subset r of voters satisfies |r| <= |r and honest| + |not honest|.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (countTrue_le_honest_add_faulty)"
+    },
+    "qc.bft-quorum-honest-intersection": {
+      "text": "Whenever |p| + |q| > n + f (where f is the number of faulty voters), quorums p and q constructively share at least one honest voter.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_quorum_honest_intersection)"
+    },
+    "qc.bft-supermajority-honest-intersection": {
+      "text": "Under the Byzantine fault bound 3 * f < n, any two strict > 2n/3 supermajorities constructively share at least one honest voter.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_supermajority_honest_intersection)"
+    },
+    "qc.bft-no-conflicting-supermajorities": {
+      "text": "Under 3 * f < n, if honest voters never vote for both p and q, no Byzantine coalition can certify conflicting > 2n/3 supermajorities.",
+      "source": "HummblFormalization/QuorumConsensusExhibit.lean (bft_no_conflicting_supermajorities)"
+    },
+    "clk.lamport-tick-strict": {
+      "text": "Every local Lamport tick strictly increases the scalar timestamp.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamportTick_strict)"
+    },
+    "clk.lamport-receive-gt-local": {
+      "text": "A Lamport message receive produces a timestamp strictly greater than the local clock.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamportReceive_gt_local)"
+    },
+    "clk.lamport-receive-gt-remote": {
+      "text": "A Lamport message receive produces a timestamp strictly greater than the remote sender clock.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamportReceive_gt_remote)"
+    },
+    "clk.lamport-clock-condition": {
+      "text": "In any locally clock-consistent CausalGraph, transitive HappensBefore implies strict scalar timestamp order ts(a) < ts(b).",
+      "source": "HummblFormalization/CausalClockExhibit.lean (lamport_clock_condition)"
+    },
+    "clk.happens-before-irrefl": {
+      "text": "No event in a locally clock-consistent CausalGraph can happen before itself.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (happensBefore_irrefl)"
+    },
+    "clk.happens-before-asymm": {
+      "text": "No two events in a locally clock-consistent CausalGraph can mutually happen before each other.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (happensBefore_asymm)"
+    },
+    "clk.vc-le-trans": {
+      "text": "The pointwise vector-clock order vcLe is transitive.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLe_trans)"
+    },
+    "clk.vc-le-antisymm": {
+      "text": "Mutual pointwise dominance vcLe u v and vcLe v u implies pointwise equality vcEq u v.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLe_antisymm_pt)"
+    },
+    "clk.vc-join-lub": {
+      "text": "Coordinatewise merge vcJoin u v is the least upper bound of u and v under vcLe.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_lub)"
+    },
+    "clk.vc-join-comm": {
+      "text": "Coordinatewise merge vcJoin is pointwise commutative.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_comm_pt)"
+    },
+    "clk.vc-join-assoc": {
+      "text": "Coordinatewise merge vcJoin is pointwise associative.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_assoc_pt)"
+    },
+    "clk.vc-join-idem": {
+      "text": "Coordinatewise merge vcJoin is pointwise idempotent.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcJoin_idem_pt)"
+    },
+    "clk.vc-lt-trans": {
+      "text": "Strict vector-clock dominance vcLt is transitive.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLt_trans)"
+    },
+    "clk.vc-lt-asymm": {
+      "text": "Strict vector-clock dominance vcLt is asymmetric.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcLt_asymm)"
+    },
+    "clk.vc-tick-strict": {
+      "text": "A local tick at node self strictly advances the vector clock under vcLt.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcTick_strict)"
+    },
+    "clk.vc-receive-strict-local": {
+      "text": "A vector-clock receive update strictly dominates the local predecessor clock under vcLt.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcReceive_strict_local)"
+    },
+    "clk.vc-receive-strict-remote": {
+      "text": "A vector-clock receive update strictly dominates the remote sender clock under vcLt.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (vcReceive_strict_remote)"
+    },
+    "clk.concurrent-two-node-witness": {
+      "text": "Independent local ticks from vcZero on nodes 0 and 1 in a two-node system yield causally incomparable (concurrent) vector clocks.",
+      "source": "HummblFormalization/CausalClockExhibit.lean (concurrent_two_node_witness)"
+    },
+    "fence.init-well-formed": {
+      "text": "The initial lease coordinator state satisfies LockWellFormed.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (initLock_wellFormed)"
+    },
+    "fence.acquire-next-token-mono": {
+      "text": "Lease acquisition attempts never decrease the coordinator's nextToken counter.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (acquire_nextToken_monotone)"
+    },
+    "fence.live-lease-blocks-takeover": {
+      "text": "While an active lease is unexpired (now < expiry), any acquireLease attempt is rejected and leaves lock state unchanged.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (live_lease_blocks_takeover)"
+    },
+    "fence.acquire-free-issues-token": {
+      "text": "Acquiring a free lease grants a new lease with token = nextToken and increments nextToken by 1.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (acquire_free_issues_token)"
+    },
+    "fence.acquire-expired-issues-token": {
+      "text": "Acquiring over an expired lease (expiry <= now) grants a new lease with token = nextToken and increments nextToken by 1.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (acquire_expired_issues_token)"
+    },
+    "fence.lock-well-formed-acquire": {
+      "text": "Lease acquisition preserves LockWellFormed (active lease token < nextToken).",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (lockWellFormed_acquire)"
+    },
+    "fence.lock-well-formed-trace": {
+      "text": "Every finite sequence of acquire, advance, and release operations preserves LockWellFormed.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (lockWellFormed_trace)"
+    },
+    "fence.zombie-release-rejected": {
+      "text": "A release carrying a fencing token that does not match the active lease is ignored entirely, leaving the coordinator state unchanged.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (zombie_release_rejected)"
+    },
+    "fence.matching-release-clears": {
+      "text": "A release carrying the matching holder and fencing token clears the active lease.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (matching_release_clears)"
+    },
+    "fence.delayed-release-cannot-clear-newer-lease": {
+      "text": "After an expired lease is re-acquired by the same holder with a strictly greater token, a delayed release carrying the old token is ignored and the newer lease survives intact.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (delayed_release_cannot_clear_newer_lease)"
+    },
+    "fence.successor-token-strictly-greater": {
+      "text": "Replacing an expired lease under LockWellFormed yields a successor lease whose fencing token strictly exceeds the prior lease token.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (successor_token_strictly_greater)"
+    },
+    "fence.highest-token-mono": {
+      "text": "Every fenced write preserves or increases highestToken on the storage resource.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (fencedWrite_highestToken_monotone)"
+    },
+    "fence.trace-highest-token-mono": {
+      "text": "Every finite sequence of fenced writes preserves or increases highestToken on the storage resource.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (runWrites_highestToken_monotone)"
+    },
+    "fence.stale-write-rejected": {
+      "text": "Any write carrying a strictly stale fencing token (token < highestToken) is rejected without modifying value or highestToken.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (stale_write_rejected)"
+    },
+    "fence.current-write-accepted": {
+      "text": "Any write carrying a current or newer fencing token (highestToken <= token) commits newValue and advances highestToken.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (current_write_accepted)"
+    },
+    "fence.zombie-permanently-fenced": {
+      "text": "Once a newer leaseholder with t_old < t_new commits a write, no subsequent trace of writes can ever allow a delayed zombie holding t_old to overwrite storage.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (zombie_permanently_fenced)"
+    },
+    "fence.write-accounting-step": {
+      "text": "Each fenced write attempt increases writesAccepted + staleRejected by exactly 1.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (write_accounting_step)"
+    },
+    "fence.write-accounting-trace": {
+      "text": "Across any finite write trace, writesAccepted + staleRejected increases by exactly the trace length.",
+      "source": "HummblFormalization/FencingLeaseExhibit.lean (write_accounting_trace)"
+    },
+    "dag.prereq-level-lt": {
+      "text": "In a layered TaskDag, every transitive prerequisite chain Prereq g u v strictly increases topological level.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (prereq_level_lt)"
+    },
+    "dag.no-circular-dep": {
+      "text": "No task in a layered TaskDag can depend transitively on itself.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (no_circular_dependency)"
+    },
+    "dag.no-mutual-deadlock": {
+      "text": "No two tasks in a layered TaskDag can mutually depend on each other.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (no_mutual_deadlock)"
+    },
+    "dag.no-three-cycle": {
+      "text": "No three tasks in a layered TaskDag can form a circular dependency cycle.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (no_three_cycle)"
+    },
+    "dag.same-level-independent": {
+      "text": "Any two tasks sharing the same topological level have no transitive prerequisite dependency in either direction.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (same_level_independent)"
+    },
+    "dag.valid-nil": {
+      "text": "The empty task schedule is topologically valid.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_nil)"
+    },
+    "dag.valid-singleton": {
+      "text": "Every single-task schedule is topologically valid.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_singleton)"
+    },
+    "dag.valid-cons-tail": {
+      "text": "Removing the head task from a valid schedule leaves a valid tail schedule.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_cons_tail)"
+    },
+    "dag.valid-prefix": {
+      "text": "Every prefix s1 of a valid concatenated schedule s1 ++ s2 is itself a valid schedule.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_prefix)"
+    },
+    "dag.prereq-strictly-earlier": {
+      "text": "If a prerequisite u and dependent v both appear in a valid schedule, u executes at a strictly earlier index than v.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (validSchedule_prereq_strictly_earlier)"
+    },
+    "dag.level-sorted-valid": {
+      "text": "Any schedule ordered in non-decreasing topological level order is guaranteed to be topologically valid.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (levelNonDecreasing_is_validSchedule)"
+    },
+    "dag.level-sorted-cons": {
+      "text": "Prepending a minimum-level task to a level-sorted schedule preserves LevelNonDecreasing.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (levelNonDecreasing_cons)"
+    },
+    "dag.same-level-batch-valid": {
+      "text": "Any schedule whose tasks all share the same topological level k is topologically valid in any execution order.",
+      "source": "HummblFormalization/TaskDagExhibit.lean (same_level_batch_valid)"
+    },
+    "cb.run-events-append": {
+      "text": "Running concatenated event traces sequentially is equivalent to running the first trace and then running the second trace from the resulting breaker state.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (runEvents_append)"
+    },
+    "cb.open-denies-requests": {
+      "text": "In the open state, the circuit breaker admission gate always denies requests regardless of remaining cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_denies_requests)"
+    },
+    "cb.open-stays-open-failures": {
+      "text": "Any burst of k consecutive failure events in the open state leaves the breaker unchanged in the same open state.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_stays_open_under_failures)"
+    },
+    "cb.open-stays-open-successes": {
+      "text": "Any burst of k consecutive success events in the open state leaves the breaker unchanged in the same open state.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_stays_open_under_successes)"
+    },
+    "cb.closed-success-resets": {
+      "text": "A success event while closed resets the consecutive failure counter to zero.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (closed_success_resets_failures)"
+    },
+    "cb.half-open-failure-reopens": {
+      "text": "A failed probe in the half-open state immediately re-enters the open state with full cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (halfOpen_failure_reopens)"
+    },
+    "cb.half-open-success-closes": {
+      "text": "A successful probe in the half-open state immediately closes the breaker with zero accumulated failures.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (halfOpen_success_closes)"
+    },
+    "cb.well-formed-preserved": {
+      "text": "Whenever cfg.threshold > 0, every single breaker transition preserves the WellFormed invariant (closed failures < threshold, open remaining <= cooldown).",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (wellFormed_preserved)"
+    },
+    "cb.well-formed-trace-preserved": {
+      "text": "Whenever cfg.threshold > 0, every finite trace of events preserves the WellFormed invariant.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (wellFormed_trace_preserved)"
+    },
+    "cb.fewer-failures-stay-closed": {
+      "text": "From closed f, any burst of k consecutive failures with f + k < cfg.threshold keeps the breaker closed at count f + k.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (fewer_failures_stay_closed)"
+    },
+    "cb.threshold-failures-trip-open": {
+      "text": "With cfg.threshold > 0, starting from closed 0, exactly cfg.threshold consecutive failures deterministically trip the breaker to openState cfg.cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (threshold_failures_trip_open)"
+    },
+    "cb.open-fewer-ticks-stay-open": {
+      "text": "From openState r, any k <= r cooldown ticks keep the breaker in openState (r - k) without prematurely entering halfOpen.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_fewer_ticks_stay_open)"
+    },
+    "cb.open-fewer-ticks-deny": {
+      "text": "From openState r, any prefix of k <= r cooldown ticks continues to deny all requests.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_fewer_ticks_deny_requests)"
+    },
+    "cb.open-ticks-to-half-open": {
+      "text": "From openState r, exactly r + 1 ticks deterministically advance the breaker to halfOpen.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_ticks_to_halfOpen)"
+    },
+    "cb.open-cooldown-recovery": {
+      "text": "From openState cfg.cooldown, cfg.cooldown + 1 ticks followed by a successful probe recover cleanly to closed 0.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_cooldown_recovery_liveness)"
+    },
+    "cb.open-cooldown-failed-probe": {
+      "text": "From openState cfg.cooldown, cfg.cooldown + 1 ticks followed by a failed probe immediately re-open the breaker to openState cfg.cooldown.",
+      "source": "HummblFormalization/CircuitBreakerExhibit.lean (open_cooldown_failed_probe_reopens)"
+    },
+    "rl.full-within-capacity": {
+      "text": "A full token bucket initialized at capacity satisfies tokens <= capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (fullBucket_withinCapacity)"
+    },
+    "rl.config-trace-preserved": {
+      "text": "Capacity and refillRate remain strictly immutable across every finite sequence of bucket events.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (config_trace_preserved)"
+    },
+    "rl.within-capacity-preserved": {
+      "text": "Every single consume or refill event preserves the hard capacity ceiling tokens <= capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (withinCapacity_preserved)"
+    },
+    "rl.within-capacity-trace-preserved": {
+      "text": "Every finite sequence of consume and refill events preserves tokens <= capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (withinCapacity_trace_preserved)"
+    },
+    "rl.affordable-consume-accepted": {
+      "text": "A consume request with cost <= tokens is allowed by the token bucket.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (affordable_consume_accepted)"
+    },
+    "rl.exceeding-consume-rejected": {
+      "text": "A consume request whose cost strictly exceeds available tokens is throttled.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (exceeding_consume_rejected)"
+    },
+    "rl.rejected-preserves-tokens": {
+      "text": "A throttled consume request leaves the token balance unchanged without draining tokens.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (rejected_preserves_tokens)"
+    },
+    "rl.empty-denies-positive": {
+      "text": "An empty token bucket (tokens = 0) throttles every strictly positive-cost consume request.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (empty_denies_positive)"
+    },
+    "rl.zero-cost-always-accepted": {
+      "text": "A zero-cost consume request is always allowed regardless of current token balance.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (zero_cost_always_accepted)"
+    },
+    "rl.zero-cost-preserves-tokens": {
+      "text": "A zero-cost consume request leaves the token balance unchanged.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (zero_cost_preserves_tokens)"
+    },
+    "rl.refill-monotone": {
+      "text": "Whenever tokens <= capacity, a refill event never decreases the available token balance.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (refill_monotone)"
+    },
+    "rl.refill-bounded-by-rate": {
+      "text": "A single refill event increases tokens by at most refillRate.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (refill_bounded_by_rate)"
+    },
+    "rl.refill-capped-by-capacity": {
+      "text": "A single refill event never raises tokens above capacity.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (refill_capped_by_capacity)"
+    },
+    "rl.conservation-upper-bound": {
+      "text": "Across any finite event trace, final remaining tokens plus total consumed tokens never exceed initial tokens plus refillCount * refillRate.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (bucket_conservation_upper_bound)"
+    },
+    "rl.consumed-throughput-ceiling": {
+      "text": "Total tokens consumed across any finite trace never exceed initial tokens plus refillCount * refillRate.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (consumed_bounded_by_initial_plus_refills)"
+    },
+    "rl.burst-bound-without-refill": {
+      "text": "Across any finite trace containing no refill events, total consumed tokens never exceed the initial token balance.",
+      "source": "HummblFormalization/RateLimiterExhibit.lean (burst_bound_without_refill)"
+    },
+    "rb.pow2-pos": {
+      "text": "Structural powers of two pow2 n are strictly positive for every n.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (pow2_pos)"
+    },
+    "rb.pow2-monotone": {
+      "text": "Structural powers of two are monotonically non-decreasing: a <= b implies pow2 a <= pow2 b.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (pow2_monotone)"
+    },
+    "rb.delay-le-cap": {
+      "text": "Capped exponential backoff delay never exceeds pol.maxDelay for any attempt index.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_le_cap)"
+    },
+    "rb.delay-monotone": {
+      "text": "Capped exponential backoff delay is monotonically non-decreasing in the attempt index.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_monotone)"
+    },
+    "rb.delay-zero-le-base": {
+      "text": "The backoff delay at attempt 0 never exceeds pol.baseDelay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_zero_le_base)"
+    },
+    "rb.delay-ge-floor": {
+      "text": "The backoff delay at every attempt is bounded below by natMin pol.maxDelay pol.baseDelay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (backoffDelay_ge_floor)"
+    },
+    "rb.run-retries-append": {
+      "text": "Running concatenated attempt traces sequentially equals running the second trace from the state reached by the first.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (runRetries_append)"
+    },
+    "rb.succeeded-absorbing-trace": {
+      "text": "Once succeeded, every finite attempt trace leaves the retry state unchanged.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (succeeded_absorbing_trace)"
+    },
+    "rb.exhausted-absorbing-trace": {
+      "text": "Once exhausted, every finite attempt trace leaves the retry state unchanged.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (exhausted_absorbing_trace)"
+    },
+    "rb.fatal-aborts-immediately": {
+      "text": "A fatalErr outcome transitions inProgress immediately into exhausted without adding backoff delay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (fatalErr_aborts_immediately)"
+    },
+    "rb.well-formed-init": {
+      "text": "The initial state inProgress 0 0 satisfies the WellFormed retry-budget invariant.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (wellFormed_init)"
+    },
+    "rb.well-formed-preserved": {
+      "text": "Every single retry transition preserves the WellFormed retry-budget and cumulative-wait invariant.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (wellFormed_preserved)"
+    },
+    "rb.well-formed-trace-preserved": {
+      "text": "Every finite sequence of attempt outcomes preserves WellFormed.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (wellFormed_trace_preserved)"
+    },
+    "rb.total-wait-bounded": {
+      "text": "From any well-formed state, total cumulative backoff wait after any finite attempt trace never exceeds pol.maxRetries * pol.maxDelay.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (totalWait_bounded_by_budget)"
+    },
+    "rb.transient-burst-terminates": {
+      "text": "From inProgress 0 0, pol.maxRetries + 1 consecutive transient failures deterministically terminate in exhausted.",
+      "source": "HummblFormalization/RetryBackoffExhibit.lean (transient_burst_terminates)"
+    },
+    "esc.tier-antisymm": {
+      "text": "The five-tier escalation severity order tierLe is antisymmetric.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (tierLe_antisymm)"
+    },
+    "esc.tier-total": {
+      "text": "Every pair of escalation tiers is comparable under tierLe.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (tierLe_total)"
+    },
+    "esc.tier-le-l4": {
+      "text": "l4Executive is the top tier of the five-level escalation hierarchy.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (tierLe_l4Executive)"
+    },
+    "esc.next-tier-monotone": {
+      "text": "Single-step timeout escalation nextTier never lowers escalation severity.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (nextTier_monotone)"
+    },
+    "esc.run-alerts-append": {
+      "text": "Running concatenated alert event traces sequentially equals running the second trace from the state reached by the first.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (runAlerts_append)"
+    },
+    "esc.resolve-closes": {
+      "text": "A resolve event transitions any incident state immediately into resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (resolve_immediately_closes)"
+    },
+    "esc.resolved-absorbing-step": {
+      "text": "Once resolved, every single alert event leaves the incident resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (resolved_absorbing_step)"
+    },
+    "esc.resolved-absorbing-trace": {
+      "text": "Once resolved, every finite alert event trace leaves the incident resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (resolved_absorbing_trace)"
+    },
+    "esc.ack-halts-escalation": {
+      "text": "An acknowledged incident at tier t remains frozen at acked t across any burst of k timeouts.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (ack_halts_escalation)"
+    },
+    "esc.l4-sticky-timeouts": {
+      "text": "An unacknowledged incident at l4Executive remains at unacked l4Executive across any burst of k timeouts.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (l4_sticky_under_timeouts)"
+    },
+    "esc.exact-timeouts-to-exec": {
+      "text": "From unacked t, exactly 4 - tierRank t consecutive timeouts reach unacked l4Executive.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (exact_timeouts_to_executive)"
+    },
+    "esc.four-timeouts-reach-exec": {
+      "text": "From any unacknowledged tier t, 4 consecutive timeouts deterministically reach unacked l4Executive.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (four_timeouts_reach_executive)"
+    },
+    "esc.unacked-timeouts-monotone": {
+      "text": "Any burst of k timeouts from unacked t stays unacknowledged at some tier t' >= t.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (unacked_timeouts_monotone)"
+    },
+    "esc.no-silent-resolution": {
+      "text": "Without an explicit resolve event, no finite event trace can transition a non-resolved incident into resolved.",
+      "source": "HummblFormalization/EscalationPolicyExhibit.lean (no_silent_resolution_without_resolve)"
+    },
     "base120.sy7.step-false-true": {
       "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"

@@ -1,0 +1,207 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/RateLimiterExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "rl.full-within-capacity",
+      "kind": "theorem",
+      "name": "fullBucket_withinCapacity",
+      "text": "theorem fullBucket_withinCapacity (capacity refillRate : Nat) :\n    withinCapacity (fullBucket capacity refillRate)",
+      "sha256": "dc78737dbaae97e6b3411947c0568f34c5a51dec1fb136022b001ca70a74c4ae",
+      "bibliography_claim_id": "rl.full-within-capacity",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.config-trace-preserved",
+      "kind": "theorem",
+      "name": "config_trace_preserved",
+      "text": "theorem config_trace_preserved (evs : List BucketEvent) (st : BucketState) :\n    (runBucket evs st).capacity = st.capacity ∧\n      (runBucket evs st).refillRate = st.refillRate",
+      "sha256": "2c13a4d2bca0f1e11aa02b3a3433375fc77d248b4bd6f44ad865c55c3b885ef4",
+      "bibliography_claim_id": "rl.config-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.within-capacity-preserved",
+      "kind": "theorem",
+      "name": "withinCapacity_preserved",
+      "text": "theorem withinCapacity_preserved (st : BucketState) (ev : BucketEvent)\n    (hw : withinCapacity st) :\n    withinCapacity (stepBucket st ev)",
+      "sha256": "77e6e25be715ed8acab50bf9990bd307c0cc8a3f82ce67334dda71d4ac0f5336",
+      "bibliography_claim_id": "rl.within-capacity-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.within-capacity-trace-preserved",
+      "kind": "theorem",
+      "name": "withinCapacity_trace_preserved",
+      "text": "theorem withinCapacity_trace_preserved (evs : List BucketEvent) (st : BucketState)\n    (hw : withinCapacity st) :\n    withinCapacity (runBucket evs st)",
+      "sha256": "efca341d312b13f1247ac5b7a3c09deb159d0b07d6f70ea774d70e877ecbbb4b",
+      "bibliography_claim_id": "rl.within-capacity-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.affordable-consume-accepted",
+      "kind": "theorem",
+      "name": "affordable_consume_accepted",
+      "text": "theorem affordable_consume_accepted (st : BucketState) (cost : Nat) (h : cost ≤ st.tokens) :\n    (evalEvent st (BucketEvent.consume cost)).decision = RateDecision.allowed",
+      "sha256": "20ef41d0b7a81aec71fecfbcf75c31b35de87d94a5cc3bdd3b2d0520236d309c",
+      "bibliography_claim_id": "rl.affordable-consume-accepted",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.exceeding-consume-rejected",
+      "kind": "theorem",
+      "name": "exceeding_consume_rejected",
+      "text": "theorem exceeding_consume_rejected (st : BucketState) (cost : Nat) (h : st.tokens < cost) :\n    (evalEvent st (BucketEvent.consume cost)).decision = RateDecision.throttled",
+      "sha256": "01eb2af820644c99bb4d35ae696350247558a28b65268cea18fcec725cc43e19",
+      "bibliography_claim_id": "rl.exceeding-consume-rejected",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.rejected-preserves-tokens",
+      "kind": "theorem",
+      "name": "rejected_preserves_tokens",
+      "text": "theorem rejected_preserves_tokens (st : BucketState) (cost : Nat)\n    (hrej : (evalEvent st (BucketEvent.consume cost)).decision = RateDecision.throttled) :\n    (stepBucket st (BucketEvent.consume cost)).tokens = st.tokens",
+      "sha256": "b03291aeb899fe98a3087f55a5be96ea42dee1d46dba19ab535ce61c9817e2a1",
+      "bibliography_claim_id": "rl.rejected-preserves-tokens",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.empty-denies-positive",
+      "kind": "theorem",
+      "name": "empty_denies_positive",
+      "text": "theorem empty_denies_positive (st : BucketState) (cost : Nat)\n    (hempty : st.tokens = 0) (hpos : 0 < cost) :\n    (evalEvent st (BucketEvent.consume cost)).decision = RateDecision.throttled",
+      "sha256": "e5c80fe9e984cd266f3321d732b2e189095d9ad41ffd64c4bf796a04f50811d5",
+      "bibliography_claim_id": "rl.empty-denies-positive",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.zero-cost-always-accepted",
+      "kind": "theorem",
+      "name": "zero_cost_always_accepted",
+      "text": "theorem zero_cost_always_accepted (st : BucketState) :\n    (evalEvent st (BucketEvent.consume 0)).decision = RateDecision.allowed",
+      "sha256": "de1fbc914a64ec5870da2f8d9e4a24bb7a3ad32e774116ac86069980479b5336",
+      "bibliography_claim_id": "rl.zero-cost-always-accepted",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.zero-cost-preserves-tokens",
+      "kind": "theorem",
+      "name": "zero_cost_preserves_tokens",
+      "text": "theorem zero_cost_preserves_tokens (st : BucketState) :\n    (stepBucket st (BucketEvent.consume 0)).tokens = st.tokens",
+      "sha256": "6d3f5899a32c7f91faa605fd65ad5ff20a29621728732e5cb1ac4616ca47d817",
+      "bibliography_claim_id": "rl.zero-cost-preserves-tokens",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.refill-monotone",
+      "kind": "theorem",
+      "name": "refill_monotone",
+      "text": "theorem refill_monotone (st : BucketState) (hw : withinCapacity st) :\n    st.tokens ≤ (stepBucket st BucketEvent.refill).tokens",
+      "sha256": "50e24ae55a6d92587547b4d62e2b06eaecca613a1bd9c0c40f387fab556bb670",
+      "bibliography_claim_id": "rl.refill-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.refill-bounded-by-rate",
+      "kind": "theorem",
+      "name": "refill_bounded_by_rate",
+      "text": "theorem refill_bounded_by_rate (st : BucketState) :\n    (stepBucket st BucketEvent.refill).tokens ≤ st.tokens + st.refillRate",
+      "sha256": "94be45d8879b2a24c543c983fc5ab1308ff3b1c9e31023e4fad0f2018aa5650b",
+      "bibliography_claim_id": "rl.refill-bounded-by-rate",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.refill-capped-by-capacity",
+      "kind": "theorem",
+      "name": "refill_capped_by_capacity",
+      "text": "theorem refill_capped_by_capacity (st : BucketState) :\n    (stepBucket st BucketEvent.refill).tokens ≤ st.capacity",
+      "sha256": "80dcbf5f9c14452b8a9b0a8b365ca6a6d2012bdddf33ededeb820976e2ed84da",
+      "bibliography_claim_id": "rl.refill-capped-by-capacity",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.conservation-upper-bound",
+      "kind": "theorem",
+      "name": "bucket_conservation_upper_bound",
+      "text": "theorem bucket_conservation_upper_bound (evs : List BucketEvent) (st : BucketState) :\n    (runBucket evs st).tokens + consumedTokens evs st ≤\n    st.tokens + refillCount evs * st.refillRate",
+      "sha256": "c4bba5fb388bb005419e8cc78b1f9a2e43086db1182c8e50af57910221933d4f",
+      "bibliography_claim_id": "rl.conservation-upper-bound",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.consumed-throughput-ceiling",
+      "kind": "theorem",
+      "name": "consumed_bounded_by_initial_plus_refills",
+      "text": "theorem consumed_bounded_by_initial_plus_refills (evs : List BucketEvent) (st : BucketState) :\n    consumedTokens evs st ≤ st.tokens + refillCount evs * st.refillRate",
+      "sha256": "2b91238ecfe6ea854c31a907297bad17eb5b2fa42f1fe2ca32cbfad1b6fd80a1",
+      "bibliography_claim_id": "rl.consumed-throughput-ceiling",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rl.burst-bound-without-refill",
+      "kind": "theorem",
+      "name": "burst_bound_without_refill",
+      "text": "theorem burst_bound_without_refill (evs : List BucketEvent) (st : BucketState)\n    (hnoref : refillCount evs = 0) :\n    consumedTokens evs st ≤ st.tokens",
+      "sha256": "4a3d2917453e2f7e51420a7e54d3a3e7022095da4d6acb7647be95ec153ec50f",
+      "bibliography_claim_id": "rl.burst-bound-without-refill",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

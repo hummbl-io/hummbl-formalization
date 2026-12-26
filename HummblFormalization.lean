@@ -45,6 +45,14 @@ import HummblFormalization.KillSwitchExhibit
 import HummblFormalization.CostGovernorExhibit
 import HummblFormalization.ContractCompatExhibit
 import HummblFormalization.GovernanceComposeExhibit
+import HummblFormalization.QuorumConsensusExhibit
+import HummblFormalization.CausalClockExhibit
+import HummblFormalization.FencingLeaseExhibit
+import HummblFormalization.TaskDagExhibit
+import HummblFormalization.CircuitBreakerExhibit
+import HummblFormalization.RateLimiterExhibit
+import HummblFormalization.RetryBackoffExhibit
+import HummblFormalization.EscalationPolicyExhibit
 import HummblFormalization.Base120.Semantics.SY7
 import HummblFormalization.Base120.Semantics.IN8
 import HummblFormalization.Base120.Semantics.P15
