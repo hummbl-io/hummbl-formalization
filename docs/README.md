@@ -9,5 +9,5 @@ regenerate rather than hand-edit.
 | `adr/` | architecture decision records | 1 |
 | `architecture/` | specs, templates, option spaces, reference maps | 4 |
 | `proposals/` |  | 4 |
-| `protocols/` | reviewer acceptance criteria for formalization waves | 1 |
+| `protocols/` | reviewer acceptance criteria for formalization waves | 2 |
 | `research/` | research notes and digests | 4 |
