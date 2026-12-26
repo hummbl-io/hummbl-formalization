@@ -232,6 +232,12 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/GovernanceComposeExhibit.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "Semantics" / "DE1.lean",
+        "admitted": ROOT / "research" / "semantics-de1" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/Semantics/DE1.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "Base120" / "Semantics" / "SY7.lean",
         "admitted": ROOT / "research" / "semantics-sy7" / "admitted.json",
         "schema": SCHEMA,

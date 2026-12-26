@@ -2014,6 +2014,66 @@
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     },
+    "base120.de1.iter-fixed": {
+      "text": "A fixed point of f remains fixed under any number n of iter applications.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (iter_fixed)"
+    },
+    "base120.de1.exhibit-iter-shift": {
+      "text": "Shifting one application of f from inside to outside RecursionExhibit.iter preserves equality.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (exhibit_iter_shift)"
+    },
+    "base120.de1.iter-eq-exhibit-iter": {
+      "text": "The local iter function agrees identically with HummblFormalization.RecursionExhibit.iter.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (iter_eq_exhibit_iter)"
+    },
+    "base120.de1.why-reaches-root": {
+      "text": "Success theorem (general): in any Ranked cause graph, n >= rank e iterations of why reach a root.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (why_reaches_root)"
+    },
+    "base120.de1.why-decreasing": {
+      "text": "In a Ranked cause graph, why is StrictlyDecreasingOnNonFixed with respect to rank.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (why_decreasing)"
+    },
+    "base120.de1.root-of-fixed": {
+      "text": "In a Ranked cause graph, every fixed point of why is an IsRoot.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (root_of_fixed)"
+    },
+    "base120.de1.why-reaches-root-via-measure": {
+      "text": "Success theorem via RecursionExhibit.measure_converges: some k <= rank e whys reach a root.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (why_reaches_root_via_measure)"
+    },
+    "base120.de1.chain-iter": {
+      "text": "On the linear cause chain, k whys from event k + 1 land on event 1.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (chain_iter)"
+    },
+    "base120.de1.k-whys-not-enough": {
+      "text": "General limit & needed-hypothesis witness (DE1 step 4): for any budget k, event k + 1 in chain has not reached a root after k whys.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (k_whys_not_enough)"
+    },
+    "base120.de1.five-whys-stop-early": {
+      "text": "Concrete cap-5 instance of k_whys_not_enough: 5 whys stop short on a 6-step chain.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (five_whys_stop_early)"
+    },
+    "base120.de1.overdetermination-defeats-verification": {
+      "text": "Concrete two-cause worked example (DE1 step 6): under disjunctive overdetermination, removing either cause alone fails the but-for check while removing both prevents the problem.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (overdetermination_defeats_verification)"
+    },
+    "base120.de1.loop-never-reaches-root": {
+      "text": "Needed-hypothesis witness (concrete two-node cycle): dropping Ranked admits a feedback loop that never reaches a root after any k whys.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (loop_never_reaches_root)"
+    },
+    "base120.de1.chain-ranked": {
+      "text": "The linear cause map chain satisfies Ranked with identity rank, isolating the dropped depth bound in k_whys_not_enough.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (chain_ranked)"
+    },
+    "base120.de1.fork-ranked": {
+      "text": "Concrete finite two-branch cause map fork (0 -> [1, 2]) satisfies Ranked.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (fork_ranked)"
+    },
+    "base120.de1.root-depends-on-order": {
+      "text": "Concrete finite worked example (DE1 pitfall 3): on the Ranked cause map fork (0 -> [1, 2]), following first vs last listed direct cause reaches distinct roots (1 != 2).",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (root_depends_on_question_order)"
+    },
     "base120.sy7.step-false-true": {
       "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
