@@ -98,6 +98,7 @@ python scripts/seed_lab/external_check.py
 ## Documentation & Policies
 
 - [MISSION.md](MISSION.md) — Canonical mission and inclusion/exclusion rules
+- [ROADMAP.md](ROADMAP.md) — What comes next, in order, and what done means
 - [docs/architecture/DEV_ONBOARDING.md](docs/architecture/DEV_ONBOARDING.md) — OS setup guide, verification checklist, and common gotchas
 - [docs/architecture/verification-pipeline.html](docs/architecture/verification-pipeline.html) — Self-contained interactive SVG architecture diagram
 - [research/seed-lab/CONTRACT.md](research/seed-lab/CONTRACT.md) — Frozen statement identity, status dimensions, and axiom manifest contract

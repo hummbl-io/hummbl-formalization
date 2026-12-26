@@ -2158,6 +2158,58 @@
       "text": "Pairwise Plastic target starts run n together with the hypothesis that every start in starts has a distinct partner in starts implies GoalDirected target starts run n; Persistent is unused.",
       "source": "HummblFormalization/Basic.lean (goalDirected_of_plastic_pairs)"
     },
+    "base120.sy7.step-false-true": {
+      "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
+    },
+    "base120.sy7.step-false-false": {
+      "text": "Under constant returns (increasing = false), a false arrival increments B regardless of threshold k.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_false)"
+    },
+    "base120.sy7.constant-returns-counts": {
+      "text": "General: under constant returns, final counts equal initial counts plus prefCount ps for any threshold k.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_counts)"
+    },
+    "base120.sy7.pref-count-perm": {
+      "text": "Permuting an arrival sequence preserves prefCount.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (prefCount_perm)"
+    },
+    "base120.sy7.constant-returns-order-independent": {
+      "text": "General contrast & needed-hypothesis witness (SY7 pitfall 1): under constant returns, any permutation of arrivals yields the identical adoption outcome.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_order_independent)"
+    },
+    "base120.sy7.lock-in-threshold": {
+      "text": "Success theorem (general): under increasing returns with positive threshold k >= 1, once b + k <= a, every subsequent arrival chooses A.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (lock_in_threshold)"
+    },
+    "base120.sy7.no-lock-in-below-threshold": {
+      "text": "General needed-hypothesis witness: strictly below threshold k (a < b + k and b < a + k), choose true k a b p equals the adopter's own preference p.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (no_lock_in_below_threshold)"
+    },
+    "base120.sy7.below-threshold-reversible": {
+      "text": "Concrete worked example (k = 2): a lead of 1 ((1, 0)) is below threshold 2 and reverses to (1, 2) on two B-preferring arrivals.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (below_threshold_still_reversible)"
+    },
+    "base120.sy7.threshold-path-dependence": {
+      "text": "Concrete worked example (k = 2, SY7 step 2): permuting five adopters flips threshold-2 lock-in between (5, 0) and (0, 5).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (threshold_path_dependence)"
+    },
+    "base120.sy7.constant-returns-same": {
+      "text": "Concrete worked example (k = 2): under constant returns both orderA and orderB yield (2, 3).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_same)"
+    },
+    "base120.sy7.locks-into-minority": {
+      "text": "Concrete worked example (k = 2): orderA locks all five adopters into A (5, 0) despite a 3-to-2 majority preferring B.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (locks_into_minority_preference)"
+    },
+    "base120.sy7.zero-threshold-no-lock-in": {
+      "text": "Needed-hypothesis witness (concrete): dropping 0 < k (k = 0) disables threshold lock-in at (0, 0) even though 0 + 0 <= 0 holds.",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (zero_threshold_no_lock_in)"
+    },
+    "base120.sy7.constant-returns-escapes-locked-state": {
+      "text": "Needed-hypothesis witness (concrete from locked state): from (2, 0) where 0 + 2 <= 2 holds, increasing returns locks into (3, 0) while dropping increasing=true yields (2, 1).",
+      "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_escapes_locked_state)"
+    },
     "base120.in8.step4-derivable": {
       "text": "IN8 step 4 (general, constructive): ¬(¬q -> ¬p) -> ¬(p -> q) is derivable in minimal logic for all p, q.",
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (step4_derivable)"
