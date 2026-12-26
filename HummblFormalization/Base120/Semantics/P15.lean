@@ -6,9 +6,11 @@ import HummblFormalization.Logic.MinimalLogic
 # Base120 P15 Semantics — Assumption Surfacing
 
 Deepened formal semantics for Base120 **P15 (Assumption Surfacing)** following
-`docs/protocols/BASE120_DEEPENING_PROTOCOL.md` (sitting beside the untouched
+the proposed eight-point acceptance rule in
+`docs/research/2026-12-23-base120-model-semantics-prior-art.md` section 3.
+This file sits beside the untouched
 breadth-wave stub `HummblFormalization/Base120_P15.lean`, linked via
-`parent_ids: ["base120-p15-defined"]`).
+`parent_ids: ["base120-p15-defined"]`.
 
 ## Binding (Point 1)
 
