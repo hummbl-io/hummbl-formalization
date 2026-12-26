@@ -2014,6 +2014,70 @@
       "text": "The value of the product of two digit lists is the product of their values.",
       "source": "HummblFormalization/PositionalNumeralExhibit.lean (value_mul)"
     },
+    "base120.re1.iter-fixed": {
+      "text": "A fixed point of f stays fixed under any n applications of iter.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (iter_fixed)"
+    },
+    "base120.re1.exhibit-iter-shift": {
+      "text": "Shifting one f step across RecursionExhibit.iter preserves equality.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (exhibit_iter_shift)"
+    },
+    "base120.re1.iter-eq-exhibit-iter": {
+      "text": "The local iter agrees identically with HummblFormalization.RecursionExhibit.iter.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (iter_eq_exhibit_iter)"
+    },
+    "base120.re1.improve-monotone": {
+      "text": "One kaizen step either stays fixed or strictly increases L.score.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (improve_monotone)"
+    },
+    "base120.re1.local-opt-of-fixed": {
+      "text": "Every fixed point of improve L is a LocalOpt of L.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (localOpt_of_fixed)"
+    },
+    "base120.re1.progress": {
+      "text": "After n kaizen steps, either improve has stopped or the score increased by at least n.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (progress)"
+    },
+    "base120.re1.kaizen-stops": {
+      "text": "General termination: with scores bounded by B, kaizen reaches a fixed point within B + 1 steps.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stops)"
+    },
+    "base120.re1.improve-decreasing": {
+      "text": "Under score bound B, improve L is StrictlyDecreasingOnNonFixed for measure B - L.score.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (improve_decreasing)"
+    },
+    "base120.re1.kaizen-stops-via-measure": {
+      "text": "General termination via RecursionExhibit.measure_converges: kaizen reaches a LocalOpt within B - L.score x steps.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stops_via_measure)"
+    },
+    "base120.re1.unimodal-local-opt-is-peak": {
+      "text": "Structural optimality (general): on any UnimodalOnLine L n peak landscape, every local optimum x <= n equals peak and achieves the global maximum over {0..n}.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (unimodal_localOpt_is_peak)"
+    },
+    "base120.re1.unimodal-kaizen-reaches-global": {
+      "text": "Success theorem (general): on any UnimodalOnLine L n peak landscape (with no external score bound), kaizen from any x <= n reaches peak and the global maximum on {0, ..., n} within L.score peak - L.score x steps.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (unimodal_kaizen_reaches_global)"
+    },
+    "base120.re1.ascent-never-stops": {
+      "text": "Needed-hypothesis witness (general over Nat): without a score bound, improve ascent never stops at any x.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (ascent_never_stops)"
+    },
+    "base120.re1.kaizen-stalls-at-local-peak": {
+      "text": "Needed-hypothesis witness & concrete 5-state worked example (RE1 pitfall 1): without unimodality, kaizen on twoPeaks stalls at local peak 1 (score 2) below global peak 3 (score 5).",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stalls_at_local_peak)"
+    },
+    "base120.re1.closed-needed": {
+      "text": "Needed-hypothesis witness (concrete): dropping UnimodalOnLine.closed lets kaizen escape {0, 1} to state 2 and never reach peak = 1.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (closed_needed)"
+    },
+    "base120.re1.step-right-needed": {
+      "text": "Needed-hypothesis witness (concrete): dropping UnimodalOnLine.step_right makes state 0 a LocalOpt on {0, 1} even though 0 != peak = 1.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (step_right_needed)"
+    },
+    "base120.re1.step-left-needed": {
+      "text": "Needed-hypothesis witness (concrete): dropping UnimodalOnLine.step_left makes state 1 a LocalOpt on {0, 1} even though 1 != peak = 0.",
+      "source": "HummblFormalization/Base120/Semantics/RE1.lean (step_left_needed)"
+    },
     "base120.sy7.step-false-true": {
       "text": "Under constant returns (increasing = false), a true arrival increments A regardless of threshold k.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (step_false_true)"
