@@ -4,6 +4,7 @@ import io
 import os
 import shutil
 import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -91,6 +92,27 @@ class ConsumerFailures(unittest.TestCase):
                      + assignment.replace(digest, "b" * 64))
         with self.assertRaisesRegex(ValueError, "viewer digest"):
             sync.check_viewer_assignment(commented, "digest", digest)
+
+    def test_viewer_digest_after_padded_comments(self):
+        digest = "a" * 64
+        assignment = f'const digest = "{digest}";'
+        preamble = "// note  \t\r\n" * 32 + 'import { Link } from "./a"; \t\r\n'
+        sync.check_viewer_assignment(preamble + assignment, "digest", digest)
+        stale = assignment.replace(digest, "b" * 64)
+        with self.assertRaisesRegex(ValueError, "viewer digest"):
+            sync.check_viewer_assignment("// note\n" * 32 + stale, "digest", digest)
+
+        # Bound the failing match in a child so a regression cannot hang discovery.
+        probe = """
+import sys
+import unittest
+from scripts.check_downstream import check_viewer_assignment
+with unittest.TestCase().assertRaisesRegex(ValueError, "viewer digest"):
+    check_viewer_assignment(sys.stdin.read(), "digest", sys.argv[1])
+"""
+        proc = subprocess.run([sys.executable, "-B", "-c", probe, digest], cwd=sync.ROOT,
+                              input=preamble + stale, capture_output=True, encoding="utf-8", timeout=15)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_inactive_or_stale_viewer_digest(self):
         digest = "d" * 64

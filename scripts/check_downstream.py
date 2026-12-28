@@ -240,7 +240,9 @@ def check_viewer_assignment(src, variable, digest):
     # Both viewer files put the assignment immediately after their import/comment
     # preamble. Accept only this layout. A match in a string or comment is inert.
     named = r'import \{ \w+(?:, \w+)* \} from "[^"\\\r\n]+";'
-    preamble = rf'(?:\s*(?://[^\r\n]*|{named})[ \t]*\r?\n)*'
+    # Comments already consume trailing spaces. Only imports need a separate
+    # whitespace match, or a stale digest makes each comment retry every split.
+    preamble = rf'(?:\s*(?://[^\r\n]*|{named}[ \t]*)\r?\n)*'
     export = "export " if variable == "verificationDigest" else ""
     pattern = preamble + rf'\s*{export}const {variable}\s*=\s*"{digest}";'
     require(re.match(pattern, src), f"Gyre viewer digest for {variable}")
