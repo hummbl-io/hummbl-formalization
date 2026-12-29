@@ -159,6 +159,7 @@ MODULES = [
     "HummblFormalization.Base120.Semantics.SY7",
     "HummblFormalization.Base120.Semantics.IN8",
     "HummblFormalization.Base120.Semantics.P15",
+    "HummblFormalization.Base120.Semantics.DE5",
     "HummblFormalization.Base120.Semantics.CO3",
     "HummblFormalization.Base120.Semantics.P10",
 ]
