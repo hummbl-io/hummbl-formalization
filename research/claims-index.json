@@ -2039,7 +2039,7 @@
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (progress)"
     },
     "base120.re1.kaizen-stops": {
-      "text": "General termination: with scores bounded by B, kaizen reaches a fixed point within B + 1 steps.",
+      "text": "If L.score y ≤ B for every state y, then from any start x the iterate at B + 1 is a fixed point of improve L.",
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stops)"
     },
     "base120.re1.improve-decreasing": {
@@ -2047,7 +2047,7 @@
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (improve_decreasing)"
     },
     "base120.re1.kaizen-stops-via-measure": {
-      "text": "General termination via RecursionExhibit.measure_converges: kaizen reaches a LocalOpt within B - L.score x steps.",
+      "text": "If L.score y ≤ B for every state y, then from any start x some iterate k ≤ B - L.score x is a local optimum.",
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stops_via_measure)"
     },
     "base120.re1.unimodal-local-opt-is-peak": {
@@ -2063,7 +2063,7 @@
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (ascent_never_stops)"
     },
     "base120.re1.kaizen-stalls-at-local-peak": {
-      "text": "Needed-hypothesis witness & concrete 5-state worked example (RE1 pitfall 1): without unimodality, kaizen on twoPeaks stalls at local peak 1 (score 2) below global peak 3 (score 5).",
+      "text": "On twoPeaks, iterate 10 from state 0 equals 1. State 1 is a local optimum and scores strictly less than state 3.",
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (kaizen_stalls_at_local_peak)"
     },
     "base120.re1.closed-needed": {

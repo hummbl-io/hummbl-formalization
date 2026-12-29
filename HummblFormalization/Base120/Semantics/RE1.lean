@@ -30,24 +30,25 @@ structural single-peak (`UnimodalOnLine`) optimality theorem.
   one-step local improvement `improve`, `iter`, `LocalOpt`, and structural
   single-peak condition `UnimodalOnLine L n peak` on `{0, ..., n}`.
 * **Success theorems (general, non-tautological):**
-  - `kaizen_stops` and `kaizen_stops_via_measure`: under bounded score
-    (`∀ x, L.score x ≤ B`), kaizen terminates at a `LocalOpt` within
-    `B - L.score x` steps (proved via `RecursionExhibit.measure_converges`,
-    with `iter_eq_exhibit_iter` tying local `iter` to `RecursionExhibit.iter`).
+  - Both termination theorems assume `∀ y, L.score y ≤ B`. `kaizen_stops`
+    gives a fixed point at iterate `B + 1`. `kaizen_stops_via_measure`
+    gives a `LocalOpt` within `B - L.score x` steps using
+    `RecursionExhibit.measure_converges`.
   - `unimodal_localOpt_is_peak` and `unimodal_kaizen_reaches_global` (closing
     Section 4/6's tautology gap): on any `UnimodalOnLine L n peak` landscape
     (where scores strictly increase for `x < peak` and strictly decrease for
     `peak < x`, with unit-step line neighbors), every local optimum `x ≤ n`
     equals `peak` and achieves the global maximum across `{0, ..., n}`, and
     starting from any `x ≤ n` kaizen reaches `peak` within `L.score peak - L.score x`
-    steps.
+    steps. The neighbor lists must include adjacent states. They can also
+    include longer jumps within the line, so the score gap and the distance
+    to the peak are different quantities.
 * **Needed-hypothesis witnesses:**
   - `ascent_never_stops` (general over all `x : Nat` on unbounded `ascent`):
-    dropping the score bound `B` causes kaizen never to terminate.
+    this particular landscape has no fixed point.
   - `kaizen_stalls_at_local_peak` (concrete 5-state worked example `twoPeaks`,
-    scores `[1, 2, 0, 5, 1]`): dropping unimodality (`rising`/`falling`) causes
-    kaizen from state 0 to stall at local peak 1 (score 2), below global peak 3
-    (score 5).
+    scores `[1, 2, 0, 5, 1]`): starting from 0, iterate 10 equals 1. State 1
+    is a local optimum with a lower score than state 3.
   - `closed_needed`, `step_right_needed`, and `step_left_needed` (concrete
     finite witnesses): each isolates one structural field of `UnimodalOnLine`
     (`closed`, `step_right`, `step_left`) while preserving all other fields.
@@ -79,7 +80,7 @@ structure Landscape where
   nbrs : Nat → List Nat
   score : Nat → Nat
 
-/-- One kaizen step: take the first small neighbor with strictly higher score. -/
+/-- Take the first listed neighbor with a strictly higher score, if one exists. -/
 def improve (L : Landscape) (x : Nat) : Nat :=
   match (L.nbrs x).find? (fun y => decide (L.score x < L.score y)) with
   | some y => y
@@ -176,8 +177,8 @@ theorem improve_decreasing (L : Landscape) (B : Nat) (hB : ∀ x, L.score x ≤ 
     show B - L.score (improve L x) < B - L.score x
     omega
 
-/-- Termination via `RecursionExhibit.measure_converges`: reaches a `LocalOpt`
-    within `B - L.score x` steps. -/
+/-- Given a global score bound B, `RecursionExhibit.measure_converges`
+    yields a `LocalOpt` within `B - L.score x` steps. -/
 theorem kaizen_stops_via_measure (L : Landscape) (B : Nat) (hB : ∀ x, L.score x ≤ B)
     (x : Nat) : ∃ k, k ≤ B - L.score x ∧
       LocalOpt L (HummblFormalization.RecursionExhibit.iter (improve L) k x) := by
@@ -317,7 +318,7 @@ def ascent : Landscape where
   nbrs := fun x => [x + 1]
   score := fun x => x
 
-/-- Needed-hypothesis witness (Point 5): without a score bound, kaizen never stops. -/
+/-- On the unbounded ascent landscape, no state is fixed by improve. -/
 theorem ascent_never_stops (x : Nat) : improve ascent x ≠ x := by
   intro h
   have := localOpt_of_fixed ascent x h (x + 1) (List.mem_singleton.mpr rfl)
@@ -330,8 +331,7 @@ def twoPeaks : Landscape where
     | 0 => 1 | 1 => 2 | 2 => 0 | 3 => 5 | 4 => 1 | _ => 0
 
 /-- Needed-hypothesis witness & concrete 5-state worked example (pitfall 1):
-    dropping unimodality causes kaizen from state 0 to stall at local peak 1
-    (score 2), below global peak 3 (score 5). -/
+    the tenth iterate from 0 is local peak 1, which scores below state 3. -/
 theorem kaizen_stalls_at_local_peak :
     iter (improve twoPeaks) 10 0 = 1 ∧ LocalOpt twoPeaks 1 ∧
       twoPeaks.score 1 < twoPeaks.score 3 := by
