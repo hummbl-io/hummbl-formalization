@@ -2493,6 +2493,58 @@
     "base120.sy3.same-final-flow": {
       "text": "Concrete two-period counterexample. Starting empty with no drains, supplying three units in the first period and supplying one unit instead give different final stocks despite the same zero flows in the last period.",
       "source": "HummblFormalization/Base120/Semantics/SY3.lean (same_final_flow)"
+    },
+    "base120.composition.p10-de5.read-view": {
+      "text": "If every accepted event’s target is unchanged by varying any one omitted coordinate in every context, reading the target on each masked, selected row gives the original target sequence in input order.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (read_view)"
+    },
+    "base120.composition.p10-de5.view-iff": {
+      "text": "For arbitrary finite input lists with all payloads possible at each event, a decoder of the ordered, selected, masked rows recovers the original target sequence exactly if and only if the omitted-coordinate stability test holds at each accepted event.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (view_iff)"
+    },
+    "base120.composition.p10-de5.split-windows": {
+      "text": "For a cut between the two endpoints inclusive, partitioning the selected, masked rows before the cut and from the cut onward gives the same two ordered lists as applying the corresponding P10 child windows before masking.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (split_windows)"
+    },
+    "base120.composition.p10-de5.swap-collision": {
+      "text": "One accepted row before a cut and one accepted row at or after it yield identical pairs of masked child lists in either input order.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (swap_collision)"
+    },
+    "base120.composition.p10-de5.regroup": {
+      "text": "If the target agrees across every pair of accepted rows on opposite sides of the cut, grouping an all-accepted list by side, early first, preserves its sequence of target values.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (regroup)"
+    },
+    "base120.composition.p10-de5.split-iff": {
+      "text": "A decoder of just the two masked lists recovers the original selected target sequence on all finite inputs exactly when omitted-coordinate stability holds at each accepted event and the target agrees on every pair of accepted rows on opposite sides of the cut.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (split_iff)"
+    },
+    "base120.composition.p10-de5.two-sides-iff": {
+      "text": "If each side of a cut has at least one possible accepted row, recovery of the original selected target sequence for all finite inputs from the two masked lists alone is possible exactly when the target has one constant value on all accepted rows.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (two_sides_iff)"
+    },
+    "base120.composition.p10-de5.weave-split": {
+      "text": "For every finite list, consuming the two lists in the order given by the original sequence of side tags reproduces every row, including repeats. The inputs to this reconstruction come from the same split.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (weave_split)"
+    },
+    "base120.composition.p10-de5.tagged-iff": {
+      "text": "Adding the original sequence of side tags to the two masked lists permits recovery of the selected target sequence for all finite inputs exactly when the target at each accepted event is stable under every single omitted-coordinate change in every context.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (tagged_iff)"
+    },
+    "base120.composition.p10-de5.signal-separates": {
+      "text": "Fix two accepted rows on opposite sides with different targets. If an extra signal together with the two masked lists permits universal recovery of the selected target sequence, then the signal alone distinguishes every different ordering of those two rows with the same counts of each.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (signal_separates)"
+    },
+    "base120.composition.p10-de5.tagged-parity": {
+      "text": "Two-bit parity example in the sample window with a common mask and zero fill. At any cut the two masked child lists with original side tags allow recovery of every selected parity sequence exactly when both coordinates are kept.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (tagged_parity)"
+    },
+    "base120.composition.p10-de5.full-mask-loses-order": {
+      "text": "Concrete counterexample to untagged universal recovery despite stable values. With both bits visible, ticks 2 and 3 carrying 00 and 01 in opposite input orders give identical lists at cut 3, yet the required parity sequences are 01 and 10.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (full_mask_loses_order)"
+    },
+    "base120.composition.p10-de5.tags-cannot-repair-values": {
+      "text": "Concrete counterexample to recovering parity after masking out the second bit. At the sample window’s start cut there is no accepted early row, so cross-side agreement holds vacuously. Recovery fails both with and without side tags.",
+      "source": "HummblFormalization/Base120/Composition/WindowReduction.lean (tags_cannot_repair_values)"
     }
   }
 }
