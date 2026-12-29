@@ -27,8 +27,9 @@ breadth-wave stubs `HummblFormalization/Base120_IN8.lean` and
 * **Operator reading:** IN8's procedure uses forward contraposition (already
   proved in `Logic.Theorems.contraposition`) and step 4 (a failed
   contrapositive refutes the implication), both of which hold constructively in
-  minimal logic. Returning from `¬B → ¬A` to `A → B` requires classical Boolean
-  semantics (`converseContra_bool_valid` vs `converseContra_not_derivable`).
+  minimal logic. Returning from `¬B → ¬A` to `A → B` is Boolean-valid for
+  every pair. In minimal logic the unrestricted rule fails, though it works
+  for conclusions `B` admitting double-negation elimination.
   Pitfall 1 warns against confusing contrapositive with converse; pitfall 3
   warns against applying contraposition to probabilistic frequency claims.
 
@@ -52,17 +53,15 @@ breadth-wave stubs `HummblFormalization/Base120_IN8.lean` and
   - `no_contradiction_of_model`: any consistent premise set satisfied by a
     Boolean model cannot derive `⊥` (IN6 pitfall 3: tension is not contradiction).
 * **Limits & needed-hypothesis witnesses:**
-  - `converseContra_not_derivable` (needed-hypothesis witness for classical
-    semantics in IN8): `(¬q → ¬p) → (p → q)` is NOT derivable in minimal logic
-    (3-valued `G3` countermodel).
-  - `in6_reductio_not_derivable` (needed-hypothesis witness for classical
-    semantics in IN6): `¬¬p → p` is NOT derivable in minimal logic
-    (`Logic.Minimal.dne_not_derivable`).
+  - `converseContra_not_derivable` uses a three-valued `G3` countermodel
+    for `p = atom 1`, `q = atom 0` to refute unrestricted reverse contraposition.
+  - `in6_reductio_not_derivable` refutes unrestricted double-negation
+    elimination in minimal logic using `p = atom 0`.
   - `converse_not_valid` and `converse_not_derivable` (IN8 pitfall 1):
     `(p → q) → (q → p)` fails both classically and in minimal logic.
   - `frequency_contrapositive_fails` (concrete worked example, IN8 pitfall 3):
-    with counts `(90, 10, 0, 1)`, `B` holds in 90% of `A`-cases (`9/10`), yet
-    `¬A` holds in under 10% of `¬B`-cases (`1/11`).
+    the theorem gives bounds of at least 90% and below 10%. The table
+    `(90, 10, 0, 1)` gives exact fractions of `9/10` and `1/11`.
   - `inconsistent_premises_derive_falsum` (needed-hypothesis witness for
     `no_contradiction_of_model`): dropping satisfiability (`[a, ¬a]`) allows
     deriving `⊥`.
@@ -187,8 +186,7 @@ theorem in6_semantic_reductio {Γ : List Formula} {p : Formula}
     have hbot := derivation_sound h v hv'
     exact absurd hbot (by simp [eval])
 
-/-- IN6 constructive limit (needed-hypothesis witness for classical semantics):
-    reductio `¬¬p → p` is NOT derivable in minimal logic (`Minimal.dne_not_derivable`). -/
+/-- IN6 constructive limit. Reductio fails in minimal logic at `p = atom 0`. -/
 theorem in6_reductio_not_derivable :
     ¬ Derivation [] (.imp (neg (neg (.atom 0))) (.atom 0)) :=
   HummblFormalization.Logic.Minimal.dne_not_derivable

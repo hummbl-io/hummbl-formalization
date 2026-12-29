@@ -2135,7 +2135,7 @@
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (step4_derivable)"
     },
     "base120.in8.converse-contra-not-derivable": {
-      "text": "Limit & needed-hypothesis witness: reverse contraposition (¬q -> ¬p) -> (p -> q) is not derivable in minimal logic (G3 countermodel).",
+      "text": "The instance (¬q → ¬p) → (p → q) with p = atom 1 and q = atom 0 has no derivation from [] in minimal logic, refuting the unrestricted schema.",
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (converseContra_not_derivable)"
     },
     "base120.in8.converse-contra-bool-valid": {
@@ -2147,11 +2147,11 @@
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (converse_not_valid)"
     },
     "base120.in8.converse-not-derivable": {
-      "text": "Limit (IN8 pitfall 1): the converse (p -> q) -> (q -> p) is not derivable in minimal logic.",
+      "text": "The converse (p → q) → (q → p) for p = atom 1 and q = atom 0 has no derivation from [] in minimal logic.",
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (converse_not_derivable)"
     },
     "base120.in8.frequency-contrapositive-fails": {
-      "text": "Concrete worked example (IN8 pitfall 3): with counts (90, 10, 0, 1), B holds in 9/10 of A-cases while ¬A holds in 1/11 (< 1/10) of ¬B-cases.",
+      "text": "For the table (90, 10, 0, 1), B holds in at least 9/10 of A-cases while ¬A holds in less than 1/10 of ¬B-cases. The counts give 9/10 and 1/11 respectively.",
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (frequency_contrapositive_fails)"
     },
     "base120.in6.no-contradiction-of-model": {
@@ -2171,7 +2171,7 @@
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_semantic_reductio)"
     },
     "base120.in6.reductio-not-derivable": {
-      "text": "IN6 constructive limit (needed-hypothesis witness for classical semantics): reductio not not p -> p is not derivable in minimal logic (Minimal.dne_not_derivable).",
+      "text": "IN6 fails as a general rule in minimal logic. For p = atom 0 there is no derivation of ¬¬p → p from [].",
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_reductio_not_derivable)"
     },
     "base120.p15.not-derivable-of-countermodel": {
