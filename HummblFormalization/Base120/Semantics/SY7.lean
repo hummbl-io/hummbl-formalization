@@ -139,8 +139,8 @@ theorem prefCount_perm {ps qs : Arrivals} (h : ps.Perm qs) :
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
 /-- General contrast & needed-hypothesis witness (pitfall 1): under constant
-    returns (`increasing = false`), every permutation of the same population
-    produces the identical outcome. -/
+    returns (`increasing = false`), permutations from the same starting counts
+    produce the same final counts. Intermediate counts can differ. -/
 theorem constant_returns_order_independent (k : Nat) {ps qs : Arrivals}
     (h : ps.Perm qs) (a b : Nat) :
     run false k ps (a, b) = run false k qs (a, b) := by
@@ -224,8 +224,8 @@ theorem constant_returns_same :
     run false 2 orderA (0, 0) = (2, 3) ∧ run false 2 orderB (0, 0) = (2, 3) := by
   decide
 
-/-- Concrete worked example (`k = 2`): `orderA` locks all five adopters into A
-    even though the majority (3 of 5) prefer B. -/
+/-- At threshold 2, the first two arrivals in `orderA` prefer A.
+    Their lead causes the three B-preferring arrivals to choose A as well. -/
 theorem locks_into_minority_preference :
     (prefCount orderA).1 < (prefCount orderA).2 ∧
       run true 2 orderA (0, 0) = (5, 0) := by

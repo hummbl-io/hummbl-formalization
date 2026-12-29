@@ -2059,7 +2059,7 @@
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (unimodal_kaizen_reaches_global)"
     },
     "base120.re1.ascent-never-stops": {
-      "text": "Needed-hypothesis witness (general over Nat): without a score bound, improve ascent never stops at any x.",
+      "text": "On the specific unbounded landscape ascent, each natural-number state moves to its successor. No state is fixed.",
       "source": "HummblFormalization/Base120/Semantics/RE1.lean (ascent_never_stops)"
     },
     "base120.re1.kaizen-stalls-at-local-peak": {
@@ -2095,7 +2095,7 @@
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (prefCount_perm)"
     },
     "base120.sy7.constant-returns-order-independent": {
-      "text": "General contrast & needed-hypothesis witness (SY7 pitfall 1): under constant returns, any permutation of arrivals yields the identical adoption outcome.",
+      "text": "With constant returns and the same initial counts, permuting the arrivals preserves the final adoption counts.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_order_independent)"
     },
     "base120.sy7.lock-in-threshold": {
@@ -2119,7 +2119,7 @@
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_same)"
     },
     "base120.sy7.locks-into-minority": {
-      "text": "Concrete worked example (k = 2): orderA locks all five adopters into A (5, 0) despite a 3-to-2 majority preferring B.",
+      "text": "From zero with increasing returns and threshold 2, order AABBB gives five A adoptions. The first two follow their preferences and the last three switch from B.",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (locks_into_minority_preference)"
     },
     "base120.sy7.zero-threshold-no-lock-in": {
@@ -2127,7 +2127,7 @@
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (zero_threshold_no_lock_in)"
     },
     "base120.sy7.constant-returns-escapes-locked-state": {
-      "text": "Needed-hypothesis witness (concrete from locked state): from (2, 0) where 0 + 2 <= 2 holds, increasing returns locks into (3, 0) while dropping increasing=true yields (2, 1).",
+      "text": "From (2, 0) with threshold 2 and one B-preferring arrival, increasing returns gives (3, 0) and constant returns gives (2, 1).",
       "source": "HummblFormalization/Base120/Semantics/SY7.lean (constant_returns_escapes_locked_state)"
     },
     "base120.in8.step4-derivable": {
@@ -2163,7 +2163,7 @@
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (inconsistent_premises_derive_falsum)"
     },
     "base120.in6.reductio-bool-valid": {
-      "text": "IN6 classical success theorem (general): for all formulas p and Boolean valuations, assuming not p and deriving falsum establishes p (not not p -> p).",
+      "text": "For every formula p and every Boolean valuation, ¬¬p → p evaluates to true.",
       "source": "HummblFormalization/Base120/Semantics/IN8.lean (in6_reductio_bool_valid)"
     },
     "base120.in6.semantic-reductio": {
@@ -2219,8 +2219,120 @@
       "source": "HummblFormalization/Base120/Semantics/P15.lean (boolean_test_incomplete)"
     },
     "base120.p15.joint-premises-missed": {
-      "text": "Concrete worked example (P15 scope limit): removing one premise at a time misses jointly necessary premises — in [a, a and a] |- a, neither premise is individually LoadBearing though a is not derivable from [].",
+      "text": "From [a, a ∧ a], either premise alone proves a. Removing both leaves no derivation. Single removals miss that loss.",
       "source": "HummblFormalization/Base120/Semantics/P15.lean (joint_premises_missed_by_single_removal)"
+    },
+    "base120.co1.additive-append": {
+      "text": "Additive coalition valuation distributes over list concatenation: additive w (A ++ B) = additive w A + additive w B.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (additive_append)"
+    },
+    "base120.co1.additive-no-synergy": {
+      "text": "General limit (CO1 pitfall 1): no additive valuation ever satisfies Synergy.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (additive_no_synergy)"
+    },
+    "base120.co1.mem-merge": {
+      "text": "Any element in merge bs belongs to at least one block c in bs.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (mem_merge)"
+    },
+    "base120.co1.integrate-all-best": {
+      "text": "Success theorem (general): under Superadditive v and v [] = 0, merging all blocks of any PairwiseDisjoint split achieves at least blocksValue v bs.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (integrate_all_best)"
+    },
+    "base120.co1.superadditive-of-strict": {
+      "text": "StrictlySuperadditive together with v [] = 0 implies weak Superadditive.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (superadditive_of_strict)"
+    },
+    "base120.co1.strict-integrate-all-best": {
+      "text": "Strict success theorem (general): under StrictlySuperadditive v and v [] = 0, integrating two or more pairwise-disjoint non-empty blocks strictly exceeds the sum of standalone block values.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (strict_integrate_all_best)"
+    },
+    "base120.co1.empty-zero-needed": {
+      "text": "Needed-hypothesis witness (concrete): constNegOne is Superadditive and PairwiseDisjoint [] holds, yet dropping v [] = 0 violates integrate_all_best on the empty split.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (empty_zero_needed)"
+    },
+    "base120.co1.pairwise-disjoint-needed": {
+      "text": "Needed-hypothesis witness (concrete): dupPenalty is Superadditive with dupPenalty [] = 0, yet dropping PairwiseDisjoint on [[0], [0]] makes merged value 0 strictly below standalone sum 2.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (pairwise_disjoint_needed)"
+    },
+    "base120.co1.disjoint-singletons": {
+      "text": "Distinct indices a != b yield Disjoint [a] [b].",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (disjoint_singletons)"
+    },
+    "base120.co1.gross-has-synergy": {
+      "text": "Concrete worked example: gross valuation satisfies Synergy gross [0] [1].",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (gross_has_synergy)"
+    },
+    "base120.co1.net-has-no-synergy": {
+      "text": "Concrete two-part worked example (CO1 pitfall 2): subtracting integration cost 2 from gross eliminates Synergy on [0] and [1].",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (net_has_no_synergy)"
+    },
+    "base120.co1.split-beats-merge": {
+      "text": "Needed-hypothesis witness & concrete two-part worked example (CO1 pitfall 1): overhead [] = 0 and PairwiseDisjoint [[0], [1]] hold, yet without Superadditive keeping [0] and [1] separate beats merging them.",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (split_beats_merge)"
+    },
+    "base120.co1.pairwise-synergy-not-enough": {
+      "text": "Concrete three-part worked example (CO1 step 2): every singleton pair in {0,1,2} passes Synergy gross, yet merging all three yields strictly less than [[0,1], [2]].",
+      "source": "HummblFormalization/Base120/Semantics/CO1.lean (pairwise_synergy_not_enough)"
+    },
+    "base120.de1.iter-fixed": {
+      "text": "A fixed point of f remains fixed under any number n of iter applications.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (iter_fixed)"
+    },
+    "base120.de1.exhibit-iter-shift": {
+      "text": "Shifting one application of f from inside to outside RecursionExhibit.iter preserves equality.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (exhibit_iter_shift)"
+    },
+    "base120.de1.iter-eq-exhibit-iter": {
+      "text": "The local iter function agrees identically with HummblFormalization.RecursionExhibit.iter.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (iter_eq_exhibit_iter)"
+    },
+    "base120.de1.why-reaches-root": {
+      "text": "Success theorem (general): in any Ranked cause graph, n >= rank e iterations of why reach a root.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (why_reaches_root)"
+    },
+    "base120.de1.why-decreasing": {
+      "text": "In a Ranked cause graph, why is StrictlyDecreasingOnNonFixed with respect to rank.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (why_decreasing)"
+    },
+    "base120.de1.root-of-fixed": {
+      "text": "In a Ranked cause graph, every fixed point of why is an IsRoot.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (root_of_fixed)"
+    },
+    "base120.de1.why-reaches-root-via-measure": {
+      "text": "If every listed cause has strictly smaller natural-number rank, following the first listed cause from event e reaches a root within rank e steps.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (why_reaches_root_via_measure)"
+    },
+    "base120.de1.chain-ranked": {
+      "text": "The linear cause map chain satisfies Ranked with identity rank, isolating the dropped depth bound in k_whys_not_enough.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (chain_ranked)"
+    },
+    "base120.de1.chain-iter": {
+      "text": "On the linear cause chain, k whys from event k + 1 land on event 1.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (chain_iter)"
+    },
+    "base120.de1.k-whys-not-enough": {
+      "text": "General limit & needed-hypothesis witness (DE1 step 4): for any budget k, event k + 1 in chain has not reached a root after k whys.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (k_whys_not_enough)"
+    },
+    "base120.de1.five-whys-stop-early": {
+      "text": "Concrete cap-5 instance of k_whys_not_enough: 5 whys stop short on a 6-step chain.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (five_whys_stop_early)"
+    },
+    "base120.de1.fork-ranked": {
+      "text": "Concrete finite two-branch cause map fork (0 -> [1, 2]) satisfies Ranked.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (fork_ranked)"
+    },
+    "base120.de1.root-depends-on-order": {
+      "text": "Concrete finite worked example (DE1 pitfall 3): on the Ranked cause map fork (0 -> [1, 2]), following first vs last listed direct cause reaches distinct roots (1 != 2).",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (root_depends_on_question_order)"
+    },
+    "base120.de1.overdetermination-defeats-verification": {
+      "text": "Concrete two-cause worked example (DE1 step 6): under disjunctive overdetermination, removing either cause alone fails the but-for check while removing both prevents the problem.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (overdetermination_defeats_verification)"
+    },
+    "base120.de1.loop-never-reaches-root": {
+      "text": "Starting at event 0 on the two-node loop, no finite number of steps reaches an event with an empty cause list.",
+      "source": "HummblFormalization/Base120/Semantics/DE1.lean (loop_never_reaches_root)"
     }
   }
 }
