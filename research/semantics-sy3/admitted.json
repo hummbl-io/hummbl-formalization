@@ -1,0 +1,157 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/SY3.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.sy3.actual-balance",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "actual_balance",
+      "text": "theorem actual_balance (s : Nat) (fs : List Flow) :\n    stock s fs + drained s fs = s + incoming fs",
+      "sha256": "ed6faeb98f9b1e84ffcf4f622c8c13bf451a0dc247c1e0f158d7783a62b35b43",
+      "bibliography_claim_id": "base120.sy3.actual-balance",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.drained-le-requested",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "drained_le_requested",
+      "text": "theorem drained_le_requested (s : Nat) (fs : List Flow) :\n    drained s fs ≤ requested fs",
+      "sha256": "0dad4be01251f9515d1f8e43d7a477da054c7971511f354b5cf54a4a79ef7a63",
+      "bibliography_claim_id": "base120.sy3.drained-le-requested",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.drained-eq-iff",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "drained_eq_iff",
+      "text": "theorem drained_eq_iff (s : Nat) (fs : List Flow) :\n    drained s fs = requested fs ↔ Feasible s fs",
+      "sha256": "53a52946c3bdd91e69d8c303894ae0ff211b2667b1581cf8ec8bc85214955292",
+      "bibliography_claim_id": "base120.sy3.drained-eq-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.requested-balance-iff",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "requested_balance_iff",
+      "text": "theorem requested_balance_iff (s : Nat) (fs : List Flow) :\n    stock s fs + requested fs = s + incoming fs ↔ Feasible s fs",
+      "sha256": "00ac1bea14e076ed3442addfe99d8d65b8e571be3c84f58ce28f4149b122b413",
+      "bibliography_claim_id": "base120.sy3.requested-balance-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.feasible-iff-prefix",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "feasible_iff_prefix",
+      "text": "theorem feasible_iff_prefix (s : Nat) (fs : List Flow) :\n    Feasible s fs ↔\n      ∀ pre post : List Flow, fs = pre ++ post → requested pre ≤ s + incoming pre",
+      "sha256": "3b7b89161539edbef620bb5b97fc0c01f09bafbb0c0ca25b8cdd6a0b35154075",
+      "bibliography_claim_id": "base120.sy3.feasible-iff-prefix",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.late-balance-fails",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "late_balance_fails",
+      "text": "theorem late_balance_fails (n : Nat) :\n    ¬ (stock 0 (late (n + 1)) + requested (late (n + 1)) =\n       0 + incoming (late (n + 1)))",
+      "sha256": "e3611fae8349be5cdb58a3e4bf1e6ef7f614469fff8406917da3fa18ea1abe60",
+      "bibliography_claim_id": "base120.sy3.late-balance-fails",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.timing-matters",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "timing_matters",
+      "text": "theorem timing_matters (n : Nat) :\n    incoming (late n) = n ∧ requested (late n) = n ∧\n    incoming (early n) = n ∧ requested (early n) = n ∧\n    stock 0 (late n) = n ∧ stock 0 (early n) = 0",
+      "sha256": "a226bbb99d7abe8eaff08b3bd25f1134f58b15cfe74a7c4341e0d254a4cd3c98",
+      "bibliography_claim_id": "base120.sy3.timing-matters",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.sy3.same-final-flow",
+      "parent_ids": [
+        "base120-sy3-defined"
+      ],
+      "kind": "theorem",
+      "name": "same_final_flow",
+      "text": "theorem same_final_flow :\n    stock 0 [⟨3, 0⟩, ⟨0, 0⟩] ≠ stock 0 [⟨1, 0⟩, ⟨0, 0⟩]",
+      "sha256": "00e347062298faeeed00dd6d4e5cd9e028e9bcb02717a2db51a27c1429d3d203",
+      "bibliography_claim_id": "base120.sy3.same-final-flow",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

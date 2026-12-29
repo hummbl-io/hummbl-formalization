@@ -2461,6 +2461,38 @@
     "base120.re10.strict-iff": {
       "text": "For natural seed, fixed natural rate and cycle count n, reinvestment strictly exceeds repeating the initial gain exactly when the seed and rate are both positive and n is at least two.",
       "source": "HummblFormalization/Base120/Semantics/RE10.lean (strict_iff)"
+    },
+    "base120.sy3.actual-balance": {
+      "text": "For any opening stock and finite history, the ending stock plus all actual drains equals the opening stock plus total supply. Each period credits supply before filling requests up to the available stock.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (actual_balance)"
+    },
+    "base120.sy3.drained-le-requested": {
+      "text": "For any opening stock and finite history, total actual drains never exceed total requests.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (drained_le_requested)"
+    },
+    "base120.sy3.drained-eq-iff": {
+      "text": "For any opening stock and finite history, actual drains equal total requests exactly when each request is covered by that period’s opening stock plus its supply. Unmet demand expires.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (drained_eq_iff)"
+    },
+    "base120.sy3.requested-balance-iff": {
+      "text": "For any opening stock and finite history, ending stock plus total requests equals opening stock plus total supply if and only if every request is feasible when it arrives, counting that period’s supply.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (requested_balance_iff)"
+    },
+    "base120.sy3.feasible-iff-prefix": {
+      "text": "For any opening stock and finite history, each request can be filled on arrival exactly when cumulative requests through every prefix are at most the initial stock plus cumulative supply through that prefix.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (feasible_iff_prefix)"
+    },
+    "base120.sy3.late-balance-fails": {
+      "text": "General two-period limit for every positive integer amount. With zero opening stock, requesting that amount before receiving it in the next period invalidates the balance that counts all requests as actual drains.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (late_balance_fails)"
+    },
+    "base120.sy3.timing-matters": {
+      "text": "For every natural number n, two periods with supply n and demand n in separate periods have the same totals in either order. From zero, the ending stock is n when demand arrives first and zero when supply arrives first.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (timing_matters)"
+    },
+    "base120.sy3.same-final-flow": {
+      "text": "Concrete two-period counterexample. Starting empty with no drains, supplying three units in the first period and supplying one unit instead give different final stocks despite the same zero flows in the last period.",
+      "source": "HummblFormalization/Base120/Semantics/SY3.lean (same_final_flow)"
     }
   }
 }
