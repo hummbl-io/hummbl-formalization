@@ -28,8 +28,8 @@ Section 4 by generalizing lock-in to an arbitrary positive lead threshold `k`.
 
 * **Carrier:** deterministic threshold adoption process (`choose k`, `step k`,
   `run k`) parameterized by `increasing : Bool` and lead threshold `k : Nat`
-  (`k ≥ 1`). An adopter overrides its own preference only once one side's lead
-  reaches at least `k` (`b + k ≤ a` or `a + k ≤ b`).
+  (including zero). Only positive thresholds with increasing returns can
+  override a preference. A lead of exactly `k` suffices.
 * **Success theorem (general):** `lock_in_threshold` — under `increasing = true`
   with `k ≥ 1`, once A leads B by at least `k` (`b + k ≤ a`), every subsequent
   adopter chooses A regardless of its preference (`run true k ps (a, b) = (a + ps.length, b)`).
@@ -82,8 +82,8 @@ abbrev Arrivals := List Bool
 
 /-- Adoption rule with lead threshold `k`: under `increasing = true` and `k ≥ 1`,
     an adopter follows A if `b + k ≤ a`, follows B if `a + k ≤ b`, and otherwise
-    follows its own preference `prefA`. Under `increasing = false` (constant
-    returns), it always follows `prefA`. -/
+    follows its own preference `prefA`. With `increasing = false` (constant
+    returns) or `k = 0`, it always follows `prefA`. -/
 def choose (increasing : Bool) (k nA nB : Nat) (prefA : Bool) : Bool :=
   if increasing && decide (0 < k) then
     if nB + k ≤ nA then true
