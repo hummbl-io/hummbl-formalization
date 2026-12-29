@@ -2389,6 +2389,42 @@
     "base120.co3.order-matters": {
       "text": "For every natural input, incrementing before doubling gives exactly one more than doubling before incrementing.",
       "source": "HummblFormalization/Base120/Semantics/CO3.lean (order_matters)"
+    },
+    "base120.de5.project-preserves": {
+      "text": "For any finite number of coordinates, if the target is insensitive in every context to changing any one omitted coordinate, then evaluating it after replacing all omitted coordinates by any fixed fill gives its original value on every input.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (project_preserves)"
+    },
+    "base120.de5.recovers-iff-stable": {
+      "text": "On a full finite-dimensional product, a target can be decoded exactly from the masked vector with a given fill if and only if varying any one omitted coordinate while fixing all others leaves the target unchanged in every context.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (recovers_iff_stable)"
+    },
+    "base120.de5.intersection-recovers": {
+      "text": "On the full product, if each of two masks separately permits exact recovery of a target with its own fill, the mask retaining only their shared coordinates permits exact recovery with any fill.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (intersection_recovers)"
+    },
+    "base120.de5.collision-blocks-recovery": {
+      "text": "For any mask and fixed fill, if two inputs have the same projected vector but different target values, no decoder of that vector recovers the target on all inputs.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (collision_blocks_recovery)"
+    },
+    "base120.de5.parity-both-outcomes": {
+      "text": "Two-bit example. For either Boolean value b, the parity of (b, b) is false and flipping either one of those bits gives true.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (parity_both_outcomes)"
+    },
+    "base120.de5.parity-needs-both": {
+      "text": "Two-bit example. For any fixed fill, exact recovery of parity from a coordinate mask is possible if and only if the mask keeps both bits.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (parity_needs_both)"
+    },
+    "base120.de5.dropping-sensitive-fails": {
+      "text": "Two-bit example. Retaining only the first bit violates stability for parity. Filling the second bit with false changes the parity of the input (false, true).",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (dropping_sensitive_fails)"
+    },
+    "base120.de5.intersection-needs-both": {
+      "text": "Two-bit example. There are two masks and a common fill for which the first mask recovers parity, the second fails to recover it and their intersection fails in either order. A single recovery premise is insufficient.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (intersection_needs_both)"
+    },
+    "base120.de5.baseline-misses-joint": {
+      "text": "Two-bit example. At (false, false), flipping either bit alone leaves conjunction unchanged. For every fixed fill, retaining neither bit prevents exact recovery of conjunction over all four inputs.",
+      "source": "HummblFormalization/Base120/Semantics/DE5.lean (baseline_misses_joint)"
     }
   }
 }

@@ -1,0 +1,179 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/DE5.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.de5.project-preserves",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "project_preserves",
+      "text": "theorem project_preserves (f : Point n A → B) (keep : Mask n) (fill : Point n A)\n    (h : Stable f keep) (x : Point n A) : f (project keep fill x) = f x",
+      "sha256": "545088a7d93529d5098c66be16f7e0cdee0efc2522067721686ff73edb84250f",
+      "bibliography_claim_id": "base120.de5.project-preserves",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.recovers-iff-stable",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "recovers_iff_stable",
+      "text": "theorem recovers_iff_stable (f : Point n A → B) (keep : Mask n) (fill : Point n A) :\n    Recovers f keep fill ↔ Stable f keep",
+      "sha256": "a4c4c49659758fbd3628f3442345c57d081a2a93f142ce2489bae109d586cbb8",
+      "bibliography_claim_id": "base120.de5.recovers-iff-stable",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.intersection-recovers",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "intersection_recovers",
+      "text": "theorem intersection_recovers (f : Point n A → B) (left right : Mask n)\n    (a b c : Point n A) (hl : Recovers f left a) (hr : Recovers f right b) :\n    Recovers f (fun i => left i && right i) c",
+      "sha256": "1d826b0073c34f8aeda567fd2baac3f2eb1f9f66aaf480dbe86a2dfaa1357cab",
+      "bibliography_claim_id": "base120.de5.intersection-recovers",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.collision-blocks-recovery",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "collision_blocks_recovery",
+      "text": "theorem collision_blocks_recovery (f : Point n A → B) (keep : Mask n) (fill x y : Point n A)\n    (same : project keep fill x = project keep fill y) (diff : f x ≠ f y) :\n    ¬ Recovers f keep fill",
+      "sha256": "28370996d6548be53b9a9328d3d2ff84e0846a93fa0ad613cf5ea85c79bdc632",
+      "bibliography_claim_id": "base120.de5.collision-blocks-recovery",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.parity-both-outcomes",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "parity_both_outcomes",
+      "text": "theorem parity_both_outcomes (b : Bool) :\n    parity (bits b b) = false ∧ parity (bits b (!b)) = true ∧\n    parity (bits (!b) b) = true",
+      "sha256": "af90a13fce6e4c9321263320914dbccb44d92e4646df9f01b29fdd32e02ede35",
+      "bibliography_claim_id": "base120.de5.parity-both-outcomes",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.parity-needs-both",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "parity_needs_both",
+      "text": "theorem parity_needs_both (keep : Mask 2) (fill : Point 2 Bool) :\n    Recovers parity keep fill ↔ keep 0 = true ∧ keep 1 = true",
+      "sha256": "c352bb0f3c76a1d326f48b0fe16c84558c050eac0731b234eef8227d27c01986",
+      "bibliography_claim_id": "base120.de5.parity-needs-both",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.dropping-sensitive-fails",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "dropping_sensitive_fails",
+      "text": "theorem dropping_sensitive_fails :\n    ¬ Stable parity (bits true false) ∧\n    parity (project (bits true false) (bits false false) (bits false true)) ≠\n      parity (bits false true)",
+      "sha256": "79d7c4bbeb09a2a7631f42cdad1d797bc6e7936ee26d521ac0a171e5b0623f39",
+      "bibliography_claim_id": "base120.de5.dropping-sensitive-fails",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.intersection-needs-both",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "intersection_needs_both",
+      "text": "theorem intersection_needs_both :\n    ∃ (l r : Mask 2) (fill : Point 2 Bool),\n      Recovers parity l fill ∧ ¬ Recovers parity r fill ∧\n      ¬ Recovers parity (fun i => l i && r i) fill ∧\n      ¬ Recovers parity (fun i => r i && l i) fill",
+      "sha256": "336352ac0a4a04b8bf3f29966033378982185d76d242c70515950b4324c424c0",
+      "bibliography_claim_id": "base120.de5.intersection-needs-both",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.de5.baseline-misses-joint",
+      "parent_ids": [
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "baseline_misses_joint",
+      "text": "theorem baseline_misses_joint (fill : Point 2 Bool) :\n    joint (bits false false) = joint (bits true false) ∧\n    joint (bits false false) = joint (bits false true) ∧\n    ¬ Recovers joint (fun _ => false) fill",
+      "sha256": "521d8d01fe42f91a34b27ce2ccfe3af180b849c425ce37cdc94a97699b6fbd94",
+      "bibliography_claim_id": "base120.de5.baseline-misses-joint",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
