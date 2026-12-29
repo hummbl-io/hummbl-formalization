@@ -580,6 +580,7 @@ class ExternalCheckTests(unittest.TestCase):
     def test_arena_timeout_decline_and_crash_are_distinct(self):
         for name in ("decline", "crash", "timeout"):
             (self.root / "good" / (name + ".ndjson")).touch()
+        (self.root / "bad" / "crash.ndjson").touch()
 
         def checker(path, timeout):
             if path.stem == "timeout":
@@ -591,8 +592,15 @@ class ExternalCheckTests(unittest.TestCase):
             return int(path.parent.name == "bad")
 
         output = io.StringIO()
+        timings = {}
         with redirect_stdout(output):
-            self.assertEqual(external.run_soundness({"fixture": checker}, self.root), 0)
+            self.assertEqual(external.run_soundness({"fixture": checker}, self.root, timings=timings), 0)
+        result = timings["checkers"]["fixture"]
+        self.assertEqual((result["cases"], result["verdicts"], result["no_verdict"]), (6, 2, 4))
+        self.assertEqual((result["ordinary_accepts"], result["ordinary_cases"]), (1, 4))
+        self.assertEqual((result["bad_rejects"], result["bad_cases"]), (1, 2))
+        self.assertIn("2/6 attempts with a verdict, 4 without a verdict", output.getvalue())
+        self.assertIn("bad cases rejected 1/2", output.getvalue())
         self.assertIn("1 declined", output.getvalue())
         self.assertIn("1 timed out", output.getvalue())
         self.assertIn("rc=-9", output.getvalue())
@@ -606,8 +614,13 @@ class ExternalCheckTests(unittest.TestCase):
             "accept-only": lambda path, _: 2 if path.parent.name == "bad" else 0,
             "reject-only": lambda path, _: 2 if path.parent.name == "good" else 1,
         }
+        timings = {}
         with redirect_stdout(io.StringIO()):
-            self.assertNotEqual(external.run_soundness(checkers, self.root), 0)
+            self.assertNotEqual(external.run_soundness(checkers, self.root, timings=timings), 0)
+            for result in timings["checkers"].values():
+                self.assertEqual((result["correct"], result["verdicts"]), (2, 2))
+                self.assertEqual((result["ordinary_cases"], result["bad_cases"]), (1, 1))
+                self.assertEqual(result["ordinary_accepts"] + result["bad_rejects"], 1)
             for name, checker in checkers.items():
                 with self.subTest(name=name):
                     self.assertNotEqual(external.run_soundness({name: checker}, self.root), 0)
