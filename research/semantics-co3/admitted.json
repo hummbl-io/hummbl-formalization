@@ -1,0 +1,123 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/CO3.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.co3.exact-criterion",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "exact_criterion",
+      "text": "theorem exact_criterion (f : α → β) (g : β → γ) :\n    separates (chain f g) ↔ separates f ∧ separatesOnImage f g",
+      "sha256": "ee7d99007139dd13b750fbaac9f71949bb89559ddb16e7a25d4ac5e9127a4b97",
+      "bibliography_claim_id": "base120.co3.exact-criterion",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co3.reverse-stages",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "reverse_stages",
+      "text": "theorem reverse_stages (f : α → β) (g : β → γ) (undoF : β → α) (undoG : γ → β)\n    (first : ∀ x, undoF (f x) = x)\n    (second : ∀ u, reachable f u → undoG (g u) = u) (x : α) :\n    chain undoG undoF (chain f g x) = x",
+      "sha256": "10f69912f840f4986ee8638bfc7167fc6c3c1d85d0836907ac62362383335eb8",
+      "bibliography_claim_id": "base120.co3.reverse-stages",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co3.lost-at-first",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "lost_at_first",
+      "text": "theorem lost_at_first :\n    ¬ separates erase ∧ separatesOnImage erase id ∧ ¬ separates (chain erase id) ∧\n      (∀ u, reachable erase u → id (id u) = u) ∧ chain id id (chain erase id true) ≠ true",
+      "sha256": "cce82a90ed62fe4227ebcd50d57a6d16f545e39ecf25deaeb819c34091443e4a",
+      "bibliography_claim_id": "base120.co3.lost-at-first",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co3.lost-at-second",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "lost_at_second",
+      "text": "theorem lost_at_second :\n    separates (@id Bool) ∧ ¬ separatesOnImage id erase ∧ ¬ separates (chain id erase) ∧\n      (∀ x : Bool, id (id x) = x) ∧ chain id id (chain id erase true) ≠ true",
+      "sha256": "3f65cc381d37b259e83ce5325f8a1a341132cfb243630baf74ebbf82fee2bba9",
+      "bibliography_claim_id": "base120.co3.lost-at-second",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co3.reachable-suffices",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "reachable_suffices",
+      "text": "theorem reachable_suffices :\n    separates (chain Nat.succ Nat.pred) ∧ ¬ separates Nat.pred",
+      "sha256": "bb00328fb92ca4bb464fc7f32b6be0d3c014a5779f34fa068b2a633e19651060",
+      "bibliography_claim_id": "base120.co3.reachable-suffices",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co3.collision-survives",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "collision_survives",
+      "text": "theorem collision_survives (f : α → β) (x y : α) (loss : f x = f y) :\n    ∀ g : β → γ, chain f g x = chain f g y",
+      "sha256": "cc7f4bdf15b23dea7479c7f779fe2a86199f8a3bf180f631909ad5862181fe55",
+      "bibliography_claim_id": "base120.co3.collision-survives",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co3.order-matters",
+      "parent_ids": [
+        "base120-co3-defined"
+      ],
+      "kind": "theorem",
+      "name": "order_matters",
+      "text": "theorem order_matters (x : Nat) :\n    chain Nat.succ (fun n => 2 * n) x = chain (fun n => 2 * n) Nat.succ x + 1",
+      "sha256": "80dd7c8b7cbf2121cd0d3eacf625261466bb2584cb1f1577250f880c78061b93",
+      "bibliography_claim_id": "base120.co3.order-matters",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

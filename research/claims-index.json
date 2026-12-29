@@ -2361,6 +2361,34 @@
     "base120.p10.excluded-records": {
       "text": "In the four-event sample the site mismatch, variable mismatch and tick at the excluded endpoint are rejected in that order.",
       "source": "HummblFormalization/Base120/Semantics/P10.lean (excluded_records)"
+    },
+    "base120.co3.exact-criterion": {
+      "text": "A two-stage chain distinguishes every pair of distinct inputs exactly when the first stage does so and the second distinguishes distinct values reachable from the first.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (exact_criterion)"
+    },
+    "base120.co3.reverse-stages": {
+      "text": "If the first undo function recovers every first-stage input and the second recovers each reachable intermediate value, applying the second undo then the first recovers every original input.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (reverse_stages)"
+    },
+    "base120.co3.lost-at-first": {
+      "text": "Boolean example. A constant first stage loses distinctions despite an identity second stage that separates reachable values and reverses correctly there. Two identity decoders fail on true.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (lost_at_first)"
+    },
+    "base120.co3.lost-at-second": {
+      "text": "Boolean example. An identity first stage separates and reverses correctly, yet a constant second stage loses reachable distinctions. The composite fails to separate inputs and identity decoders fail on true.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (lost_at_second)"
+    },
+    "base120.co3.reachable-suffices": {
+      "text": "On natural numbers, successor followed by predecessor preserves all input distinctions even though predecessor alone identifies 0 and 1.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (reachable_suffices)"
+    },
+    "base120.co3.collision-survives": {
+      "text": "For any two inputs with equal first-stage outputs, every pure second stage gives equal composite outputs on those inputs.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (collision_survives)"
+    },
+    "base120.co3.order-matters": {
+      "text": "For every natural input, incrementing before doubling gives exactly one more than doubling before incrementing.",
+      "source": "HummblFormalization/Base120/Semantics/CO3.lean (order_matters)"
     }
   }
 }
