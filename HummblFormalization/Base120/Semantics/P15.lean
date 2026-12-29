@@ -35,8 +35,8 @@ breadth-wave stub `HummblFormalization/Base120_P15.lean`, linked via
     a valuation satisfying `without Γ a` while falsifying `φ` certifies
     `LoadBearing Γ a φ`.
   - `countermodel_falsifies_assumption`: in every certifying countermodel, `a`
-    itself evaluates to `false` (an untrue load-bearing assumption sinks the
-    plan).
+    itself evaluates to `false`. The converse fails. A valuation can make
+    `a` false while satisfying both the remaining premises and the goal.
   - `surface_iff`: surfacing an assumption (`a :: Γ ⊢ φ ↔ Γ ⊢ a → φ`) is
     deductively lossless.
 * **Needed-hypothesis witnesses (Point 5):**
@@ -44,7 +44,7 @@ breadth-wave stub `HummblFormalization/Base120_P15.lean`, linked via
     countermodel hypothesis admits a cosmetic assumption `a` in `[a, b] ⊢ b`
     that is NOT load-bearing.
   - `underivable_plan_not_loadBearing` (concrete witness): dropping the
-    derivation hypothesis leaves a countermodel for `without [a] b` without
+    derivation hypothesis leaves a countermodel for `without [a] a` without
     making `a` load-bearing for `b`.
 * **Limits & pitfalls:**
   - `surfacing_is_not_testing` (concrete worked example): `a → b` holds when
@@ -185,7 +185,7 @@ theorem cosmetic_assumption_not_loadBearing :
   exact hnot (.assumption (by simp))
 
 /-- Needed-hypothesis witness (Point 5): without `Derivation Γ φ`, a countermodel
-    for `without [a] b` does not certify `LoadBearing [a] a b`. -/
+    for `without [a] a` does not certify `LoadBearing [a] a b`. -/
 theorem underivable_plan_not_loadBearing :
     (∃ v : Valuation, Satisfies v (without [.atom 0] (.atom 0)) ∧
       eval v (.atom 1) = false) ∧
