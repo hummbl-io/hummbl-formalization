@@ -60,8 +60,8 @@ Wissner-Gross's causal entropic principle are "dual statements."
 ## Lessons applied from peer review of McShea proof
 
 - No definition is identical to the conclusion it's used to prove
-- Every hypothesis is load-bearing (no inert premises, no
-  underscore-silenced unused variables)
+- Check which assumptions are needed. In the frozen range theorem,
+  the target already witnesses that the state type is inhabited.
 - Definitions match the actual theory
 - What is definitionally true vs substantively proven is stated
   explicitly (see above)
@@ -121,15 +121,11 @@ def Regulator (α : Type) := α → α
 /-! ## Ashby's Law of Requisite Variety (simple form)
 
 Ashby's Law (1956, §11/5): "only variety can absorb variety."
-The full formal statement requires a pigeonhole argument over
-Fintype.card: if the regulator's output variety < the
-disturbance's input variety, there exist disturbances the
-regulator cannot counter. This is future work.
-
-Here we prove the simplest non-trivial form: if a regulator
-counters a disturbance, the target is in the regulator's range.
-This is a building block for the full theorem, not the full
-theorem itself.
+Here success means reaching one fixed target. A constant regulator
+can do that for every disturbance, even on two distinct input states.
+The number of disturbances alone cannot force more than one response.
+AshbyFiniteVariety.lean shows how a successful controller needs distinct
+responses when each action succeeds for at most one disturbance.
 -/
 
 /-- A regulator "counters" a disturbance if applying the
@@ -142,11 +138,7 @@ def Counters {α : Type} (reg : Regulator α) (dist : Disturbance α)
 least one disturbance, then the regulator's image includes
 the target state.
 
-This is a building block for the full requisite-variety theorem
-(which would use `variety` and a pigeonhole argument). It is
-NOT the full Ashby Law — it does not mention variety or
-cardinality. It establishes that a regulating regulator must
-be able to produce the target state. -/
+This range claim guarantees at least one output. A single output suffices. -/
 theorem ashby_law_simple
     {α : Type} [Nonempty α]
     (reg : Regulator α)
@@ -157,6 +149,20 @@ theorem ashby_law_simple
   -- If the regulator counters the disturbance, then for any
   -- state s, reg (dist s) = target. So (dist s) is a witness.
   exact ⟨dist (Classical.arbitrary α), h_counters _⟩
+
+/- Test the quantifiers against the definition. At a fixed target,
+   success against every disturbance is equivalent to a constant
+   regulator. The identity disturbance already forces this. -/
+example {α : Type} (reg : Regulator α) (target : α) :
+    (∀ d : Disturbance α, Counters reg d target) ↔ ∀ s, reg s = target := by
+  constructor
+  · intro h s
+    exact h (fun a => a) s
+  · intro h d s
+    exact h (d s)
+
+example : ∀ d : Disturbance Bool, Counters (fun _ => false) d false :=
+  fun _ _ => rfl
 
 /-! ## Causal Path Entropy (Wissner-Gross)
 

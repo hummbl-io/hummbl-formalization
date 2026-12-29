@@ -34,10 +34,11 @@ pages the same day.
 | source_quote (abstract, verbatim) | "a field with an involutory automorphism over which every matrix has Moore-Penrose inverse. We prove that over any such field the Penrose conditions can be solved with linear algebra alone" |
 | verified_date | 2026-10-07 |
 
-Use: shape of the claim. A Moore-Penrose inverse is the generalized
-inverse available where a true inverse does not exist. The exhibit
-pushes the failure to its limit on `Nat`: `half` admits no total left
-inverse at all.
+This paper motivates the question of partial recovery. For functions on
+`Nat`, put `h(n) = ⌊n/2⌋` and `g(k) = 2k`. Then `h(g(k)) = k`, which also
+gives `h ∘ g ∘ h = h` and `g ∘ h ∘ g = g`. Doubling picks the even preimage.
+The Lean examples check the right inverse and show exactly when `g(h(n))`
+recovers `n`. A Moore-Penrose matrix inverse is outside the exhibit.
 
 ### Paper 2 — exact linearization direction
 
@@ -80,12 +81,10 @@ this file.
 
 ## Open frontier (recorded, not checked)
 
-- Information-preserving does not generalize automatically: `encode`
-  is invertible, but no claim is made here about which *general*
-  Nat-to-Nat encodings admit inverses (characterization = open).
-- No connection yet between `half`'s failure and a one-sided or
-  best-effort generalized inverse (the actual Moore-Penrose analogue
-  would need a metric/order structure — Mathlib territory).
+- The exhibit checks two particular encodings. The general characterization
+  of two-sided invertibility by bijectivity lies outside its scope.
+- Doubling chooses the even preimage. Judging that choice optimal would
+  require a specified loss function and a criterion for optimality.
 - IN1 "Subtractive Thinking" tie is unreviewed; semantic review must
   judge the analogy, per protocol.
 

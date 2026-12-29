@@ -70,6 +70,10 @@ One import difference is expected. [Ashby–Wissner-Gross](../../HummblFormaliza
 
 ## 2027 checkpoints
 
+The [semantic review pilot](semantic-review-2027.md) checks how accurately
+claims, comments and consumer text describe the mathematics. The comparisons
+below separately check whether consumers use the intended revisions.
+
 - **Q1** — Apply the comparison to the next shared change. Record the exact inputs and outcomes. Start with the Hexad example and a deliberate CO/DE swap. Treat a stale room or a promoted status as a failed refresh.
 - **Q2** — Pilot one reviewed computational link where both sides really do count the same thing. Test a counterexample with a different domain. Require that the valid correspondence survives and the false one is rejected. If none of the 15 exact claims qualifies, leave the field empty.
 - **Q3** — Compare candidate tools on two named problems. Add a dependency only if it finds a missed error or makes an existing check materially easier to reproduce.
