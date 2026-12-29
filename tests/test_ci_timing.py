@@ -125,7 +125,11 @@ class ExternalCheckTimingTests(unittest.TestCase):
         )
         self.assertEqual(data["soundness"]["total_cases"], 2)
         self.assertIn("kernel", data["soundness"]["checkers"])
-        self.assertEqual(data["soundness"]["checkers"]["kernel"]["cases"], 2)
+        kernel = data["soundness"]["checkers"]["kernel"]
+        self.assertEqual(kernel["cases"], 2)
+        self.assertEqual((kernel["verdicts"], kernel["no_verdict"]), (2, 0))
+        self.assertEqual((kernel["ordinary_accepts"], kernel["ordinary_cases"]), (1, 1))
+        self.assertEqual((kernel["bad_rejects"], kernel["bad_cases"]), (1, 1))
 
         by_mod = {m["module"]: m for m in data["modules"]}
         self.assertEqual(by_mod["Built"]["status"], "pass")
@@ -136,6 +140,9 @@ class ExternalCheckTimingTests(unittest.TestCase):
         md = summary_md.read_text(encoding="utf-8")
         self.assertIn("## External Kernel Check Timing", md)
         self.assertIn("### Arena Soundness Suite", md)
+        for output in (md, stdout):
+            self.assertIn("2/2 attempts with a verdict", output)
+            self.assertIn("Ordinary good cases accepted 1/1, bad cases rejected 1/1", output)
         self.assertIn("### Admitted Modules", md)
         self.assertIn("`Built`", md)
 
@@ -159,7 +166,22 @@ class ExternalCheckTimingTests(unittest.TestCase):
         self.assertIn("TIMING WARN:", stdout)
         data = json.loads(timing_json.read_text(encoding="utf-8"))
         self.assertEqual(data["exit_code"], rc)
+        kernel = data["soundness"]["checkers"]["kernel"]
+        self.assertEqual((kernel["wrong"], kernel["verdicts"], kernel["no_verdict"]), (1, 2, 0))
+        self.assertEqual((kernel["bad_rejects"], kernel["bad_cases"]), (0, 1))
         self.assertIn("soft warning threshold", summary_md.read_text(encoding="utf-8"))
+
+    def test_previous_timing_record_does_not_invent_rejection_counts(self):
+        legacy = {
+            "cases": 230, "correct": 137, "wrong": 0,
+            "declined": 4, "timeouts": 0, "errors": 89,
+        }
+        md = external.render_timing_markdown({
+            "soundness": {"total_cases": 230, "checkers": {"nanoda": legacy}},
+        })
+        self.assertIn("137/230 attempts with a verdict, 93 without a verdict", md)
+        self.assertIn("breakdown unavailable", md)
+        self.assertNotIn("bad cases rejected", md)
 
     def test_empty_summary_path_is_noop(self):
         rc, _, _ = self._run_check("--soundness-only", "--summary-md", "", "--timing-json", "")
@@ -1174,6 +1196,27 @@ class AggregateExternalCheckTests(unittest.TestCase):
         self.assertEqual(seen_timeouts, [42])
         self.assertTrue(timings["budget_exhausted"])
         self.assertIn("BUDGET STOP: soundness suite halted", out.getvalue())
+
+    def test_budget_stop_between_checkers_counts_only_started_attempts(self):
+        (self.root / "bad").mkdir(exist_ok=True)
+        (self.root / "bad" / "case.ndjson").touch()
+        budget = iter([42, None])
+        timings = {}
+        with redirect_stdout(io.StringIO()):
+            rc = external.run_soundness(
+                {"first": lambda *_: 1, "second": lambda *_: self.fail("unstarted")},
+                self.root, timings=timings, timeout_fn=lambda _: next(budget),
+            )
+        self.assertEqual(rc, 1)
+        first, second = timings["checkers"]["first"], timings["checkers"]["second"]
+        self.assertEqual((first["cases"], first["bad_cases"], first["bad_rejects"]), (1, 1, 1))
+        self.assertEqual((second["cases"], second["bad_cases"], second["no_verdict"]), (0, 0, 0))
+        md = external.render_timing_markdown({"soundness": timings})
+        self.assertIn("Partial run", md)
+        self.assertIn("`second` — No attempts", md)
+        self.assertIn("Arena Soundness Suite (partial,", md)
+        self.assertIn("| `second` | 0.0s | - | `-` | - |", md)
+        self.assertNotIn("0/0", md)
 
     @unittest.skipUnless(shutil.which("lean"), "lean compiler required for live scanner test")
     def test_inspect_module_constants_live_lean_transitive_exports_and_collisions(self):
