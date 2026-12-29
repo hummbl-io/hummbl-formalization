@@ -537,6 +537,23 @@ def _compact_output_excerpt(
     return combined
 
 
+def _arena_coverage(c: dict) -> str:
+    """Use the checker's own attempts, including timeouts, even on a budget stop."""
+    # Earlier timing records retain totals but no breakdown by input group.
+    if not {"cases", "correct", "wrong"} <= c.keys():
+        return "Verdict coverage unavailable"
+    if c["cases"] == 0:
+        return "No attempts"
+    verdicts = c.get("verdicts", c["correct"] + c["wrong"])
+    missing = c.get("no_verdict", c["cases"] - verdicts)
+    counts = f"{verdicts}/{c['cases']} attempts with a verdict, {missing} without a verdict"
+    if not {"ordinary_accepts", "ordinary_cases", "bad_rejects", "bad_cases"} <= c.keys():
+        return counts + ". Acceptance and rejection breakdown unavailable"
+    ordinary = f"{c['ordinary_accepts']}/{c['ordinary_cases']}" if c["ordinary_cases"] else "no attempts"
+    bad = f"{c['bad_rejects']}/{c['bad_cases']}" if c["bad_cases"] else "no attempts"
+    return f"{counts}. Ordinary good cases accepted {ordinary}, bad cases rejected {bad}"
+
+
 def render_timing_markdown(report: dict) -> str:
     """Render a compact GitHub Step Summary Markdown report from timing data."""
     lines = ["## External Kernel Check Timing", ""]
@@ -607,23 +624,33 @@ def render_timing_markdown(report: dict) -> str:
 
     soundness = report.get("soundness")
     if isinstance(soundness, dict) and soundness.get("checkers"):
+        scope = "partial" if soundness.get("budget_exhausted") else f"{soundness.get('total_cases', 0)} cases"
         lines.append(
-            f"### Arena Soundness Suite ({soundness.get('total_cases', 0)} cases, "
+            f"### Arena Soundness Suite ({scope}, "
             f"wall {format_duration(float(soundness.get('wall_s', 0.0)))})"
         )
+        lines.append("")
+        if soundness.get("budget_exhausted"):
+            lines.append("> **Partial run.** The step budget stopped the suite. Counts cover attempts only.")
+            lines.append("")
+        for name, c in soundness["checkers"].items():
+            lines.append(f"- `{name}` — {_arena_coverage(c)}.")
+        lines.append("")
+        lines.append("Verdicts include wrong answers and corner cases. Declines, timeouts and errors give no verdict.")
         lines.append("")
         lines.append(
             "| Checker | Total | Avg/case | Slowest case | Slowest | Correct | Wrong | Declined | Timeouts | Errors |"
         )
         lines.append("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|")
         for name, c in soundness["checkers"].items():
-            cases = max(1, int(c.get("cases", 0)))
+            cases = int(c.get("cases", 0))
             c_total = float(c.get("total_s", 0.0))
+            average = f"{c_total / cases:.2f}s" if cases else "-"
             slow_case = c.get("max_case") or "-"
-            slow_s = float(c.get("max_s", 0.0))
+            slow_time = f"{c['max_s']:.1f}s" if cases and c.get("max_s") is not None else "-"
             lines.append(
-                f"| `{name}` | {format_duration(c_total)} | {c_total / cases:.2f}s "
-                f"| `{slow_case}` | {slow_s:.1f}s | {c.get('correct', 0)} "
+                f"| `{name}` | {format_duration(c_total)} | {average} "
+                f"| `{slow_case}` | {slow_time} | {c.get('correct', 0)} "
                 f"| {c.get('wrong', 0)} | {c.get('declined', 0)} "
                 f"| {c.get('timeouts', 0)} | {c.get('errors', 0)} |"
             )
@@ -742,6 +769,7 @@ def run_soundness(
     stats = {
         n: {
             "correct": 0, "ordinary_accepts": 0, "bad_rejects": 0,
+            "ordinary_cases": 0, "bad_cases": 0,
             "wrong": [], "declined": 0, "timeouts": [], "errors": [],
             "total_s": 0.0, "max_s": 0.0, "max_case": None, "cases": 0,
         }
@@ -777,13 +805,15 @@ def run_soundness(
                     budget_exhausted = True
                     break
                 s = stats[name]
+                s["cases"] += 1
+                if not either:
+                    s["ordinary_cases" if group == "good" else "bad_cases"] += 1
                 case_t0 = time.monotonic()
                 try:
                     rc = fn(test, case_timeout)
                 except subprocess.TimeoutExpired as exc:
                     elapsed = max(0.0, time.monotonic() - case_t0)
                     s["total_s"] += elapsed
-                    s["cases"] += 1
                     if elapsed >= s["max_s"]:
                         s["max_s"] = elapsed
                         s["max_case"] = rel
@@ -791,7 +821,6 @@ def run_soundness(
                     continue
                 elapsed = max(0.0, time.monotonic() - case_t0)
                 s["total_s"] += elapsed
-                s["cases"] += 1
                 if elapsed >= s["max_s"]:
                     s["max_s"] = elapsed
                     s["max_case"] = rel
@@ -816,8 +845,9 @@ def run_soundness(
             if s["max_case"] is not None
             else ""
         )
+        score = f"{s['correct']}/{s['cases']} correct" if s["cases"] else "no attempts"
         print(
-            f"soundness {name}: {s['correct']}/{total} correct, "
+            f"soundness {name}: {score}, "
             f"{len(s['wrong'])} wrong, {s['declined']} declined, "
             f"{len(s['timeouts'])} timed out, {len(s['errors'])} errors, "
             f"elapsed={format_duration(s['total_s'])}{slow_note}",
@@ -828,12 +858,19 @@ def run_soundness(
             "max_s": round(s["max_s"], 3),
             "max_case": s["max_case"],
             "cases": s["cases"],
+            "verdicts": s["correct"] + len(s["wrong"]),
+            "no_verdict": s["declined"] + len(s["timeouts"]) + len(s["errors"]),
+            "ordinary_cases": s["ordinary_cases"],
+            "ordinary_accepts": s["ordinary_accepts"],
+            "bad_cases": s["bad_cases"],
+            "bad_rejects": s["bad_rejects"],
             "correct": s["correct"],
             "wrong": len(s["wrong"]),
             "declined": s["declined"],
             "timeouts": len(s["timeouts"]),
             "errors": len(s["errors"]),
         }
+        print(f"  coverage {name}: {_arena_coverage(checker_timings[name])}", flush=True)
         for w in s["wrong"]:
             print(f"  WRONG {name}: {w}", flush=True)
             ok = False
