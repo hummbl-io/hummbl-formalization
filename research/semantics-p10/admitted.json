@@ -1,0 +1,128 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/P10.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.p10.selected-iff",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "selected_iff",
+      "text": "theorem selected_iff (e : Event) (w : Window) (xs : List Event) :\n    e ∈ select w xs ↔ e ∈ xs ∧ (w.start ≤ e.tick ∧ e.tick < w.stop) ∧\n      w.inSite e.site = true ∧ w.inScope e.variableId = true",
+      "sha256": "fb6dd74d7737047b12c4c6f54b7974f2a08815ab4eaafd95aeb3c5d789a47f62",
+      "bibliography_claim_id": "base120.p10.selected-iff",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p10.account-all",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "account_all",
+      "text": "theorem account_all (w : Window) (xs : List Event) :\n    (select w xs).length + (rejected w xs).length = xs.length",
+      "sha256": "1cbdaf6f4d6b84c33a059017704d79a6bffd9cd283453b2a4995e42fe8747ae6",
+      "bibliography_claim_id": "base120.p10.account-all",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p10.split-count",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "split_count",
+      "text": "theorem split_count (w : Window) (cut : Nat) (xs : List Event)\n    (lo : w.start ≤ cut) (hi : cut ≤ w.stop) :\n    (select (earlier w cut) xs).length + (select (later w cut) xs).length =\n      (select w xs).length",
+      "sha256": "3ad2d26acd299aaa4275da147eb7b6fc36bbe7027b8df8670dca1052913347f2",
+      "bibliography_claim_id": "base120.p10.split-count",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p10.cut-too-early",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "cut_too_early",
+      "text": "theorem cut_too_early :\n    1 ≤ sample.stop ∧ ¬ sample.start ≤ 1 ∧\n    (select (earlier sample 1) [atTick 1]).length +\n      (select (later sample 1) [atTick 1]).length ≠ (select sample [atTick 1]).length",
+      "sha256": "51b29f60c6be58c4e74b6d39e472f96e31a13f83c72c1c344f32b5d8efb18fe8",
+      "bibliography_claim_id": "base120.p10.cut-too-early",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p10.cut-too-late",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "cut_too_late",
+      "text": "theorem cut_too_late :\n    sample.start ≤ 6 ∧ ¬ 6 ≤ sample.stop ∧\n    (select (earlier sample 6) [atTick 5]).length +\n      (select (later sample 6) [atTick 5]).length ≠ (select sample [atTick 5]).length",
+      "sha256": "1262ce78a4da16a34ac439c617134dfc9f39ed9cb811fd4496875fb15e439802",
+      "bibliography_claim_id": "base120.p10.cut-too-late",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p10.order-can-change",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "order_can_change",
+      "text": "theorem order_can_change :\n    select (earlier sample 3) [atTick 3, atTick 2] ++\n      select (later sample 3) [atTick 3, atTick 2] ≠ select sample [atTick 3, atTick 2]",
+      "sha256": "7ee53f19750d827805692ccb65182888d1d60132559c1f3eca0efffbf4875a18",
+      "bibliography_claim_id": "base120.p10.order-can-change",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.p10.excluded-records",
+      "parent_ids": [
+        "base120-p10-defined"
+      ],
+      "kind": "theorem",
+      "name": "excluded_records",
+      "text": "theorem excluded_records :\n    rejected sample [atTick 2, ⟨3, 1, 1⟩, ⟨4, 0, 0⟩, atTick 5] =\n      [⟨3, 1, 1⟩, ⟨4, 0, 0⟩, atTick 5]",
+      "sha256": "019580797df2649af4043ab4e03c4778be7e11bdef268fe5e74db76848856433",
+      "bibliography_claim_id": "base120.p10.excluded-records",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

@@ -267,6 +267,12 @@ CORE_MANIFESTS = [
         "schema": SCHEMA,
         "module": "HummblFormalization/Base120/Semantics/P15.lean",
     },
+    {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "Semantics" / "P10.lean",
+        "admitted": ROOT / "research" / "semantics-p10" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/Semantics/P10.lean",
+    },
 ]
 
 SORRY_ONLY = [

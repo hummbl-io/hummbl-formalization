@@ -2333,6 +2333,34 @@
     "base120.de1.loop-never-reaches-root": {
       "text": "Starting at event 0 on the two-node loop, no finite number of steps reaches an event with an empty cause list.",
       "source": "HummblFormalization/Base120/Semantics/DE1.lean (loop_never_reaches_root)"
+    },
+    "base120.p10.selected-iff": {
+      "text": "An event appears in the selected list exactly when it belongs to the input, its tick lies in the half-open span [start, stop), and both the site and variable tests pass.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (selected_iff)"
+    },
+    "base120.p10.account-all": {
+      "text": "For any event list, the selected and rejected counts add up to its length, including repeated events.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (account_all)"
+    },
+    "base120.p10.split-count": {
+      "text": "For any list, splitting a half-open window at a cut from start through stop inclusive, with both filters unchanged, preserves the total selected count across the two children.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (split_count)"
+    },
+    "base120.p10.cut-too-early": {
+      "text": "Concrete failure of count preservation. Splitting [2,5) at 1 meets the upper bound but admits a previously excluded event at tick 1.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (cut_too_early)"
+    },
+    "base120.p10.cut-too-late": {
+      "text": "Concrete failure of count preservation. Splitting [2,5) at 6 meets the lower bound but admits a previously excluded event at tick 5.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (cut_too_late)"
+    },
+    "base120.p10.order-can-change": {
+      "text": "Concrete order failure. For input ticks 3 then 2, concatenating the earlier and later selections at cut 3 differs from selecting [2,5) once.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (order_can_change)"
+    },
+    "base120.p10.excluded-records": {
+      "text": "In the four-event sample the site mismatch, variable mismatch and tick at the excluded endpoint are rejected in that order.",
+      "source": "HummblFormalization/Base120/Semantics/P10.lean (excluded_records)"
     }
   }
 }
