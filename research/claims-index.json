@@ -2425,6 +2425,42 @@
     "base120.de5.baseline-misses-joint": {
       "text": "Two-bit example. At (false, false), flipping either bit alone leaves conjunction unchanged. For every fixed fill, retaining neither bit prevents exact recovery of conjunction over all four inputs.",
       "source": "HummblFormalization/Base120/Semantics/DE5.lean (baseline_misses_joint)"
+    },
+    "base120.re10.reinvest-closed": {
+      "text": "For natural seed, rate and cycle count n, adding the current amount times the fixed rate at each cycle gives seed × (1 + rate)ⁿ.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (reinvest_closed)"
+    },
+    "base120.re10.seed-le-reinvest": {
+      "text": "With a natural seed and fixed natural rate, the reinvested amount after any number of cycles is at least the seed.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (seed_le_reinvest)"
+    },
+    "base120.re10.premium-step": {
+      "text": "For any natural seed, rate and cycle count n, the lead over repeating the initial gain increases from cycle n to n + 1 by the fixed rate times the amount already gained under reinvestment. The equality uses cross sums.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (premium_step)"
+    },
+    "base120.re10.first-premium": {
+      "text": "At cycle two, for any natural seed and fixed natural rate, the reinvested amount equals the amount from repeating the initial gain plus seed × rate².",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (first_premium)"
+    },
+    "base120.re10.strict-after-two": {
+      "text": "For a positive natural seed and a positive fixed natural rate, the reinvested amount strictly exceeds the amount from repeating the initial gain after any number of cycles at least two.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (strict_after_two)"
+    },
+    "base120.re10.zero-seed-never-ahead": {
+      "text": "General limit with zero seed. For every natural rate and cycle count, reinvestment never strictly exceeds repeating the initial gain.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (zero_seed_never_ahead)"
+    },
+    "base120.re10.zero-rate-never-ahead": {
+      "text": "General limit with zero rate. For every natural seed and cycle count, reinvestment never strictly exceeds repeating the initial gain.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (zero_rate_never_ahead)"
+    },
+    "base120.re10.early-paths-equal": {
+      "text": "General limit on early observations. For any natural seed and fixed natural rate the two amounts agree at cycle zero and cycle one.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (early_paths_equal)"
+    },
+    "base120.re10.strict-iff": {
+      "text": "For natural seed, fixed natural rate and cycle count n, reinvestment strictly exceeds repeating the initial gain exactly when the seed and rate are both positive and n is at least two.",
+      "source": "HummblFormalization/Base120/Semantics/RE10.lean (strict_iff)"
     }
   }
 }

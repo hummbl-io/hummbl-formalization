@@ -51,6 +51,7 @@ import HummblFormalization.Base120.Semantics.RE1
 import HummblFormalization.Base120.Semantics.SY7
 import HummblFormalization.Base120.Semantics.IN8
 import HummblFormalization.Base120.Semantics.P15
+import HummblFormalization.Base120.Semantics.RE10
 import HummblFormalization.Base120.Semantics.DE5
 import HummblFormalization.Base120.Semantics.CO3
 import HummblFormalization.Base120.Semantics.P10

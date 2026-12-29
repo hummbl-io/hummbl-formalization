@@ -1,0 +1,170 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/RE10.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.re10.reinvest-closed",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "reinvest_closed",
+      "text": "theorem reinvest_closed (seed rate n : Nat) :\n    reinvest seed rate n = seed * (1 + rate) ^ n",
+      "sha256": "f3d6b526ba9fae481648876820020fd9218af5d3bd5dd6058ad3b508f6697f7e",
+      "bibliography_claim_id": "base120.re10.reinvest-closed",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.seed-le-reinvest",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "seed_le_reinvest",
+      "text": "theorem seed_le_reinvest (seed rate n : Nat) :\n    seed ≤ reinvest seed rate n",
+      "sha256": "0be4e52ee5aaf4131f86ce0e66b7b44d0a38bc9d82024abda10dd1e14f52c34b",
+      "bibliography_claim_id": "base120.re10.seed-le-reinvest",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.premium-step",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "premium_step",
+      "text": "theorem premium_step (seed rate n : Nat) :\n    reinvest seed rate (n + 1) + linear seed rate n =\n      reinvest seed rate n + linear seed rate (n + 1) +\n        (reinvest seed rate n - seed) * rate",
+      "sha256": "3564cec7c14fea37e9af1adb83cb455a75adb6debf9f49e9a976f26f1a766bee",
+      "bibliography_claim_id": "base120.re10.premium-step",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.first-premium",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "first_premium",
+      "text": "theorem first_premium (seed rate : Nat) :\n    reinvest seed rate 2 = linear seed rate 2 + seed * rate * rate",
+      "sha256": "7cfd01ba23791fe93f62373da117f33ece3b56bd28c15582f504b7a393cdc9f3",
+      "bibliography_claim_id": "base120.re10.first-premium",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.strict-after-two",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "strict_after_two",
+      "text": "theorem strict_after_two (seed rate n : Nat)\n    (hs : 0 < seed) (hr : 0 < rate) (hn : 2 ≤ n) :\n    linear seed rate n < reinvest seed rate n",
+      "sha256": "361728a65fb24c97637dff1a4143d1ca0b8fba80c50a651897edb95cb1d65bfa",
+      "bibliography_claim_id": "base120.re10.strict-after-two",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.zero-seed-never-ahead",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "zero_seed_never_ahead",
+      "text": "theorem zero_seed_never_ahead (rate n : Nat) :\n    ¬ linear 0 rate n < reinvest 0 rate n",
+      "sha256": "b490bbf58ab4e6ce4bbef35b95f20bab11a7c2176db3380c9afbecda0aac18ce",
+      "bibliography_claim_id": "base120.re10.zero-seed-never-ahead",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.zero-rate-never-ahead",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "zero_rate_never_ahead",
+      "text": "theorem zero_rate_never_ahead (seed n : Nat) :\n    ¬ linear seed 0 n < reinvest seed 0 n",
+      "sha256": "ed50dd7315f72e50c183b0a5cf50c16bd2c387d534b00d8881d4e2ac7135378a",
+      "bibliography_claim_id": "base120.re10.zero-rate-never-ahead",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.early-paths-equal",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "early_paths_equal",
+      "text": "theorem early_paths_equal (seed rate n : Nat) (hn : n ≤ 1) :\n    reinvest seed rate n = linear seed rate n",
+      "sha256": "c282bc9c9074342af1cd713f8e7f0152099b134a7589e8b4cacb2ccee2889019",
+      "bibliography_claim_id": "base120.re10.early-paths-equal",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.re10.strict-iff",
+      "parent_ids": [
+        "base120-re10-defined"
+      ],
+      "kind": "theorem",
+      "name": "strict_iff",
+      "text": "theorem strict_iff (seed rate n : Nat) :\n    linear seed rate n < reinvest seed rate n ↔ 0 < seed ∧ 0 < rate ∧ 2 ≤ n",
+      "sha256": "267813b1d6d11c8dda0d51c79b4dd2824db52a43a828f0da8eb93db1cd51cf91",
+      "bibliography_claim_id": "base120.re10.strict-iff",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
