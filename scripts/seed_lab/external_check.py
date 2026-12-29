@@ -164,6 +164,7 @@ MODULES = [
     "HummblFormalization.Base120.Semantics.DE5",
     "HummblFormalization.Base120.Semantics.CO3",
     "HummblFormalization.Base120.Semantics.P10",
+    "HummblFormalization.Base120.Composition.WindowReduction",
 ]
 
 EXTERNAL_CHECKER_NAMES = ("nanoda", "kernel", "sokonanoda")

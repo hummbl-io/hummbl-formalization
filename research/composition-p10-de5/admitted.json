@@ -1,0 +1,267 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Composition/WindowReduction.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "HummblFormalization.Base120.Semantics.P10",
+    "HummblFormalization.Base120.Semantics.DE5"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.composition.p10-de5.read-view",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "read_view",
+      "text": "theorem read_view (xs : List (Row n A)) (safe : Safe p) :\n    (view p xs).map (readout p) = answer p xs",
+      "sha256": "56f1ce2d950e310e01f818b4d6386e46647d811c4e1ade326b0a3823d4389ba3",
+      "bibliography_claim_id": "base120.composition.p10-de5.read-view",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.view-iff",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "view_iff",
+      "text": "theorem view_iff : Recoverable p (view p) ↔ Safe p",
+      "sha256": "ca7c73d2d1db09f55ff36f7aa01906a6e7c16fbf94ba31dac796e349a88fe98d",
+      "bibliography_claim_id": "base120.composition.p10-de5.view-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.split-windows",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "split_windows",
+      "text": "theorem split_windows (cut : Nat) (xs : List (Row n A))\n    (lo : p.window.start ≤ cut) (hi : cut ≤ p.window.stop) :\n    split cut (view p xs) =\n      (view {p with window := P10.earlier p.window cut} xs,\n       view {p with window := P10.later p.window cut} xs)",
+      "sha256": "d34065697883bac0b857893cfb784b152d368a4fe23d6d13af1a02bbc50d4ae0",
+      "bibliography_claim_id": "base120.composition.p10-de5.split-windows",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.swap-collision",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "swap_collision",
+      "text": "theorem swap_collision (cut : Nat) (a b : Row n A) (ha : accepted p a = true)\n    (hb : accepted p b = true) (ea : early cut a = true) (eb : early cut b = false) :\n    split cut (view p [a,b]) = split cut (view p [b,a])",
+      "sha256": "ffd3e4803ffb6f81bbba72ce07d57e9351ae454010b99cf812695e3550852ee1",
+      "bibliography_claim_id": "base120.composition.p10-de5.swap-collision",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.regroup",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "regroup",
+      "text": "theorem regroup (cut : Nat) (ys : List (Row n A)) (cross : Across p cut)\n    (inside : ∀ r ∈ ys, accepted p r = true) :\n    ((split cut ys).1 ++ (split cut ys).2).map (readout p) = ys.map (readout p)",
+      "sha256": "28234ab40b0747f4a6aaa4698a60e566cd29aa81cbeb369689e6b9d12f8b4ef0",
+      "bibliography_claim_id": "base120.composition.p10-de5.regroup",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.split-iff",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "split_iff",
+      "text": "theorem split_iff (cut : Nat) :\n    Recoverable p (fun xs => split cut (view p xs)) ↔ Safe p ∧ Across p cut",
+      "sha256": "5472d8b294515f8075167779675aedbcbba5b08394fa81b46d0ddcca8c70a627",
+      "bibliography_claim_id": "base120.composition.p10-de5.split-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.two-sides-iff",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "two_sides_iff",
+      "text": "theorem two_sides_iff (cut : Nat)\n    (left : ∃ a, accepted p a = true ∧ early cut a = true)\n    (right : ∃ b, accepted p b = true ∧ early cut b = false) :\n    Recoverable p (fun xs => split cut (view p xs)) ↔\n      ∃ v, ∀ r, accepted p r = true → readout p r = v",
+      "sha256": "c37a0b93db3794002c920ba251492f878cd0c279f897ed3aa66e8f33779fd1b1",
+      "bibliography_claim_id": "base120.composition.p10-de5.two-sides-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.weave-split",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "weave_split",
+      "text": "theorem weave_split (cut : Nat) (ys : List (Row n A)) :\n    weave (ys.map (early cut)) (split cut ys).1 (split cut ys).2 = ys",
+      "sha256": "0c35ffeb482f16ef3ff8b038341df8a5cf14ad32631a0f28b09f867d968aa00e",
+      "bibliography_claim_id": "base120.composition.p10-de5.weave-split",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.tagged-iff",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "tagged_iff",
+      "text": "theorem tagged_iff (cut : Nat) :\n    Recoverable p (fun xs => tagged cut (view p xs)) ↔ Safe p",
+      "sha256": "2cc4ce378eda50c6ca95b7c9b5e5a0462eea618ee3b5cfe9a9618c35322a2d3e",
+      "bibliography_claim_id": "base120.composition.p10-de5.tagged-iff",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.signal-separates",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "signal_separates",
+      "text": "theorem signal_separates (cut : Nat) (a b : Row n A) (ha : accepted p a = true)\n    (hb : accepted p b = true) (ea : early cut a = true) (eb : early cut b = false)\n    (diff : readout p a ≠ readout p b) (signal : List (Row n A) → C)\n    (ok : Recoverable p (fun xs => (signal xs, split cut (view p xs))))\n    (u v : List Bool) (left : u.count true = v.count true) (right : u.count false = v.count false)\n    (same : signal (word a b u) = signal (word a b v)) : u = v",
+      "sha256": "8fbd239cce6ab33decd8bd1c6a355f26aef709725e9bd860ec806bee6fc54552",
+      "bibliography_claim_id": "base120.composition.p10-de5.signal-separates",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.tagged-parity",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "tagged_parity",
+      "text": "theorem tagged_parity (m : DE5.Mask 2) (cut : Nat) :\n    Recoverable (examplePlan m) (fun xs => tagged cut (view (examplePlan m) xs)) ↔\n      m 0 = true ∧ m 1 = true",
+      "sha256": "98fa635c54a56de2fff6dbaef6dccb6e259626387287abaeea691c67c7d4e90a",
+      "bibliography_claim_id": "base120.composition.p10-de5.tagged-parity",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.full-mask-loses-order",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "full_mask_loses_order",
+      "text": "theorem full_mask_loses_order :\n    let q := examplePlan (DE5.bits true true)\n    let a : Row 2 Bool := (P10.atTick 2, DE5.bits false false)\n    let b : Row 2 Bool := (P10.atTick 3, DE5.bits false true)\n    Safe q ∧ split 3 (view q [a,b]) = split 3 (view q [b,a]) ∧\n      answer q [a,b] = [false,true] ∧ answer q [b,a] = [true,false] ∧\n      ¬ Recoverable q (fun xs => split 3 (view q xs))",
+      "sha256": "ad255cb94c25bc8c17d4b0d464303a815e6a740b3517dd3f798bafd9ec4dc22f",
+      "bibliography_claim_id": "base120.composition.p10-de5.full-mask-loses-order",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.composition.p10-de5.tags-cannot-repair-values",
+      "parent_ids": [
+        "base120-p10-defined",
+        "base120-de5-defined"
+      ],
+      "kind": "theorem",
+      "name": "tags_cannot_repair_values",
+      "text": "theorem tags_cannot_repair_values :\n    let q := examplePlan (DE5.bits true false)\n    Across q 2 ∧ ¬ Recoverable q (fun xs => split 2 (view q xs)) ∧\n      ¬ Recoverable q (fun xs => tagged 2 (view q xs))",
+      "sha256": "f796992559a2fc2c9c0d8a0eddb012ff52dfdc447f9fe93694d185595a9d441d",
+      "bibliography_claim_id": "base120.composition.p10-de5.tags-cannot-repair-values",
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

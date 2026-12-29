@@ -154,6 +154,12 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/RecursionExhibit.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "Composition" / "WindowReduction.lean",
+        "admitted": ROOT / "research" / "composition-p10-de5" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/Composition/WindowReduction.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "Base120" / "PipelineAlgebra.lean",
         "admitted": ROOT / "research" / "pipeline-algebra" / "admitted.json",
         "schema": SCHEMA,

@@ -14,6 +14,7 @@ class BoundaryProofs(unittest.TestCase):
     """Subclasses specify a model and any Init-only dependencies in build order."""
 
     model: str
+    category = "Semantics"
     dependencies: tuple[str, ...] = ()
 
     def check_lean(self, examples):
@@ -24,7 +25,7 @@ class BoundaryProofs(unittest.TestCase):
                 self.fail(f"CI must run the {self.model} proofs with Lean")
             self.skipTest("Lean is unavailable")
         source_root = admit.ROOT / "HummblFormalization"
-        module = source_root / "Base120" / "Semantics" / f"{self.model}.lean"
+        module = source_root / "Base120" / self.category / f"{self.model}.lean"
         with tempfile.TemporaryDirectory() as folder:
             # Do not silently test against stale Lake build products.
             def check(*args, source=None):

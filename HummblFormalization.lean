@@ -56,3 +56,4 @@ import HummblFormalization.Base120.Semantics.RE10
 import HummblFormalization.Base120.Semantics.DE5
 import HummblFormalization.Base120.Semantics.CO3
 import HummblFormalization.Base120.Semantics.P10
+import HummblFormalization.Base120.Composition.WindowReduction
