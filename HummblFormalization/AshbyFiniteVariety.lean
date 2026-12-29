@@ -78,6 +78,35 @@ theorem requisite_variety_lower_bound
     exact False.elim (hij (h_inj i j heq))
   · omega
 
+/- Suppose the controller succeeds on every disturbance and each action
+   reaches the target for at most one disturbance. The controller must
+   then be injective. Outcomes away from the target may coincide. -/
+example {d k : Nat} {O : Type}
+    (outcome : Fin d → Fin k → O) (target : O)
+    (sep : ∀ i j a, outcome i a = target → outcome j a = target → i = j)
+    (ctrl : Fin d → Fin k)
+    (success : ∀ i, outcome i (ctrl i) = target) : d ≤ k := by
+  apply requisite_variety_lower_bound ctrl
+  intro i j sameAction
+  apply sep i j (ctrl i) (success i)
+  rw [sameAction]
+  exact success j
+
+-- Without separation the same action can succeed twice.
+example : ∃ (outcome : Fin 2 → Fin 1 → Bool) (ctrl : Fin 2 → Fin 1),
+    ∀ i, outcome i (ctrl i) = true :=
+  ⟨fun _ _ => true, fun _ => 0, fun _ => rfl⟩
+
+-- Separation alone is vacuous when no action reaches the target.
+example : ∃ outcome : Fin 2 → Fin 1 → Bool,
+    (∀ i j a, outcome i a = true → outcome j a = true → i = j) ∧
+    (∀ i a, outcome i a ≠ true) := by
+  refine ⟨fun _ _ => false, ?_, ?_⟩
+  · intro _ _ _ h
+    contradiction
+  · intro _ _ h
+    contradiction
+
 #print axioms fin_pigeonhole
 #print axioms requisite_variety_lower_bound
 
