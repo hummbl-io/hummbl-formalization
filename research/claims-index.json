@@ -2179,7 +2179,7 @@
       "source": "HummblFormalization/Base120/Semantics/P15.lean (not_derivable_of_countermodel)"
     },
     "base120.p15.load-bearing-of-countermodel": {
-      "text": "Success theorem (general): a derivation of φ from Γ plus a countermodel of without Γ a falsifying φ certifies LoadBearing Γ a φ.",
+      "text": "Given a derivation of φ from Γ, a valuation satisfying the remaining premises after removing every copy of a and falsifying φ certifies LoadBearing Γ a φ.",
       "source": "HummblFormalization/Base120/Semantics/P15.lean (loadBearing_of_countermodel)"
     },
     "base120.p15.satisfies-of-without": {
@@ -2187,7 +2187,7 @@
       "source": "HummblFormalization/Base120/Semantics/P15.lean (satisfies_of_without)"
     },
     "base120.p15.countermodel-falsifies-assumption": {
-      "text": "Step 4 theorem (general): any countermodel certifying load-bearing assumption a must evaluate a to false.",
+      "text": "If Γ derives φ and a valuation satisfies without Γ a while falsifying φ, that valuation makes a false.",
       "source": "HummblFormalization/Base120/Semantics/P15.lean (countermodel_falsifies_assumption)"
     },
     "base120.p15.weakening": {
