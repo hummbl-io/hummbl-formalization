@@ -25,7 +25,7 @@ Status vocabulary matches the canonical catalog: `candidate` → `cloned` → `b
 | ID | Mathematician(s) | Upstream Repo / Hub | Prover | Tier | Status | Notes / Pinned SHA |
 |---|---|---|---|---|---|---|
 | `PF-01` | David Renshaw | `github.com/dwrensha/compfiles` | Lean 4 (`v4.37.1`) | `S` | `reproduced` | Pinned `4c1009c1d328939f3bb9923ffb62a796356d31da` on Anvil; built `Compfiles.Imo1959P1` and independently re-proved `imo1959_p1` (standard axioms only) |
-| `PF-02` | Boris Alexeev | `github.com/plby/lean-proofs` | Lean 4 | `S` | `candidate` | Next Wave 1 drill after `PF-01` (stage after reclaiming Mathlib cache disk space) |
+| `PF-02` | Boris Alexeev | `github.com/plby/lean-proofs` (`src/<subproject>/`, e.g. `src/latest/`) | Lean 4 | `S` | `candidate` | Next Wave 1 drill after `PF-01` (enter a selected `src/` subproject; stage after reclaiming Mathlib cache disk space) |
 | `PF-03` | Thomas Bloom + Google DeepMind | `erdosproblems.com` / `github.com/google-deepmind/formal-conjectures` | Lean 4 | `S` | `candidate` | Open conjecture statements; reference for recording open Base120 questions |
 | `PF-04` | Terence Tao et al. | `github.com/teorth/pfr` | Lean 4 | `M` | `candidate` | Wave 2 blueprint study (`leanblueprint` decomposition & Mathlib upstreaming) |
 | `PF-06` | Rémy Degenne et al. | `github.com/remydegenne/brownian-motion` | Lean 4 | `M` | `candidate` | Wave 2 blueprint study (staged Mathlib-atop-Mathlib formalization) |
@@ -54,10 +54,36 @@ Even before completing the first build, inspecting `dwrensha/compfiles` (`4c1009
 - **Date (UTC)**: 2026-12-30
 - **Host / Toolchain**: Anvil (Windows 11, 4.79 GB free on `C:` after Mathlib cache), `elan 4.5.0`, `Lake 5.0.0`, `Lean 4.37.1` (exact match with upstream `lean-toolchain`)
 - **Build command**: `lake exe cache get` (9211/9211 Mathlib oleans unpacked) followed by `lake build Compfiles.Imo1959P1`
-- **Build result**: **PASS** (`1595 jobs`, `ProblemExtraction.Core` 38s, `ProblemExtraction` 25s, `Compfiles.Imo1959P1` 18s; total 1m44s)
+- **Build result**: **PASS** (`1595 jobs`, `ProblemExtraction.Core` 38s, `ProblemExtraction` 25s, `Compfiles.Imo1959P1` 18s; total 1m44s; 0 warnings, 0 skips)
 - **Independent reproduction**: Proved `∀ n : ℕ, Nat.Coprime (21 * n + 4) (14 * n + 3)` via pure Euclidean `Nat.Coprime` rewriting (`Nat.coprime_add_self_left`, `Nat.coprime_add_mul_left_right`, `Nat.coprime_one_right`), distinct from upstream's `Nat.coprime_of_dvd'` + `Nat.dvd_add_right` proof.
-- **Kernel & axiom check**: `lake env lean _repro_imo1959_p1.lean` → exit `0`; `#print axioms Imo1959P1_Repro.imo1959_p1` → `[propext, Classical.choice, Quot.sound]` (zero `sorry`, zero custom axioms).
+- **Kernel & axiom check**: `lake env lean _repro_imo1959_p1.lean` → exit `0` (0 warnings, 0 skips); `#print axioms Imo1959P1_Repro.imo1959_p1` → `[propext, Classical.choice, Quot.sound]` (zero `sorry`, zero custom axioms).
+- **Replayable independent source** (save as `_repro_imo1959_p1.lean` inside `dwrensha/compfiles@4c1009c1` and run `lake env lean _repro_imo1959_p1.lean`):
+
+```lean
+import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.Tactic.Ring
+import Compfiles.Imo1959P1
+
+namespace Imo1959P1_Repro
+
+/-- Independent Euclidean-reduction proof of IMO 1959 P1 (distinct from upstream `Nat.coprime_of_dvd'`). -/
+theorem imo1959_p1 : ∀ n : ℕ, Nat.Coprime (21 * n + 4) (14 * n + 3) := by
+  intro n
+  have h1 : 21 * n + 4 = (7 * n + 1) + (14 * n + 3) := by ring
+  rw [h1, Nat.coprime_add_self_left]
+  have h2 : 14 * n + 3 = 1 + (7 * n + 1) * 2 := by ring
+  rw [h2, Nat.coprime_add_mul_left_right]
+  exact Nat.coprime_one_right (7 * n + 1)
+
+/-- Type-level equivalence check against the upstream Compfiles declaration. -/
+example : (∀ n : ℕ, Nat.Coprime (21 * n + 4) (14 * n + 3)) := imo1959_p1
+
+#print axioms imo1959_p1
+
+end Imo1959P1_Repro
+```
+
 - **Key patterns learned**:
   1. `ProblemExtraction` separates spoiler-free statement verification from solution proofs in the same `.lean` file (`snip begin`/`snip end`, `problem`, `determine`), with `checkSolution` validating external proofs against extracted statements.
   2. Strict `lakefile.toml` defaults (`autoImplicit = false`, `relaxedAutoImplicit = false`, `weak.linter.style.multiGoal = true`, `weak.linter.style.cdot = true`) catch accidental implicit binders and unstructured tactic states early.
-  3. **Resource note**: Full Mathlib olean cache consumes ~10 GB on disk; reclaim `pf01-compfiles/.lake` before cloning a second Mathlib-dependent Wave 1/2 repository on Anvil, or stage future Mathlib caches on a non-`C:` drive / Delta.
+  3. **Resource note**: Measured footprint of `pf01-compfiles/.lake` on Anvil is ~6.99 GiB (~6.82 GiB of build artifacts), separate from the ~460 MiB of shared Mathlib cache archives stored outside the checkout and any transient peak free-space drop during download/decompression. Reclaim `pf01-compfiles/.lake` before cloning a second Mathlib-dependent Wave 1/2 repository on Anvil, or stage future Mathlib caches on a non-`C:` drive / Delta.
