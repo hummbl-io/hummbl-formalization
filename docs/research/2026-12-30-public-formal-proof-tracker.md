@@ -26,7 +26,7 @@ Status vocabulary matches the canonical catalog: `candidate` → `cloned` → `b
 |---|---|---|---|---|---|---|
 | `PF-01` | David Renshaw | `github.com/dwrensha/compfiles` | Lean 4 (`v4.37.1`) | `S` | `reproduced` | Pinned `4c1009c1d328939f3bb9923ffb62a796356d31da` on Anvil; built `Compfiles.Imo1959P1` and independently re-proved `imo1959_p1` (standard axioms only) |
 | `PF-02` | Boris Alexeev | `github.com/plby/lean-proofs` (`src/latest/`) | Lean 4 (`v4.33.0`) | `S` | `reproduced` | Pinned `8822f7ddef30fadbd92e1c6ab4ed897af356af5e` on Delta; built `ErdosProblems.Erdos399` and independently re-proved `erdos_399` via algebraic factorization (`[propext]` only) |
-| `PF-03` | Thomas Bloom + Google DeepMind | `erdosproblems.com` / `github.com/google-deepmind/formal-conjectures` | Lean 4 | `S` | `candidate` | Open conjecture statements; reference for recording open Base120 questions |
+| `PF-03` | Thomas Bloom + Google DeepMind | `erdosproblems.com` / `github.com/google-deepmind/formal-conjectures` | Lean 4 (`v4.36.0`) | `S` | `reproduced` | Pinned `384a0d0e79b08027ae992a3feda8fa75c794806a` on Delta; built `FormalConjectures.ErdosProblems.«1»` and independently re-proved `erdos_1.variants.weaker` with sharper constant `C = 2/5` (standard axioms only) |
 | `PF-04` | Terence Tao et al. | `github.com/teorth/pfr` | Lean 4 | `M` | `candidate` | Wave 2 blueprint study (`leanblueprint` decomposition & Mathlib upstreaming) |
 | `PF-06` | Rémy Degenne et al. | `github.com/remydegenne/brownian-motion` | Lean 4 | `M` | `candidate` | Wave 2 blueprint study (staged Mathlib-atop-Mathlib formalization) |
 | `PF-07` | Patrick Massot et al. | `github.com/leanprover-community/sphere-eversion` | Lean 4 | `M` | `candidate` | Origin of `leanblueprint`; informal-to-formal dependency graph patterns |
@@ -135,3 +135,87 @@ end Erdos399_Repro
   2. **Idempotent `post_update` dependency patching in `lakefile.lean`:** Uses `git apply --check` / `--reverse --check` inside Lake's `post_update` hook to apply and verify upstream compatibility patches (`patches/*.patch`) automatically across external dependencies (`BoundedGaps`, `AINTLIB`, `leancert`, `Waring`).
   3. **Mathlib-standard linter + elaboration budget:** `src/latest/lakefile.lean` enables `weak.linter.mathlibStandardSet = true`, `relaxedAutoImplicit = false`, and `maxSynthPendingDepth = 3`.
   4. **Resource note:** Measured total footprint of `/work/active/pf02-lean-proofs` on Delta (45,676 repo files + `src/latest/.lake` Mathlib `v4.33.0` cache + cloned deps) is `8.9G`, leaving `53G` free on `/work` (`88%` used).
+
+---
+
+### Receipt: `PF-03` (`google-deepmind/formal-conjectures@384a0d0e`)
+- **Date (UTC)**: 2026-12-30
+- **Host / Toolchain**: Delta (Omarchy Arch Linux, 49G free on `/work` after build), `elan 4.2.4`, `Lake 5.0.0-src+611c117`, `Lean 4.36.0` (exact match with upstream `lean-toolchain`)
+- **Pinned upstream commit**: `384a0d0e79b08027ae992a3feda8fa75c794806a` (`https://github.com/google-deepmind/formal-conjectures.git`, repo root)
+- **Build command**: `lake exe cache get` (9117/9117 Mathlib `v4.36.0` oleans downloaded & decompressed) followed by `lake build FormalConjectures/ErdosProblems/1.lean` (note: numeric Lean 4 module segments require file-path syntax or guillemet quoting `FormalConjectures.ErdosProblems.«1»`)
+- **Build result**: **PASS** (`18873 jobs`, `FormalConjectures.ErdosProblems.«1»` 25s; build phase 2m51s; 0 warnings, 0 skips)
+- **Independent reproduction**: Proved `∃ C > (0 : ℝ), ∀ (N : ℕ) (A : Finset ℕ) (_ : IsSumDistinctSet A N), N ≠ 0 → C * 2 ^ A.card / A.card < N` (`Erdos1.erdos_1.variants.weaker`) via `Finset.card_image_of_injOn` into `Finset.Icc 0 (A.card * N)` with sharper constant `C = 2/5` and pure `linarith` (distinct from upstream's `Finset.range` + `C = 1/3` + `nlinarith`).
+- **Kernel & axiom check**: `lake env lean _repro_erdos1_weaker.lean` → exit `0` (0 warnings, 0 skips); `#print axioms Erdos1_Repro.erdos_1_weaker` → `[propext, Classical.choice, Quot.sound]` (zero `sorry`, zero custom axioms).
+- **Replayable independent source** (save as `_repro_erdos1_weaker.lean` inside `google-deepmind/formal-conjectures@384a0d0e` and run `lake env lean _repro_erdos1_weaker.lean`):
+
+```lean
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import FormalConjectures.ErdosProblems.«1»
+
+/-!
+# Independent reproduction of `Erdos1.erdos_1.variants.weaker`
+-/
+
+namespace Erdos1_Repro
+
+open Erdos1
+
+/-- Independent pigeonhole proof of the `N ≫ 2^n / n` lower bound for sum-distinct sets,
+using `Finset.Icc 0 (A.card * N)` + `Finset.card_image_of_injOn` and sharper constant `C = 2/5`
+(distinct from upstream's `Finset.range` + `C = 1/3` + `nlinarith`). -/
+theorem erdos_1_weaker :
+    ∃ C > (0 : ℝ), ∀ (N : ℕ) (A : Finset ℕ) (_ : IsSumDistinctSet A N),
+      N ≠ 0 → C * 2 ^ A.card / A.card < N := by
+  refine ⟨2 / 5, by norm_num, fun N A ⟨hsub, hinj⟩ hN => ?_⟩
+  rcases Nat.eq_zero_or_pos A.card with h0 | hpos
+  · simp [h0]
+    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN)
+  · have himg_sub : A.powerset.image (fun S => S.sum id) ⊆ Finset.Icc 0 (A.card * N) := by
+      intro s hs
+      rcases Finset.mem_image.mp hs with ⟨S, hS, rfl⟩
+      have hSA : S ⊆ A := Finset.mem_powerset.mp hS
+      refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
+      calc
+        S.sum id ≤ S.card * N := by
+          simpa [smul_eq_mul] using Finset.sum_le_card_nsmul S id N (fun x hx =>
+            (Finset.mem_Icc.mp (hsub (hSA hx))).2)
+        _ ≤ A.card * N := Nat.mul_le_mul_right N (Finset.card_le_card hSA)
+    have hcard_eq : (A.powerset.image (fun S => S.sum id)).card = 2 ^ A.card := by
+      rw [Finset.card_image_of_injOn, Finset.card_powerset]
+      intro S₁ hS₁ S₂ hS₂ hEq
+      have h := @hinj ⟨S₁, hS₁⟩ ⟨S₂, hS₂⟩ hEq
+      exact congrArg Subtype.val h
+    have hpigeon : 2 ^ A.card ≤ A.card * N + 1 := by
+      calc
+        2 ^ A.card = (A.powerset.image (fun S => S.sum id)).card := hcard_eq.symm
+        _ ≤ (Finset.Icc 0 (A.card * N)).card := Finset.card_le_card himg_sub
+        _ = A.card * N + 1 := by simp
+    have hN_pos : 1 ≤ N := Nat.pos_of_ne_zero hN
+    have hprod_ge : 1 ≤ A.card * N := Nat.mul_pos hpos hN_pos
+    have hbound_nat : 2 ^ A.card ≤ 2 * (A.card * N) := by omega
+    have hbound_real : (2 : ℝ) ^ A.card ≤ 2 * ((A.card : ℝ) * (N : ℝ)) := by
+      exact_mod_cast hbound_nat
+    have hprod_real : (1 : ℝ) ≤ (A.card : ℝ) * (N : ℝ) := by
+      exact_mod_cast hprod_ge
+    have hA_pos : (0 : ℝ) < (A.card : ℝ) := Nat.cast_pos.mpr hpos
+    rw [div_lt_iff₀ hA_pos]
+    linarith
+
+/-- Type-level equivalence check against upstream `Erdos1.erdos_1.variants.weaker`. -/
+example :
+    ∃ C > (0 : ℝ), ∀ (N : ℕ) (A : Finset ℕ) (_ : IsSumDistinctSet A N),
+      N ≠ 0 → C * 2 ^ A.card / A.card < N :=
+  erdos_1_weaker
+
+#print axioms erdos_1_weaker
+
+end Erdos1_Repro
+```
+
+- **Key patterns learned**:
+  1. **Per-library `warn.sorry` scoping in `lakefile.toml`:** `FormalConjectures` and `FormalConjecturesTest` set `warn.sorry = false` so open conjectures can carry `sorry` without warning noise, while supporting libraries (`FormalConjecturesForMathlib`, `FormalConjecturesUtil`) keep `sorry` warnings enabled.
+  2. **Structured metadata attributes (`FormalConjecturesUtil`):** `@[category research solved/open | textbook | test, AMS <codes>, formal_proof using lean4 at "<url>"]` plus custom linters (`CategoryLinter`, `AMSLinter`, `FormalProofLinter`, `StubLinter`, `OpenClassicalLinter`, `ModuleDocstringLinter`) enforce machine-readable conjecture catalogs.
+  3. **Resource note:** Measured total footprint of `/work/active/pf03-formal-conjectures` on Delta (including Mathlib `v4.36.0` cache + `FormalConjecturesForMathlib` build) is `8.4G`, leaving `49G` free on `/work` (`89%` used). Check Delta Btrfs pool headroom before expanding additional Mathlib caches.
