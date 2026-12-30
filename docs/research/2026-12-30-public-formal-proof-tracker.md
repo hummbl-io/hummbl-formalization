@@ -25,7 +25,7 @@ Status vocabulary matches the canonical catalog: `candidate` → `cloned` → `b
 | ID | Mathematician(s) | Upstream Repo / Hub | Prover | Tier | Status | Notes / Pinned SHA |
 |---|---|---|---|---|---|---|
 | `PF-01` | David Renshaw | `github.com/dwrensha/compfiles` | Lean 4 (`v4.37.1`) | `S` | `reproduced` | Pinned `4c1009c1d328939f3bb9923ffb62a796356d31da` on Anvil; built `Compfiles.Imo1959P1` and independently re-proved `imo1959_p1` (standard axioms only) |
-| `PF-02` | Boris Alexeev | `github.com/plby/lean-proofs` (`src/<subproject>/`, e.g. `src/latest/`) | Lean 4 | `S` | `candidate` | Next Wave 1 drill after `PF-01` (enter a selected `src/` subproject; stage after reclaiming Mathlib cache disk space) |
+| `PF-02` | Boris Alexeev | `github.com/plby/lean-proofs` (`src/latest/`) | Lean 4 (`v4.33.0`) | `S` | `reproduced` | Pinned `8822f7ddef30fadbd92e1c6ab4ed897af356af5e` on Delta; built `ErdosProblems.Erdos399` and independently re-proved `erdos_399` via algebraic factorization (`[propext]` only) |
 | `PF-03` | Thomas Bloom + Google DeepMind | `erdosproblems.com` / `github.com/google-deepmind/formal-conjectures` | Lean 4 | `S` | `candidate` | Open conjecture statements; reference for recording open Base120 questions |
 | `PF-04` | Terence Tao et al. | `github.com/teorth/pfr` | Lean 4 | `M` | `candidate` | Wave 2 blueprint study (`leanblueprint` decomposition & Mathlib upstreaming) |
 | `PF-06` | Rémy Degenne et al. | `github.com/remydegenne/brownian-motion` | Lean 4 | `M` | `candidate` | Wave 2 blueprint study (staged Mathlib-atop-Mathlib formalization) |
@@ -87,3 +87,51 @@ end Imo1959P1_Repro
   1. `ProblemExtraction` separates spoiler-free statement verification from solution proofs in the same `.lean` file (`snip begin`/`snip end`, `problem`, `determine`), with `checkSolution` validating external proofs against extracted statements.
   2. Strict `lakefile.toml` defaults (`autoImplicit = false`, `relaxedAutoImplicit = false`, `weak.linter.style.multiGoal = true`, `weak.linter.style.cdot = true`) catch accidental implicit binders and unstructured tactic states early.
   3. **Resource note**: Measured footprint of `pf01-compfiles/.lake` on Anvil is ~6.99 GiB (~6.82 GiB of build artifacts), separate from the ~460 MiB of shared Mathlib cache archives stored outside the checkout and any transient peak free-space drop during download/decompression. Reclaim `pf01-compfiles/.lake` before cloning a second Mathlib-dependent Wave 1/2 repository on Anvil, or stage future Mathlib caches on a non-`C:` drive / Delta.
+
+---
+
+### Receipt: `PF-02` (`plby/lean-proofs@8822f7dd`)
+- **Date (UTC)**: 2026-12-30
+- **Host / Toolchain**: Delta (Omarchy Arch Linux, 53G free on `/work` after build), `elan 4.2.4`, `Lake 5.0.0-src+d8b1897`, `Lean 4.33.0` (exact match with `src/latest/lean-toolchain`)
+- **Pinned upstream commit**: `8822f7ddef30fadbd92e1c6ab4ed897af356af5e` (`https://github.com/plby/lean-proofs.git`, subproject `src/latest/`)
+- **Build command**: `lake exe cache get` (8690/8690 Mathlib `v4.33.0` oleans downloaded & decompressed) followed by `lake build ErdosProblems.Erdos399`
+- **Build result**: **PASS** (`8706 jobs`, `ErdosProblems.Erdos399` 32s; total 4m7s including `leanprover/lean4:v4.33.0` install and cache unpack; 0 warnings, 0 skips; upstream `#print axioms Erdos399.erdos_399` → `[propext]`)
+- **Independent reproduction**: Proved `∃ (n x y k : ℕ), 1 < x * y ∧ 2 < k ∧ (Nat.factorial n = x ^ k + y ^ k ∨ Nat.factorial n + y ^ k = x ^ k)` via explicit algebraic factorization (`10! = 12^4 * 175`, `36^4 = 12^4 * 3^4`, `175 + 3^4 = 4^4`, `12^4 * 4^4 = 48^4` combined with `Nat.mul_add.symm` and constructive inequality bounds `Nat.le_add_left`), distinct from upstream's `by decide` proof.
+- **Kernel & axiom check**: `lake env lean _repro_erdos399.lean` → exit `0` (0 warnings, 0 skips); `#print axioms Erdos399_Repro.erdos_399` → `[propext]` (zero `sorry`, zero `Classical.choice`, zero custom axioms).
+- **Replayable independent source** (save as `_repro_erdos399.lean` inside `plby/lean-proofs@8822f7dd/src/latest/` and run `lake env lean _repro_erdos399.lean`):
+
+```lean
+import Mathlib.Data.Nat.Factorial.Basic
+import ErdosProblems.Erdos399
+
+namespace Erdos399_Repro
+
+/-- Independent algebraic factorization proof of Erdős Problem 399 via
+`10! = 12^4 * 175` and `175 + 3^4 = 4^4`, distinct from upstream's `by decide`. -/
+theorem erdos_399 :
+    ∃ (n x y k : ℕ), 1 < x * y ∧ 2 < k ∧
+      (Nat.factorial n = x ^ k + y ^ k ∨ Nat.factorial n + y ^ k = x ^ k) := by
+  refine ⟨10, 48, 36, 4, Nat.le_add_left 2 1726, Nat.le_add_left 3 1, Or.inr ?_⟩
+  calc
+    Nat.factorial 10 + 36 ^ 4
+        = 12 ^ 4 * 175 + 12 ^ 4 * 3 ^ 4 := rfl
+    _   = 12 ^ 4 * (175 + 3 ^ 4)        := (Nat.mul_add (12 ^ 4) 175 (3 ^ 4)).symm
+    _   = 12 ^ 4 * 4 ^ 4                := rfl
+    _   = 48 ^ 4                        := rfl
+
+/-- Type-level equivalence check against the upstream `Erdos399.erdos_399` statement. -/
+example :
+    ∃ (n x y k : ℕ), 1 < x * y ∧ 2 < k ∧
+      (Nat.factorial n = x ^ k + y ^ k ∨ Nat.factorial n + y ^ k = x ^ k) :=
+  erdos_399
+
+#print axioms erdos_399
+
+end Erdos399_Repro
+```
+
+- **Key patterns learned**:
+  1. **Multi-version subproject isolation (`src/v4.xx.0/` + `src/latest/`):** Historical proofs remain pinned to their original Lean/Mathlib version while `src/latest/` tracks the current stable Mathlib release without forcing retroactive rewrites across all 45k+ files.
+  2. **Idempotent `post_update` dependency patching in `lakefile.lean`:** Uses `git apply --check` / `--reverse --check` inside Lake's `post_update` hook to apply and verify upstream compatibility patches (`patches/*.patch`) automatically across external dependencies (`BoundedGaps`, `AINTLIB`, `leancert`, `Waring`).
+  3. **Mathlib-standard linter + elaboration budget:** `src/latest/lakefile.lean` enables `weak.linter.mathlibStandardSet = true`, `relaxedAutoImplicit = false`, and `maxSynthPendingDepth = 3`.
+  4. **Resource note:** Measured total footprint of `/work/active/pf02-lean-proofs` on Delta (45,676 repo files + `src/latest/.lake` Mathlib `v4.33.0` cache + cloned deps) is `8.9G`, leaving `53G` free on `/work` (`88%` used).
