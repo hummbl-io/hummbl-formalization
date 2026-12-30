@@ -164,8 +164,8 @@ theorem frequency_contrapositive_fails :
 
 /-! ## IN6 binding (Inverse / Proof by Contradiction) -/
 
-/-- IN6 classical success theorem (general): assuming `¬p` and deriving `⊥`
-    establishes `p` in every Boolean valuation (`¬¬p → p`, reductio ad absurdum). -/
+/-- Double negation elimination `¬¬p → p` holds under every Boolean valuation.
+    The next theorem handles a derivation of `⊥` from premises and `¬p`. -/
 theorem in6_reductio_bool_valid (p : Formula) (v : Valuation) :
     eval v (.imp (neg (neg p)) p) = true := by
   cases hp : eval v p <;> simp [eval, hp]

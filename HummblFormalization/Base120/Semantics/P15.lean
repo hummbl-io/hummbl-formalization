@@ -226,10 +226,9 @@ theorem boolean_test_incomplete :
     · simp [nn0, eval, h0] at this
     · simp [eval, h0]
 
-/-- Concrete worked example (Point 6 simplification witness): removing one
-    premise at a time misses jointly necessary premises — in `[a, a ∧ a] ⊢ a`,
-    neither premise is individually `LoadBearing`, yet `a` is not derivable
-    from `[]`. -/
+/-- In `[a, a ∧ a] ⊢ a`, either premise alone derives `a`.
+    Removing both loses the derivation. Testing only single removals
+    misses this dependency. -/
 theorem joint_premises_missed_by_single_removal :
     Derivation [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) ∧
       ¬ LoadBearing [.atom 0, .and (.atom 0) (.atom 0)] (.atom 0) (.atom 0) ∧

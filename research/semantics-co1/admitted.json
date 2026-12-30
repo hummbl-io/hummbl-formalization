@@ -1,0 +1,233 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/Semantics/CO1.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.co1.additive-append",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "additive_append",
+      "text": "theorem additive_append (w : Nat → Int) (A B : Coalition) :\n    additive w (A ++ B) = additive w A + additive w B",
+      "sha256": "5f4cecc8ee3e6199467ba81d7672891a462a92a45a5607e11f1314fdec807087",
+      "bibliography_claim_id": "base120.co1.additive-append",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.additive-no-synergy",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "additive_no_synergy",
+      "text": "theorem additive_no_synergy (w : Nat → Int) (A B : Coalition) :\n    ¬ Synergy (additive w) A B",
+      "sha256": "b1828c54387c432e128097bba8209811c3650c4aea93cebaee2618695e6012be",
+      "bibliography_claim_id": "base120.co1.additive-no-synergy",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.mem-merge",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "mem_merge",
+      "text": "theorem mem_merge {x : Nat} {bs : List Coalition} (h : x ∈ merge bs) :\n    ∃ c, c ∈ bs ∧ x ∈ c",
+      "sha256": "f48136ca33ebea189f396d1feb3874eb9cc4ba67278332fddcdd57f6205b6288",
+      "bibliography_claim_id": "base120.co1.mem-merge",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.integrate-all-best",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "integrate_all_best",
+      "text": "theorem integrate_all_best (v : Coalition → Int) (hv : Superadditive v) (h0 : v [] = 0)\n    (bs : List Coalition) (h : PairwiseDisjoint bs) :\n    blocksValue v bs ≤ v (merge bs)",
+      "sha256": "c21a11b6efdb06a5ee8e747483bca49a5d6c8ca7662486c755197fb30b9bc59f",
+      "bibliography_claim_id": "base120.co1.integrate-all-best",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.superadditive-of-strict",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "superadditive_of_strict",
+      "text": "theorem superadditive_of_strict {v : Coalition → Int} (hv : StrictlySuperadditive v)\n    (h0 : v [] = 0) : Superadditive v",
+      "sha256": "c7c9aa67c6d2bd7ebf1358b10b6441edb0238e4cd06a98691e8659b15dff7dc8",
+      "bibliography_claim_id": "base120.co1.superadditive-of-strict",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.strict-integrate-all-best",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "strict_integrate_all_best",
+      "text": "theorem strict_integrate_all_best (v : Coalition → Int) (hv : StrictlySuperadditive v)\n    (h0 : v [] = 0) (b₁ b₂ : Coalition) (bs : List Coalition)\n    (h : PairwiseDisjoint (b₁ :: b₂ :: bs))\n    (hne : ∀ b, b ∈ b₁ :: b₂ :: bs → b ≠ []) :\n    blocksValue v (b₁ :: b₂ :: bs) < v (merge (b₁ :: b₂ :: bs))",
+      "sha256": "a598a266aeb71cfbe643be19261ef2ccb80318dc5f48f126fdc3a49431c17aae",
+      "bibliography_claim_id": "base120.co1.strict-integrate-all-best",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.empty-zero-needed",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "empty_zero_needed",
+      "text": "theorem empty_zero_needed :\n    Superadditive constNegOne ∧ PairwiseDisjoint ([] : List Coalition) ∧\n      constNegOne [] ≠ 0 ∧\n      constNegOne (merge []) < blocksValue constNegOne []",
+      "sha256": "6e064f518c61f3502aca6af7ce8f5f389a69b97a628aaa446cd33721d962314a",
+      "bibliography_claim_id": "base120.co1.empty-zero-needed",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.pairwise-disjoint-needed",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "pairwise_disjoint_needed",
+      "text": "theorem pairwise_disjoint_needed :\n    Superadditive dupPenalty ∧ dupPenalty [] = 0 ∧ ¬ PairwiseDisjoint [[0], [0]] ∧\n      dupPenalty (merge [[0], [0]]) < blocksValue dupPenalty [[0], [0]]",
+      "sha256": "f162f5b81463d7f262715c3ee3565a59b75f6a2709e6c56395d444e383912857",
+      "bibliography_claim_id": "base120.co1.pairwise-disjoint-needed",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.disjoint-singletons",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "disjoint_singletons",
+      "text": "theorem disjoint_singletons {a b : Nat} (h : a ≠ b) : Disjoint [a] [b]",
+      "sha256": "66b78f6cd30b6d898cac317823c4d493de5d2f4516041711e8874e0a0554ba99",
+      "bibliography_claim_id": "base120.co1.disjoint-singletons",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.gross-has-synergy",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "gross_has_synergy",
+      "text": "theorem gross_has_synergy : Synergy gross [0] [1]",
+      "sha256": "f35ae3a33dc1151591c38392e68e3b2f59f522d01b536a0059e0f35822181f51",
+      "bibliography_claim_id": "base120.co1.gross-has-synergy",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.net-has-no-synergy",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "net_has_no_synergy",
+      "text": "theorem net_has_no_synergy : ¬ Synergy net [0] [1]",
+      "sha256": "dbbedb21efadc48e95a121f9a625b194c768ac22b422788951d775a76dd279e5",
+      "bibliography_claim_id": "base120.co1.net-has-no-synergy",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.split-beats-merge",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "split_beats_merge",
+      "text": "theorem split_beats_merge :\n    overhead [] = 0 ∧ PairwiseDisjoint [[0], [1]] ∧ ¬ Superadditive overhead ∧\n      overhead (merge [[0], [1]]) < blocksValue overhead [[0], [1]]",
+      "sha256": "d0ecafc3df992ac68c2ca298f1947d59d977fd1cecc482c4c2982a8dea4cb3c0",
+      "bibliography_claim_id": "base120.co1.split-beats-merge",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.co1.pairwise-synergy-not-enough",
+      "parent_ids": [
+        "base120-co1-defined"
+      ],
+      "kind": "theorem",
+      "name": "pairwise_synergy_not_enough",
+      "text": "theorem pairwise_synergy_not_enough :\n    Synergy gross [0] [1] ∧ Synergy gross [0] [2] ∧ Synergy gross [1] [2] ∧\n      gross (merge [[0, 1], [2]]) < blocksValue gross [[0, 1], [2]]",
+      "sha256": "49fb3c9f12562a92a2b3651c06b00fcf0fc3a133ad8635c9942d81beacbf23c1",
+      "bibliography_claim_id": "base120.co1.pairwise-synergy-not-enough",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}
