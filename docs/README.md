@@ -10,4 +10,4 @@ regenerate rather than hand-edit.
 | `architecture/` | specs, templates, option spaces, reference maps | 4 |
 | `proposals/` |  | 6 |
 | `protocols/` | reviewer acceptance criteria for formalization waves | 2 |
-| `research/` | research notes and digests | 5 |
+| `research/` | research notes and digests | 6 |
