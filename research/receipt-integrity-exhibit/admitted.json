@@ -1,0 +1,140 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/ReceiptIntegrityExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "k11.check-receipts-iff",
+      "kind": "theorem",
+      "name": "checkReceiptsFrom_true_iff",
+      "text": "theorem checkReceiptsFrom_true_iff {Payload Hash : Type} [DecidableEq Hash]\n    (digestFn : Hash → Nat → Payload → Hash)\n    (expectedSeq : Nat) (expectedPrev : Hash)\n    (log : List (Receipt Payload Hash)) :\n    checkReceiptsFrom digestFn expectedSeq expectedPrev log = true ↔\n      ReceiptLogValidFrom digestFn expectedSeq expectedPrev log",
+      "sha256": "96085f06b826d21bd953c86176fe0706be8600395cb0a24a2b1d15fb77aebe14",
+      "bibliography_claim_id": "k11.check-receipts-iff",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k11.monitor-ok-iff",
+      "kind": "theorem",
+      "name": "monitor_ok_iff_valid",
+      "text": "theorem monitor_ok_iff_valid {Payload Hash : Type} [DecidableEq Hash]\n    (digestFn : Hash → Nat → Payload → Hash) (genesis : Hash)\n    (log : List (Receipt Payload Hash)) :\n    monitorLog digestFn genesis log = .ok ↔\n      ReceiptLogValidFrom digestFn 0 genesis log",
+      "sha256": "4a3bb6a1cec79f29657b97e688ba8deee0c7a51028adb98da6de4a5333b51104",
+      "bibliography_claim_id": "k11.monitor-ok-iff",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k11.append-preserves-valid",
+      "kind": "theorem",
+      "name": "appendReceipt_preserves_valid",
+      "text": "theorem appendReceipt_preserves_valid {Payload Hash : Type}\n    (digestFn : Hash → Nat → Payload → Hash) (genesis : Hash)\n    (log : List (Receipt Payload Hash)) (p : Payload)\n    (hv : ReceiptLogValidFrom digestFn 0 genesis log) :\n    ReceiptLogValidFrom digestFn 0 genesis (appendReceipt digestFn genesis log p)",
+      "sha256": "48ed2ed53fd9db60dfec09f3fcdffee70b6bac4620da810142397f0462745531",
+      "bibliography_claim_id": "k11.append-preserves-valid",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k11.sequence-gap-panic",
+      "kind": "theorem",
+      "name": "sequence_gap_triggers_panic",
+      "text": "theorem sequence_gap_triggers_panic {Payload Hash : Type} [DecidableEq Hash]\n    (digestFn : Hash → Nat → Payload → Hash) (genesis : Hash)\n    (r : Receipt Payload Hash) (rest : List (Receipt Payload Hash))\n    (hgap : r.seqId ≠ 0) :\n    monitorLog digestFn genesis (r :: rest) = .kernelPanic",
+      "sha256": "f10385132912cd9f8b9013d890ff11bbac78b9442c4a34f6bd99f2cea648404c",
+      "bibliography_claim_id": "k11.sequence-gap-panic",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k11.broken-prevhash-panic",
+      "kind": "theorem",
+      "name": "broken_prevHash_triggers_panic",
+      "text": "theorem broken_prevHash_triggers_panic {Payload Hash : Type} [DecidableEq Hash]\n    (digestFn : Hash → Nat → Payload → Hash) (genesis : Hash)\n    (r : Receipt Payload Hash) (rest : List (Receipt Payload Hash))\n    (hbad : r.prevHash ≠ genesis) :\n    monitorLog digestFn genesis (r :: rest) = .kernelPanic",
+      "sha256": "0b4ddd5bf6a3503c1e5a09e9bf2b7e0d1783c5c2681698eb36c554dbc769b1b9",
+      "bibliography_claim_id": "k11.broken-prevhash-panic",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "k11.tampered-payload-panic",
+      "kind": "theorem",
+      "name": "tampered_payload_triggers_panic",
+      "text": "theorem tampered_payload_triggers_panic {Payload Hash : Type} [DecidableEq Hash]\n    {digestFn : Hash → Nat → Payload → Hash} (hcf : CollisionFreeDigest digestFn)\n    (genesis : Hash) (r : Receipt Payload Hash) (rest : List (Receipt Payload Hash))\n    (p' : Payload) (hv : ReceiptLogValidFrom digestFn 0 genesis (r :: rest))\n    (hne : r.payload ≠ p') :\n    monitorLog digestFn genesis ({ r with payload := p' } :: rest) = .kernelPanic",
+      "sha256": "e51174d8d2ea89627bc001b05bc7068dfd37d841fc74685e45e6665f25370585",
+      "bibliography_claim_id": "k11.tampered-payload-panic",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p50.merkle-root-injective",
+      "kind": "theorem",
+      "name": "merkleRoot_injective",
+      "text": "theorem merkleRoot_injective {Leaf Hash : Type}\n    {leafHash : Leaf → Hash} {nodeHash : Hash → Hash → Hash}\n    (hinj : InjectiveMerkle leafHash nodeHash)\n    {t₁ t₂ : MerkleTree Leaf} (hshape : SameShape t₁ t₂)\n    (hroot : merkleRoot leafHash nodeHash t₁ = merkleRoot leafHash nodeHash t₂) :\n    t₁ = t₂",
+      "sha256": "db8e6662eb8bfeeb3f068d71c726a230f35a23fd4c501897e65dc30f8bfbcd53",
+      "bibliography_claim_id": "p50.merkle-root-injective",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p50.distinct-trees-differ-root",
+      "kind": "theorem",
+      "name": "distinct_trees_same_shape_differ_root",
+      "text": "theorem distinct_trees_same_shape_differ_root {Leaf Hash : Type}\n    {leafHash : Leaf → Hash} {nodeHash : Hash → Hash → Hash}\n    (hinj : InjectiveMerkle leafHash nodeHash)\n    {t₁ t₂ : MerkleTree Leaf} (hshape : SameShape t₁ t₂) (hne : t₁ ≠ t₂) :\n    merkleRoot leafHash nodeHash t₁ ≠ merkleRoot leafHash nodeHash t₂",
+      "sha256": "d7c87becd619e42df6055d3ec2c5d85a62e93759d889ddb1a65805b0d1ade098",
+      "bibliography_claim_id": "p50.distinct-trees-differ-root",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p50.colliding-merkle-limit",
+      "kind": "theorem",
+      "name": "colliding_merkle_allows_distinct_leaves_same_root",
+      "text": "theorem colliding_merkle_allows_distinct_leaves_same_root :\n    let lh : Nat → Nat := fun _ => 0\n    let nh : Nat → Nat → Nat := fun _ _ => 0\n    MerkleTree.leaf 1 ≠ MerkleTree.leaf 2 ∧\n    merkleRoot lh nh (MerkleTree.leaf 1) = merkleRoot lh nh (MerkleTree.leaf 2)",
+      "sha256": "037a36f06e9cbb935a09301fdb811c968d7509f5f7d905c2b56806e91cec1418",
+      "bibliography_claim_id": "p50.colliding-merkle-limit",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

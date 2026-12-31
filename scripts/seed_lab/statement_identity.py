@@ -340,7 +340,7 @@ def _extract_declaration(
     result[name] = src_slice[:len(command)]
 
 
-def declarations(src: str, module: str) -> dict[str, str]:
+def declarations(src: str, module: str, *, namespace: str | None = None) -> dict[str, str]:
     """Read complete theorem signatures and Frontier definitions in the module namespace."""
     code = code_mask(src)
     indented = _INDENTED_SCOPE.search(code)
@@ -352,7 +352,7 @@ def declarations(src: str, module: str) -> dict[str, str]:
     parts = module.removesuffix(".lean").split("/")
     if parts[-1].startswith("Base120_"):
         parts[-1:] = parts[-1].split("_", 1)
-    expected_namespace = ".".join(parts)
+    expected_namespace = namespace if namespace is not None else ".".join(parts)
     starts = [m.start() for m in COMMAND.finditer(code)] + [len(code)]
 
     # Merge column-0 continuation blocks (`|`, `termination_by`, `decreasing_by`,

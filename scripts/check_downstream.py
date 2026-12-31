@@ -12,8 +12,10 @@ from collections import Counter
 from pathlib import Path
 
 if __package__:
+    from .seed_lab import admit
     from .seed_lab import statement_identity as identity
 else:
+    from seed_lab import admit
     from seed_lab import statement_identity as identity
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +91,8 @@ def ledger():
     check_cycle((ROOT / CYCLE).read_text(encoding="utf-8"))
     claims = read(ROOT / "research/claims-index.json")["claims"]
     sources = modules()
+    namespaces = {spec["module"]: spec["namespace"] for spec in admit.CORE_MANIFESTS
+                  if "namespace" in spec}
     rows, used, seen = {}, set(), set()
     for path in sorted((ROOT / "research").glob("*/admitted.json")):
         data = read(path)
@@ -97,7 +101,11 @@ def ledger():
         seen.add(mod)
         require(data["statement_identity"] == identity.VERSION, f"Identity version at {mod}")
         source = (ROOT / mod).read_text(encoding="utf-8")
-        declarations = identity.declarations(source, mod)
+        namespace = namespaces.get(mod)
+        if namespace is not None or data.get("namespace") is not None:
+            require(data.get("namespace") == (namespace or admit.ns_of(mod)),
+                    f"Namespace drift at {mod}")
+        declarations = identity.declarations(source, mod, namespace=namespace)
         imports = re.findall(r"(?m)^import\s+(\S+)", identity.code_mask(source))
         for s in data["statements"]:
             sid, cid = s["id"], s["bibliography_claim_id"]
@@ -203,7 +211,7 @@ def check_room(path, item, commit):
 
 
 def library_entries(item):
-    text, path = item["text"], item["path"]
+    text, path = item["text"].replace("\r\n", "\n"), item["path"]
     code = identity.code_mask(text)
     names = {}
     starts = {i: m.start() for i, m in enumerate(re.finditer(r"(?m)^", code), 1)

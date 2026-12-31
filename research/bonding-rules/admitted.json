@@ -1,0 +1,208 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/Base120/BondingRules.lean",
+  "namespace": "HummblFormalization.Base120.Bonding",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "base120.bonding.lang-irreflexive",
+      "kind": "theorem",
+      "name": "langOK_irreflexive",
+      "text": "theorem langOK_irreflexive (a : Family) : langOK a a = false",
+      "sha256": "e71a5919eb55503fcd489f0e778482edee459bb4d2b510233dd4aff74846ecdc",
+      "bibliography_claim_id": "base120.bonding.lang-irreflexive",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.lang-sy-terminal",
+      "kind": "theorem",
+      "name": "langOK_SY_terminal",
+      "text": "theorem langOK_SY_terminal (b : Family) : langOK .SY b = false",
+      "sha256": "595d3bb27a263a04166b5cc6563aa3d15802dde22f580431e775a1ff97d22e2b",
+      "bibliography_claim_id": "base120.bonding.lang-sy-terminal",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.lang-p-initial",
+      "kind": "theorem",
+      "name": "langOK_P_initial",
+      "text": "theorem langOK_P_initial (a : Family) : langOK a .P = false",
+      "sha256": "12bfc3995546ef43c789587efe496305c514762b70689b3aada556128590f338",
+      "bibliography_claim_id": "base120.bonding.lang-p-initial",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.lang-eq-rank-or-de-co",
+      "kind": "theorem",
+      "name": "langOK_eq_rank_or_DE_CO",
+      "text": "theorem langOK_eq_rank_or_DE_CO (a b : Family) :\n    langOK a b = (decide (a.rank < b.rank) || (a == .DE && b == .CO))",
+      "sha256": "9a6b420907984faf00876e16fae3740ebedd64a2b72de432419c71e4b71b1c16",
+      "bibliography_claim_id": "base120.bonding.lang-eq-rank-or-de-co",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.two-cycles",
+      "kind": "theorem",
+      "name": "two_cycles",
+      "text": "theorem two_cycles :\n    pairsWhere (fun a b => langOK a b && langOK b a) = [(.CO, .DE), (.DE, .CO)]",
+      "sha256": "0f044196d1dbf11a094f37ca5241e09b8f542ece86774ea689ffc6727487cf6d",
+      "bibliography_claim_id": "base120.bonding.two-cycles",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.lang-not-transitive",
+      "kind": "theorem",
+      "name": "langOK_not_transitive",
+      "text": "theorem langOK_not_transitive :\n    langOK .CO .DE = true ∧ langOK .DE .CO = true ∧ langOK .CO .CO = false",
+      "sha256": "322dbb0dd33ae8e0991cf1ec5299a3350925f39d03c08e4e0d6aee3f97b63df6",
+      "bibliography_claim_id": "base120.bonding.lang-not-transitive",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.lang-admits-16",
+      "kind": "theorem",
+      "name": "lang_admits_16",
+      "text": "theorem lang_admits_16 : (pairsWhere langOK).length = 16",
+      "sha256": "3eda9cf761ed8247f563254e1ebbed7a3ceef7502238974b1691d217c88c313f",
+      "bibliography_claim_id": "base120.bonding.lang-admits-16",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.legacy-admits-15",
+      "kind": "theorem",
+      "name": "legacy_admits_15",
+      "text": "theorem legacy_admits_15 : (pairsWhere legacyOK).length = 15",
+      "sha256": "03168672ceae76d979b3f68568df560d2a8409b70069471499bf28bc40e6608b",
+      "bibliography_claim_id": "base120.bonding.legacy-admits-15",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.lang-minus-legacy",
+      "kind": "theorem",
+      "name": "lang_minus_legacy",
+      "text": "theorem lang_minus_legacy : pairsWhere (fun a b => langOK a b && !legacyOK a b) = [(.CO, .DE)]",
+      "sha256": "e3473fe3ae7d73b6e15bd189ae02fd7e307c69ef182e51254b0c4efff23dde5e",
+      "bibliography_claim_id": "base120.bonding.lang-minus-legacy",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.legacy-minus-lang",
+      "kind": "theorem",
+      "name": "legacy_minus_lang",
+      "text": "theorem legacy_minus_lang : pairsWhere (fun a b => legacyOK a b && !langOK a b) = []",
+      "sha256": "6faaae72155a8e46049c88760f0038603ed5b13be85f56cd8d27a731b3cda779",
+      "bibliography_claim_id": "base120.bonding.legacy-minus-lang",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.loop-admits-6",
+      "kind": "theorem",
+      "name": "loop_admits_6",
+      "text": "theorem loop_admits_6 : (pairsWhere loopOK).length = 6",
+      "sha256": "cf4604e1fe0fb03ebef5148e1b4caa62eb4618e736b4aefa067c51e2e86ca37d",
+      "bibliography_claim_id": "base120.bonding.loop-admits-6",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.loop-edge-lang-ok",
+      "kind": "theorem",
+      "name": "loop_edge_lang_ok",
+      "text": "theorem loop_edge_lang_ok (a : Family) (h : a ≠ .SY) : langOK a a.next = true",
+      "sha256": "91be14e0f2a98b9cb50d2c9839d7ea065e3ab59ca4748b82ea191eb24bed65db",
+      "bibliography_claim_id": "base120.bonding.loop-edge-lang-ok",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.loop-minus-lang",
+      "kind": "theorem",
+      "name": "loop_minus_lang",
+      "text": "theorem loop_minus_lang : pairsWhere (fun a b => loopOK a b && !langOK a b) = [(.SY, .P)]",
+      "sha256": "3fb1c72f6738686d509b0393bce6efae0776c7811f171ab792ed26098528a94b",
+      "bibliography_claim_id": "base120.bonding.loop-minus-lang",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.hexad-minus-lang",
+      "kind": "theorem",
+      "name": "hexad_minus_lang",
+      "text": "theorem hexad_minus_lang : pairsWhere (fun a b => hexadOK a b && !langOK a b) = [(.SY, .P)]",
+      "sha256": "0b354ca86f0d859c05905d8227b608cec7ba2916b20a418a1c7311ac33f6a33c",
+      "bibliography_claim_id": "base120.bonding.hexad-minus-lang",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.loop-minus-legacy",
+      "kind": "theorem",
+      "name": "loop_minus_legacy",
+      "text": "theorem loop_minus_legacy :\n    pairsWhere (fun a b => loopOK a b && !legacyOK a b) = [(.CO, .DE), (.SY, .P)]",
+      "sha256": "d14d03fd80fdf41c9ac707e6c33abc043c0e186aecdb8f1df2fb816b6d21a60f",
+      "bibliography_claim_id": "base120.bonding.loop-minus-legacy",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "base120.bonding.default-admits-0",
+      "kind": "theorem",
+      "name": "default_admits_0",
+      "text": "theorem default_admits_0 :\n    (pairsWhere fun a b => defaultMatrix a b == .admissible).length = 0",
+      "sha256": "8e7d2595f27a50272d9b82bc2272d91dc24613210b2e6ef0fb349e5db076d20a",
+      "bibliography_claim_id": "base120.bonding.default-admits-0",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

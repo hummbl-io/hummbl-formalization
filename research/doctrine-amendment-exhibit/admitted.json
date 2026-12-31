@@ -1,0 +1,163 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/DoctrineAmendmentExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "p27.deprecated-terminal",
+      "kind": "theorem",
+      "name": "deprecated_is_terminal",
+      "text": "theorem deprecated_is_terminal (target : CanonLevel) :\n    isValidStep .deprecated target = false",
+      "sha256": "41dedaf5058c6a0c644cdf54c6c70d24f0330c4758ead600d87c7af47219677c",
+      "bibliography_claim_id": "p27.deprecated-terminal",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p27.valid-promotion-step-one",
+      "kind": "theorem",
+      "name": "validPromotion_step_one",
+      "text": "theorem validPromotion_step_one (cur target : CanonLevel)\n    (ht : target ≠ .deprecated)\n    (h : isValidStep cur target = true) :\n    canonRank target = canonRank cur + 1",
+      "sha256": "9166491d058f89faf091f710c86af44854aa34a9749bd46ea0f305fe4749615c",
+      "bibliography_claim_id": "p27.valid-promotion-step-one",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p27.skip-promotion-rejected",
+      "kind": "theorem",
+      "name": "skip_promotion_rejected",
+      "text": "theorem skip_promotion_rejected :\n    isValidStep .draft .canonical = false ∧\n    isValidStep .draft .validated = false ∧\n    isValidStep .reviewed .adopted = false",
+      "sha256": "1b14c7ace95dc68ad8204780630bac42ec1017ded95c08c0fac863b0621681ea",
+      "bibliography_claim_id": "p27.skip-promotion-rejected",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p27.promote-never-demotes",
+      "kind": "theorem",
+      "name": "promote_never_demotes",
+      "text": "theorem promote_never_demotes (cur target : CanonLevel)\n    (h : isValidStep cur target = true) :\n    canonRank cur ≤ canonRank target",
+      "sha256": "17b4b31501c261db889cd2f9e6f02bc70d2d544cc5126ab9ab2f9b73a6024041",
+      "bibliography_claim_id": "p27.promote-never-demotes",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d7.invariant-amendment-iff",
+      "kind": "theorem",
+      "name": "isInvariantAmendment_true_iff",
+      "text": "theorem isInvariantAmendment_true_iff (sig : AmendmentSignals) :\n    isInvariantAmendment sig = true ↔\n      sig.hasAmendmentField = true ∨\n      sig.hasInvariantContent = true ∨\n      sig.targetsInvariantPath = true",
+      "sha256": "827bc2325dcdce354209a1f324cb9c30490abebda43f9aa0bc9171dc14fb65f5",
+      "bibliography_claim_id": "d7.invariant-amendment-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d5.no-auto-promotion",
+      "kind": "theorem",
+      "name": "no_auto_promotion_without_operator",
+      "text": "theorem no_auto_promotion_without_operator (req : PromotionRequest)\n    (hno : req.operatorApproved = false) :\n    promoteCanon req = none",
+      "sha256": "5f3d928b2871a87333fc040dd7396089c836dd80f00e1c186fedf40f2bfbf247",
+      "bibliography_claim_id": "d5.no-auto-promotion",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d7.blocks-ungated-field",
+      "kind": "theorem",
+      "name": "d7_blocks_ungated_field",
+      "text": "theorem d7_blocks_ungated_field (req : PromotionRequest)\n    (hf : req.signals.hasAmendmentField = true)\n    (hgate : req.operatorApproved = false ∨ req.receiptRecorded = false) :\n    promoteCanon req = none",
+      "sha256": "dbd73f8ed368b35bc9e3eb74b59d53f8b628d1a019ce785119482b7cd469e545",
+      "bibliography_claim_id": "d7.blocks-ungated-field",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d7.blocks-ungated-content",
+      "kind": "theorem",
+      "name": "d7_blocks_ungated_content",
+      "text": "theorem d7_blocks_ungated_content (req : PromotionRequest)\n    (hc : req.signals.hasInvariantContent = true)\n    (hgate : req.operatorApproved = false ∨ req.receiptRecorded = false) :\n    promoteCanon req = none",
+      "sha256": "87c12ec7cab27582362cebc0c90b547cef03dd2d738af9d0276c43f648d24b0f",
+      "bibliography_claim_id": "d7.blocks-ungated-content",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d7.blocks-ungated-path",
+      "kind": "theorem",
+      "name": "d7_blocks_ungated_path",
+      "text": "theorem d7_blocks_ungated_path (req : PromotionRequest)\n    (hp : req.signals.targetsInvariantPath = true)\n    (hgate : req.operatorApproved = false ∨ req.receiptRecorded = false) :\n    promoteCanon req = none",
+      "sha256": "b819d76577f74f9e135789d4b49e12c34259ce95c4308a153f5e44130b945d5c",
+      "bibliography_claim_id": "d7.blocks-ungated-path",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d7.admits-fully-gated",
+      "kind": "theorem",
+      "name": "d7_admits_fully_gated_amendment",
+      "text": "theorem d7_admits_fully_gated_amendment (sig : AmendmentSignals) :\n    promoteCanon ⟨.draft, .reviewed, sig, true, true⟩ = some .reviewed",
+      "sha256": "ba41ca92b252b9404bbadcc08d5ed2b67e0099866745d6ee3382bfdcae5e0f6d",
+      "bibliography_claim_id": "d7.admits-fully-gated",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d7.single-signal-bypass-limit",
+      "kind": "theorem",
+      "name": "single_signal_detector_bypassed_by_content_or_path",
+      "text": "theorem single_signal_detector_bypassed_by_content_or_path :\n    let bypassAttempt : AmendmentSignals := ⟨false, false, true⟩\n    bypassAttempt.hasAmendmentField = false ∧\n    isInvariantAmendment bypassAttempt = true ∧\n    promoteCanon ⟨.draft, .reviewed, bypassAttempt, true, false⟩ = none",
+      "sha256": "351400eab918b20518604c7420bc9f27e3eb6579c008b48774d9ca958012afa3",
+      "bibliography_claim_id": "d7.single-signal-bypass-limit",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "p27.deprecation-allowed-from-any-level",
+      "kind": "theorem",
+      "name": "deprecation_allowed_from_any_level",
+      "text": "theorem deprecation_allowed_from_any_level :\n    isValidStep .draft .deprecated = true ∧\n    isValidStep .reviewed .deprecated = true ∧\n    isValidStep .validated .deprecated = true ∧\n    isValidStep .adopted .deprecated = true ∧\n    isValidStep .canonical .deprecated = true",
+      "sha256": "e74bafd8ff3930441a72cebc67e19f81f4ea231ac738a6abc2b8386e1211734b",
+      "bibliography_claim_id": "p27.deprecation-allowed-from-any-level",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

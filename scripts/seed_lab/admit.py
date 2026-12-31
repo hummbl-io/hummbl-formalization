@@ -52,6 +52,96 @@ BASE120_SCOPE_MARKER = "Scope: stub. Proves only that the two constructors are d
 
 CORE_MANIFESTS = [
     {
+        "lean": ROOT / "HummblFormalization" / "HamletCommissionExhibit.lean",
+        "admitted": ROOT / "research" / "hamlet-commission" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/HamletCommissionExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "ReceiptIntegrityExhibit.lean",
+        "admitted": ROOT / "research" / "receipt-integrity-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ReceiptIntegrityExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "DoctrineAmendmentExhibit.lean",
+        "admitted": ROOT / "research" / "doctrine-amendment-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/DoctrineAmendmentExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "RollbackRecoveryExhibit.lean",
+        "admitted": ROOT / "research" / "rollback-recovery-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RollbackRecoveryExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "ContestabilityGateExhibit.lean",
+        "admitted": ROOT / "research" / "contestability-gate-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/ContestabilityGateExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "TrustSweepExhibit.lean",
+        "admitted": ROOT / "research" / "trust-sweep-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TrustSweepExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CognitiveLedgerExhibit.lean",
+        "admitted": ROOT / "research" / "cognitive-ledger-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CognitiveLedgerExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "QuorumConsensusExhibit.lean",
+        "admitted": ROOT / "research" / "quorum-consensus-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/QuorumConsensusExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CausalClockExhibit.lean",
+        "admitted": ROOT / "research" / "causal-clock-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CausalClockExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "FencingLeaseExhibit.lean",
+        "admitted": ROOT / "research" / "fencing-lease-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/FencingLeaseExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "TaskDagExhibit.lean",
+        "admitted": ROOT / "research" / "task-dag-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/TaskDagExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "CircuitBreakerExhibit.lean",
+        "admitted": ROOT / "research" / "circuit-breaker-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/CircuitBreakerExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "RateLimiterExhibit.lean",
+        "admitted": ROOT / "research" / "rate-limiter-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RateLimiterExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "RetryBackoffExhibit.lean",
+        "admitted": ROOT / "research" / "retry-backoff-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/RetryBackoffExhibit.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "EscalationPolicyExhibit.lean",
+        "admitted": ROOT / "research" / "escalation-policy-exhibit" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/EscalationPolicyExhibit.lean",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "CriticalLineExhibit.lean",
         "admitted": ROOT / "research" / "critical-line-exhibit" / "admitted.json",
         "schema": SCHEMA,
@@ -238,6 +328,26 @@ CORE_MANIFESTS = [
         "module": "HummblFormalization/Base120/Semantics/RE1.lean",
     },
     {
+        "lean": ROOT / "HummblFormalization" / "Tenable.lean",
+        "admitted": ROOT / "research" / "tenable" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Tenable.lean",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "Base120" / "BondingRules.lean",
+        "admitted": ROOT / "research" / "bonding-rules" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Base120/BondingRules.lean",
+        "namespace": "HummblFormalization.Base120.Bonding",
+    },
+    {
+        "lean": ROOT / "HummblFormalization" / "Basic.lean",
+        "admitted": ROOT / "research" / "basic" / "admitted.json",
+        "schema": SCHEMA,
+        "module": "HummblFormalization/Basic.lean",
+        "namespace": "HummblFormalization.McShea",
+    },
+    {
         "lean": ROOT / "HummblFormalization" / "Base120" / "Semantics" / "SY7.lean",
         "admitted": ROOT / "research" / "semantics-sy7" / "admitted.json",
         "schema": SCHEMA,
@@ -258,12 +368,11 @@ CORE_MANIFESTS = [
 ]
 
 SORRY_ONLY = [
-    ROOT / "HummblFormalization" / "Basic.lean",
     ROOT / "HummblFormalization" / "Base120.lean",
 ]
 
-AXIOM_DEPENDS = re.compile(r"'([^']+)' depends on axioms: \[([^\]]*)\]")
-AXIOM_NONE = re.compile(r"'([^']+)' does not depend on any axioms")
+AXIOM_DEPENDS = re.compile(r"^'(.+)' depends on axioms: \[([^\]]*)\]\r?$", re.MULTILINE)
+AXIOM_NONE = re.compile(r"^'(.+)' does not depend on any axioms\r?$", re.MULTILINE)
 
 
 def fail(msg: str) -> int:
@@ -273,6 +382,10 @@ def fail(msg: str) -> int:
 
 def ns_of(module: str) -> str:
     return module.replace("/", ".").removesuffix(".lean")
+
+
+def decl_ns_of(spec: dict) -> str:
+    return spec.get("namespace") or ns_of(spec["module"])
 
 
 def check_forbidden(src: str, name: str) -> list[str]:
@@ -423,9 +536,12 @@ def module_importable(module: str) -> bool:
     return proc.returncode == 0
 
 
-def collect_axioms(module: str, names: list[str]) -> dict[str, list[str]] | str:
-    ns = ns_of(module)
-    commands = [f"import {ns}", *(f"#print axioms {ns}.{name}" for name in names)]
+def collect_axioms(
+    module: str, names: list[str], *, decl_ns: str | None = None
+) -> dict[str, list[str]] | str:
+    import_ns = ns_of(module)
+    target_ns = decl_ns or import_ns
+    commands = [f"import {import_ns}", *(f"#print axioms {target_ns}.{name}" for name in names)]
     proc = subprocess.run(
         ["lake", "env", "lean", "--stdin"], cwd=ROOT,
         input="\n".join(commands) + "\n", capture_output=True,
@@ -441,14 +557,14 @@ def collect_axioms(module: str, names: list[str]) -> dict[str, list[str]] | str:
         result[m.group(1)] = sorted(
             a.strip() for a in m.group(2).split(",") if a.strip()
         )
-    missing = [f"{ns}.{n}" for n in names if f"{ns}.{n}" not in result]
+    missing = [f"{target_ns}.{n}" for n in names if f"{target_ns}.{n}" not in result]
     if missing:
         return f"no axiom verdict for: {', '.join(missing)}\nraw output: {out.strip()[:800]}"
     return result
 
 
 def check_axioms(spec: dict, records: list[dict], verdicts: dict[str, list[str]]) -> list[str]:
-    ns = ns_of(spec["module"])
+    ns = decl_ns_of(spec)
     errors = []
     for rec in records:
         decl = f"{ns}.{rec['name']}"
@@ -528,13 +644,28 @@ def main() -> int:
             return fail(f"unexpected schema in {adm}")
         if data.get("module") != spec["module"]:
             return fail(f"module path mismatch in {adm}")
+        target_ns = decl_ns_of(spec)
+        manifest_ns = data.get("namespace")
+        if "namespace" in spec:
+            if manifest_ns != target_ns:
+                return fail(
+                    f"namespace mismatch in {adm}: got {manifest_ns!r}, expected {target_ns!r}"
+                )
+        elif manifest_ns is not None and manifest_ns != target_ns:
+            return fail(
+                f"unexpected namespace in {adm}: got {manifest_ns!r}, expected {target_ns!r}"
+            )
         field_err = check_manifest_fields(data, adm)
         if field_err:
             return fail(field_err)
         if data.get("statement_identity") != statement_identity.VERSION:
             return fail(f"unexpected statement identity version in {adm}")
         try:
-            declarations = statement_identity.declarations(src, spec["module"])
+            declarations = statement_identity.declarations(
+                src,
+                spec["module"],
+                namespace=spec.get("namespace"),
+            )
             hits = check_forbidden(src, lean.name)
         except ValueError as exc:
             return fail(f"{lean}: {exc}")
@@ -571,12 +702,16 @@ def main() -> int:
             n_stmt += len(recs)
             n_axiom_skipped += len(recs)
             continue
-        verdicts = collect_axioms(spec["module"], [r["name"] for r in recs])
+        verdicts = collect_axioms(
+            spec["module"],
+            [r["name"] for r in recs],
+            decl_ns=target_ns,
+        )
         if isinstance(verdicts, str):
             return fail(verdicts)
         if args.write_axioms:
             for rec in recs:
-                rec["axioms"] = verdicts[f"{ns}.{rec['name']}"]
+                rec["axioms"] = verdicts[f"{target_ns}.{rec['name']}"]
         errs = check_axioms(spec, recs, verdicts)
         if errs:
             return fail("axiom manifest:\n  " + "\n  ".join(errs))
