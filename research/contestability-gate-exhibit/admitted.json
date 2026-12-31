@@ -1,0 +1,151 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/ContestabilityGateExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "d6.effects-active-iff",
+      "kind": "theorem",
+      "name": "effectsActive_only_when_active_or_upheld",
+      "text": "theorem effectsActive_only_when_active_or_upheld (st : DecisionStatus) :\n    effectsActive st = true ↔ st = .active ∨ st = .upheld",
+      "sha256": "6a428654f2b33f885d63b9e40f0aca54b23a7045cc335ef7d2a583f7474cf57c",
+      "bibliography_claim_id": "d6.effects-active-iff",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.pending-blocks-effects",
+      "kind": "theorem",
+      "name": "pending_decision_blocks_effects",
+      "text": "theorem pending_decision_blocks_effects :\n    effectsActive .pendingReview = false",
+      "sha256": "a8f197dc189f4e0615f5342b1f2fd78f0803c80e93ab51b8ca00fb49de351728",
+      "bibliography_claim_id": "d6.pending-blocks-effects",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.bare-flag-rejected",
+      "kind": "theorem",
+      "name": "bare_flag_rejected",
+      "text": "theorem bare_flag_rejected (st : DecisionStatus) :\n    stepDecision st (.contest false) = st",
+      "sha256": "d26d784d0b596b0d533a315f16002d66cd60f369142a44d29cb2b99f4ac60428",
+      "bibliography_claim_id": "d6.bare-flag-rejected",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.evidenced-contestation-suspends",
+      "kind": "theorem",
+      "name": "evidenced_contestation_suspends",
+      "text": "theorem evidenced_contestation_suspends :\n    stepDecision .active (.contest true) = .suspended ∧\n    effectsActive (stepDecision .active (.contest true)) = false",
+      "sha256": "2d1868c3c79065256a3e5ccf39d95d80400c962dba0fac4c87749a815bd8e4ea",
+      "bibliography_claim_id": "d6.evidenced-contestation-suspends",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.unapproved-cannot-activate",
+      "kind": "theorem",
+      "name": "unapproved_cannot_activate",
+      "text": "theorem unapproved_cannot_activate (cmds : List ContestCmd)\n    (hno : hasHumanApprove cmds = false) :\n    effectsActive (runDecision cmds .pendingReview) = false",
+      "sha256": "b3418a28473dad54394d81129f6d750717ccf939f9efdf61693cdfaf5b33dead",
+      "bibliography_claim_id": "d6.unapproved-cannot-activate",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.suspended-blocks-until-resolution",
+      "kind": "theorem",
+      "name": "suspended_blocks_effects_until_human_resolution",
+      "text": "theorem suspended_blocks_effects_until_human_resolution (cmds : List ContestCmd)\n    (hno : hasHumanResolution cmds = false) :\n    runDecision cmds .suspended = .suspended ∧\n    effectsActive (runDecision cmds .suspended) = false",
+      "sha256": "a370c2eee92fba02139fc6197c40910951e2d967c2e52842e3460a39c0dd57b6",
+      "bibliography_claim_id": "d6.suspended-blocks-until-resolution",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.overturned-terminal",
+      "kind": "theorem",
+      "name": "overturned_is_terminal",
+      "text": "theorem overturned_is_terminal (cmds : List ContestCmd) :\n    runDecision cmds .overturned = .overturned ∧\n    effectsActive (runDecision cmds .overturned) = false",
+      "sha256": "bea4f3ab7932edee4d6d6a51dd912c52726b361ff7bbb728d60224df625f42f3",
+      "bibliography_claim_id": "d6.overturned-terminal",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.within-deadline-iff",
+      "kind": "theorem",
+      "name": "withinDeadline_true_iff",
+      "text": "theorem withinDeadline_true_iff (limit elapsed : Nat) :\n    withinDeadline limit elapsed = true ↔ elapsed ≤ limit",
+      "sha256": "d0526a2aa0ed5c6cb9539d3b20f4aecce2c8eeacda44b41fcded9842fbca8beb",
+      "bibliography_claim_id": "d6.within-deadline-iff",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.deadline-monotone",
+      "kind": "theorem",
+      "name": "deadline_monotone",
+      "text": "theorem deadline_monotone (limit t₁ t₂ : Nat) (hle : t₁ ≤ t₂)\n    (hok : withinDeadline limit t₂ = true) :\n    withinDeadline limit t₁ = true",
+      "sha256": "483b8af25bdec61e0599cf4544dfe99c7ff292cbc85339f2eaf3c3b7f55c59a4",
+      "bibliography_claim_id": "d6.deadline-monotone",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "d6.expired-stays-expired",
+      "kind": "theorem",
+      "name": "expired_stays_expired",
+      "text": "theorem expired_stays_expired (limit t₁ t₂ : Nat) (hle : t₁ ≤ t₂)\n    (hexp : withinDeadline limit t₁ = false) :\n    withinDeadline limit t₂ = false",
+      "sha256": "ea5f59e874c946167df4916b8a1c4b7dd1642319f1beeaa73ee0a29cbf5bda89",
+      "bibliography_claim_id": "d6.expired-stays-expired",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

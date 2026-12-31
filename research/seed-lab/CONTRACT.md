@@ -35,6 +35,12 @@ module path (forward slashes), declaration name within its namespace, and
 LF-normalized source text. The last field has no trailing separator. The text covers the complete theorem signature
 through its result type, or the complete definition of a frontier proposition.
 Admission compares against top-level declarations in the expected namespace.
+By default the expected namespace is derived from the module path; when a
+module declares its theorems in a distinct Lean namespace (for example,
+`HummblFormalization.Base120.Bonding` in `Base120/BondingRules.lean` or
+`HummblFormalization.McShea` in `Basic.lean`), both `admit.py`'s manifest spec
+and `admitted.json` declare the exact `"namespace"` field so extraction and
+`#print axioms` stay bound to that namespace.
 Ordinary frozen declarations start at column one with indented continuations.
 
 The v0.1 implementation hashed only the recorded text. The v0.2 migration

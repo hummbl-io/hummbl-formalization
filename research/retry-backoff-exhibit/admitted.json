@@ -1,0 +1,195 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/RetryBackoffExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "rb.pow2-pos",
+      "kind": "theorem",
+      "name": "pow2_pos",
+      "text": "theorem pow2_pos (n : Nat) : 0 < pow2 n",
+      "sha256": "00c373e70b973d25b6af52cc72f80475c930b3175481519fdc46cd3a95a40dba",
+      "bibliography_claim_id": "rb.pow2-pos",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.pow2-monotone",
+      "kind": "theorem",
+      "name": "pow2_monotone",
+      "text": "theorem pow2_monotone {a b : Nat} (h : a ≤ b) : pow2 a ≤ pow2 b",
+      "sha256": "b51250ee8fa6b64abffff70091f19565c4093cbb66e3408585ba8b270c2bba76",
+      "bibliography_claim_id": "rb.pow2-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.delay-le-cap",
+      "kind": "theorem",
+      "name": "backoffDelay_le_cap",
+      "text": "theorem backoffDelay_le_cap (pol : RetryPolicy) (attempt : Nat) :\n    backoffDelay pol attempt ≤ pol.maxDelay",
+      "sha256": "4490e4a010a97ce4bede43356d6687b260b88bbf9a69e5a895c0fe8e477513a9",
+      "bibliography_claim_id": "rb.delay-le-cap",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.delay-monotone",
+      "kind": "theorem",
+      "name": "backoffDelay_monotone",
+      "text": "theorem backoffDelay_monotone (pol : RetryPolicy) {a b : Nat} (h : a ≤ b) :\n    backoffDelay pol a ≤ backoffDelay pol b",
+      "sha256": "a02a83338fba875ae13570cb0b6fedf7e7a1341f447b57001b4ebb75a1a9e955",
+      "bibliography_claim_id": "rb.delay-monotone",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.delay-zero-le-base",
+      "kind": "theorem",
+      "name": "backoffDelay_zero_le_base",
+      "text": "theorem backoffDelay_zero_le_base (pol : RetryPolicy) :\n    backoffDelay pol 0 ≤ pol.baseDelay",
+      "sha256": "c4e6a3cee42a022667827c8864212402d8cba3d69261375646cfffe0d99cfd1f",
+      "bibliography_claim_id": "rb.delay-zero-le-base",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.delay-ge-floor",
+      "kind": "theorem",
+      "name": "backoffDelay_ge_floor",
+      "text": "theorem backoffDelay_ge_floor (pol : RetryPolicy) (attempt : Nat) :\n    natMin pol.maxDelay pol.baseDelay ≤ backoffDelay pol attempt",
+      "sha256": "8ae43b0b56b55f84119261ba0f2e2c0fa0796915b14776abae90c7808375a12c",
+      "bibliography_claim_id": "rb.delay-ge-floor",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.run-retries-append",
+      "kind": "theorem",
+      "name": "runRetries_append",
+      "text": "theorem runRetries_append (pol : RetryPolicy) (rs₁ rs₂ : List AttemptResult) (st : RetryState) :\n    runRetries pol (rs₁ ++ rs₂) st = runRetries pol rs₂ (runRetries pol rs₁ st)",
+      "sha256": "bf5fc56e5f341a165f29b70bfc4204dd417fd842bc9d72efdaaaf58563b4b8a1",
+      "bibliography_claim_id": "rb.run-retries-append",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.succeeded-absorbing-trace",
+      "kind": "theorem",
+      "name": "succeeded_absorbing_trace",
+      "text": "theorem succeeded_absorbing_trace (pol : RetryPolicy) (a w : Nat) (rs : List AttemptResult) :\n    runRetries pol rs (RetryState.succeeded a w) = RetryState.succeeded a w",
+      "sha256": "58ac4b95b4c75cb16969a561f2762894fd382a2229e2a32a653de036e4134bce",
+      "bibliography_claim_id": "rb.succeeded-absorbing-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.exhausted-absorbing-trace",
+      "kind": "theorem",
+      "name": "exhausted_absorbing_trace",
+      "text": "theorem exhausted_absorbing_trace (pol : RetryPolicy) (w : Nat) (rs : List AttemptResult) :\n    runRetries pol rs (RetryState.exhausted w) = RetryState.exhausted w",
+      "sha256": "c4533c08e7cc4d5e1e45ba4ac5596261c49b33ab09cce0e04cbb42be7113dfcc",
+      "bibliography_claim_id": "rb.exhausted-absorbing-trace",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.fatal-aborts-immediately",
+      "kind": "theorem",
+      "name": "fatalErr_aborts_immediately",
+      "text": "theorem fatalErr_aborts_immediately (pol : RetryPolicy) (used w : Nat) :\n    stepRetry pol (RetryState.inProgress used w) AttemptResult.fatalErr =\n    RetryState.exhausted w",
+      "sha256": "bfee05d30e9c99266cda16f900d4dd65a613626c43fde5767c2e9db8374f4d3d",
+      "bibliography_claim_id": "rb.fatal-aborts-immediately",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.well-formed-init",
+      "kind": "theorem",
+      "name": "wellFormed_init",
+      "text": "theorem wellFormed_init (pol : RetryPolicy) :\n    WellFormed pol (RetryState.inProgress 0 0)",
+      "sha256": "55330c32e94501660f45ced4dad3133e0f12441e94381a8085295bfcc8e519d3",
+      "bibliography_claim_id": "rb.well-formed-init",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.well-formed-preserved",
+      "kind": "theorem",
+      "name": "wellFormed_preserved",
+      "text": "theorem wellFormed_preserved (pol : RetryPolicy) (st : RetryState) (res : AttemptResult)\n    (hwf : WellFormed pol st) :\n    WellFormed pol (stepRetry pol st res)",
+      "sha256": "7c66178f84009dce29cd3979d40412469af14ea3b8b1b85b737d5777d3f8014d",
+      "bibliography_claim_id": "rb.well-formed-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.well-formed-trace-preserved",
+      "kind": "theorem",
+      "name": "wellFormed_trace_preserved",
+      "text": "theorem wellFormed_trace_preserved (pol : RetryPolicy) (rs : List AttemptResult)\n    (st : RetryState) (hwf : WellFormed pol st) :\n    WellFormed pol (runRetries pol rs st)",
+      "sha256": "2a41fb9ee9b1126546bc06955a996967ffaffc8d90fd5cc0b8cb96dfdb09f5e4",
+      "bibliography_claim_id": "rb.well-formed-trace-preserved",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.total-wait-bounded",
+      "kind": "theorem",
+      "name": "totalWait_bounded_by_budget",
+      "text": "theorem totalWait_bounded_by_budget (pol : RetryPolicy) (rs : List AttemptResult)\n    (st : RetryState) (hwf : WellFormed pol st) :\n    stateWait (runRetries pol rs st) ≤ pol.maxRetries * pol.maxDelay",
+      "sha256": "aa7eb625acea7c865e6bec01fc67f2608a084ee26fcd1fc2e55007ad41771922",
+      "bibliography_claim_id": "rb.total-wait-bounded",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "rb.transient-burst-terminates",
+      "kind": "theorem",
+      "name": "transient_burst_terminates",
+      "text": "theorem transient_burst_terminates (pol : RetryPolicy) :\n    ∃ w, runRetries pol (replicateRes (pol.maxRetries + 1) AttemptResult.transientErr)\n        (RetryState.inProgress 0 0) =\n      RetryState.exhausted w",
+      "sha256": "b0c8eb2973beb46a6aa1279227a82ef74f84d437fdaedaa6e885ba64d6ae3239",
+      "bibliography_claim_id": "rb.transient-burst-terminates",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

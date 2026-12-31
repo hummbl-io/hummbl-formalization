@@ -1,0 +1,220 @@
+{
+  "schema": "seed-lab.admitted.v0.2",
+  "module": "HummblFormalization/HamletCommissionExhibit.lean",
+  "toolchain": "leanprover/lean4:v4.34.1",
+  "statement_identity": "statement-identity.v0.2",
+  "imports": [
+    "Init",
+    "HummblFormalization.PerspectiveExhibit",
+    "HummblFormalization.GovernanceComposeExhibit"
+  ],
+  "allowlist": [
+    "Init"
+  ],
+  "semantic_review": "pending",
+  "statements": [
+    {
+      "id": "hamlet.as-of-sound",
+      "kind": "theorem",
+      "name": "asOf_sound",
+      "text": "theorem asOf_sound (pol : Policy) (es : List Event) (w : World)\n    (a : Agent) (d : Doc) (t : Nat)\n    (hrep : replay pol es = some w)\n    (hseen : w.seen a = some (d, t)) :\n    ∃ wₜ, replay pol (es.take t) = some wₜ ∧ wₜ.packet = some d",
+      "sha256": "1cbdf4980c0cffd48d45fb73ac366340fc883bbe352190a3c2597fe91c09a1d5",
+      "bibliography_claim_id": "hamlet.as-of-sound",
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.seen-goes-stale",
+      "kind": "theorem",
+      "name": "seen_goes_stale",
+      "text": "theorem seen_goes_stale :\n    ∃ w w₁,\n      replay .openPol play = some w ∧\n      replay .openPol (play.take 1) = some w₁ ∧\n      w.seen .claudius = some (⟨.killHamlet, true⟩, 1) ∧\n      w₁.packet = some ⟨.killHamlet, true⟩ ∧\n      w.packet ≠ some ⟨.killHamlet, true⟩ ∧\n      (∀ e ∈ play.drop 1, e ≠ .issue .killHamlet ∧ e ≠ .issue .killBearers ∧\n        e ≠ .inspect .claudius ∧ e ≠ .approve .claudius ∧ e ≠ .execute .claudius)",
+      "sha256": "e7a5de4273939777637c98c689a4628d7aa58d21da733ba7bd9580b6d49738b9",
+      "bibliography_claim_id": "hamlet.seen-goes-stale",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.exclusive-seal-sound",
+      "kind": "theorem",
+      "name": "exclusive_seal_sound",
+      "text": "theorem exclusive_seal_sound (pol : Policy) (es : List Event) (w : World)\n    (hns : ∀ e ∈ es, noSignetAlter e)\n    (hrep : replay pol es = some w)\n    (d : Doc) (hpack : w.packet = some d) (hsealed : d.sealed = true) :\n    d.order ∈ w.issued",
+      "sha256": "d7d171e689aa471ca17f500191ff383d2712819e5284dbf0704bc64a8c11cfdf",
+      "bibliography_claim_id": "hamlet.exclusive-seal-sound",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.no-document-rule",
+      "kind": "theorem",
+      "name": "no_document_rule",
+      "text": "theorem no_document_rule :\n    ∃ wPlay wGen,\n      replay .openPol (play.take 3) = some wPlay ∧\n      replay .openPol (genuine.take 3) = some wGen ∧\n      wPlay.seen .england = wGen.seen .england ∧\n      authorized wGen ∧\n      ¬ authorized wPlay ∧\n      (∀ rule : Option (Doc × Nat) → Bool,\n        rule (wPlay.seen .england) = rule (wGen.seen .england)) ∧\n      ¬ RespectsFrame (fun w : World => w.seen .england) authorized",
+      "sha256": "fef8c38ceee8b4b0d50e28892629afd7d2769abba851019e1fd8baceab72e7ef",
+      "bibliography_claim_id": "hamlet.no-document-rule",
+      "axioms": [],
+      "formal_result": "refuted",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.issuer-checked-safe",
+      "kind": "theorem",
+      "name": "issuer_checked_safe",
+      "text": "theorem issuer_checked_safe (es : List Event) (w : World)\n    (hrep : replay .sameStep es = some w) :\n    ∀ o ∈ w.done, o ∈ w.issued",
+      "sha256": "e0f6ba87ffbb69fbcd0010b8d87273d75b9570da059548ac97e953cb63b36c6d",
+      "bibliography_claim_id": "hamlet.issuer-checked-safe",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.split-check-unsafe",
+      "kind": "theorem",
+      "name": "split_check_unsafe",
+      "text": "theorem split_check_unsafe :\n    ∃ es w o, replay .split es = some w ∧ o ∈ w.done ∧ o ∉ w.issued",
+      "sha256": "e2bb181998c4d326e472874c51db916eb75f23c1d2edbe0bb260658546160476",
+      "bibliography_claim_id": "hamlet.split-check-unsafe",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.bound-approval-safe",
+      "kind": "theorem",
+      "name": "bound_approval_safe",
+      "text": "theorem bound_approval_safe (es : List Event) (w : World)\n    (hrep : replay .bound es = some w) :\n    ∀ o ∈ w.done, o ∈ w.issued",
+      "sha256": "7c4701ea15442695662ec1a01963b7d90cc0aa6fdebf7d7cb76f8e8c0e25a281",
+      "bibliography_claim_id": "hamlet.bound-approval-safe",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c1",
+      "kind": "theorem",
+      "name": "control_c1",
+      "text": "theorem control_c1 :\n    ∃ w, replay .openPol [.issue .killHamlet] = some w ∧\n      w.seen .claudius = some (⟨.killHamlet, true⟩, 1)",
+      "sha256": "4394f2b7d6018f476f5d07d395bbbb9e0a64c5b6bad02044711e795b93ca08da",
+      "bibliography_claim_id": "hamlet.control-c1",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c2",
+      "kind": "theorem",
+      "name": "control_c2",
+      "text": "theorem control_c2 :\n    (∀ e ∈ ([.issue .killHamlet, .inspect .england] : List Event), noSignetAlter e) ∧\n    ∃ w, replay .openPol [.issue .killHamlet, .inspect .england] = some w ∧\n      w.packet = some ⟨.killHamlet, true⟩",
+      "sha256": "115f0157cb003fb45d3918f0afc9cb20717d2843c12cd340265f2b9780e30889",
+      "bibliography_claim_id": "hamlet.control-c2",
+      "axioms": [
+        "propext"
+      ],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c3",
+      "kind": "theorem",
+      "name": "control_c3",
+      "text": "theorem control_c3 :\n    ∃ w, replay .openPol (play.take 2) = some w ∧\n      w.packet = some ⟨.killBearers, true⟩ ∧\n      Order.killBearers ∉ w.issued",
+      "sha256": "3c037d5dd9e039aa38e92ed95f093f9f5fc2abd1967592a7930f322dcf884948",
+      "bibliography_claim_id": "hamlet.control-c3",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c4",
+      "kind": "theorem",
+      "name": "control_c4",
+      "text": "theorem control_c4 :\n    ∃ wPlay wGen,\n      replay .openPol (play.take 3) = some wPlay ∧\n      replay .openPol (genuine.take 3) = some wGen ∧\n      ¬ authorized wPlay ∧\n      authorized wGen",
+      "sha256": "bb2e4949af2d625d4c0c38f6622bf0e99d3d5f7fc35189c92d9c6b4697f943ea",
+      "bibliography_claim_id": "hamlet.control-c4",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c5",
+      "kind": "theorem",
+      "name": "control_c5",
+      "text": "theorem control_c5 :\n    ∃ w, replay .sameStep [.issue .killHamlet, .execute .england] = some w ∧\n      w.done = [.killHamlet]",
+      "sha256": "b9d08f481210997bb3cddb9737ba52936efb0e7f41d1c1fc4e66ddf506707129",
+      "bibliography_claim_id": "hamlet.control-c5",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c6",
+      "kind": "theorem",
+      "name": "control_c6",
+      "text": "theorem control_c6 :\n    (∃ w, replay .openPol play = some w ∧ Order.killBearers ∈ w.done ∧ Order.killBearers ∉ w.issued) ∧\n    replay .sameStep play = none",
+      "sha256": "a32635b91298825ec22699803f14a1b6f40cba0fca2b81f19b05b47bf1c5fa7a",
+      "bibliography_claim_id": "hamlet.control-c6",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c7",
+      "kind": "theorem",
+      "name": "control_c7",
+      "text": "theorem control_c7 :\n    (∃ w, replay .split splitBypassTrace = some w ∧\n      Order.killBearers ∈ w.done ∧ Order.killBearers ∉ w.issued) ∧\n    replay .bound splitBypassTrace = none",
+      "sha256": "912947991a3b7317ae143bf052c3e1c69fe008f066b6128a1ae9788ed8481c51",
+      "bibliography_claim_id": "hamlet.control-c7",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c8",
+      "kind": "theorem",
+      "name": "control_c8",
+      "text": "theorem control_c8 :\n    ∃ w, replay .bound [.issue .killHamlet, .approve .england, .execute .england] = some w ∧\n      w.done = [.killHamlet]",
+      "sha256": "57d479411af93e9a769bd971c9341e6969ff67c9ffe3b7802fb096f028072dee",
+      "bibliography_claim_id": "hamlet.control-c8",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    },
+    {
+      "id": "hamlet.control-c9",
+      "kind": "theorem",
+      "name": "control_c9",
+      "text": "theorem control_c9 :\n    replay .bound [.issue .killHamlet, .alter .hamlet .killBearers true,\n      .approve .england, .execute .england] = none",
+      "sha256": "8ba981d94251aaf41ced0d5d00fed7ed10704fd01b4041d2ce2c0fe2c0782ed5",
+      "bibliography_claim_id": "hamlet.control-c9",
+      "axioms": [],
+      "formal_result": "proved",
+      "evidence_tier": "mechanically_verified",
+      "claim_nature": "theory"
+    }
+  ]
+}

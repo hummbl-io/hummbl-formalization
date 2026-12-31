@@ -8,18 +8,6 @@
       "tracking": "docs/proposals/lean-verification-hardening-2026-12-08.md#wp1"
     },
     {
-      "module": "HummblFormalization/Base120/BondingRules.lean",
-      "reason": "Supporting module for the Base120 family. Init-only; no frozen-statement manifest yet.",
-      "owner": "reuben",
-      "tracking": "docs/proposals/lean-verification-hardening-2026-12-08.md#wp1"
-    },
-    {
-      "module": "HummblFormalization/Basic.lean",
-      "reason": "McShea-style predicates. Token-scanned by admit.py SORRY_ONLY; no frozen-statement manifest.",
-      "owner": "reuben",
-      "tracking": "docs/proposals/lean-verification-hardening-2026-12-08.md#wp1"
-    },
-    {
       "module": "HummblFormalization/Linguistics.lean",
       "reason": "Typed linguistics pilot (parser soundness). No manifest yet.",
       "owner": "reuben",
@@ -82,12 +70,6 @@
     {
       "module": "HummblFormalization/Physics/KinematicsWithDim.lean",
       "reason": "Physics pilot; imports Physlib. No manifest yet.",
-      "owner": "reuben",
-      "tracking": "docs/proposals/lean-verification-hardening-2026-12-08.md#wp1"
-    },
-    {
-      "module": "HummblFormalization/Tenable.lean",
-      "reason": "Init-only module. No manifest yet.",
       "owner": "reuben",
       "tracking": "docs/proposals/lean-verification-hardening-2026-12-08.md#wp1"
     }
