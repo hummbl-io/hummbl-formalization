@@ -147,7 +147,8 @@ jobs:
         run: |
           set -euo pipefail
           free -h || true
-          if ! sudo swapon --show | grep -q '/swapfile-extra'; then
+          active_swap=$(sudo swapon --show)
+          if ! grep -q '/swapfile-extra' <<< "$active_swap"; then
             if [ ! -f /swapfile-extra ]; then
               sudo fallocate -l 12G /swapfile-extra \
                 || sudo dd if=/dev/zero of=/swapfile-extra bs=1M count=12288 status=none

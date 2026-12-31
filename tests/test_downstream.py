@@ -62,6 +62,15 @@ class SourceContract(unittest.TestCase):
 
 
 class ConsumerFailures(unittest.TestCase):
+    def test_multiline_signature_preserves_crlf_line_numbers(self):
+        item = {"path": "X.lean", "text": "-- note\r\ntheorem good :\r\n  True := by trivial\r\n",
+                "entries": [{"line": 2, "name": "good", "signature": "theorem good :\n  True",
+                             "kind": "theorem", "id": "x"}]}
+        self.assertIn("x", sync.library_entries(item))
+        item["entries"][0]["signature"] = "theorem good :\n  False"
+        with self.assertRaisesRegex(ValueError, "declaration line"):
+            sync.library_entries(item)
+
     def test_active_signature_can_also_appear_in_a_comment(self):
         sig = "theorem good : True"
         item = {"path": "X.lean", "text": f"/- {sig} -/\n{sig} := by trivial\n-- {sig}\n",

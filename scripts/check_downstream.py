@@ -211,7 +211,7 @@ def check_room(path, item, commit):
 
 
 def library_entries(item):
-    text, path = item["text"], item["path"]
+    text, path = item["text"].replace("\r\n", "\n"), item["path"]
     code = identity.code_mask(text)
     names = {}
     starts = {i: m.start() for i, m in enumerate(re.finditer(r"(?m)^", code), 1)
