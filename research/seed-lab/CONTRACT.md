@@ -68,14 +68,15 @@ asserted to formalize. `TBD` is rejected by `admit.py`.
 
 In addition to the identity, axiom, and bibliography fields above (`id`,
 `name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms`), each frozen
-statement record carries these metadata fields (census as of `2026-12-30`,
+statement record carries `kind`, `formal_result`, `evidence_tier`, and
+`claim_nature`. `domain` is optional. Census as of `2026-12-30`,
 base `main` `f2a27dcf`: 154 admitted manifests, 555 statements — 552 `theorem`,
-3 `frontier`):
+3 `frontier`:
 
 - `kind` — `theorem`, or `frontier` for open-frontier proposition records.
 - `formal_result` — `proved` | `refuted` | `unresolved` (see Status
   dimensions). Census: `proved` 520, `refuted` 33, `unresolved` 2.
-- `domain` — a subject-domain taxonomy token. Across the 154 admitted
+- `domain` — optional subject-domain taxonomy token. Across the 154 admitted
   manifests (555 statements), 125 manifests (167 statements) record `"ARC"`,
   1 manifest (`research/tame-slice/admitted.json`, 4 statements) records
   `"tame-slice"`, and 28 manifests (384 statements, 69.2%) omit `domain`.
@@ -93,9 +94,10 @@ base `main` `f2a27dcf`: 154 admitted manifests, 555 statements — 552 `theorem`
 - `claim_nature` — uniformly `theory` across all 555 statements (a
   formal/theoretical claim, not an empirical measurement).
 
-`id`, `name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms` (subject
+`name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms` (subject
 to the Base120 stub, unbuilt-module, and `--static-only` exceptions above) are
-read/validated by `admit.py`. `kind`, `formal_result`, `domain`,
+read/validated by `admit.py`. `id` is used in diagnostic error messages and
+is not validated by `admit.py`. `kind`, `formal_result`, `domain`,
 `evidence_tier`, and `claim_nature` are recorded but not validated by
 `admit.py`.
 
