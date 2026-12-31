@@ -43,22 +43,63 @@ retains the IDs and proofs and completes the previously truncated
 
 ## Axiom manifest
 
-Each frozen statement records its `axioms` field — the exact set reported
-by `#print axioms` under the pinned toolchain. `admit.py` re-derives the
-set via `lake env lean` on every run and fails on drift or on any
+Each non-Base120 frozen statement records its `axioms` field — the exact set
+reported by `#print axioms` under the pinned toolchain. `admit.py` re-derives
+the set via `lake env lean` on every run and fails on drift or on any
 forbidden axiom (`sorryAx`). `Classical.choice`, `propext`, and
-`Quot.sound` are permitted and recorded, not hidden. The checker rejects manifests that set
-`axiom_inspection`. Optional modules without compiled artifacts are reported
-as skipped. CI requires a live axiom verdict for each
-module selected with `--require-module`, or all core manifests with
-`--require-all-core`. Optional skips are reported. `--static-only` runs
-the source and manifest checks without Lake.
+`Quot.sound` are permitted and recorded, not hidden. The checker rejects
+manifests that set `axiom_inspection`. Live axiom checks have three explicit
+exceptions in `scripts/seed_lab/admit.py`:
+
+1. **Base120 stubs** (`HummblFormalization/Base120_*.lean`, 120 statements)
+   omit `axioms` and are always skipped as textual-only (`AXIOM SKIP`),
+   including under `--require-all-core`.
+2. **Unbuilt optional modules** without compiled artifacts are reported as
+   skipped unless selected via `--require-module` or `--require-all-core`.
+3. **`--static-only`** runs the source and manifest checks without Lake.
 
 ## Bibliography claims
 
 Every statement's `bibliography_claim_id` must resolve to a claim in
 `research/claims-index.json` — the informal prose the statement is
 asserted to formalize. `TBD` is rejected by `admit.py`.
+
+## Statement metadata fields
+
+In addition to the identity, axiom, and bibliography fields above (`id`,
+`name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms`), each frozen
+statement record carries `kind`, `formal_result`, `evidence_tier`, and
+`claim_nature`. `domain` is optional. Census as of `2026-12-30`,
+base `main` `f2a27dcf`: 154 admitted manifests, 555 statements — 552 `theorem`,
+3 `frontier`:
+
+- `kind` — `theorem`, or `frontier` for open-frontier proposition records.
+- `formal_result` — `proved` | `refuted` | `unresolved` (see Status
+  dimensions). Census: `proved` 520, `refuted` 33, `unresolved` 2.
+- `domain` — optional subject-domain taxonomy token. Across the 154 admitted
+  manifests (555 statements), 125 manifests (167 statements) record `"ARC"`,
+  1 manifest (`research/tame-slice/admitted.json`, 4 statements) records
+  `"tame-slice"`, and 28 manifests (384 statements, 69.2%) omit `domain`.
+  No in-repo or fleet definition of `"ARC"` has been located, and no script
+  validates `domain`. Treat it as metadata-not-yet-anchored until a canonical
+  definition is supplied.
+- `evidence_tier` — uniformly `mechanically_verified` across all 555
+  statements (machine-checked by the Lean kernel; not a novelty or model
+  claim). For the 2 `unresolved` `frontier` records (`Frontier.preserveShape`
+  in `research/seed-lab/admitted.json` and `Frontier.noGridFromRowMajor` in
+  `research/field-carrier/admitted.json`), this means the proposition
+  definition type-checks, not that it is proved; 1 `frontier` record
+  (`Frontier.uninterpreted` in `research/transformations/admitted.json`) is
+  `proved`.
+- `claim_nature` — uniformly `theory` across all 555 statements (a
+  formal/theoretical claim, not an empirical measurement).
+
+`name`, `text`, `sha256`, `bibliography_claim_id`, and `axioms` (subject
+to the Base120 stub, unbuilt-module, and `--static-only` exceptions above) are
+read/validated by `admit.py`. `id` is used in diagnostic error messages and
+is not validated by `admit.py`. `kind`, `formal_result`, `domain`,
+`evidence_tier`, and `claim_nature` are recorded but not validated by
+`admit.py`.
 
 ## Claim freeze
 
